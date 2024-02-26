@@ -61,6 +61,11 @@ public class AccountCsvImporter
                 ReadDividend(row);
                 continue;
             }
+            if (row.IsFee(_config))
+            {
+                ReadFee(row);
+                continue;
+            }
         }
     }
 
@@ -72,7 +77,7 @@ public class AccountCsvImporter
             UnitPrice = row.GetTradeUnitPrice(new CultureInfo(_config.Culture)),
             TotalPrice = isPurchase ? -row.ChangeValue.Value : row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
-            Count = row.GetTradeCount(),
+            Count = (isPurchase ? 1 : -1) * row.GetTradeCount(),
             Product = ReadProduct(row)
         });
     }
@@ -80,6 +85,17 @@ public class AccountCsvImporter
     private void ReadDividend(AccountCsvRow row)
     {
         Transactions.Add(new Dividend
+        {
+            Timestamp = row.BookingDate.Add(row.BookingTime),
+            Amount = row.ChangeValue.Value,
+            Currency = row.ChangeCurrency,
+            Product = ReadProduct(row)
+        });
+    }
+
+    private void ReadFee(AccountCsvRow row)
+    {
+        Transactions.Add(new Fee
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
             Amount = row.ChangeValue.Value,
