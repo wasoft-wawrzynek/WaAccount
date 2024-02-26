@@ -9,9 +9,7 @@ namespace WaBookkeep.Import.Degiro;
 /// </summary>
 public class AccountCsvImporter
 {
-    private const string PurchasePrefix = "Kupno";
-    private const string SalePrefix = "Sprzedaż";
-    private static readonly CultureInfo Culture = CultureInfo.CreateSpecificCulture("pl-pl");
+    private readonly DegiroImportConfig _config = new();
 
     private List<Product> _products = new List<Product>();
 
@@ -48,14 +46,19 @@ public class AccountCsvImporter
         Transactions = new List<ITransaction>();
         foreach (var row in rows)
         {
-            if (row.IsPurchase(PurchasePrefix))
+            if (row.IsPurchase(_config))
             {
                 ReadTrade(row, true);
                 continue;
             }
-            if (row.IsSale(SalePrefix))
+            if (row.IsSale(_config))
             {
                 ReadTrade(row, false);
+                continue;
+            }
+            if (row.IsDividend(_config))
+            {
+                ReadDividend(row);
                 continue;
             }
         }
@@ -66,10 +69,21 @@ public class AccountCsvImporter
         Transactions.Add(new Trade
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
-            UnitPrice = row.GetTradeUnitPrice(Culture),
+            UnitPrice = row.GetTradeUnitPrice(new CultureInfo(_config.Culture)),
             TotalPrice = isPurchase ? -row.ChangeValue.Value : row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
             Count = row.GetTradeCount(),
+            Product = ReadProduct(row)
+        });
+    }
+
+    private void ReadDividend(AccountCsvRow row)
+    {
+        Transactions.Add(new Dividend
+        {
+            Timestamp = row.BookingDate.Add(row.BookingTime),
+            Amount = row.ChangeValue.Value,
+            Currency = row.ChangeCurrency,
             Product = ReadProduct(row)
         });
     }
