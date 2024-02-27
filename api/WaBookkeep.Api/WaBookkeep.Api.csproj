@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WaBookkeep.Import.Degiro\WaBookkeep.Import.Degiro.csproj" />
+    <ProjectReference Include="..\WaBookkeep\WaBookkeep.csproj" />
   </ItemGroup>
 
 </Project>
