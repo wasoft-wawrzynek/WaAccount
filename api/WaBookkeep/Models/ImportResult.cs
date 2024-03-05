@@ -1,4 +1,4 @@
-﻿namespace WaBookkeep.Api.Models;
+﻿namespace WaBookkeep.Models;
 
 public class ImportResult
 {
@@ -6,4 +6,5 @@ public class ImportResult
     public int Sales { get; set; }
     public int Fees { get; set; }
     public int Dividends { get; set; }
+    public int Ignored { get; set; }
 }

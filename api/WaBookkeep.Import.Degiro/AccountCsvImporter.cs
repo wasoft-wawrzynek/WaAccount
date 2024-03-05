@@ -1,6 +1,8 @@
 ﻿using CsvHelper;
+using System.Diagnostics;
 using System.Globalization;
-using WaBookkeep.Database.Models;
+using WaBookkeep.Import.Degiro.Models;
+using WaBookkeep.Models;
 
 namespace WaBookkeep.Import.Degiro;
 
@@ -11,10 +13,11 @@ public class AccountCsvImporter
 {
     private readonly DegiroImportConfig _config = new();
 
-    private List<Product> _products = new List<Product>();
+    private readonly List<Product> _products = [];
 
     public bool Succeeded { get; private set; }
     public List<ITransaction> Transactions { get; private set; }
+    public List<string> IgnoredRows { get; private set; }
     public string? Error { get; private set; }
 
     public async Task Execute(string csvFilePath)
@@ -44,64 +47,86 @@ public class AccountCsvImporter
     private void AnalyseRows(IEnumerable<AccountCsvRow> rows)
     {
         Transactions = new List<ITransaction>();
+        IgnoredRows = new List<string>();
+
         foreach (var row in rows)
         {
-            if (row.IsPurchase(_config))
-            {
-                ReadTrade(row, true);
+            if (ReadDividend(row, _config, out var dividend))
+            { 
+                Transactions.Add(dividend);
                 continue;
             }
-            if (row.IsSale(_config))
+            if (ReadFee(row, _config, out var fee))
             {
-                ReadTrade(row, false);
+                Transactions.Add(fee);
                 continue;
             }
-            if (row.IsDividend(_config))
+            if (ReadTrade(row, out var trade))
             {
-                ReadDividend(row);
+                Transactions.Add(trade);
                 continue;
             }
-            if (row.IsFee(_config))
-            {
-                ReadFee(row);
-                continue;
-            }
+            IgnoredRows.Add(row.Description);
         }
     }
 
-    private void ReadTrade(AccountCsvRow row, bool isPurchase)
+    private bool ReadTrade(AccountCsvRow row, out Trade trade)
     {
-        Transactions.Add(new Trade
+        if (!TradeRow.TryParse(row.Description, _config, out var tradeRow))
         {
+            trade = null;
+            return false;
+        }
+
+        trade = new Trade
+        {
+            Comment = tradeRow.Comment,
             Timestamp = row.BookingDate.Add(row.BookingTime),
-            UnitPrice = row.GetTradeUnitPrice(new CultureInfo(_config.Culture)),
-            TotalPrice = isPurchase ? -row.ChangeValue.Value : row.ChangeValue.Value,
+            UnitPrice = tradeRow.UnitPrice,
+            TotalPrice = row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
-            Count = (isPurchase ? 1 : -1) * row.GetTradeCount(),
+            Quantity = tradeRow.Action == TradeAction.Sale ? - tradeRow.Quantity : tradeRow.Quantity,
             Product = ReadProduct(row)
-        });
+        };
+
+        return true;
     }
 
-    private void ReadDividend(AccountCsvRow row)
+    private bool ReadDividend(AccountCsvRow row, DegiroImportConfig config, out Dividend dividend)
     {
-        Transactions.Add(new Dividend
+        if (!row.Description.StartsWith(config.DividendPrefix))
+        {
+            dividend = null;
+            return false;
+        }
+
+        dividend = new Dividend
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
             Amount = row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
             Product = ReadProduct(row)
-        });
+        };
+        return true;
     }
 
-    private void ReadFee(AccountCsvRow row)
+    private bool ReadFee(AccountCsvRow row, DegiroImportConfig config, out Fee fee)
     {
-        Transactions.Add(new Fee
+        if (!row.Description.StartsWith(config.FeePrefix) || 
+            (!row.Description.Contains("Opłata") && !row.Description.Contains("Fee")))
+        {
+            fee = null;
+            return false;
+        }
+
+        fee = new Fee
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
             Amount = row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
             Product = ReadProduct(row)
-        });
+        };
+        return true;
     }
 
     private Product ReadProduct(AccountCsvRow row)

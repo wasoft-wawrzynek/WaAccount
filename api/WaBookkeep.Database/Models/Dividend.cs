@@ -1,6 +1,6 @@
 ﻿namespace WaBookkeep.Database.Models;
 
-public class Dividend : ITransaction
+public class Dividend
 {
     public DateTime Timestamp { get; set; }
     public string Currency { get; set; }

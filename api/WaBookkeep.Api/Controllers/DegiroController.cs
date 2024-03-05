@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using WaBookkeep.Api.Models;
-using WaBookkeep.Database.Models;
 using WaBookkeep.Import.Degiro;
+using WaBookkeep.Models;
 
 namespace WaBookkeep.Api.Controllers;
 
@@ -37,10 +36,11 @@ public class DegiroController : ControllerBase
 
             var result = new ImportResult
             {
-                Purchases = reader.Transactions.Count(t => t is Trade && ((Trade)t).Count > 0),
-                Sales = reader.Transactions.Count(t => t is Trade && ((Trade)t).Count < 0),
+                Purchases = reader.Transactions.Count(t => t is Trade trade && trade.Quantity > 0),
+                Sales = reader.Transactions.Count(t => t is Trade trade && trade.Quantity < 0),
                 Fees = reader.Transactions.Count(t => t is Fee),
-                Dividends = reader.Transactions.Count(t => t is Dividend)
+                Dividends = reader.Transactions.Count(t => t is Dividend),
+                Ignored = reader.IgnoredRows.Count()
             };
             return Ok(result);
         }

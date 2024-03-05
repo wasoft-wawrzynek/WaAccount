@@ -1,4 +1,4 @@
-﻿namespace WaBookkeep.Database.Models;
+﻿namespace WaBookkeep.Models;
 
 public interface ITransaction
 {

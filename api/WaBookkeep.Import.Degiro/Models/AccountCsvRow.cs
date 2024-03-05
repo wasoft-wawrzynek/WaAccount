@@ -1,6 +1,6 @@
 ﻿using CsvHelper.Configuration.Attributes;
 
-namespace WaBookkeep.Import.Degiro;
+namespace WaBookkeep.Import.Degiro.Models;
 
 public class AccountCsvRow
 {
