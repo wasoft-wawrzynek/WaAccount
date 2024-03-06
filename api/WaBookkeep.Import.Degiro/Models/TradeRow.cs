@@ -31,7 +31,7 @@ internal record TradeRow(string? Comment, TradeAction Action, int Quantity, stri
         return true;
     }
 
-    private static string GetPattern(DegiroImportConfig config) => @"^(.*: )?(" + $"{config.PurchasePrefix}|{config.SalePrefix}" + @")* (\d+) (.*)@((\d*\,)?(\d+ )?(\d+)) ([A-Z]{3}) \((\w+)\)$";
+    private static string GetPattern(DegiroImportConfig config) => @"^(.*: )?(" + $"{config.PurchasePrefix}|{config.SalePrefix}" + @")* (\d+) (.*)@((\d*(\,|\.))?(\d+ )?(\d+)) ([A-Z]{3}) \((\w+)\)$";
 
     private static string? ParseComment(Match match) => match.Groups[1].Value?.Split(":")[0];
 
