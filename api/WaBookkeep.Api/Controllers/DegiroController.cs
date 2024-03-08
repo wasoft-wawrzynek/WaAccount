@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WaBookkeep.Import.Degiro;
 using WaBookkeep.Models;
+using WaBookkeep.Services;
 
 namespace WaBookkeep.Api.Controllers;
 
@@ -9,10 +10,12 @@ namespace WaBookkeep.Api.Controllers;
 public class DegiroController : ControllerBase
 {
     private readonly ILogger<DegiroController> _logger;
+    private readonly ITransactionService _transactionService;
 
-    public DegiroController(ILogger<DegiroController> logger)
+    public DegiroController(ILogger<DegiroController> logger, ITransactionService transactionService)
     {
         _logger = logger;
+        _transactionService = transactionService;
     }
 
     [HttpPost("account")]
@@ -42,6 +45,8 @@ public class DegiroController : ControllerBase
                 Dividends = reader.Transactions.Count(t => t is Dividend),
                 Ignored = reader.IgnoredRows.Count()
             };
+
+            await _transactionService.ProcessTransactions(reader.Transactions);
             return Ok(result);
         }
         finally

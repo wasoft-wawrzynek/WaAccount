@@ -1,7 +1,11 @@
 ﻿namespace WaBookkeep.Database.Models;
 
-public class PortfolioItem
+public class Holding
 {
+    public Guid Id { get; set; }
+
+    public DateTime Timestamp { get; set; }
+
     public decimal UnitPrice { get; set; }
     public string Currency { get; set; }
 

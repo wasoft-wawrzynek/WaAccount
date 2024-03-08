@@ -2,6 +2,8 @@
 
 public class Purchase
 {
+    public Guid Id { get; set; }
+
     public DateTime Timestamp { get; set; }
     public int Quantity { get; set; }
 

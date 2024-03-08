@@ -1,5 +1,4 @@
 ﻿using CsvHelper;
-using System.Diagnostics;
 using System.Globalization;
 using WaBookkeep.Import.Degiro.Models;
 using WaBookkeep.Models;
@@ -12,8 +11,6 @@ namespace WaBookkeep.Import.Degiro;
 public class AccountCsvImporter
 {
     private readonly DegiroImportConfig _config = new();
-
-    private readonly List<Product> _products = [];
 
     public bool Succeeded { get; private set; }
     public List<ITransaction> Transactions { get; private set; }
@@ -83,10 +80,11 @@ public class AccountCsvImporter
             Comment = tradeRow.Comment,
             Timestamp = row.BookingDate.Add(row.BookingTime),
             UnitPrice = tradeRow.UnitPrice,
-            TotalPrice = row.ChangeValue.Value,
+            TotalPrice = tradeRow.Action == TradeAction.Sale ? row.ChangeValue.Value : -row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
-            Quantity = tradeRow.Action == TradeAction.Sale ? - tradeRow.Quantity : tradeRow.Quantity,
-            Product = ReadProduct(row)
+            Quantity = tradeRow.Action == TradeAction.Sale ? -tradeRow.Quantity : tradeRow.Quantity,
+            ProductName = row.Product,
+            ProductIsin = row.Isin
         };
 
         return true;
@@ -105,7 +103,8 @@ public class AccountCsvImporter
             Timestamp = row.BookingDate.Add(row.BookingTime),
             Amount = row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
-            Product = ReadProduct(row)
+            ProductName = row.Product,
+            ProductIsin = row.Isin
         };
         return true;
     }
@@ -122,21 +121,11 @@ public class AccountCsvImporter
         fee = new Fee
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
-            Amount = row.ChangeValue.Value,
+            Amount = -row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
-            Product = ReadProduct(row)
+            ProductName = row.Product,
+            ProductIsin = row.Isin
         };
         return true;
-    }
-
-    private Product ReadProduct(AccountCsvRow row)
-    {
-        var product = _products.FirstOrDefault(p => p.Isin == row.Isin);
-        if (product == null)
-        {
-            product = new Product { Name = row.Product, Isin = row.Isin };
-            _products.Add(product);
-        }
-        return product;
     }
 }

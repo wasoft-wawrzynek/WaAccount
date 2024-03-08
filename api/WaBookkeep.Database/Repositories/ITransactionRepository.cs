@@ -2,8 +2,19 @@
 
 namespace WaBookkeep.Database.Repositories;
 
-internal interface ITransactionRepository
+public interface ITransactionRepository
 {
     Task<Product?> GetProductByIsinAsync(string code);
-    Task<Product> AddProductAsync(Product product);
+    Task<Holding?> GetOldestHoldingAsync(Product product);
+
+    Task AddProductAsync(Product product);
+    Task AddDividendAsync(Dividend dividend);
+    Task AddFeeAsync(Fee fee);
+    Task AddPurchaseAsync(Purchase purchase);
+    Task AddSaleAsync(Sale dbSale);
+    Task AddHoldingAsync(Holding holding);
+
+    Task UpdateHoldingAsync(Holding holding);
+
+    Task SaveChangesAsync();
 }

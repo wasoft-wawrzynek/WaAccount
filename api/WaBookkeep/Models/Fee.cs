@@ -6,5 +6,6 @@ public class Fee : ITransaction
     public decimal Amount { get; set; }
     public string Currency { get; set; }
 
-    public Product? Product { get; set; }
+    public string? ProductName { get; set; }
+    public string? ProductIsin { get; set; }
 }

@@ -18,7 +18,7 @@ public class ExchangeRateService : IExchangeRateService
         };
     }
 
-    public async Task<(decimal Rate, DateTime RateDate)> GetLastAverageRate(string currency, DateTime date)
+    public async Task<(decimal Rate, DateTime RateDate)> GetLastAverageRateAsync(string currency, DateTime date)
     {
         for (var i = 0; i < MaxDaysBack; i++)
         {

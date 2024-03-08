@@ -4,14 +4,54 @@ namespace WaBookkeep.Database.Repositories.InMemory;
 
 public class TransactionRepository : ITransactionRepository
 {
-    private readonly List<Product> _products = new List<Product>();
+    private readonly List<Product> _products = new();
+    private readonly List<Dividend> _dividends = new();
+    private readonly List<Fee> _fees = new();
+    private readonly List<Purchase> _purchases = new();
+    private readonly List<Sale> _sales = new();
+    private readonly List<Holding> _holdings = new();
 
     public Task<Product?> GetProductByIsinAsync(string isin) => Task.FromResult(_products.FirstOrDefault(p => p.Isin == isin));
 
-    public Task<Product> AddProductAsync(Product product)
+    public async Task<Holding?> GetOldestHoldingAsync(Product product) => _holdings.OrderBy(h => h.Timestamp).FirstOrDefault(h => h.Product.Id == product.Id && h.Available > 0);
+
+    public async Task AddProductAsync(Product product)
     {
-        product.Id = _products.Count + 1;
+        product.Id = Guid.NewGuid();
         _products.Add(product);
-        return Task.FromResult(product);
     }
+
+    public async Task AddDividendAsync(Dividend dividend)
+    {
+        dividend.Id = Guid.NewGuid();
+        _dividends.Add(dividend);
+    }
+
+    public async Task AddFeeAsync(Fee fee)
+    {
+        fee.Id = Guid.NewGuid();
+        _fees.Add(fee);
+    }
+
+    public async Task AddPurchaseAsync(Purchase purchase)
+    {
+        purchase.Id = Guid.NewGuid();
+        _purchases.Add(purchase);
+    }
+
+    public async Task AddSaleAsync(Sale sale)
+    {
+        sale.Id = Guid.NewGuid();
+        _sales.Add(sale);
+    }
+
+    public async Task AddHoldingAsync(Holding holding)
+    {
+        holding.Id = Guid.NewGuid();
+        _holdings.Add(holding);
+    }
+
+    public Task UpdateHoldingAsync(Holding holding) => Task.CompletedTask;
+
+    public Task SaveChangesAsync() => Task.CompletedTask;
 }

@@ -2,6 +2,7 @@
 
 public class Sale
 {
+    public Guid Id { get; set; }
     public DateTime Timestamp { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal TotalPrice { get; set; }
@@ -9,5 +10,9 @@ public class Sale
 
     public int Quantity { get; set; }
 
-    public virtual IEnumerable<SaleItem> SaleItems { get; set; }
+    public decimal UnitValue { get; set; }
+    public DateTime ValueDate { get; set; }
+
+    public virtual Product Product { get; set; }
+    public virtual IList<SaleItem> SaleItems { get; set; }
 }

@@ -9,8 +9,8 @@ public class Trade : ITransaction
 
     public int Quantity { get; set; }
 
-    public string Comment { get; set; }
+    public string? Comment { get; set; }
 
-    public virtual Product Product { get; set; }
-    public virtual Fee? Fee { get; set; }
+    public string ProductName { get; set; }
+    public string ProductIsin { get; set; }
 }
