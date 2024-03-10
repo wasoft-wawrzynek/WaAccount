@@ -18,7 +18,7 @@ public class TransactionService : ITransactionService
     {
         var product = await GetOrCreateProductAsync(dividend.ProductName, dividend.ProductIsin);
 
-        (var value, var valueDate) = await GetValueAsync(dividend.Currency, dividend.Amount, dividend.Timestamp);
+        var exchange = await ExchangeCurrency(dividend.Currency, dividend.Amount, dividend.Timestamp);
 
         var dbDividend = new Database.Models.Dividend
         {
@@ -26,8 +26,9 @@ public class TransactionService : ITransactionService
             Amount = dividend.Amount,
             Currency = dividend.Currency,
             Product = product,
-            Value = value,
-            ValueDate = valueDate
+            ExchangeRate = exchange.ExchangeRate,
+            Value = exchange.Value,
+            ValueDate = exchange.ValueDate
         };
         await _transactionRepository.AddDividendAsync(dbDividend);
 
@@ -37,7 +38,7 @@ public class TransactionService : ITransactionService
 
     public async Task<bool> ProcessFee(Models.Fee fee)
     {
-        (var value, var valueDate) = await GetValueAsync(fee.Currency, fee.Amount, fee.Timestamp);
+        var exchange = await ExchangeCurrency(fee.Currency, fee.Amount, fee.Timestamp);
 
         var dbFee = new Database.Models.Fee
         {
@@ -45,8 +46,9 @@ public class TransactionService : ITransactionService
             Description = $"{fee.Description}{(string.IsNullOrEmpty(fee.ProductName) ? string.Empty : $" ({ fee.ProductName } - { fee.ProductIsin }")}",
             Amount = fee.Amount,
             Currency = fee.Currency,
-            Value = value,
-            ValueDate = valueDate
+            ExchangeRate = exchange.ExchangeRate,
+            Value = exchange.Value,
+            ValueDate = exchange.ValueDate
         };
         await _transactionRepository.AddFeeAsync(dbFee);
 
@@ -70,7 +72,7 @@ public class TransactionService : ITransactionService
 
         await _transactionRepository.AddPurchaseAsync(dbPurchase);
         
-        (var value, var valueDate) = await GetValueAsync(purchase.Currency, purchase.UnitPrice, purchase.Timestamp);
+        var exchange = await ExchangeCurrency(purchase.Currency, purchase.UnitPrice, purchase.Timestamp);
         var holding = new Database.Models.Holding
         {
             Timestamp = purchase.Timestamp,
@@ -78,8 +80,9 @@ public class TransactionService : ITransactionService
             Product = product,
             UnitPrice = purchase.UnitPrice,
             Currency = purchase.Currency,
-            UnitValue = value,
-            ValueDate = valueDate
+            ExchangeRate = exchange.ExchangeRate,
+            UnitValue = exchange.Value,
+            ValueDate = exchange.ValueDate
         };
         await _transactionRepository.AddHoldingAsync(holding);
 
@@ -91,7 +94,7 @@ public class TransactionService : ITransactionService
     {
         var sharesToProcess = -trade.Quantity;
         var product = await GetOrCreateProductAsync(trade.ProductName, trade.ProductIsin);
-        (var value, var valueDate) = await GetValueAsync(trade.Currency, trade.UnitPrice, trade.Timestamp);
+        var exchange = await ExchangeCurrency(trade.Currency, trade.UnitPrice, trade.Timestamp);
 
         var dbSale = new Database.Models.Sale
         {
@@ -100,8 +103,9 @@ public class TransactionService : ITransactionService
             UnitPrice = trade.UnitPrice,
             TotalPrice = trade.TotalPrice,
             Quantity = sharesToProcess,
-            UnitValue = value,
-            ValueDate = valueDate,
+            ExchangeRate = exchange.ExchangeRate,
+            UnitValue = exchange.Value,
+            ValueDate = exchange.ValueDate,
             Product = product
         };
 
@@ -175,9 +179,9 @@ public class TransactionService : ITransactionService
         return dbProduct;
     }
 
-    private async Task<(decimal Value, DateTime valueDate)> GetValueAsync(string currency, decimal amount, DateTime payDate)
+    private async Task<(decimal ExchangeRate, decimal Value, DateOnly ValueDate)> ExchangeCurrency(string currency, decimal amount, DateTime payDate)
     {
-        (var rate, var rateDate) = await _exchangeRateService.GetLastAverageRateAsync(currency, payDate.Date.AddDays(-1));
-        return (amount * rate, rateDate);
+        (var rate, var rateDate) = await _exchangeRateService.GetLastAverageRateAsync(currency, DateOnly.FromDateTime(payDate.Date.AddDays(-1)));
+        return (rate, amount * rate, rateDate);
     }
 }

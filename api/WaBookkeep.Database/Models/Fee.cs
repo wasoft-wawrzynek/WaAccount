@@ -8,6 +8,7 @@ public class Fee
     public decimal Amount { get; set; }
     public string Currency { get; set; }
 
+    public decimal ExchangeRate { get; set; }
     public decimal Value { get; set; }
-    public DateTime ValueDate { get; set; }
+    public DateOnly ValueDate { get; set; }
 }

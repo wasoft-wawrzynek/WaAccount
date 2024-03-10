@@ -61,15 +61,17 @@ public class ReportsService : IReportsService
                     productName: sale.Product.Name,
                     productIsin: sale.Product.Isin,
                     quantity: item.Quantity,
+                    currency: sale.Currency,
                     saleDate: sale.Timestamp,
                     saleUnitPrice: sale.UnitPrice,
-                    currency: sale.Currency,
                     saleUnitvalue: sale.UnitValue,
-                    saleExchangeDate: DateOnly.FromDateTime(sale.ValueDate),
+                    saleExchangeDate: sale.ValueDate,
+                    saleExchangeRate: sale.ExchangeRate,
                     purchaseDate: item.Holding.Timestamp,
                     purchaseUnitPrice: item.Holding.UnitPrice,
                     purchaseUnitvalue: item.Holding.UnitValue,
-                    purchaseExchangeDate: DateOnly.FromDateTime(item.Holding.ValueDate));
+                    purchaseExchangeDate: item.Holding.ValueDate,
+                    purchaseExchangeRate: item.Holding.ExchangeRate);
             }
         }
     }

@@ -2,7 +2,7 @@
 {
     public interface IExchangeRateService
     {
-        Task<decimal?> TryGetAverageRate(string currency, DateTime date);
-        Task<(decimal Rate, DateTime RateDate)> GetLastAverageRateAsync(string currency, DateTime date);
+        Task<decimal?> TryGetAverageRate(string currency, DateOnly date);
+        Task<(decimal Rate, DateOnly RateDate)> GetLastAverageRateAsync(string currency, DateOnly date);
     }
 }

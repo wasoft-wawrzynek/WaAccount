@@ -10,8 +10,9 @@ public class Sale
 
     public int Quantity { get; set; }
 
+    public decimal ExchangeRate { get; set; }
     public decimal UnitValue { get; set; }
-    public DateTime ValueDate { get; set; }
+    public DateOnly ValueDate { get; set; }
 
     public virtual Product Product { get; set; }
     public virtual IList<SaleItem> SaleItems { get; set; }

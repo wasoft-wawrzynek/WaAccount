@@ -2,7 +2,7 @@
 
 namespace WaBookkeep.Reports;
 
-internal record DividendReportRow(DateOnly payDate, string productName, string productIsin, decimal amount, string currency, DateOnly exchangeDate, decimal value)
+internal record DividendReportRow(DateOnly payDate, string productName, string productIsin, decimal amount, string currency, DateOnly exchangeDate, decimal exchangeRate, decimal value)
 {
     public DividendReportRow(Dividend dividend) : this(
         payDate: DateOnly.FromDateTime(dividend.Timestamp),
@@ -10,7 +10,8 @@ internal record DividendReportRow(DateOnly payDate, string productName, string p
         productIsin: dividend.Product.Isin,
         amount: dividend.Amount,
         currency: dividend.Currency,
-        exchangeDate: DateOnly.FromDateTime(dividend.ValueDate),
+        exchangeDate: dividend.ValueDate,
+        exchangeRate: dividend.ExchangeRate,
         value: dividend.Value
     )
     { }

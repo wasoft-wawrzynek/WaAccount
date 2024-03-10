@@ -13,11 +13,11 @@ internal class NbpApiClient
         _client = new RestClient(BaseUrl);
     }
 
-    public async Task<ExchangeRateInfo?> GetDayRate(string code, DateTime date)
+    public async Task<ExchangeRateInfo?> GetDayRate(string code, DateOnly date)
     {
         var table = FindCurrencyTable(code);
 
-        var request = new RestRequest($"{table}/{code}/{date.Date:yyyy-MM-dd}");
+        var request = new RestRequest($"{table}/{code}/{date:yyyy-MM-dd}");
         var response = await _client.ExecuteGetAsync<ExchangeRateInfo>(request);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
         {

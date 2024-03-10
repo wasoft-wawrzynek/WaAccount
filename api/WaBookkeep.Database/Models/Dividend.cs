@@ -7,8 +7,9 @@ public class Dividend
     public string Currency { get; set; }
     public decimal Amount { get; set; }
 
+    public decimal ExchangeRate { get; set; }
     public decimal Value { get; set; }
-    public DateTime ValueDate { get; set; }
+    public DateOnly ValueDate { get; set; }
 
     public virtual Product Product { get; set; }
 }

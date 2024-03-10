@@ -8,7 +8,7 @@ public class ExchangeRateService : IExchangeRateService
 
     private readonly NbpApiClient _ratesClient = new NbpApiClient();
 
-    public async Task<decimal?> TryGetAverageRate(string currency, DateTime date)
+    public async Task<decimal?> TryGetAverageRate(string currency, DateOnly date)
     {
         return currency switch
         {
@@ -18,11 +18,11 @@ public class ExchangeRateService : IExchangeRateService
         };
     }
 
-    public async Task<(decimal Rate, DateTime RateDate)> GetLastAverageRateAsync(string currency, DateTime date)
+    public async Task<(decimal Rate, DateOnly RateDate)> GetLastAverageRateAsync(string currency, DateOnly date)
     {
         for (var i = 0; i < MaxDaysBack; i++)
         {
-            var rateDate = date.Date.AddDays(-i);
+            var rateDate = date.AddDays(-i);
             var rate = await TryGetAverageRate(currency, rateDate);
             if (rate.HasValue)
             {
@@ -33,7 +33,7 @@ public class ExchangeRateService : IExchangeRateService
         throw new Exception($"Failed to find average day exchange {currency} to PLN rate for {MaxDaysBack} days before {date}");
     }
 
-    private async Task<decimal?> GetNbpRate(string currency, DateTime date)
+    private async Task<decimal?> GetNbpRate(string currency, DateOnly date)
     {
         var rateInfo = await _ratesClient.GetDayRate(currency, date);
         if (rateInfo == null || !rateInfo.Rates.Any())
