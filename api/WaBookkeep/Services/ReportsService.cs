@@ -15,41 +15,40 @@ public class ReportsService : IReportsService
         _repository = repository;
     }
 
-    public async Task<string> GenerateDividendCsv(DateOnly startDate, DateOnly endDate)
+    public async Task<byte[]> GenerateDividendCsv(DateOnly startDate, DateOnly endDate)
     {
         var dividends = await _repository.GetDividends(startDate.ToDateTime(new TimeOnly(0, 0)), endDate.ToDateTime(new TimeOnly(23, 59, 59)));
         var rows = dividends.Select(d => new DividendReportRow(d));
         return await GenerateCsvAsync(rows);
     }
 
-    public async Task<string> GenerateFeeCsv(DateOnly startDate, DateOnly endDate)
+    public async Task<byte[]> GenerateFeeCsv(DateOnly startDate, DateOnly endDate)
     {
         var fees = await _repository.GetFees(startDate.ToDateTime(new TimeOnly(0, 0)), endDate.ToDateTime(new TimeOnly(23, 59, 59)));
         var rows = fees.Select(d => new FeeReportRow(d));
         return await GenerateCsvAsync(rows);
     }
 
-    public async Task<string> GenerateSaleCsv(DateOnly startDate, DateOnly endDate)
+    public async Task<byte[]> GenerateSaleCsv(DateOnly startDate, DateOnly endDate)
     {
         var sales = await _repository.GetSales(startDate.ToDateTime(new TimeOnly(0, 0)), endDate.ToDateTime(new TimeOnly(23, 59, 59)));
         var rows = GetSaleRows(sales);
         return await GenerateCsvAsync(rows);
     }
 
-    private static string GetFileName() => Path.GetTempFileName();
-
-    private async Task<string> GenerateCsvAsync<T>(IEnumerable<T> rows, string cultureName = "pl-pl")
+    private async Task<byte[]> GenerateCsvAsync<T>(IEnumerable<T> rows, string cultureName = "pl-pl")
     {
         var culture = string.IsNullOrEmpty(cultureName) ? CultureInfo.InvariantCulture : new CultureInfo(cultureName);
 
-        var filePath = GetFileName();
-        using (var writer = new StreamWriter(filePath))
-        using (var csv = new CsvWriter(writer, culture))
+        using (var stream = new MemoryStream())
         {
-            await csv.WriteRecordsAsync(rows);
+            using (var writer = new StreamWriter(stream))
+            using (var csv = new CsvWriter(writer, culture))
+            {
+                await csv.WriteRecordsAsync(rows);
+            }
+            return stream.ToArray();
         }
-
-        return filePath;
     }
 
     private static IEnumerable<SaleReportRow> GetSaleRows(IEnumerable<Sale> sales)
