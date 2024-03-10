@@ -10,7 +10,7 @@ public class Holding
     public string Currency { get; set; }
 
     public decimal UnitValue { get; set; }
-    public DateTime ExchangeDate { get; set; }
+    public DateTime ValueDate { get; set; }
 
     public int Available { get; set; }
 

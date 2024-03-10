@@ -15,6 +15,12 @@ public class TransactionRepository : ITransactionRepository
 
     public async Task<Holding?> GetOldestHoldingAsync(Product product) => _holdings.OrderBy(h => h.Timestamp).FirstOrDefault(h => h.Product.Id == product.Id && h.Available > 0);
 
+    public async Task<IEnumerable<Dividend>> GetDividends(DateTime startDate, DateTime endDate) => _dividends.Where(d => d.Timestamp >= startDate && d.Timestamp <= endDate);
+
+    public async Task<IEnumerable<Fee>> GetFees(DateTime startDate, DateTime endDate) => _fees.Where(d => d.Timestamp >= startDate && d.Timestamp <= endDate);
+
+    public async Task<IEnumerable<Sale>> GetSales(DateTime startDate, DateTime endDate) => _sales.Where(d => d.Timestamp >= startDate && d.Timestamp <= endDate);
+
     public async Task AddProductAsync(Product product)
     {
         product.Id = Guid.NewGuid();

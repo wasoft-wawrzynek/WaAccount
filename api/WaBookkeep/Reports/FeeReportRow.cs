@@ -1,0 +1,15 @@
+﻿using WaBookkeep.Database.Models;
+
+namespace WaBookkeep.Reports;
+
+internal record FeeReportRow(DateOnly payDate, string description, decimal amount, string currency, DateOnly exchangeDate, decimal value)
+{
+    public FeeReportRow(Fee fee) : this(
+        payDate: DateOnly.FromDateTime(fee.Timestamp),
+        description: fee.Description,
+        amount: fee.Amount,
+        currency: fee.Currency,
+        exchangeDate: DateOnly.FromDateTime(fee.ValueDate),
+        value: fee.Value)
+    { }
+}

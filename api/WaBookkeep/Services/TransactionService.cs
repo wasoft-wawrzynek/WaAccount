@@ -42,6 +42,7 @@ public class TransactionService : ITransactionService
         var dbFee = new Database.Models.Fee
         {
             Timestamp = fee.Timestamp,
+            Description = $"{fee.Description}{(string.IsNullOrEmpty(fee.ProductName) ? string.Empty : $" ({ fee.ProductName } - { fee.ProductIsin }")}",
             Amount = fee.Amount,
             Currency = fee.Currency,
             Value = value,
@@ -78,7 +79,7 @@ public class TransactionService : ITransactionService
             UnitPrice = purchase.UnitPrice,
             Currency = purchase.Currency,
             UnitValue = value,
-            ExchangeDate = valueDate
+            ValueDate = valueDate
         };
         await _transactionRepository.AddHoldingAsync(holding);
 

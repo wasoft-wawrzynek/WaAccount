@@ -121,6 +121,7 @@ public class AccountCsvImporter
         fee = new Fee
         {
             Timestamp = row.BookingDate.Add(row.BookingTime),
+            Description = row.Description,
             Amount = -row.ChangeValue.Value,
             Currency = row.ChangeCurrency,
             ProductName = row.Product,
