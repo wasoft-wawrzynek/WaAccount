@@ -32,7 +32,7 @@ public class ReportsService : IReportsService
     public async Task<byte[]> GenerateSaleCsv(DateOnly startDate, DateOnly endDate)
     {
         var sales = await _repository.GetSales(startDate.ToDateTime(new TimeOnly(0, 0)), endDate.ToDateTime(new TimeOnly(23, 59, 59)));
-        var rows = GetSaleRows(sales);
+        var rows = SaleReportRow.CreateRows(sales);
         return await GenerateCsvAsync(rows);
     }
 
@@ -48,31 +48,6 @@ public class ReportsService : IReportsService
                 await csv.WriteRecordsAsync(rows);
             }
             return stream.ToArray();
-        }
-    }
-
-    private static IEnumerable<SaleReportRow> GetSaleRows(IEnumerable<Sale> sales)
-    {
-        foreach (var sale in sales)
-        {
-            foreach (var item in sale.SaleItems)
-            {
-                yield return new SaleReportRow(
-                    productName: sale.Product.Name,
-                    productIsin: sale.Product.Isin,
-                    quantity: item.Quantity,
-                    currency: sale.Currency,
-                    saleDate: sale.Timestamp,
-                    saleUnitPrice: sale.UnitPrice,
-                    saleUnitvalue: sale.UnitValue,
-                    saleExchangeDate: sale.ValueDate,
-                    saleExchangeRate: sale.ExchangeRate,
-                    purchaseDate: item.Holding.Timestamp,
-                    purchaseUnitPrice: item.Holding.UnitPrice,
-                    purchaseUnitvalue: item.Holding.UnitValue,
-                    purchaseExchangeDate: item.Holding.ValueDate,
-                    purchaseExchangeRate: item.Holding.ExchangeRate);
-            }
         }
     }
 }

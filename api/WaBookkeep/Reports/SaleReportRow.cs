@@ -1,4 +1,6 @@
-﻿namespace WaBookkeep.Reports;
+﻿using WaBookkeep.Database.Models;
+
+namespace WaBookkeep.Reports;
 
 internal class SaleReportRow(string productName, string productIsin, int quantity, string currency,
     DateTime purchaseDate, decimal purchaseUnitPrice, decimal purchaseUnitvalue, DateOnly purchaseExchangeDate, decimal purchaseExchangeRate,
@@ -25,4 +27,29 @@ internal class SaleReportRow(string productName, string productIsin, int quantit
     public decimal SaleTotalValue => Quantity * SaleUnitvalue;
 
     public decimal Difference => SaleTotalValue - PurchaseTotalValue;
+
+    public static IEnumerable<SaleReportRow> CreateRows(IEnumerable<Sale> sales)
+    {
+        foreach (var sale in sales)
+        {
+            foreach (var item in sale.SaleItems)
+            {
+                yield return new SaleReportRow(
+                    productName: sale.Product.Name,
+                    productIsin: sale.Product.Isin,
+                    quantity: item.Quantity,
+                    currency: sale.Currency,
+                    saleDate: sale.Timestamp,
+                    saleUnitPrice: sale.UnitPrice,
+                    saleUnitvalue: sale.UnitValue,
+                    saleExchangeDate: sale.ValueDate,
+                    saleExchangeRate: sale.ExchangeRate,
+                    purchaseDate: item.Holding.Timestamp,
+                    purchaseUnitPrice: item.Holding.UnitPrice,
+                    purchaseUnitvalue: item.Holding.UnitValue,
+                    purchaseExchangeDate: item.Holding.ValueDate,
+                    purchaseExchangeRate: item.Holding.ExchangeRate);
+            }
+        }
+    }
 }
