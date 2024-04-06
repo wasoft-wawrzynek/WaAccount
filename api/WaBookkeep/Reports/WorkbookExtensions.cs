@@ -6,14 +6,10 @@ namespace WaBookkeep.Reports;
 
 internal static class WorkbookExtensions
 {
-    public static ISheet Title(this ISheet sheet, string title, int width)
+    public static ISheet AddSheet(this IWorkbook workbook, string sheetName, int columns)
     {
-        sheet.AddMergedRegion(new CellRangeAddress(0, 0, 0, width));
-
-        var titleRow = sheet.CreateRow(0);
-        titleRow.Height = 450;
-        titleRow.AddCell(0).Title().Text(title);
-
+        var sheet = workbook.CreateSheet(sheetName);
+        sheet.Title(sheetName, columns);
         return sheet;
     }
 
@@ -76,6 +72,17 @@ internal static class WorkbookExtensions
     public static ICell Date(this ICell cell, DateOnly value) => cell.Text(value.ToString("dd/MM/yyyy"));
 
     public static ICell DateTime(this ICell cell, DateTime value) => cell.Text(value.ToString("dd/MM/yyyy HH:mm"));
+
+    private static ISheet Title(this ISheet sheet, string title, int width)
+    {
+        sheet.AddMergedRegion(new CellRangeAddress(0, 0, 0, width));
+
+        var titleRow = sheet.CreateRow(0);
+        titleRow.Height = 450;
+        titleRow.AddCell(0).Title().Text(title);
+
+        return sheet;
+    }
 
     private static ICellStyle GetTitleStyle(IWorkbook workbook)
     {

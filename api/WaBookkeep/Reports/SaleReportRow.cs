@@ -15,7 +15,7 @@ internal class SaleReportRow(string productName, string productIsin, int quantit
     public string PurchaseCurrency { get; } = currency;
     public decimal PurchaseUnitvalue { get; } = purchaseUnitvalue;
     public DateOnly PurchaseExchangeDate { get; } = purchaseExchangeDate;
-    public decimal PurchageExchangeRate { get; } = purchaseExchangeRate;
+    public decimal PurchaseExchangeRate { get; } = purchaseExchangeRate;
     public decimal PurchaseTotalValue => Quantity * PurchaseUnitvalue;
 
     public DateTime SaleDate { get; } = saleDate;
