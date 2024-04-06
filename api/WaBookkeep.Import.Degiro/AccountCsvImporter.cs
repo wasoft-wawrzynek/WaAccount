@@ -81,7 +81,7 @@ public class AccountCsvImporter
             Timestamp = row.BookingDate.Add(row.BookingTime),
             UnitPrice = tradeRow.UnitPrice,
             TotalPrice = tradeRow.Action == TradeAction.Sale ? row.ChangeValue.Value : -row.ChangeValue.Value,
-            Currency = row.ChangeCurrency,
+            Currency = tradeRow.Currency,
             Quantity = tradeRow.Action == TradeAction.Sale ? -tradeRow.Quantity : tradeRow.Quantity,
             ProductName = row.Product,
             ProductIsin = row.Isin

@@ -25,8 +25,8 @@ internal record TradeRow(string? Comment, TradeAction Action, int Quantity, stri
             Quantity: int.Parse(match.Groups[3].Value), 
             ProductName: match.Groups[4].Value,
             UnitPrice: decimal.Parse(match.Groups[5].Value, new CultureInfo(config.Culture)),
-            Currency: match.Groups[9].Value,
-            ProductCode: match.Groups[10].Value);
+            Currency: match.Groups[10].Value,
+            ProductCode: match.Groups[11].Value);
 
         return true;
     }
