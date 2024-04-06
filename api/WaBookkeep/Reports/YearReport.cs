@@ -19,10 +19,8 @@ public class YearReport
         _sales = SaleReportRow.CreateRows(sales);
     }
 
-    public byte[] GenerateXls(string cultureName = "pl-pl")
+    public byte[] GenerateXls()
     {
-        var culture = string.IsNullOrEmpty(cultureName) ? CultureInfo.InvariantCulture : new CultureInfo(cultureName);
-
         using (var stream = new MemoryStream())
         {
             using (var writer = new StreamWriter(stream))
@@ -43,10 +41,7 @@ public class YearReport
     private void AddDividendsSheet(IWorkbook workbook)
     {
         var sheet = workbook.CreateSheet("Dywidendy");
-        CreateTitleCell(sheet, "Dywidendy", 6);
-
-        var headerRow = sheet.CreateRow(1);
-        var subHeaderRow = sheet.CreateRow(2);
+        sheet.Title("Dywidendy", 6);
 
         sheet.AddMergedRegion(new CellRangeAddress(1, 2, 0, 0));
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 1, 2));
@@ -54,221 +49,130 @@ public class YearReport
         sheet.AddMergedRegion(new CellRangeAddress(1, 2, 5, 5));
         sheet.AddMergedRegion(new CellRangeAddress(1, 2, 6, 6));
 
-        CreateHeaderCell(headerRow, 0, "Data");
-        CreateHeaderCell(headerRow, 1, "Produkt");
-        CreateHeaderCell(subHeaderRow, 1, "Nazwa");
-        CreateHeaderCell(subHeaderRow, 2, "ISIN");
-        CreateHeaderCell(headerRow, 3, "Przychód");
-        CreateHeaderCell(subHeaderRow, 3, "Kwota");
-        CreateHeaderCell(subHeaderRow, 4, "Waluta");
-        CreateHeaderCell(headerRow, 5, "Data kursu NBP");
-        CreateHeaderCell(headerRow, 6, "Wartość [PLN]");
+        var headerRow = sheet.CreateRow(1);
+        headerRow.AddCell(0).Header().Text("Data");
+        headerRow.AddCell(1).Header().Text("Produkt");
+        headerRow.AddCell(3).Header().Text("Przychód");
+        headerRow.AddCell(5).Header().Text("Data kursu NBP");
+        headerRow.AddCell(6).Header().Text("Wartość [PLN]");
+
+        var subHeaderRow = sheet.CreateRow(2);
+        subHeaderRow.AddCell(1).Header().Text("Nazwa");
+        subHeaderRow.AddCell(2).Header().Text("ISIN");
+        subHeaderRow.AddCell(3).Header().Text("Kwoa");
+        subHeaderRow.AddCell(4).Header().Text("Waluta");
 
         var rowIndex = 3;
         foreach (var item in _dividends)
         {
             var row = sheet.CreateRow(rowIndex++);
-            CreateDateCell(row, 0, item.payDate);
-            row.CreateCell(1).SetCellValue(item.productName);
-            row.CreateCell(2).SetCellValue(item.productIsin);
-            var amountCell = row.CreateCell(3);
-            amountCell.CellStyle = GetAmountCellStyle(workbook);
-            amountCell.SetCellValue((double)item.amount);
-            row.CreateCell(4).SetCellValue(item.currency);
-            CreateDateCell(row, 5, item.exchangeDate);
-            var valueCell = row.CreateCell(6);
-            valueCell.CellStyle = GetAmountCellStyle(workbook);
-            valueCell.SetCellValue((double)item.value);
+            row.AddCell(0).Date(item.payDate);
+            row.AddCell(1).Text(item.productName);
+            row.AddCell(2).Text(item.productIsin);
+            row.AddCell(3).Currency(item.amount);
+            row.AddCell(4).Text(item.currency);
+            row.AddCell(5).Date(item.exchangeDate);
+            row.AddCell(6).Currency(item.value);
         }
 
         var sumRow = sheet.CreateRow(rowIndex);
-        CreateHeaderCell(sumRow, 5, "Suma");
-        var sumCell = CreateHeaderCell(sumRow, 6, "", true);
-        sumCell.SetCellFormula($"SUM(G3:G{rowIndex})");
+        sumRow.AddCell(5).Header().Text("Suma");
+        sumRow.AddCell(6).Header().Currency().Formula($"SUM(G3:G{rowIndex})");
 
-        sheet.AutoSizeColumn(0);
-        sheet.AutoSizeColumn(1);
-        sheet.AutoSizeColumn(2);
-        sheet.AutoSizeColumn(5);
+        sheet.Autosize([0, 1, 2, 5]);
     }
 
     private void AddFeesSheet(IWorkbook workbook)
     {
         var sheet = workbook.CreateSheet("Opłaty transakcyjne");
-        CreateTitleCell(sheet, "Opłaty transakcyjne", 5);
+        sheet.Title("Opłaty transakcyjne", 5);
 
         var headerRow = sheet.CreateRow(1);
-        CreateHeaderCell(headerRow, 0, "Data");
-        CreateHeaderCell(headerRow, 1, "Opis");
-        CreateHeaderCell(headerRow, 2, "Kwota");
-        CreateHeaderCell(headerRow, 3, "Waluta");
-        CreateHeaderCell(headerRow, 4, "Data kursu NBP");
-        CreateHeaderCell(headerRow, 5, "Wartość [PLN]");
+        headerRow.AddCell(0).Header().Text("Data");
+        headerRow.AddCell(1).Header().Text("Opis");
+        headerRow.AddCell(2).Header().Text("Kwota");
+        headerRow.AddCell(3).Header().Text("Waluta");
+        headerRow.AddCell(4).Header().Text("Data kursu NBP");
+        headerRow.AddCell(5).Header().Text("Wartość [PLN]");
 
         var rowIndex = 2;
         foreach (var item in _fees)
         {
             var row = sheet.CreateRow(rowIndex++);
-            CreateDateCell(row, 0, item.payDate);
-            row.CreateCell(1).SetCellValue(item.description);
-            CreateAmountCell(workbook, row, 2, item.amount);
-            row.CreateCell(3).SetCellValue(item.currency);
-            CreateDateCell(row, 4, item.exchangeDate);
-            CreateAmountCell(workbook, row, 5, item.value);
+            row.AddCell(0).Date(item.payDate);
+            row.AddCell(1).Text(item.description);
+            row.AddCell(2).Currency(item.amount);
+            row.AddCell(3).Text(item.currency);
+            row.AddCell(4).Date(item.exchangeDate);
+            row.AddCell(5).Currency(item.value);
         }
 
         var sumRow = sheet.CreateRow(rowIndex);
-        CreateHeaderCell(sumRow, 4, "Suma");
-        var sumCell = CreateHeaderCell(sumRow, 5, "", true);
-        sumCell.SetCellFormula($"SUM(F3:F{rowIndex})");
+        sumRow.AddCell(4).Header().Text("Suma");
+        sumRow.AddCell(5).Header().Formula($"SUM(F3:F{rowIndex})");
 
-        sheet.AutoSizeColumn(0);
-        sheet.AutoSizeColumn(1);
-        sheet.AutoSizeColumn(4);
+        sheet.Autosize([0, 1, 4]);
     }
 
     private void AddSalesSheet(IWorkbook workbook)
     {
         var sheet = workbook.CreateSheet("Sprzedaż");
-        CreateTitleCell(sheet, "Sprzedaż", 15);
-
-        var headerRow = sheet.CreateRow(1);
-        var subHeaderRow = sheet.CreateRow(2);
+        sheet.Title("Sprzedaż", 15);
 
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 0, 2));
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 3, 8));
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 9, 14));
         sheet.AddMergedRegion(new CellRangeAddress(1, 2, 15, 15));
 
-        // Header
-        CreateHeaderCell(headerRow, 0, "Dane produktu");
-        CreateHeaderCell(headerRow, 3, "Dane zakupu");
-        CreateHeaderCell(headerRow, 9, "Dane sprzedaży");
-        CreateHeaderCell(headerRow, 15, "Zmiana");
-        // Subheader
-        CreateHeaderCell(subHeaderRow, 0, "Nazwa");
-        CreateHeaderCell(subHeaderRow, 1, "ISIN");
-        CreateHeaderCell(subHeaderRow, 2, "Ilość");
-        CreateHeaderCell(subHeaderRow, 3, "Data");
-        CreateHeaderCell(subHeaderRow, 4, "Cena jedn.");
-        CreateHeaderCell(subHeaderRow, 5, "Waluta");
-        CreateHeaderCell(subHeaderRow, 6, "Wartość jedn. [PLN]");
-        CreateHeaderCell(subHeaderRow, 7, "Data kursu NBP");
-        CreateHeaderCell(subHeaderRow, 8, "Wartość [PLN]");
-        CreateHeaderCell(subHeaderRow, 9, "Data");
-        CreateHeaderCell(subHeaderRow, 10, "Cena jedn.");
-        CreateHeaderCell(subHeaderRow, 11, "Waluta");
-        CreateHeaderCell(subHeaderRow, 12, "Wartość jedn. [PLN]");
-        CreateHeaderCell(subHeaderRow, 13, "Data kursu NBP");
-        CreateHeaderCell(subHeaderRow, 14, "Wartość [PLN]");
+        var headerRow = sheet.CreateRow(1);
+        headerRow.AddCell(0).Header().Text("Dane produktu");
+        headerRow.AddCell(3).Header().Text("Dane zakupu");
+        headerRow.AddCell(9).Header().Text("Dane sprzedaży");
+        headerRow.AddCell(15).Header().Text("Zmiana");
 
+        var subHeaderRow = sheet.CreateRow(2);
+        subHeaderRow.AddCell(0).Header().Text("Nazwa");
+        subHeaderRow.AddCell(1).Header().Text("ISIN");
+        subHeaderRow.AddCell(2).Header().Text("Ilość");
+        subHeaderRow.AddCell(3).Header().Text("Data");
+        subHeaderRow.AddCell(4).Header().Text("Cena jedn.");
+        subHeaderRow.AddCell(5).Header().Text("Waluta");
+        subHeaderRow.AddCell(6).Header().Text("Wartość jedn. [PLN]");
+        subHeaderRow.AddCell(7).Header().Text("Data kursu NBP");
+        subHeaderRow.AddCell(8).Header().Text("Wartość [PLN]");
+        subHeaderRow.AddCell(9).Header().Text("Data");
+        subHeaderRow.AddCell(10).Header().Text("Cena jedn.");
+        subHeaderRow.AddCell(11).Header().Text("Waluta");
+        subHeaderRow.AddCell(12).Header().Text("Wartość jedn. [PLN]");
+        subHeaderRow.AddCell(13).Header().Text("Data kursu NBP");
+        subHeaderRow.AddCell(14).Header().Text("Wartość [PLN]");
 
         var rowIndex = 3;
         foreach (var item in _sales)
         {
             var row = sheet.CreateRow(rowIndex++);
-            // Product
-            row.CreateCell(0).SetCellValue(item.ProductName);
-            row.CreateCell(1).SetCellValue(item.ProductIsin);
-            row.CreateCell(2).SetCellValue(item.Quantity);
-            // Purchase
-            row.CreateCell(3).SetCellValue(item.PurchaseDate.ToString("dd.MM.yyyy hh:mm"));
-            CreateAmountCell(workbook, row, 4, item.PurchaseUnitPrice);
-            row.CreateCell(5).SetCellValue(item.PurchaseCurrency);
-            CreateAmountCell(workbook, row, 6, item.PurchaseUnitvalue);
-            row.CreateCell(7).SetCellValue(item.PurchaseExchangeDate.ToString("dd.MM.yyyy"));
-            CreateAmountCell(workbook, row, 8, item.PurchaseTotalValue);
-            // Sale
-            row.CreateCell(9).SetCellValue(item.SaleDate.ToString("dd.MM.yyyy hh:mm"));
-            CreateAmountCell(workbook, row, 10, item.SaleUnitPrice);
-            row.CreateCell(11).SetCellValue(item.SaleCurrency);
-            CreateAmountCell(workbook, row, 12, item.SaleUnitvalue);
-            row.CreateCell(13).SetCellValue(item.SaleExchangeDate.ToString("dd.MM.yyyy"));
-            CreateAmountCell(workbook, row, 14, item.SaleTotalValue);
-
-            CreateAmountCell(workbook, row, 15, item.Difference);
+            row.AddCell(0).Text(item.ProductName);
+            row.AddCell(1).Text(item.ProductIsin);
+            row.AddCell(2).Integer(item.Quantity);
+            row.AddCell(3).DateTime(item.PurchaseDate);
+            row.AddCell(4).Currency(item.PurchaseUnitPrice);
+            row.AddCell(5).Text(item.PurchaseCurrency);
+            row.AddCell(6).Currency(item.PurchaseUnitvalue);
+            row.AddCell(7).Date(item.PurchaseExchangeDate);
+            row.AddCell(8).Currency(item.PurchaseTotalValue);
+            row.AddCell(9).DateTime(item.SaleDate);
+            row.AddCell(10).Currency(item.SaleUnitPrice);
+            row.AddCell(11).Text(item.SaleCurrency);
+            row.AddCell(12).Currency(item.SaleUnitvalue);
+            row.AddCell(13).Date(item.SaleExchangeDate);
+            row.AddCell(14).Currency(item.SaleTotalValue);
+            row.AddCell(15).Currency(item.Difference);
         }
 
         var sumRow = sheet.CreateRow(rowIndex);
-        CreateHeaderCell(sumRow, 14, "Suma");
-        var sumCell = CreateHeaderCell(sumRow, 15, "", true);
-        sumCell.SetCellFormula($"SUM(P4:P{rowIndex})");
+        sumRow.AddCell(14).Header().Text("Suma");
+        sumRow.AddCell(15).Header().Formula($"SUM(P4:P{rowIndex})");
 
-        sheet.AutoSizeColumn(0);
-        sheet.AutoSizeColumn(1);
-        sheet.AutoSizeColumn(2);
-        sheet.AutoSizeColumn(3);
-        sheet.AutoSizeColumn(7);
-        sheet.AutoSizeColumn(9);
-        sheet.AutoSizeColumn(13);
-    }
-
-    private static void CreateTitleCell(ISheet sheet, string title, int columns)
-    {
-        sheet.AddMergedRegion(new CellRangeAddress(0, 0, 0, columns));
-        var titleRow = sheet.CreateRow(0);
-        titleRow.Height = 450;
-        var cell = titleRow.CreateCell(0);
-        cell.CellStyle = GetTitleStyle(sheet.Workbook);
-        cell.SetCellValue(title);
-    }
-
-    private static ICell CreateHeaderCell(IRow row, int column, string text, bool isAmount = false)
-    {
-        var cell = row.CreateCell(column);
-        cell.CellStyle = GetHeaderStyle(row.Sheet.Workbook, isAmount);
-        cell.SetCellValue(text);
-        return cell;
-    }
-
-    private static ICellStyle GetTitleStyle(IWorkbook workbook)
-    {
-        XSSFCellStyle titleStyle = (XSSFCellStyle)workbook.CreateCellStyle();
-        titleStyle.Alignment = HorizontalAlignment.Center;
-        titleStyle.VerticalAlignment = VerticalAlignment.Center;
-        titleStyle.SetFillForegroundColor(new XSSFColor([106, 168, 79]));
-        titleStyle.FillPattern = FillPattern.SolidForeground;
-        return titleStyle;
-    }
-
-    private static ICellStyle GetHeaderStyle(IWorkbook workbook, bool isAmount = false)
-    {
-        XSSFCellStyle headerStyle = (XSSFCellStyle)workbook.CreateCellStyle();
-        headerStyle.Alignment = HorizontalAlignment.Center;
-        headerStyle.VerticalAlignment = VerticalAlignment.Center;
-        headerStyle.SetFillForegroundColor(new XSSFColor([182, 215, 168]));
-        headerStyle.FillPattern = FillPattern.SolidForeground;
-        headerStyle.WrapText = true;
-        if (isAmount)
-        {
-            headerStyle.DataFormat = workbook.CreateDataFormat().GetFormat("#,##0.00");
-        }
-        return headerStyle;
-    }
-
-    private static ICellStyle GetAmountCellStyle(IWorkbook workbook)
-    {
-        var style = workbook.CreateCellStyle();
-        style.DataFormat = workbook.CreateDataFormat().GetFormat("#,##0.00");
-        return style;
-    }
-
-    private static void CreateAmountCell(IWorkbook workbook, IRow row, int column, decimal value)
-    {
-        var amountCell = row.CreateCell(column);
-        amountCell.CellStyle = GetAmountCellStyle(workbook);
-        amountCell.SetCellValue((double)value);
-    }
-
-    private static void CreateDateCell(IRow row, int column, DateOnly value)
-    {
-        var amountCell = row.CreateCell(column);
-        amountCell.SetCellValue(value.ToString("dd/MM/yyyy"));
-    }
-
-    private static void CreateDateTimeCell(IRow row, int column, DateTime value)
-    {
-        var amountCell = row.CreateCell(column);
-        amountCell.SetCellValue(value.ToString("dd/MM/yyyy HH:mm"));
+        sheet.Autosize([0,1,2,3,7,9,13]);
     }
 }
