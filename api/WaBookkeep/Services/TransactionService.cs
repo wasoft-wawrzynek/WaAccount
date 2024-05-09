@@ -43,7 +43,7 @@ public class TransactionService : ITransactionService
         var dbFee = new Database.Models.Fee
         {
             Timestamp = fee.Timestamp,
-            Description = $"{fee.Description}{(string.IsNullOrEmpty(fee.ProductName) ? string.Empty : $" ({ fee.ProductName } - { fee.ProductIsin }")}",
+            Description = $"{fee.Description}{(string.IsNullOrEmpty(fee.ProductName) ? string.Empty : $" ({fee.ProductName} - {fee.ProductIsin})")}",
             Amount = fee.Amount,
             Currency = fee.Currency,
             ExchangeRate = exchange.ExchangeRate,

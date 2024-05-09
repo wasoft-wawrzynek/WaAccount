@@ -42,20 +42,20 @@ public class YearReport
 
     private void AddDividendsSheet(IWorkbook workbook)
     {
-        var sheet = workbook.AddSheet("Dywidendy", 6);
+        var sheet = workbook.AddSheet("Dywidendy", 7);
 
         sheet.AddMergedRegion(new CellRangeAddress(1, 2, 0, 0));
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 1, 2));
         sheet.AddMergedRegion(new CellRangeAddress(1, 1, 3, 4));
-        sheet.AddMergedRegion(new CellRangeAddress(1, 2, 5, 5));
-        sheet.AddMergedRegion(new CellRangeAddress(1, 2, 6, 6));
+        sheet.AddMergedRegion(new CellRangeAddress(1, 2, 5, 6));
+        sheet.AddMergedRegion(new CellRangeAddress(1, 2, 7, 7));
 
         var headerRow = sheet.CreateRow(1);
         headerRow.AddCell(0).Header().Text("Data");
         headerRow.AddCell(1).Header().Text("Produkt");
         headerRow.AddCell(3).Header().Text("Przychód");
-        headerRow.AddCell(5).Header().Text("Data kursu NBP");
-        headerRow.AddCell(6).Header().Text("Wartość [PLN]");
+        headerRow.AddCell(5).Header().Text("Kursu NBP");
+        headerRow.AddCell(7).Header().Text("Wartość [PLN]");
 
         var subHeaderRow = sheet.CreateRow(2);
         subHeaderRow.AddCell(1).Header().Text("Nazwa");
@@ -72,28 +72,31 @@ public class YearReport
             row.AddCell(2).Text(item.productIsin);
             row.AddCell(3).Currency(item.amount);
             row.AddCell(4).Text(item.currency);
-            row.AddCell(5).Date(item.exchangeDate);
-            row.AddCell(6).Currency(item.value);
+            row.AddCell(5).Currency(item.exchangeRate);
+            row.AddCell(6).Date(item.exchangeDate);
+            row.AddCell(7).Currency(item.value);
         }
 
         var sumRow = sheet.CreateRow(rowIndex);
-        sumRow.AddCell(5).Header().Text("Suma");
-        sumRow.AddCell(6).Header().Currency().Formula($"SUM(G3:G{rowIndex})");
+        sumRow.AddCell(6).Header().Text("Suma");
+        sumRow.AddCell(7).Header().Currency().Formula($"SUM(H3:H{rowIndex})");
 
-        sheet.Autosize([0, 1, 2, 5]);
+        sheet.Autosize([0, 1, 2, 6]);
     }
 
     private void AddFeesSheet(IWorkbook workbook)
     {
-        var sheet = workbook.AddSheet("Opłaty transakcyjne", 5);
+        var sheet = workbook.AddSheet("Opłaty transakcyjne", 6);
+
+        sheet.AddMergedRegion(new CellRangeAddress(1, 1, 4, 5));
 
         var headerRow = sheet.CreateRow(1);
         headerRow.AddCell(0).Header().Text("Data");
         headerRow.AddCell(1).Header().Text("Opis");
         headerRow.AddCell(2).Header().Text("Kwota");
         headerRow.AddCell(3).Header().Text("Waluta");
-        headerRow.AddCell(4).Header().Text("Data kursu NBP");
-        headerRow.AddCell(5).Header().Text("Wartość [PLN]");
+        headerRow.AddCell(4).Header().Text("Kursu NBP");
+        headerRow.AddCell(6).Header().Text("Wartość [PLN]");
 
         var rowIndex = 2;
         foreach (var item in _fees)
@@ -103,15 +106,16 @@ public class YearReport
             row.AddCell(1).Text(item.description);
             row.AddCell(2).Currency(item.amount);
             row.AddCell(3).Text(item.currency);
-            row.AddCell(4).Date(item.exchangeDate);
-            row.AddCell(5).Currency(item.value);
+            row.AddCell(4).Currency(item.exchangeRate);
+            row.AddCell(5).Date(item.exchangeDate);
+            row.AddCell(6).Currency(item.value);
         }
 
         var sumRow = sheet.CreateRow(rowIndex);
-        sumRow.AddCell(4).Header().Text("Suma");
-        sumRow.AddCell(5).Header().Formula($"SUM(F3:F{rowIndex})");
+        sumRow.AddCell(5).Header().Text("Suma");
+        sumRow.AddCell(6).Header().Formula($"SUM(G3:G{rowIndex})");
 
-        sheet.Autosize([0, 1, 4]);
+        sheet.Autosize([0, 1, 5]);
     }
 
     private void AddSalesSheet(IWorkbook workbook)
