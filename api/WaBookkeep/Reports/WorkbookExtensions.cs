@@ -13,6 +13,24 @@ internal static class WorkbookExtensions
         return sheet;
     }
 
+    public static ISheet MergeRows(this ISheet sheet, int row, int column, int count)
+    {
+        sheet.AddMergedRegion(new CellRangeAddress(row, row + count - 1, column, column));
+        return sheet;
+    }
+
+    public static ISheet MergeColumns(this ISheet sheet, int row, int column, int count)
+    {
+        sheet.AddMergedRegion(new CellRangeAddress(row, row, column, column + count - 1));
+        return sheet;
+    }
+
+    public static ISheet ColumnWidth(this ISheet sheet, int column, int width)
+    {
+        sheet.SetColumnWidth(column, width);
+        return sheet;
+    }
+
     public static ISheet Autosize(this ISheet sheet, int[] columns)
     {
         foreach(var column in columns)
@@ -44,24 +62,20 @@ internal static class WorkbookExtensions
 
     public static ICell Integer(this ICell cell, int value)
     {
-        cell.SetCellValue(value);
+        cell.SetCellValue(value.ToString());
         return cell;
     }
 
     public static ICell Formula(this ICell cell, string value)
     {
+        cell.SetMoneyFormat();
         cell.SetCellFormula(value);
         return cell;
     }
 
     public static ICell Currency(this ICell cell, decimal? value = null)
     {
-        if (cell.CellStyle == null)
-        {
-            cell.CellStyle = (XSSFCellStyle)cell.Sheet.Workbook.CreateCellStyle();
-        }
-        cell.CellStyle.DataFormat = cell.Sheet.Workbook.CreateDataFormat().GetFormat("#,##0.00");
-
+        cell.SetMoneyFormat();
         if (value.HasValue)
         {
             cell.SetCellValue((double)value.Value);
@@ -72,6 +86,27 @@ internal static class WorkbookExtensions
     public static ICell Date(this ICell cell, DateOnly value) => cell.Text(value.ToString("dd/MM/yyyy"));
 
     public static ICell DateTime(this ICell cell, DateTime value) => cell.Text(value.ToString("dd/MM/yyyy HH:mm"));
+
+    public static ICell MergeBelow(this ICell cell, int rows)
+    {
+        if (rows <= 1)
+        {
+            return cell;
+        }
+
+        var rowIndex = cell.RowIndex;
+        var columnIndex = cell.ColumnIndex;
+        cell.Sheet.AddMergedRegion(new CellRangeAddress(rowIndex, rowIndex + rows - 1, columnIndex, columnIndex));
+
+        if (cell.CellStyle == null)
+        {
+            cell.CellStyle = (XSSFCellStyle)cell.Sheet.Workbook.CreateCellStyle();
+        }
+        cell.CellStyle.Alignment = HorizontalAlignment.Center;
+        cell.CellStyle.VerticalAlignment = VerticalAlignment.Center;
+
+        return cell;
+    }
 
     private static ISheet Title(this ISheet sheet, string title, int width)
     {
@@ -103,5 +138,15 @@ internal static class WorkbookExtensions
         headerStyle.FillPattern = FillPattern.SolidForeground;
         headerStyle.WrapText = true;
         return headerStyle;
+    }
+
+    private static ICell SetMoneyFormat(this ICell cell)
+    {
+        if (cell.CellStyle == null)
+        {
+            cell.CellStyle = (XSSFCellStyle)cell.Sheet.Workbook.CreateCellStyle();
+        }
+        cell.CellStyle.DataFormat = cell.Sheet.Workbook.CreateDataFormat().GetFormat("#,##0.00");
+        return cell;
     }
 }
