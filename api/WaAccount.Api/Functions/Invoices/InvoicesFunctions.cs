@@ -15,10 +15,35 @@ namespace WaAccount.Api.Functions.Invoices
         {
             logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GenerateFromRequestAsync));
 
-            var content = await request.ReadFromJsonAsync<InvoiceData>();
+            var input = await request.ReadFromJsonAsync<InvoiceData>();
+            if (input == null)
+            {
+                return new BadRequestObjectResult("Invalid request payload.");
+            }
 
-            var fileContent = await fileGenerator.GenerateInvoiceAsync(content.ToModel());
-            return new OkObjectResult(fileContent);
+            var tempFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.pdf");
+
+            try
+            {
+                var success = await fileGenerator.GenerateInvoiceAsync(input.ToModel(), tempFilePath);
+                if (!success || !File.Exists(tempFilePath))
+                {
+                    return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+                }
+
+                var fileBytes = await File.ReadAllBytesAsync(tempFilePath);
+                return new FileContentResult(fileBytes, "application/pdf")
+                {
+                    FileDownloadName = $"Faktura_1_{input.Month}_{input.Year}.pdf"
+                };
+            }
+            finally
+            {
+                if (File.Exists(tempFilePath))
+                {
+                    File.Delete(tempFilePath);
+                }
+            }
         }
     }
 }

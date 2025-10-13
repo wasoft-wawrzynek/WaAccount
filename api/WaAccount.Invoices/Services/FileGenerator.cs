@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
@@ -7,17 +9,18 @@ namespace WaAccount.Invoices.Services;
 
 public interface IFileGenerator
 {
-    Task<string> GenerateInvoiceAsync(InvoiceData invoiceData);
+    Task<bool> GenerateInvoiceAsync(InvoiceData invoiceData, string outputPath);
 }
 
 public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 {
-    public async Task<string> GenerateInvoiceAsync(InvoiceData invoiceData)
+    public async Task<bool> GenerateInvoiceAsync(InvoiceData invoiceData, string outputPath)
     {
         var content = await File.ReadAllTextAsync("Resources\\Invoice_template.svg");
-        
+
         content = ReplacePlaceholders(content, invoiceData);
-        return content;
+
+        return SaveSvgAsPdfAsync(content, outputPath);
     }
 
     private string ReplacePlaceholders(string content, InvoiceData invoiceData)
@@ -36,9 +39,9 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             { "invoice_date", invoiceData.InvoiceDate.ToDateString() },
             { "invoice_number", invoiceData.InvoiceNumber },
         };
-        
+
         var missingKeys = new List<string>();
-        
+
         content = Regex.Replace(content, @"\{\{\s*(\w+)\s*\}\}", match =>
         {
             var key = match.Groups[1].Value;
@@ -50,12 +53,34 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 
             return value;
         });
-        
+
         if (missingKeys.Count > 0)
         {
-            logger.LogWarning("Template contains keys not found in replacements dictionary: {MissingKeys}",  string.Join(", ", missingKeys.Distinct()));
+            logger.LogWarning("Template contains keys not found in replacements dictionary: {MissingKeys}", string.Join(", ", missingKeys.Distinct()));
         }
-        
+
         return content;
+    }
+
+    private bool SaveSvgAsPdfAsync(string svgContent, string outputPdfPath)
+    {
+        try
+        {
+            Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Size(PageSizes.A4);
+                        page.Content().Svg(svgContent);
+                    });
+                })
+                .GeneratePdf(outputPdfPath);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error generating PDF from SVG content.");
+            return false;
+        }
     }
 }
