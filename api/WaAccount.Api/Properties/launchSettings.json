@@ -2,7 +2,7 @@
   "profiles": {
     "WaAccount.Api": {
       "commandName": "Project",
-      "commandLineArgs": "--port 7299"
+      "commandLineArgs": "--port 5000"
     },
     "Container (Dockerfile)": {
       "commandName": "Docker",

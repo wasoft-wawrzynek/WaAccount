@@ -3,7 +3,7 @@
     public record InvoiceData(
         int Month,
         int Year,
-        float BaseAmmount,
+        float BaseAmmountNet,
         float ManagementPercentage,
         string PurchaseNumber);
 }
