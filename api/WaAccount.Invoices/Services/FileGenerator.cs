@@ -1,4 +1,7 @@
-﻿using WaAccount.Invoices.Models;
+﻿using Microsoft.Extensions.Logging;
+using System.Text.RegularExpressions;
+using WaAccount.Invoices.Extensions;
+using WaAccount.Invoices.Models;
 
 namespace WaAccount.Invoices.Services;
 
@@ -7,11 +10,52 @@ public interface IFileGenerator
     Task<string> GenerateInvoiceAsync(InvoiceData invoiceData);
 }
 
-public class FileGenerator : IFileGenerator
+public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 {
     public async Task<string> GenerateInvoiceAsync(InvoiceData invoiceData)
     {
         var content = await File.ReadAllTextAsync("Resources\\Invoice_template.svg");
+        
+        content = ReplacePlaceholders(content, invoiceData);
+        return content;
+    }
+
+    private string ReplacePlaceholders(string content, InvoiceData invoiceData)
+    {
+        var replacements = new Dictionary<string, string>
+        {
+            { "purchase_number", invoiceData.PurchaseNumber },
+            { "coding_brutto", invoiceData.Coding.Gross.ToAmountString() },
+            { "coding_netto", invoiceData.Coding.Net.ToAmountString() },
+            { "management_brutto", invoiceData.Management.Gross.ToAmountString() },
+            { "management_netto", invoiceData.Management.Net.ToAmountString() },
+            { "total_brutto", invoiceData.Coding.Gross.ToAmountString() },
+            { "total_netto", invoiceData.Coding.Net.ToAmountString() },
+            { "total_vat", invoiceData.Coding.Vat.ToAmountString() },
+            { "payment_date", invoiceData.PaymentDueBy.ToDateString() },
+            { "invoice_date", invoiceData.InvoiceDate.ToDateString() },
+            { "invoice_number", invoiceData.InvoiceNumber },
+        };
+        
+        var missingKeys = new List<string>();
+        
+        content = Regex.Replace(content, @"\{\{\s*(\w+)\s*\}\}", match =>
+        {
+            var key = match.Groups[1].Value;
+            if (!replacements.TryGetValue(key, out var value))
+            {
+                missingKeys.Add(key);
+                return match.Value;
+            }
+
+            return value;
+        });
+        
+        if (missingKeys.Count > 0)
+        {
+            logger.LogWarning("Template contains keys not found in replacements dictionary: {MissingKeys}",  string.Join(", ", missingKeys.Distinct()));
+        }
+        
         return content;
     }
 }

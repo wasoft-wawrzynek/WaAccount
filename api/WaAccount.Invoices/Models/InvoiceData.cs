@@ -5,8 +5,8 @@ public record InvoiceData(
     DateTime InvoiceDate, 
     DateTime SaleDate, 
     DateTime PaymentDueBy, 
-    Ammount Management, 
-    Ammount Coding, 
-    Ammount Total, 
+    Amount Management, 
+    Amount Coding, 
+    Amount Total, 
     string PurchaseNumber);
 

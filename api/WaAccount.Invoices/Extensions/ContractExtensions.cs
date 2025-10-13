@@ -6,12 +6,16 @@ public static class ContractExtensions
     {
         return new Models.InvoiceData(
             InvoiceNumber: $"1/{dto.Month}/{dto.Year}",
-            InvoiceDate: new DateTime(dto.Year, dto.Month, 1).AddDays(-1), 
-            SaleDate: new DateTime(dto.Year, dto.Month, 1).AddDays(-1), 
-            PaymentDueBy: new DateTime(dto.Year, dto.Month, 1), 
-            Total: new Models.Ammount(dto.BaseAmmountNet), 
-            Coding: new Models.Ammount(dto.BaseAmmountNet * (1 - dto.ManagementPercentage)), 
-            Management: new Models.Ammount(dto.BaseAmmountNet * dto.ManagementPercentage), 
+            InvoiceDate: InvoiceDate(dto.Year, dto.Month),
+            SaleDate: InvoiceDate(dto.Year, dto.Month),
+            PaymentDueBy: PaymentDate(dto.Year, dto.Month),
+            Total: new Models.Amount(dto.BaseAmountNet), 
+            Coding: new Models.Amount(dto.BaseAmountNet * (1 - dto.ManagementPercentage)), 
+            Management: new Models.Amount(dto.BaseAmountNet * dto.ManagementPercentage), 
             PurchaseNumber: dto.PurchaseNumber);
     }
+
+    private static DateTime InvoiceDate(int year, int month) => new DateTime(year, month, 1).AddDays(-1);
+
+    private static DateTime PaymentDate(int year, int month) => new DateTime(year, month, 14);
 }
