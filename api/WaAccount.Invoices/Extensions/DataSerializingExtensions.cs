@@ -10,5 +10,5 @@ internal static class DataSerializingExtensions
         return value.ToString("#,0.00", culture);
     }
 
-    public static string ToDateString(this DateTime date) => date.ToString("YYYY-MM-DD");
+    public static string ToDateString(this DateTime date) => date.ToString("yyyy-MM-dd");
 }

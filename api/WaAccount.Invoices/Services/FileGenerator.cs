@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
@@ -32,9 +33,9 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             { "coding_netto", invoiceData.Coding.Net.ToAmountString() },
             { "management_brutto", invoiceData.Management.Gross.ToAmountString() },
             { "management_netto", invoiceData.Management.Net.ToAmountString() },
-            { "total_brutto", invoiceData.Coding.Gross.ToAmountString() },
-            { "total_netto", invoiceData.Coding.Net.ToAmountString() },
-            { "total_vat", invoiceData.Coding.Vat.ToAmountString() },
+            { "total_brutto", invoiceData.Total.Gross.ToAmountString() },
+            { "total_netto", invoiceData.Total.Net.ToAmountString() },
+            { "total_vat", invoiceData.Total.Vat.ToAmountString() },
             { "payment_date", invoiceData.PaymentDueBy.ToDateString() },
             { "invoice_date", invoiceData.InvoiceDate.ToDateString() },
             { "invoice_number", invoiceData.InvoiceNumber },
@@ -66,6 +67,7 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
     {
         try
         {
+            QuestPDF.Settings.License = LicenseType.Community;
             Document.Create(container =>
                 {
                     container.Page(page =>
