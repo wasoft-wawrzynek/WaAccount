@@ -1,0 +1,84 @@
+name: Build and deploy WaAccount API (.NET 9, Azure Functions)
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'api/**'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    environment: PROD
+    runs-on: windows-latest
+        
+    steps:
+      - name: 'Checkout code'
+        uses: actions/checkout@v4
+
+      - name: Setup DotNet environment
+        uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: 'Build project'
+        shell: pwsh
+        run: |
+          dotnet build ./api/WaAccount.Api/WaAccount.Api.csproj --configuration Release --output ./api/output
+
+      - uses: azure/login@v1
+        with:
+          creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
+
+      - name: 'Deploy app to Azure Functions'
+        uses: Azure/functions-action@v1
+        id: fa
+        with:
+          app-name: 'waaccount-api'
+          slot-name: 'Production'
+          package: 'api/output'
+
+      - name: 'Update app settings on Azure Function'
+        uses: azure/appservice-settings@v1
+        with:
+          app-name: 'waaccount-api'
+          slot-name: 'Production'
+          app-settings-json: |
+            [
+              {
+                "name": "Invoices__SendGrid__ApiKey",
+                "value": "${{ secrets.SENDGRID_API_KEY }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__TemplateId",
+                "value": "${{ secrets.SENDGRID_TEMPLATE_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__FromName",
+                "value": "WaAccount Invoices",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__FromEmail",
+                "value": "${{ secrets.SENDGRID_FROM_EMAIL }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleDrive__ServiceAccountKeyJson",
+                "value": "${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleDrive__BaseFolderId",
+                "value": "${{ secrets.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleDrive__ApplicationName",
+                "value": "WaAccount Invoices",
+                "slotSetting": false
+              }
+            ]
