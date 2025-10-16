@@ -9,18 +9,18 @@ namespace WaAccount.Invoices.Services;
 
 public interface IFileGenerator
 {
-    Task<bool> GenerateInvoiceAsync(InvoiceData invoiceData, string outputPath);
+    Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData);
 }
 
 public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 {
-    public async Task<bool> GenerateInvoiceAsync(InvoiceData invoiceData, string outputPath)
+    public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData)
     {
         var content = await File.ReadAllTextAsync("Resources\\Invoice_template.svg");
 
         content = ReplacePlaceholders(content, invoiceData);
 
-        return SaveSvgAsPdfAsync(content, outputPath);
+        return ConvertSvgToPdf(content);
     }
 
     private string ReplacePlaceholders(string content, InvoiceData invoiceData)
@@ -62,11 +62,11 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
         return content;
     }
 
-    private bool SaveSvgAsPdfAsync(string svgContent, string outputPdfPath)
+    private byte[] ConvertSvgToPdf(string svgContent)
     {
         try
         {
-            Document.Create(container =>
+            return Document.Create(container =>
                 {
                     container.Page(page =>
                     {
@@ -74,13 +74,12 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
                         page.Content().Svg(svgContent);
                     });
                 })
-                .GeneratePdf(outputPdfPath);
-            return true;
+                .GeneratePdf();
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error generating PDF from SVG content.");
-            return false;
+            throw;
         }
     }
 }

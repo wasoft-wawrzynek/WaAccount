@@ -2,48 +2,99 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 using WaAccount.Invoices.Contract;
-using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 
 namespace WaAccount.Api.Functions.Invoices
 {
-    public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IFileGenerator fileGenerator)
+    public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
     {
-        [Function("Invoices_GenerateFromRequest")]
-        public async Task<IActionResult> GenerateFromRequestAsync([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices")] HttpRequest request)
+        [Function("DownloadInvoice")]
+        public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
         {
-            logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GenerateFromRequestAsync));
-
-            var input = await request.ReadFromJsonAsync<InvoiceData>();
-            if (input == null)
-            {
-                return new BadRequestObjectResult("Invalid request payload.");
-            }
-
-            var tempFilePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.pdf");
+            logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(DownloadInvoice));
 
             try
             {
-                var success = await fileGenerator.GenerateInvoiceAsync(input.ToModel(), tempFilePath);
-                if (!success || !File.Exists(tempFilePath))
+                // Read and validate input
+                var input = await request.ReadFromJsonAsync<InvoiceData>();
+                if (input == null)
                 {
-                    return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+                    return new BadRequestObjectResult("Invalid request payload.");
                 }
 
-                var fileBytes = await File.ReadAllBytesAsync(tempFilePath);
-                return new FileContentResult(fileBytes, "application/pdf")
+                // Delegate to invoice service
+                var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(input);
+
+                // Return PDF response
+                return new FileContentResult(pdfBytes, "application/pdf")
                 {
                     FileDownloadName = $"Faktura_1_{input.Month}_{input.Year}.pdf"
                 };
             }
-            finally
+            catch (Exception ex)
             {
-                if (File.Exists(tempFilePath))
-                {
-                    File.Delete(tempFilePath);
-                }
+                logger.LogError(ex, "Error generating invoice PDF");
+                return new ObjectResult(new { message = "Internal server error occurred while generating invoice" }) { StatusCode = 500 };
             }
         }
+
+        [Function("SendInvoice")]
+        public async Task<IActionResult> SendInvoice([HttpTrigger(AuthorizationLevel.Function, "post", Route = "invoices/send")] HttpRequest request)
+        {
+            logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(SendInvoice));
+
+            try
+            {
+                // Read and deserialize request
+                var requestBody = await new StreamReader(request.Body).ReadToEndAsync();
+                var invoiceRequest = JsonSerializer.Deserialize<SendInvoiceRequest>(requestBody, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                if (invoiceRequest?.InvoiceData == null)
+                {
+                    return new BadRequestObjectResult("Invalid invoice data provided.");
+                }
+
+                // Delegate to invoice service
+                var result = await invoiceService.SendInvoiceAsync(
+                    invoiceRequest.InvoiceData,
+                    invoiceRequest.RecipientEmail,
+                    invoiceRequest.RecipientName);
+
+                // Return result
+                if (!result.Success)
+                {
+                    return new ObjectResult(new { message = result.ErrorMessage ?? "Failed to send invoice email" }) { StatusCode = 500 };
+                }
+
+                return new OkObjectResult(new
+                {
+                    message = "Invoice sent successfully",
+                    recipientEmail = result.RecipientEmail,
+                    invoiceNumber = result.InvoiceNumber
+                });
+            }
+            catch (JsonException ex)
+            {
+                logger.LogError(ex, "Invalid JSON in request body");
+                return new BadRequestObjectResult("Invalid JSON format in request body.");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing invoice send request");
+                return new ObjectResult(new { message = "Internal server error occurred while sending invoice" }) { StatusCode = 500 };
+            }
+        }
+    }
+
+    public class SendInvoiceRequest
+    {
+        public InvoiceData InvoiceData { get; set; } = null!;
+        public string? RecipientEmail { get; set; }
+        public string? RecipientName { get; set; }
     }
 }

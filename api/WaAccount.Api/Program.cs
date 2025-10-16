@@ -1,7 +1,6 @@
 using Microsoft.Azure.Functions.Worker.Builder;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using WaAccount.Invoices.Services;
+using WaAccount.Invoices.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
@@ -12,6 +11,6 @@ builder.ConfigureFunctionsWebApplication();
 //     .AddApplicationInsightsTelemetryWorkerService()
 //     .ConfigureFunctionsApplicationInsights();
 
-builder.Services.AddScoped<IFileGenerator, FileGenerator>();
+builder.Services.AddInvoices(builder.Configuration);
 
 builder.Build().Run();
