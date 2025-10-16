@@ -5,12 +5,7 @@ using SendGrid.Helpers.Mail;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
 
-namespace WaAccount.Invoices.Services;
-
-public interface IEmailService
-{
-    Task<bool> SendInvoiceEmailAsync(string recipientEmail, string recipientName, InvoiceData invoiceData, byte[] invoicePdf);
-}
+namespace WaAccount.Invoices.Services.Email;
 
 public class SendGridEmailService(ISendGridClient sendGridClient, IOptions<InvoicesOptions> options, ILogger<SendGridEmailService> logger) : IEmailService
 {

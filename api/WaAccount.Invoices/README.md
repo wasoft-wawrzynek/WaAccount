@@ -22,8 +22,9 @@ For local development, configure the following settings in the API project's `lo
     "Invoices__SendGrid__TemplateId": "your-sendgrid-template-id",
     "Invoices__SendGrid__FromEmail": "noreply@yourdomain.com",
     "Invoices__SendGrid__FromName": "Your Company Name",
-    "Invoices__SendGrid__DefaultRecipientEmail": "test@example.com",
-    "Invoices__SendGrid__DefaultRecipientName": "Test Recipient"
+    "Invoices__GoogleDrive__ServiceAccountKeyPath": "path/to/service-account-key.json",
+    "Invoices__GoogleDrive__BaseFolderId": "your-google-drive-base-folder-id",
+    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices"
   }
 }
 ```
@@ -38,8 +39,10 @@ For production, set these environment variables in your Azure Function App:
 | `Invoices__SendGrid__TemplateId` | SendGrid template ID | `d-1234567890abcdef` |
 | `Invoices__SendGrid__FromEmail` | Sender email address | `noreply@yourcompany.com` |
 | `Invoices__SendGrid__FromName` | Sender display name | `Your Company Name` |
-| `Invoices__SendGrid__DefaultRecipientEmail` | Default recipient email | `admin@yourcompany.com` |
-| `Invoices__SendGrid__DefaultRecipientName` | Default recipient name | `Admin` |
+| `Invoices__GoogleDrive__ServiceAccountKeyJson` | Service account JSON (production) | `{"type": "service_account"...}` |
+| `Invoices__GoogleDrive__ServiceAccountKeyPath` | Service account file path (dev) | `/path/to/key.json` |
+| `Invoices__GoogleDrive__BaseFolderId` | Base Google Drive folder ID | `1a2b3c4d5e6f7g8h9i0j` |
+| `Invoices__GoogleDrive__ApplicationName` | Application name | `WaAccount Invoices` |
 
 ### Azure CLI Configuration Commands
 
@@ -74,6 +77,59 @@ Create a dynamic template in SendGrid with the following template variables:
 <p>Please find attached your invoice dated {{invoice_date}} for the amount of {{amount}}.</p>
 <p>Thank you for your business!</p>
 ```
+
+## Google Drive Setup
+
+### 1. Create Google Cloud Project
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select existing one
+3. Enable the Google Drive API for your project
+
+### 2. Create Service Account
+1. Navigate to "IAM & Admin" > "Service Accounts"
+2. Click "Create Service Account"
+3. Provide a name and description
+4. Click "Create and Continue"
+5. Skip role assignment (optional)
+6. Click "Done"
+
+### 3. Generate Service Account Key
+1. Click on your newly created service account
+2. Go to the "Keys" tab
+3. Click "Add Key" > "Create new key"
+4. Select "JSON" format
+5. Download the key file
+6. Store it securely (never commit to version control)
+
+### 4. Share Google Drive Folder
+1. Create or navigate to your target **base** folder in Google Drive
+2. Right-click and select "Share"
+3. Add the service account email (from the JSON key file)
+4. Grant "Editor" permissions
+5. Copy the folder ID from the URL (e.g., `https://drive.google.com/drive/folders/FOLDER_ID`)
+
+### 5. Configuration
+- **Development**: Set `ServiceAccountKeyPath` to the JSON file path
+- **Production**: Set `ServiceAccountKeyJson` to the entire JSON content as a string
+- **Base Folder**: Set `BaseFolderId` to your base folder ID
+
+### 6. Dynamic Folder Structure
+Invoices are automatically organized into subfolders:
+```
+Base Folder/
+├── 2025/
+│   ├── 2025.01/
+│   │   └── Przychód/
+│   │       └── Faktura_1_1_2025.pdf
+│   ├── 2025.02/
+│   │   └── Przychód/
+│   │       └── Faktura_1_2_2025.pdf
+│   └── ...
+├── 2026/
+│   └── ...
+```
+
+The system automatically creates missing folders in the hierarchy.
 
 ## Usage
 
@@ -157,7 +213,9 @@ public class MyFunction
 {
   "message": "Invoice sent successfully",
   "recipientEmail": "customer@example.com",
-  "invoiceNumber": "INV-001"
+  "invoiceNumber": "INV-001",
+  "driveFileId": "1a2b3c4d5e6f7g8h9i0j",
+  "driveFileUrl": "https://drive.google.com/file/d/1a2b3c4d5e6f7g8h9i0j/view"
 }
 ```
 

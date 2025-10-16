@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using SendGrid.Extensions.DependencyInjection;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
+using WaAccount.Invoices.Services.Email;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Extensions;
 
@@ -25,6 +27,7 @@ public static class ServiceCollectionExtensions
         // Register services
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IEmailService, SendGridEmailService>();
+        services.AddScoped<ICloudStorageService, GoogleDriveStorageService>();
         services.AddScoped<IInvoiceService, InvoiceService>();
 
         return services;
