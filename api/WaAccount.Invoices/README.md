@@ -101,17 +101,28 @@ Create a dynamic template in SendGrid with the following template variables:
 5. Download the key file
 6. Store it securely (never commit to version control)
 
-### 4. Share Google Drive Folder
-1. Create or navigate to your target **base** folder in Google Drive
-2. Right-click and select "Share"
-3. Add the service account email (from the JSON key file)
-4. Grant "Editor" permissions
-5. Copy the folder ID from the URL (e.g., `https://drive.google.com/drive/folders/FOLDER_ID`)
+### 4. Create and Configure Google Shared Drive
+1. **Create Shared Drive**
+   - Go to Google Drive > "Shared drives" > "New"
+   - Name it: "WaAccount Invoices"
+   - Click "Create"
+
+2. **Add Service Account**
+   - Open the shared drive
+   - Click "Manage members" (people icon)
+   - Add the service account email (from the JSON key file)
+   - Grant "Content manager" or "Manager" permissions
+   - Uncheck "Notify people"
+   - Click "Send"
+
+3. **Get Shared Drive ID**
+   - Click on the shared drive name
+   - Copy the ID from the URL: `https://drive.google.com/drive/folders/SHARED_DRIVE_ID`
 
 ### 5. Configuration
 - **Development**: Set `ServiceAccountKeyPath` to the JSON file path
 - **Production**: Set `ServiceAccountKeyJson` to the entire JSON content as a string
-- **Base Folder**: Set `BaseFolderId` to your base folder ID
+- **Shared Drive**: Set `BaseFolderId` to your shared drive ID (not a regular folder ID)
 
 ### 6. Dynamic Folder Structure
 Invoices are automatically organized into subfolders:
