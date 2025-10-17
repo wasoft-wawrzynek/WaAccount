@@ -130,7 +130,7 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
         
         if (uploadedFile.Status != UploadStatus.Completed)
         {
-            logger.LogError("Upload failed with status: {Status}", uploadedFile.Status);
+            logger.LogError("Upload failed (status: {Status}) with exception: {message}", uploadedFile.Status, uploadedFile.Exception?.Message);
             return null;
         }
 

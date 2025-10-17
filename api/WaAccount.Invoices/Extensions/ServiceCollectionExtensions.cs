@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
 
         // Configure SendGrid
-        if (string.IsNullOrEmpty(invoicesOptions.SendGrid.ApiKey))
+        if (string.IsNullOrEmpty(invoicesOptions?.SendGrid?.ApiKey))
         {
             throw new InvalidOperationException("SendGrid API key is not configured. Please set the Invoices:SendGrid:ApiKey configuration value.");
         }

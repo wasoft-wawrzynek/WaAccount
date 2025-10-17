@@ -45,13 +45,7 @@ public class InvoiceService(IFileGenerator fileGenerator, IEmailService emailSer
 
         try
         {
-            // Generate PDF
             var pdfBytes = await GenerateInvoicePdfAsync(invoiceData);
-
-            if (string.IsNullOrEmpty(recipientEmail))
-            {
-                return SendInvoiceResult.CreateFailure("No recipient email provided and no default email configured", null, invoiceModel.InvoiceNumber);
-            }
 
             // Upload to Google Drive with dynamic path: /{year}/{year.month}/Przychód
             var fileName = $"Faktura_{invoiceModel.InvoiceNumber.Replace("/", "_")}.pdf";

@@ -90,11 +90,4 @@ namespace WaAccount.Api.Functions.Invoices
             }
         }
     }
-
-    public class SendInvoiceRequest
-    {
-        public InvoiceData InvoiceData { get; set; } = null!;
-        public string? RecipientEmail { get; set; }
-        public string? RecipientName { get; set; }
-    }
 }
