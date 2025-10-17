@@ -12,23 +12,72 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddInvoices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Configure Invoices options
         services.Configure<InvoicesOptions>(configuration.GetSection(InvoicesOptions.SectionName));
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
 
-        // Configure SendGrid
-        if (string.IsNullOrEmpty(invoicesOptions?.SendGrid?.ApiKey))
+        services.AddSendGrid(invoicesOptions);
+        services.AddGoogleDrive(invoicesOptions);
+
+        services.AddScoped<IFileGenerator, FileGenerator>();
+        services.AddScoped<IInvoiceService, InvoiceService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddSendGrid(this IServiceCollection services, InvoicesOptions? options)
+    {
+        var sendGridConfig = options?.SendGrid;
+        if (string.IsNullOrEmpty(sendGridConfig?.ApiKey))
         {
-            throw new InvalidOperationException("SendGrid API key is not configured. Please set the Invoices:SendGrid:ApiKey configuration value.");
+            throw new InvalidOperationException("SendGrid configuration is missing or incomplete. Please provide a valid API key.");
         }
 
-        services.AddSendGrid(options => options.ApiKey = invoicesOptions.SendGrid.ApiKey);
+        services.AddSendGrid(options => options.ApiKey = sendGridConfig.ApiKey);
 
-        // Register services
-        services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IEmailService, SendGridEmailService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddGoogleDrive(this IServiceCollection services, InvoicesOptions? options)
+    {
+        var googleDriveConfig = options?.GoogleDrive;
+        
+        services.AddScoped<IDriveServiceFactory>(provider =>
+        {
+            if (googleDriveConfig?.OAuth != null && 
+                !string.IsNullOrEmpty(googleDriveConfig.OAuth.ClientId) &&
+                !string.IsNullOrEmpty(googleDriveConfig.OAuth.ClientSecret) &&
+                !string.IsNullOrEmpty(googleDriveConfig.OAuth.RefreshToken))
+            {
+                return provider.GetRequiredService<OAuthDriveServiceFactory>();
+            }
+            
+            if (googleDriveConfig?.ServiceAccountJson != null && 
+                !string.IsNullOrEmpty(googleDriveConfig.ServiceAccountJson.KeyJson))
+            {
+                return provider.GetRequiredService<ServiceAccountJsonDriveServiceFactory>();
+            }
+            
+            if (googleDriveConfig?.ServiceAccountFile != null && 
+                !string.IsNullOrEmpty(googleDriveConfig.ServiceAccountFile.KeyPath))
+            {
+                return provider.GetRequiredService<ServiceAccountFileDriveServiceFactory>();
+            }
+            
+            throw new InvalidOperationException(
+                "No valid Google Drive authentication configured. Please configure one of: " +
+                "OAuth (ClientId, ClientSecret, RefreshToken), " +
+                "ServiceAccountJson (KeyJson), or " +
+                "ServiceAccountFile (KeyPath).");
+        });
+
+        // Register factory implementations
+        services.AddScoped<OAuthDriveServiceFactory>();
+        services.AddScoped<ServiceAccountJsonDriveServiceFactory>();
+        services.AddScoped<ServiceAccountFileDriveServiceFactory>();
+
         services.AddScoped<ICloudStorageService, GoogleDriveStorageService>();
-        services.AddScoped<IInvoiceService, InvoiceService>();
 
         return services;
     }

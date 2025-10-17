@@ -1,7 +1,4 @@
-using System.Text;
-using Google.Apis.Auth.OAuth2;
 using Google.Apis.Drive.v3;
-using Google.Apis.Services;
 using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,10 +7,11 @@ using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Storage;
 
-public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogger<GoogleDriveStorageService> logger) : ICloudStorageService, IDisposable
+public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory, IOptions<InvoicesOptions> options, ILogger<GoogleDriveStorageService> logger)
+    : ICloudStorageService, IDisposable
 {
     private readonly GoogleDriveSettings _settings = options.Value.GoogleDrive;
-    private readonly Lazy<DriveService> _driveService = new(() => CreateDriveService(options.Value.GoogleDrive, logger));
+    private readonly Lazy<DriveService> _driveService = new(driveServiceFactory.CreateDriveService);
 
     public async Task<CloudStorageResult> UploadFileWithPathAsync(byte[] fileContent, string fileName, string[] folderPath)
     {
@@ -41,7 +39,7 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
         catch (Exception ex)
         {
             logger.LogError(ex, "Error uploading file {FileName} to Google Drive path /{FolderPath}", fileName, string.Join("/", folderPath));
-            
+
             return CloudStorageResult.CreateFailure(ex.Message);
         }
     }
@@ -96,7 +94,7 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
     private async Task<string?> GetOrCreateFolderAsync(string folderName, string parentId)
     {
         var existingFolderId = await FindFolderAsync(folderName, parentId);
-        
+
         if (!string.IsNullOrEmpty(existingFolderId))
         {
             logger.LogDebug("Found existing folder {FolderName} with ID {FolderId}", folderName, existingFolderId);
@@ -109,7 +107,7 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
             logger.LogError("Failed to create folder {FolderName} in parent {ParentId}", folderName, parentId);
             return null;
         }
-        
+
         logger.LogInformation("Created new folder {FolderName} with ID {FolderId}", folderName, newFolderId);
         return newFolderId;
     }
@@ -127,7 +125,7 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
         request.Fields = "id";
 
         var uploadedFile = await request.UploadAsync();
-        
+
         if (uploadedFile.Status != UploadStatus.Completed)
         {
             logger.LogError("Upload failed (status: {Status}) with exception: {message}", uploadedFile.Status, uploadedFile.Exception?.Message);
@@ -192,46 +190,6 @@ public class GoogleDriveStorageService(IOptions<InvoicesOptions> options, ILogge
         {
             logger.LogError(ex, "Error creating folder {FolderName} in parent {ParentId}", folderName, parentId);
             return null;
-        }
-    }
-
-    private static DriveService CreateDriveService(GoogleDriveSettings settings, ILogger logger)
-    {
-        try
-        {
-            GoogleCredential credential;
-
-            // Try to authenticate using service account key JSON (for production)
-            if (!string.IsNullOrEmpty(settings.ServiceAccountKeyJson))
-            {
-                var keyBytes = Encoding.UTF8.GetBytes(settings.ServiceAccountKeyJson);
-                using var stream = new MemoryStream(keyBytes);
-                credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.DriveFile);
-            }
-            // Try to authenticate using service account key file path (for development)
-            else if (!string.IsNullOrEmpty(settings.ServiceAccountKeyPath) && System.IO.File.Exists(settings.ServiceAccountKeyPath))
-            {
-                using var stream = new FileStream(settings.ServiceAccountKeyPath, FileMode.Open, FileAccess.Read);
-                credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.DriveFile);
-            }
-            else
-            {
-                throw new InvalidOperationException("No valid Google Drive authentication configured. Please set either ServiceAccountKeyJson or ServiceAccountKeyPath.");
-            }
-
-            var service = new DriveService(new BaseClientService.Initializer
-            {
-                HttpClientInitializer = credential,
-                ApplicationName = settings.ApplicationName,
-            });
-
-            logger.LogInformation("Google Drive service initialized successfully");
-            return service;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to initialize Google Drive service");
-            throw;
         }
     }
 }
