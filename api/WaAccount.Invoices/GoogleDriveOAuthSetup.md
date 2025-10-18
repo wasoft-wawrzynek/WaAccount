@@ -11,24 +11,39 @@ This guide will help you set up OAuth 2.0 authentication for Google Drive integr
    - Search for "Google Drive API"
    - Click on it and press **Enable**
 
-## Step 2: Create OAuth 2.0 Credentials
+## Step 2: Configure OAuth Consent Screen
+
+**Important**: You must configure the OAuth Consent Screen BEFORE creating OAuth credentials!
+
+1. Go to **APIs & Services** > **OAuth consent screen** (NOT Credentials!)
+2. If this is your first time, choose **External** user type and click **CREATE**
+3. Go to the **Branding** tab:
+   - App name: "WaAccount Invoices"
+   - User support email: Your email
+   - Developer contact information: Your email
+   - Click **SAVE**
+4. Go to the **Audience** tab:
+   - In the **Test users** section, click **+ ADD USERS**
+   - **CRITICAL**: Add your email address (the one you'll use to log in)
+   - Click **ADD** then **SAVE**
+5. Go to the **Data access** tab:
+   - Click **ADD OR REMOVE SCOPES**
+   - Search for "Google Drive API"
+   - Find and select: `https://www.googleapis.com/auth/drive.file`
+   - Click **UPDATE** then **SAVE**
+
+## Step 3: Create OAuth 2.0 Client ID
+
+Now that the consent screen is configured, create the OAuth credentials:
 
 1. Go to **APIs & Services** > **Credentials**
 2. Click **+ CREATE CREDENTIALS** > **OAuth client ID**
-3. If prompted, configure the OAuth consent screen:
-   - Choose **External** (since you have a personal account)
-   - Fill in the required information:
-     - App name: "WaAccount Invoices"
-     - User support email: Your email
-     - Developer contact information: Your email
-   - Add scopes: `https://www.googleapis.com/auth/drive.file`
-   - Add your email as a test user
-4. For Application type, choose **Desktop application**
-5. Give it a name like "WaAccount Desktop Client"
-6. Click **Create**
-7. **Important**: Download the JSON file and save it securely
+3. For Application type, choose **Desktop application**
+4. Give it a name like "WaAccount Desktop Client"
+5. Click **Create**
+6. **Important**: Download the JSON file and save it securely
 
-## Step 3: Get Refresh Token
+## Step 4: Get Refresh Token
 
 You'll need to run a one-time authorization to get a refresh token. Create this simple console application:
 
@@ -57,6 +72,12 @@ class Program
         // Path to your downloaded OAuth credentials JSON file
         string credentialsPath = "path/to/your/credentials.json";
         
+        GoogleClientSecrets clientSecrets;
+        using (var stream = new FileStream(credentialsPath, FileMode.Open, FileAccess.Read))
+        {
+            clientSecrets = GoogleClientSecrets.FromStream(stream);
+        }
+
         UserCredential credential;
         using (var stream = new FileStream(credentialsPath, FileMode.Open, FileAccess.Read))
         {
@@ -69,10 +90,10 @@ class Program
                 new FileDataStore(credPath, true));
         }
 
+        Console.WriteLine("=== Google Drive OAuth Credentials ===");
+        Console.WriteLine($"Client ID: {clientSecrets.Secrets.ClientId}");
+        Console.WriteLine($"Client Secret: {clientSecrets.Secrets.ClientSecret}");
         Console.WriteLine($"Refresh Token: {credential.Token.RefreshToken}");
-        Console.WriteLine($"Client ID: {credential.Flow.ClientSecrets.ClientId}");
-        Console.WriteLine($"Client Secret: {credential.Flow.ClientSecrets.ClientSecret}");
-        
         Console.WriteLine("\nSave these values in your configuration!");
         Console.ReadLine();
     }
@@ -93,7 +114,7 @@ This will:
 
 **Important**: Save these three values securely!
 
-## Step 4: Get Your Root Folder ID
+## Step 5: Get Your Root Folder ID
 
 1. Go to [Google Drive](https://drive.google.com)
 2. Create a folder for your invoices (e.g., "WaAccount Invoices")
@@ -101,7 +122,7 @@ This will:
 4. The URL will look like: `https://drive.google.com/drive/folders/1ABC...XYZ`
 5. The folder ID is the part after `/folders/`: `1ABC...XYZ`
 
-## Step 5: Update Your Configuration
+## Step 6: Update Your Configuration
 
 Update your `local.settings.json` with the OAuth settings:
 
@@ -146,7 +167,7 @@ If you prefer to use service account authentication instead, you can use one of 
 }
 ```
 
-## Step 6: Test the Integration
+## Step 7: Test the Integration
 
 Run your Azure Functions application and test the invoice generation. The files should now upload to your personal Google Drive folder without any permission issues!
 
