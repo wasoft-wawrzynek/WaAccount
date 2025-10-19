@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SendGrid;
 using SendGrid.Helpers.Mail;
+using System.Globalization;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
 
@@ -20,12 +21,11 @@ public class SendGridEmailService(ISendGridClient sendGridClient, IOptions<Invoi
             
             var templateData = new
             {
-                month = invoiceData.InvoiceDate.Month,
+                month = invoiceData.InvoiceDate.ToString("MMMM", CultureInfo.InvariantCulture),
             };
 
-            var msg = MailHelper.CreateSingleTemplateEmail(from, to, sendGridSettings.TemplateId, templateData);
+            var message = MailHelper.CreateSingleTemplateEmail(from, to, sendGridSettings.TemplateId, templateData);
             
-            // Add PDF attachment
             if (invoicePdf.Length > 0)
             {
                 var attachment = new Attachment
@@ -35,10 +35,10 @@ public class SendGridEmailService(ISendGridClient sendGridClient, IOptions<Invoi
                     Filename = $"Faktura_1_{invoiceData.InvoiceDate.Month}_{invoiceData.InvoiceDate.Year}.pdf",
                     Disposition = "attachment"
                 };
-                msg.AddAttachment(attachment);
+                message.AddAttachment(attachment);
             }
 
-            var response = await sendGridClient.SendEmailAsync(msg);
+            var response = await sendGridClient.SendEmailAsync(message);
 
             if (!response.IsSuccessStatusCode)
             {
