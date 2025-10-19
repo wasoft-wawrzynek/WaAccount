@@ -47,7 +47,6 @@ namespace WaAccount.Api.Functions.Invoices
 
             try
             {
-                // Read and deserialize request
                 var requestBody = await new StreamReader(request.Body).ReadToEndAsync();
                 var invoiceRequest = JsonSerializer.Deserialize<SendInvoiceRequest>(requestBody, new JsonSerializerOptions
                 {
@@ -59,13 +58,11 @@ namespace WaAccount.Api.Functions.Invoices
                     return new BadRequestObjectResult("Invalid invoice data provided.");
                 }
 
-                // Delegate to invoice service
                 var result = await invoiceService.SendInvoiceAsync(
                     invoiceRequest.InvoiceData,
                     invoiceRequest.RecipientEmail,
                     invoiceRequest.RecipientName);
 
-                // Return result
                 if (!result.Success)
                 {
                     return new ObjectResult(new { message = result.ErrorMessage ?? "Failed to send invoice email" }) { StatusCode = 500 };
@@ -75,7 +72,8 @@ namespace WaAccount.Api.Functions.Invoices
                 {
                     message = "Invoice sent successfully",
                     recipientEmail = result.RecipientEmail,
-                    invoiceNumber = result.InvoiceNumber
+                    invoiceNumber = result.InvoiceNumber,
+                    fileUrl = result.DriveFileUrl
                 });
             }
             catch (JsonException ex)

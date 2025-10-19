@@ -44,23 +44,6 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
         }
     }
 
-    public async Task<bool> DeleteFileAsync(string fileId)
-    {
-        logger.LogInformation("Deleting file {FileId} from Google Drive", fileId);
-
-        try
-        {
-            await _driveService.Value.Files.Delete(fileId).ExecuteAsync();
-            logger.LogInformation("File {FileId} deleted successfully from Google Drive", fileId);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error deleting file {FileId} from Google Drive", fileId);
-            return false;
-        }
-    }
-
     public void Dispose()
     {
         if (_driveService.IsValueCreated)
@@ -81,35 +64,20 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
 
         foreach (var folderName in folderPath)
         {
-            currentParentId = await GetOrCreateFolderAsync(folderName, currentParentId);
-            if (string.IsNullOrEmpty(currentParentId))
+            var folderId = await FindFolderAsync(folderName, currentParentId);
+
+            if (string.IsNullOrEmpty(folderId))
             {
-                return null;
+                folderId = await CreateFolderAsync(folderName, currentParentId);
+                if (string.IsNullOrEmpty(folderId))
+                {
+                    return null;
+                }
             }
+            currentParentId = folderId;
         }
 
         return currentParentId;
-    }
-
-    private async Task<string?> GetOrCreateFolderAsync(string folderName, string parentId)
-    {
-        var existingFolderId = await FindFolderAsync(folderName, parentId);
-
-        if (!string.IsNullOrEmpty(existingFolderId))
-        {
-            logger.LogDebug("Found existing folder {FolderName} with ID {FolderId}", folderName, existingFolderId);
-            return existingFolderId;
-        }
-
-        var newFolderId = await CreateFolderAsync(folderName, parentId);
-        if (string.IsNullOrEmpty(newFolderId))
-        {
-            logger.LogError("Failed to create folder {FolderName} in parent {ParentId}", folderName, parentId);
-            return null;
-        }
-
-        logger.LogInformation("Created new folder {FolderName} with ID {FolderId}", folderName, newFolderId);
-        return newFolderId;
     }
 
     private async Task<string?> UploadFileToFolderAsync(byte[] fileContent, string fileName, string folderId)
@@ -135,36 +103,23 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
         return request.ResponseBody?.Id;
     }
 
-    private async Task<string?> GetFileUrlAsync(string fileId)
-    {
-        try
-        {
-            var request = _driveService.Value.Files.Get(fileId);
-            request.Fields = "webViewLink";
-            var file = await request.ExecuteAsync();
-            return file.WebViewLink;
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to get web view link for file {FileId}", fileId);
-            return null;
-        }
-    }
-
     private async Task<string?> FindFolderAsync(string folderName, string parentId)
     {
         try
         {
             var request = _driveService.Value.Files.List();
-            request.Q = $"name='{folderName}' and '{parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+            request.Q = $"'{parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
             request.Fields = "files(id, name)";
+            request.PageSize = 100;
 
             var response = await request.ExecuteAsync();
-            return response.Files?.FirstOrDefault()?.Id;
+
+            var folder = response.Files?.FirstOrDefault(f => f.Name == folderName);
+            return folder == null ? null : folder.Id;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error searching for folder {FolderName} in parent {ParentId}", folderName, parentId);
+            logger.LogError(ex, "Error searching for folder '{FolderName}' in parent {ParentId}", folderName, parentId);
             return null;
         }
     }
@@ -177,18 +132,38 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
             {
                 Name = folderName,
                 MimeType = "application/vnd.google-apps.folder",
-                Parents = new List<string> { parentId }
+                Parents = [parentId]
             };
 
             var request = _driveService.Value.Files.Create(folderMetadata);
             request.Fields = "id, name";
 
             var folder = await request.ExecuteAsync();
-            return folder.Id;
+            var folderId = folder.Id;
+            logger.LogInformation("Created new folder '{FolderName}' with ID {FolderId}", folderName, folderId);
+
+            return folderId;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error creating folder {FolderName} in parent {ParentId}", folderName, parentId);
+            logger.LogError(ex, "Error creating folder '{FolderName}' in parent {ParentId}", folderName, parentId);
+            return null;
+        }
+    }
+
+    private async Task<string?> GetFileUrlAsync(string fileId)
+    {
+        try
+        {
+            var request = _driveService.Value.Files.Get(fileId);
+            request.Fields = "webViewLink";
+
+            var file = await request.ExecuteAsync();
+            return file.WebViewLink;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to get web view link for file {FileId}", fileId);
             return null;
         }
     }

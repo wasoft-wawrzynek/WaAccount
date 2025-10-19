@@ -110,7 +110,11 @@ The application will choose the authentication method in this order:
 - ✅ Works with personal Google accounts
 - ✅ No storage quota issues
 - ✅ Easy to set up for individual developers
+- ✅ Can access manually-created folders (with correct scope)
 - ❌ Requires browser-based authorization flow initially
+- ❌ Tokens may need regeneration if scopes change
+
+**Important**: Must use `https://www.googleapis.com/auth/drive` scope (not `drive.file`) to access all folders.
 
 ### Service Account JSON (Production/CI/CD)
 - ✅ No user interaction required
@@ -140,6 +144,20 @@ The application will choose the authentication method in this order:
 ### OAuth Errors: "invalid_grant"
 - Refresh token may have expired - re-run authorization flow
 - Check that client ID and secret are correct
+- If you changed OAuth scopes, you must regenerate the refresh token
+
+### OAuth Error: "Cannot access parent folder" or "File not found"
+- **Most common cause**: Using `drive.file` scope instead of `drive` scope
+- The `drive.file` scope only allows access to files/folders created by the app
+- Solution: Configure `https://www.googleapis.com/auth/drive` scope in OAuth consent screen
+- Then regenerate the refresh token with the correct scope
+
+### Cannot Find Manually-Created Folders
+- This is a scope issue - the app is using `drive.file` instead of `drive`
+- Update the OAuth consent screen to use `https://www.googleapis.com/auth/drive`
+- Delete old authorization at https://myaccount.google.com/permissions
+- Regenerate the refresh token using the authorization console app
+- Update your configuration with the new refresh token
 
 ### Service Account Errors: "Service Accounts do not have storage quota"
 - Service accounts require Shared Drives or Google Workspace
@@ -148,3 +166,9 @@ The application will choose the authentication method in this order:
 ### File Not Found Errors (Service Account File)
 - Check that the file path exists and is accessible
 - Use absolute paths in production environments
+
+### General Tips
+- Always check the logs for detailed error messages
+- Verify folder IDs are correct by visiting the folder in your browser
+- For OAuth, ensure test users are added in the OAuth consent screen
+- When changing scopes, always regenerate refresh tokens

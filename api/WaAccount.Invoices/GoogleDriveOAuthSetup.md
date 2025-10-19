@@ -29,8 +29,15 @@ This guide will help you set up OAuth 2.0 authentication for Google Drive integr
 5. Go to the **Data access** tab:
    - Click **ADD OR REMOVE SCOPES**
    - Search for "Google Drive API"
-   - Find and select: `https://www.googleapis.com/auth/drive.file`
+   - **IMPORTANT**: Find and select `https://www.googleapis.com/auth/drive` (NOT `drive.file`)
+   - This gives full access to all your Google Drive files and folders
    - Click **UPDATE** then **SAVE**
+
+> **?? Critical Scope Information:**
+> - `https://www.googleapis.com/auth/drive.file` - Only accesses files created by the app (LIMITED)
+> - `https://www.googleapis.com/auth/drive` - Full access to all Drive files and folders (REQUIRED)
+> 
+> You MUST use the full `drive` scope to access manually-created folders. The `drive.file` scope will only let the app see folders it created itself.
 
 ## Step 3: Create OAuth 2.0 Client ID
 
@@ -84,7 +91,7 @@ class Program
             string credPath = "token.json";
             credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
                 GoogleClientSecrets.FromStream(stream).Secrets,
-                new[] { DriveService.Scope.DriveFile },
+                new[] { DriveService.Scope.Drive },  // IMPORTANT: Use Drive, not DriveFile
                 "user",
                 CancellationToken.None,
                 new FileDataStore(credPath, true));
@@ -99,6 +106,11 @@ class Program
     }
 }
 ```
+
+> **?? Important Note:**
+> - If you run this app multiple times, delete the `token.json` folder first
+> - The app caches tokens locally, so it won't request new permissions if the cache exists
+> - The first time you run it, a browser window will open for authorization
 
 ### Run the application:
 
@@ -180,6 +192,38 @@ Run your Azure Functions application and test the invoice generation. The files 
 
 ## Troubleshooting
 
-- If you get "invalid_grant" errors, your refresh token may have expired. Re-run the authorization process.
-- If you get scope errors, make sure you've added the correct scopes during OAuth consent screen setup.
-- If uploads fail, verify the folder ID is correct and the folder exists in your Drive.
+### "Invalid Grant" or "Token Expired" Errors
+- Your refresh token may have expired - re-run the authorization process
+- Delete the old token cache (`token.json` folder) before generating a new refresh token
+
+### "Insufficient Permissions" or "File Not Found" Errors
+- **Most common cause**: You're using the wrong OAuth scope
+- Check that you configured `https://www.googleapis.com/auth/drive` (not `drive.file`)
+- If you changed the scope, you MUST regenerate the refresh token
+- Old refresh tokens don't automatically get new permissions
+
+### Cannot Access Manually-Created Folders
+- This happens when using `drive.file` scope instead of `drive` scope
+- The `drive.file` scope only allows access to files/folders created by the app
+- Solution: Use `drive` scope and regenerate your refresh token
+
+### Browser Doesn't Open When Running Authorization App
+- The app is using a cached token from `token.json`
+- Delete the `token.json` folder and run the app again
+- The browser should now open for fresh authorization
+
+### Uploads Fail or Folders Not Created
+- Verify the BaseFolderId is correct
+- Check that the folder exists in your Google Drive
+- Ensure the refresh token has the correct scope (`drive`)
+
+### Changing OAuth Scopes
+If you need to change OAuth scopes after initial setup:
+1. Go to Google Cloud Console > OAuth consent screen > Data access
+2. Update the scopes
+3. **Critical**: Delete old authorization in Google account settings (https://myaccount.google.com/permissions)
+4. Delete the `token.json` cache folder
+5. Re-run the authorization console app with updated scope
+6. Copy the NEW refresh token to your configuration
+
+> **Remember**: Changing scopes in the OAuth consent screen doesn't update existing tokens. You must regenerate the refresh token!

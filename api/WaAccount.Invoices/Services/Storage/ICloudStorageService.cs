@@ -3,7 +3,6 @@ namespace WaAccount.Invoices.Services.Storage;
 public interface ICloudStorageService
 {
     Task<CloudStorageResult> UploadFileWithPathAsync(byte[] fileContent, string fileName, string[] folderPath);
-    Task<bool> DeleteFileAsync(string fileId);
 }
 
 public class CloudStorageResult

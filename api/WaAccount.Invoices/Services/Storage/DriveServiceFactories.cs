@@ -49,7 +49,7 @@ public class OAuthDriveServiceFactory : IDriveServiceFactory
                 new GoogleAuthorizationCodeFlow.Initializer
                 {
                     ClientSecrets = clientSecrets,
-                    Scopes = new[] { DriveService.Scope.DriveFile }
+                    Scopes = [DriveService.Scope.Drive]
                 }), "user", tokenResponse);
 
             var service = new DriveService(new BaseClientService.Initializer
@@ -95,7 +95,7 @@ public class ServiceAccountJsonDriveServiceFactory : IDriveServiceFactory
             var keyBytes = Encoding.UTF8.GetBytes(_settings.KeyJson);
             using var stream = new MemoryStream(keyBytes);
             
-            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.DriveFile);
+            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.Drive);
 
             var service = new DriveService(new BaseClientService.Initializer
             {
@@ -144,7 +144,7 @@ public class ServiceAccountFileDriveServiceFactory : IDriveServiceFactory
         {
             using var stream = new FileStream(_settings.KeyPath, FileMode.Open, FileAccess.Read);
             
-            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.DriveFile);
+            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.Drive);
 
             var service = new DriveService(new BaseClientService.Initializer
             {
