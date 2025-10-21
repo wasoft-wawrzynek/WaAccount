@@ -3,6 +3,7 @@ using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
+using WaAccount.Invoices.Models;
 using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Storage;
@@ -13,9 +14,16 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
     private readonly GoogleDriveSettings _settings = options.Value.GoogleDrive;
     private readonly Lazy<DriveService> _driveService = new(driveServiceFactory.CreateDriveService);
 
-    public async Task<CloudStorageResult> UploadFileWithPathAsync(byte[] fileContent, string fileName, string[] folderPath)
+    public async Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData)
     {
-        logger.LogInformation("Uploading file {FileName} to Google Drive path: /{FolderPath}", fileName, string.Join("/", folderPath));
+        var folderPath = new string[]
+            {
+                invoiceData.InvoiceDate.Year.ToString(),
+                $"{invoiceData.InvoiceDate.Year}.{invoiceData.InvoiceDate.Month:D2}",
+                "Przychód"
+            };
+
+        logger.LogInformation("Uploading file {FileName} to Google Drive path: /{FolderPath}", invoiceData.FileName, string.Join("/", folderPath));
 
         try
         {
@@ -25,20 +33,20 @@ public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory,
                 return CloudStorageResult.CreateFailure("Failed to create or find target folder path");
             }
 
-            var fileId = await UploadFileToFolderAsync(fileContent, fileName, targetFolderId);
+            var fileId = await UploadFileToFolderAsync(fileContent, invoiceData.FileName, targetFolderId);
             if (string.IsNullOrEmpty(fileId))
             {
                 return CloudStorageResult.CreateFailure("Failed to upload file");
             }
 
             var fileUrl = await GetFileUrlAsync(fileId);
-            logger.LogInformation("File {FileName} uploaded successfully to Google Drive path /{FolderPath} with ID {FileId}", fileName, string.Join("/", folderPath), fileId);
+            logger.LogInformation("File {FileName} uploaded successfully to Google Drive path /{FolderPath} with ID {FileId}", invoiceData.FileName, string.Join("/", folderPath), fileId);
 
             return CloudStorageResult.CreateSuccess(fileId, fileUrl);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error uploading file {FileName} to Google Drive path /{FolderPath}", fileName, string.Join("/", folderPath));
+            logger.LogError(ex, "Error uploading file {FileName} to Google Drive path /{FolderPath}", invoiceData.FileName, string.Join("/", folderPath));
 
             return CloudStorageResult.CreateFailure(ex.Message);
         }

@@ -4,6 +4,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using WaAccount.Invoices.Contract;
+using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 
 namespace WaAccount.Api.Functions.Invoices
@@ -17,21 +18,16 @@ namespace WaAccount.Api.Functions.Invoices
 
             try
             {
-                // Read and validate input
                 var input = await request.ReadFromJsonAsync<InvoiceData>();
                 if (input == null)
                 {
                     return new BadRequestObjectResult("Invalid request payload.");
                 }
 
-                // Delegate to invoice service
-                var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(input);
+                var invoiceModel = input.ToModel();
+                var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(invoiceModel);
 
-                // Return PDF response
-                return new FileContentResult(pdfBytes, "application/pdf")
-                {
-                    FileDownloadName = $"Faktura_1_{input.Month}_{input.Year}.pdf"
-                };
+                return new FileContentResult(pdfBytes, "application/pdf") { FileDownloadName = invoiceModel.FileName };
             }
             catch (Exception ex)
             {
@@ -58,10 +54,8 @@ namespace WaAccount.Api.Functions.Invoices
                     return new BadRequestObjectResult("Invalid invoice data provided.");
                 }
 
-                var result = await invoiceService.SendInvoiceAsync(
-                    invoiceRequest.InvoiceData,
-                    invoiceRequest.RecipientEmail,
-                    invoiceRequest.RecipientName);
+                var invoiceModel = invoiceRequest.InvoiceData.ToModel();
+                var result = await invoiceService.SendInvoiceByInputAsync(invoiceModel, invoiceRequest.RecipientEmail, invoiceRequest.RecipientName);
 
                 if (!result.Success)
                 {
@@ -71,8 +65,8 @@ namespace WaAccount.Api.Functions.Invoices
                 return new OkObjectResult(new
                 {
                     message = "Invoice sent successfully",
-                    recipientEmail = result.RecipientEmail,
-                    invoiceNumber = result.InvoiceNumber,
+                    recipientEmail = invoiceRequest.RecipientEmail,
+                    invoiceNumber = invoiceModel.InvoiceNumber,
                     fileUrl = result.DriveFileUrl
                 });
             }
@@ -85,6 +79,32 @@ namespace WaAccount.Api.Functions.Invoices
             {
                 logger.LogError(ex, "Error processing invoice send request");
                 return new ObjectResult(new { message = "Internal server error occurred while sending invoice" }) { StatusCode = 500 };
+            }
+        }
+
+        [Function("ProcessInvoice")]
+        public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Function, "post", Route = "invoices/process")] HttpRequest request)
+        {
+            logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ProcessInvoice));
+
+            try
+            {
+                var result = await invoiceService.SendInvoiceByTimeLogAsync();
+                if (!result.Success)
+                {
+                    return new ObjectResult(new { message = result.ErrorMessage ?? "Failed to send invoice email" }) { StatusCode = 500 };
+                }
+
+                return new OkObjectResult(new
+                {
+                    message = "Invoice processed successfully",
+                    fileUrl = result.DriveFileUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error processing invoice process request");
+                return new ObjectResult(new { message = "Internal server error occurred while processing invoice" }) { StatusCode = 500 };
             }
         }
     }

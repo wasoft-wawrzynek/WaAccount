@@ -4,6 +4,7 @@ using SendGrid.Extensions.DependencyInjection;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Services.Email;
+using WaAccount.Invoices.Services.GoogleSheet;
 using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Extensions;
@@ -17,8 +18,10 @@ public static class ServiceCollectionExtensions
 
         services.AddSendGrid(invoicesOptions);
         services.AddGoogleDrive(invoicesOptions);
+        services.AddGoogleSheets(invoicesOptions);
 
         services.AddScoped<IFileGenerator, FileGenerator>();
+        services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
         services.AddScoped<IInvoiceService, InvoiceService>();
 
         return services;
@@ -78,6 +81,49 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ServiceAccountFileDriveServiceFactory>();
 
         services.AddScoped<ICloudStorageService, GoogleDriveStorageService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddGoogleSheets(this IServiceCollection services, InvoicesOptions? options)
+    {
+        var googleSheetConfig = options?.GoogleSheet;
+        
+        services.AddScoped<ISheetsServiceFactory>(provider =>
+        {
+            if (googleSheetConfig?.OAuth != null && 
+                !string.IsNullOrEmpty(googleSheetConfig.OAuth.ClientId) &&
+                !string.IsNullOrEmpty(googleSheetConfig.OAuth.ClientSecret) &&
+                !string.IsNullOrEmpty(googleSheetConfig.OAuth.RefreshToken))
+            {
+                return provider.GetRequiredService<OAuthSheetsServiceFactory>();
+            }
+            
+            if (googleSheetConfig?.ServiceAccountJson != null && 
+                !string.IsNullOrEmpty(googleSheetConfig.ServiceAccountJson.KeyJson))
+            {
+                return provider.GetRequiredService<ServiceAccountJsonSheetsServiceFactory>();
+            }
+            
+            if (googleSheetConfig?.ServiceAccountFile != null && 
+                !string.IsNullOrEmpty(googleSheetConfig.ServiceAccountFile.KeyPath))
+            {
+                return provider.GetRequiredService<ServiceAccountFileSheetsServiceFactory>();
+            }
+            
+            throw new InvalidOperationException(
+                "No valid Google Sheets authentication configured. Please configure one of: " +
+                "OAuth (ClientId, ClientSecret, RefreshToken), " +
+                "ServiceAccountJson (KeyJson), or " +
+                "ServiceAccountFile (KeyPath).");
+        });
+
+        // Register factory implementations
+        services.AddScoped<OAuthSheetsServiceFactory>();
+        services.AddScoped<ServiceAccountJsonSheetsServiceFactory>();
+        services.AddScoped<ServiceAccountFileSheetsServiceFactory>();
+
+        services.AddScoped<IGoogleSheetService, GoogleSheetService>();
 
         return services;
     }

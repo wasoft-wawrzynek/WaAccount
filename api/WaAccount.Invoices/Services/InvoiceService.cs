@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
-using WaAccount.Invoices.Contract;
-using WaAccount.Invoices.Extensions;
+using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services.Email;
 using WaAccount.Invoices.Services.Storage;
 
@@ -16,50 +15,51 @@ public interface IInvoiceService
     /// <summary>
     /// Generate and send invoice via email
     /// </summary>
-    Task<SendInvoiceResult> SendInvoiceAsync(InvoiceData invoiceData, string recipientEmail, string recipientName);
+    Task<SendInvoiceResult> SendInvoiceByInputAsync(InvoiceData invoiceData, string recipientEmail, string recipientName);
+
+    Task<SendInvoiceResult> SendInvoiceByTimeLogAsync();
 }
 
-public class InvoiceService(IFileGenerator fileGenerator, IEmailService emailService, ICloudStorageService cloudStorageService, ILogger<InvoiceService> logger) : IInvoiceService
+public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, ICloudStorageService cloudStorageService, IInvoiceDataProvider invoiceDataProvider) : IInvoiceService
 {
-    public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData)
+    public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceModel)
     {
-        logger.LogInformation("Generating PDF for invoice {InvoiceNumber}", $"1/{invoiceData.Month}/{invoiceData.Year}");
+        logger.LogInformation("Generating PDF for invoice {InvoiceNumber}", invoiceModel.InvoiceNumber);
 
         try
         {
-            var invoiceModel = invoiceData.ToModel();
             return await fileGenerator.GenerateInvoicePdfAsync(invoiceModel);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error generating PDF for invoice {InvoiceNumber}", $"1/{invoiceData.Month}/{invoiceData.Year}");
+            logger.LogError(ex, "Error generating PDF for invoice {InvoiceNumber}", invoiceModel.InvoiceNumber);
             throw;
         }
     }
 
-    public async Task<SendInvoiceResult> SendInvoiceAsync(InvoiceData invoiceData, string recipientEmail, string recipientName)
-    {
-        var invoiceModel = invoiceData.ToModel();
+    public async Task<SendInvoiceResult> SendInvoiceByInputAsync(InvoiceData invoiceData, string recipientEmail, string recipientName) => await SendInvoiceAsync(invoiceData, recipientEmail, recipientName);
 
+    public async Task<SendInvoiceResult> SendInvoiceByTimeLogAsync()
+    {
+        // TODO: Load it from settings or parameters
+        var purchaseNumber = "6430 0000 0507";
+        var recipientEmail = "pawel.wawrzynek@gmail.com";
+        var recipientName = "Paweł Wawrzynek";
+
+        var invoiceModel = await invoiceDataProvider.GetInvoiceDataAsync(DateTime.UtcNow.Year, DateTime.UtcNow.Month, purchaseNumber);
+        return await SendInvoiceAsync(invoiceModel, recipientEmail, recipientName);
+    }
+
+    private async Task<SendInvoiceResult> SendInvoiceAsync(InvoiceData invoiceModel, string recipientEmail, string recipientName)
+    {
         logger.LogInformation("Processing invoice {InvoiceNumber} - sending email and uploading to Google Drive", invoiceModel.InvoiceNumber);
 
         try
         {
-            var pdfBytes = await GenerateInvoicePdfAsync(invoiceData);
+            var pdfBytes = await GenerateInvoicePdfAsync(invoiceModel);
 
-            // Upload to Google Drive with dynamic path: /{year}/{year.month}/Przychód
-            var fileName = $"Faktura_{invoiceModel.InvoiceNumber.Replace("/", "_")}.pdf";
-            var folderPath = new string[] 
-            { 
-                invoiceData.Year.ToString(), 
-                $"{invoiceData.Year}.{invoiceData.Month:D2}", 
-                "Przychód" 
-            };
-            var driveUploadTask = cloudStorageService.UploadFileWithPathAsync(pdfBytes, fileName, folderPath);
-
-            // Send email
+            var driveUploadTask = cloudStorageService.UploadInvoiceAsync(pdfBytes, invoiceModel);
             var emailTask = emailService.SendInvoiceEmailAsync(recipientEmail, recipientName, invoiceModel, pdfBytes);
-
             await Task.WhenAll(driveUploadTask, emailTask);
 
             var driveResult = await driveUploadTask;
@@ -81,17 +81,16 @@ public class InvoiceService(IFileGenerator fileGenerator, IEmailService emailSer
 
             if (errors.Count > 0)
             {
-                return SendInvoiceResult.CreateFailure(string.Join("; ", errors), recipientEmail, invoiceModel.InvoiceNumber);
+                return SendInvoiceResult.CreateFailure(string.Join("; ", errors));
             }
 
             logger.LogInformation("Invoice {InvoiceNumber} processed successfully - email sent to {Email} and uploaded to Google Drive", invoiceModel.InvoiceNumber, recipientEmail);
-
-            return SendInvoiceResult.CreateSuccess(recipientEmail, invoiceModel.InvoiceNumber, driveResult.FileUrl);
+            return SendInvoiceResult.CreateSuccess(driveResult.FileUrl);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error processing invoice {InvoiceNumber}", invoiceModel.InvoiceNumber);
-            return SendInvoiceResult.CreateFailure(ex.Message, null, invoiceModel.InvoiceNumber);
+            return SendInvoiceResult.CreateFailure(ex.Message);
         }
     }
 }

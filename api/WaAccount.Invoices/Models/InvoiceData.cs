@@ -5,8 +5,13 @@ public record InvoiceData(
     DateTime InvoiceDate, 
     DateTime SaleDate, 
     DateTime PaymentDueBy, 
-    Amount Management, 
+    Amount Management,
     Amount Coding, 
-    Amount Total, 
-    string PurchaseNumber);
+    Amount? AdditionalServices,
+    string PurchaseNumber)
+{
+    public Amount Total => Management + Coding + (AdditionalServices ?? new Amount(0));
+
+    public string FileName => $"Faktura_{InvoiceNumber.Replace("/", "_")}.pdf";
+}
 

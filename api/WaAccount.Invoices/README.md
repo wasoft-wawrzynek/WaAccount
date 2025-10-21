@@ -6,6 +6,8 @@ This module provides invoice generation and email functionality for the WaAccoun
 
 - **PDF Invoice Generation**: Create professional PDF invoices using QuestPDF
 - **Email Integration**: Send invoices via SendGrid with template support
+- **Google Drive Storage**: Automatically upload invoices to Google Drive with organized folder structure
+- **Google Sheets Integration**: Read invoice data directly from Google Sheets
 - **Strongly-typed Configuration**: Type-safe configuration management
 - **Dependency Injection**: Clean integration with ASP.NET Core DI container
 
@@ -43,6 +45,8 @@ For production, set these environment variables in your Azure Function App:
 | `Invoices__GoogleDrive__ServiceAccountKeyPath` | Service account file path (dev) | `/path/to/key.json` |
 | `Invoices__GoogleDrive__BaseFolderId` | Base Google Drive folder ID | `1a2b3c4d5e6f7g8h9i0j` |
 | `Invoices__GoogleDrive__ApplicationName` | Application name | `WaAccount Invoices` |
+| `Invoices__GoogleSheet__SpreadsheetId` | Google Sheets spreadsheet ID | `1ABC123def456GHI789jkl` |
+| `Invoices__GoogleSheet__ServiceAccountKeyPath` | Service account file path (dev) | `/path/to/key.json` |
 
 ### Azure CLI Configuration Commands
 
@@ -141,6 +145,56 @@ Base Folder/
 ```
 
 The system automatically creates missing folders in the hierarchy.
+
+## Google Sheets Setup
+
+**NEW FEATURE!** Read invoice data directly from Google Sheets instead of passing it in the request body.
+
+### Quick Start
+
+See **[GoogleSheetService_QuickStart.md](GoogleSheetService_QuickStart.md)** for immediate setup.
+
+### Detailed Documentation
+
+- **[GoogleSheetServiceGuide.md](GoogleSheetServiceGuide.md)** - Complete API documentation
+- **[GoogleSheetIntegration_README.md](GoogleSheetIntegration_README.md)** - Integration guide with examples
+- **[InvoiceFromSheetFunctions.cs.example](../WaAccount.Api/Functions/Invoices/InvoiceFromSheetFunctions.cs.example)** - Azure Functions example
+
+### Configuration
+
+Add Google Sheets configuration (can use same credentials as Google Drive if on the same account):
+
+```json
+{
+  "Invoices": {
+    "GoogleSheet": {
+      "SpreadsheetId": "1ABC123def456GHI789jkl",
+      "OAuth": {
+        "ClientId": "same-as-drive",
+        "ClientSecret": "same-as-drive",
+        "RefreshToken": "same-as-drive"
+      }
+    }
+  }
+}
+```
+
+### Usage Example
+
+```csharp
+public class InvoiceService
+{
+    private readonly IGoogleSheetService _sheetService;
+
+    public async Task<string?> GetInvoiceNumber()
+    {
+        // Read from cell A1 in "Invoices" sheet
+        return await _sheetService.GetCellValueAsync("Invoices", "A1");
+    }
+}
+```
+
+See example files for complete integration scenarios.
 
 ## Usage
 

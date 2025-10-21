@@ -1,61 +1,47 @@
-using System.Text;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Drive.v3;
 using Google.Apis.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
+using WaAccount.Invoices.Services.Google;
 
 namespace WaAccount.Invoices.Services.Storage;
 
 public class OAuthDriveServiceFactory : IDriveServiceFactory
 {
-    private readonly OAuthSettings _settings;
-    private readonly string _applicationName;
+    private readonly GoogleDriveSettings _settings;
+    private readonly IGoogleCredentialFactory _credentialFactory;
     private readonly ILogger<OAuthDriveServiceFactory> _logger;
 
-    public OAuthDriveServiceFactory(IOptions<InvoicesOptions> options, ILogger<OAuthDriveServiceFactory> logger)
+    public OAuthDriveServiceFactory(
+        IOptions<InvoicesOptions> options,
+        ILogger<OAuthDriveServiceFactory> logger,
+        ILoggerFactory loggerFactory)
     {
         var config = options.Value.GoogleDrive;
-        _settings = config.OAuth ?? throw new InvalidOperationException("OAuth settings not configured");
-        _applicationName = config.ApplicationName;
+        _settings = config;
         _logger = logger;
 
-        if (string.IsNullOrEmpty(_settings.ClientId) || 
-            string.IsNullOrEmpty(_settings.ClientSecret) || 
-            string.IsNullOrEmpty(_settings.RefreshToken))
+        if (config.OAuth == null)
         {
-            throw new InvalidOperationException("OAuth authentication requires ClientId, ClientSecret, and RefreshToken to be configured.");
+            throw new InvalidOperationException("OAuth settings not configured");
         }
+
+        _credentialFactory = new OAuthCredentialFactory(
+            config.OAuth,
+            loggerFactory.CreateLogger<OAuthCredentialFactory>());
     }
 
     public DriveService CreateDriveService()
     {
         try
         {
-            var clientSecrets = new ClientSecrets
-            {
-                ClientId = _settings.ClientId,
-                ClientSecret = _settings.ClientSecret
-            };
-
-            var tokenResponse = new Google.Apis.Auth.OAuth2.Responses.TokenResponse
-            {
-                RefreshToken = _settings.RefreshToken
-            };
-
-            var credential = new UserCredential(new GoogleAuthorizationCodeFlow(
-                new GoogleAuthorizationCodeFlow.Initializer
-                {
-                    ClientSecrets = clientSecrets,
-                    Scopes = [DriveService.Scope.Drive]
-                }), "user", tokenResponse);
+            var credential = _credentialFactory.CreateCredential(DriveService.Scope.Drive);
 
             var service = new DriveService(new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = _applicationName,
+                ApplicationName = _settings.ApplicationName,
             });
 
             _logger.LogInformation("Google Drive service initialized with OAuth 2.0 user authentication");
@@ -71,36 +57,39 @@ public class OAuthDriveServiceFactory : IDriveServiceFactory
 
 public class ServiceAccountJsonDriveServiceFactory : IDriveServiceFactory
 {
-    private readonly ServiceAccountJsonSettings _settings;
-    private readonly string _applicationName;
+    private readonly GoogleDriveSettings _settings;
+    private readonly IGoogleCredentialFactory _credentialFactory;
     private readonly ILogger<ServiceAccountJsonDriveServiceFactory> _logger;
 
-    public ServiceAccountJsonDriveServiceFactory(IOptions<InvoicesOptions> options, ILogger<ServiceAccountJsonDriveServiceFactory> logger)
+    public ServiceAccountJsonDriveServiceFactory(
+        IOptions<InvoicesOptions> options,
+        ILogger<ServiceAccountJsonDriveServiceFactory> logger,
+        ILoggerFactory loggerFactory)
     {
         var config = options.Value.GoogleDrive;
-        _settings = config.ServiceAccountJson ?? throw new InvalidOperationException("ServiceAccountJson settings not configured");
-        _applicationName = config.ApplicationName;
+        _settings = config;
         _logger = logger;
 
-        if (string.IsNullOrEmpty(_settings.KeyJson))
+        if (config.ServiceAccountJson == null)
         {
-            throw new InvalidOperationException("Service account JSON key is required.");
+            throw new InvalidOperationException("ServiceAccountJson settings not configured");
         }
+
+        _credentialFactory = new ServiceAccountJsonCredentialFactory(
+            config.ServiceAccountJson,
+            loggerFactory.CreateLogger<ServiceAccountJsonCredentialFactory>());
     }
 
     public DriveService CreateDriveService()
     {
         try
         {
-            var keyBytes = Encoding.UTF8.GetBytes(_settings.KeyJson);
-            using var stream = new MemoryStream(keyBytes);
-            
-            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.Drive);
+            var credential = _credentialFactory.CreateCredential(DriveService.Scope.Drive);
 
             var service = new DriveService(new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = _applicationName,
+                ApplicationName = _settings.ApplicationName,
             });
 
             _logger.LogInformation("Google Drive service initialized with service account JSON authentication");
@@ -116,48 +105,47 @@ public class ServiceAccountJsonDriveServiceFactory : IDriveServiceFactory
 
 public class ServiceAccountFileDriveServiceFactory : IDriveServiceFactory
 {
-    private readonly ServiceAccountFileSettings _settings;
-    private readonly string _applicationName;
+    private readonly GoogleDriveSettings _settings;
+    private readonly IGoogleCredentialFactory _credentialFactory;
     private readonly ILogger<ServiceAccountFileDriveServiceFactory> _logger;
 
-    public ServiceAccountFileDriveServiceFactory(IOptions<InvoicesOptions> options, ILogger<ServiceAccountFileDriveServiceFactory> logger)
+    public ServiceAccountFileDriveServiceFactory(
+        IOptions<InvoicesOptions> options,
+        ILogger<ServiceAccountFileDriveServiceFactory> logger,
+        ILoggerFactory loggerFactory)
     {
         var config = options.Value.GoogleDrive;
-        _settings = config.ServiceAccountFile ?? throw new InvalidOperationException("ServiceAccountFile settings not configured");
-        _applicationName = config.ApplicationName;
+        _settings = config;
         _logger = logger;
 
-        if (string.IsNullOrEmpty(_settings.KeyPath))
+        if (config.ServiceAccountFile == null)
         {
-            throw new InvalidOperationException("Service account key file path is required.");
+            throw new InvalidOperationException("ServiceAccountFile settings not configured");
         }
 
-        if (!File.Exists(_settings.KeyPath))
-        {
-            throw new FileNotFoundException($"Service account key file not found: {_settings.KeyPath}");
-        }
+        _credentialFactory = new ServiceAccountFileCredentialFactory(
+            config.ServiceAccountFile,
+            loggerFactory.CreateLogger<ServiceAccountFileCredentialFactory>());
     }
 
     public DriveService CreateDriveService()
     {
         try
         {
-            using var stream = new FileStream(_settings.KeyPath, FileMode.Open, FileAccess.Read);
-            
-            var credential = GoogleCredential.FromStream(stream).CreateScoped(DriveService.Scope.Drive);
+            var credential = _credentialFactory.CreateCredential(DriveService.Scope.Drive);
 
             var service = new DriveService(new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = _applicationName,
+                ApplicationName = _settings.ApplicationName,
             });
 
-            _logger.LogInformation("Google Drive service initialized with service account file authentication from {KeyPath}", _settings.KeyPath);
+            _logger.LogInformation("Google Drive service initialized with service account file authentication from {KeyPath}", _settings.ServiceAccountFile?.KeyPath);
             return service;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to initialize Google Drive service with service account file authentication from {KeyPath}", _settings.KeyPath);
+            _logger.LogError(ex, "Failed to initialize Google Drive service with service account file authentication");
             throw;
         }
     }

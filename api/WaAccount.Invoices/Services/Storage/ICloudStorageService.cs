@@ -1,8 +1,10 @@
+using WaAccount.Invoices.Models;
+
 namespace WaAccount.Invoices.Services.Storage;
 
 public interface ICloudStorageService
 {
-    Task<CloudStorageResult> UploadFileWithPathAsync(byte[] fileContent, string fileName, string[] folderPath);
+    Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData);
 }
 
 public class CloudStorageResult
