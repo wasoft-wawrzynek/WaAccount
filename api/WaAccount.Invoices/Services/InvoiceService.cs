@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services.Email;
 using WaAccount.Invoices.Services.Storage;
@@ -20,7 +22,7 @@ public interface IInvoiceService
     Task<SendInvoiceResult> SendInvoiceByTimeLogAsync();
 }
 
-public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, ICloudStorageService cloudStorageService, IInvoiceDataProvider invoiceDataProvider) : IInvoiceService
+public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, ICloudStorageService cloudStorageService, IInvoiceDataProvider invoiceDataProvider, IOptions<InvoicesOptions> options) : IInvoiceService
 {
     public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceModel)
     {
@@ -41,13 +43,8 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
 
     public async Task<SendInvoiceResult> SendInvoiceByTimeLogAsync()
     {
-        // TODO: Load it from settings or parameters
-        var purchaseNumber = "6430 0000 0507";
-        var recipientEmail = "pawel.wawrzynek@gmail.com";
-        var recipientName = "Paweł Wawrzynek";
-
-        var invoiceModel = await invoiceDataProvider.GetInvoiceDataAsync(DateTime.UtcNow.Year, DateTime.UtcNow.Month, purchaseNumber);
-        return await SendInvoiceAsync(invoiceModel, recipientEmail, recipientName);
+        var invoiceModel = await invoiceDataProvider.GetInvoiceDataAsync(DateTime.UtcNow.Year, DateTime.UtcNow.Month, options.Value.Default.PurchaseNumber);
+        return await SendInvoiceAsync(invoiceModel, options.Value.Default.RecipientEmail, options.Value.Default.RecipientName);
     }
 
     private async Task<SendInvoiceResult> SendInvoiceAsync(InvoiceData invoiceModel, string recipientEmail, string recipientName)
