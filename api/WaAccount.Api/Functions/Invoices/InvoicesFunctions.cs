@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
@@ -43,12 +42,7 @@ namespace WaAccount.Api.Functions.Invoices
 
             try
             {
-                var requestBody = await new StreamReader(request.Body).ReadToEndAsync();
-                var invoiceRequest = JsonSerializer.Deserialize<SendInvoiceRequest>(requestBody, new JsonSerializerOptions
-                {
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
-
+                var invoiceRequest = await request.ReadFromJsonAsync<SendInvoiceRequest>();
                 if (invoiceRequest?.InvoiceData == null)
                 {
                     return new BadRequestObjectResult("Invalid invoice data provided.");
@@ -69,11 +63,6 @@ namespace WaAccount.Api.Functions.Invoices
                     invoiceNumber = invoiceModel.InvoiceNumber,
                     fileUrl = result.DriveFileUrl
                 });
-            }
-            catch (JsonException ex)
-            {
-                logger.LogError(ex, "Invalid JSON in request body");
-                return new BadRequestObjectResult("Invalid JSON format in request body.");
             }
             catch (Exception ex)
             {
