@@ -4,15 +4,16 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Services.Google;
 using File = Google.Apis.Drive.v3.Data.File;
 
-namespace WaAccount.Invoices.Services.Storage;
+namespace WaAccount.Invoices.Services.Google.Drive;
 
-public class GoogleDriveStorageService(IDriveServiceFactory driveServiceFactory, IOptions<InvoicesOptions> options, ILogger<GoogleDriveStorageService> logger)
-    : ICloudStorageService, IDisposable
+public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServiceFactory googleServiceFactory, IOptions<InvoicesOptions> options)
+    : IGoogleDriveService, IDisposable
 {
-    private readonly GoogleDriveSettings _settings = options.Value.GoogleDrive;
-    private readonly Lazy<DriveService> _driveService = new(driveServiceFactory.CreateDriveService);
+    private readonly GoogleDriveSettings _settings = options.Value.GoogleApi.Drive;
+    private readonly Lazy<DriveService> _driveService = new(googleServiceFactory.CreateDriveService);
 
     public async Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData)
     {

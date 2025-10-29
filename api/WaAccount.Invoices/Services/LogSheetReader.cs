@@ -1,6 +1,6 @@
 using WaAccount.Invoices.Helpers;
 using WaAccount.Invoices.Models;
-using WaAccount.Invoices.Services.GoogleSheet;
+using WaAccount.Invoices.Services.Google.Sheet;
 
 namespace WaAccount.Invoices.Services;
 

@@ -15,7 +15,7 @@ public class OAuthCredentialFactory : IGoogleCredentialFactory
     private readonly OAuthSettings _settings;
     private readonly ILogger<OAuthCredentialFactory> _logger;
 
-    public OAuthCredentialFactory(OAuthSettings settings, ILogger<OAuthCredentialFactory> logger)
+    public OAuthCredentialFactory(ILogger<OAuthCredentialFactory> logger, OAuthSettings settings)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _logger = logger;
@@ -69,7 +69,7 @@ public class ServiceAccountJsonCredentialFactory : IGoogleCredentialFactory
     private readonly ServiceAccountJsonSettings _settings;
     private readonly ILogger<ServiceAccountJsonCredentialFactory> _logger;
 
-    public ServiceAccountJsonCredentialFactory(ServiceAccountJsonSettings settings, ILogger<ServiceAccountJsonCredentialFactory> logger)
+    public ServiceAccountJsonCredentialFactory(ILogger<ServiceAccountJsonCredentialFactory> logger, ServiceAccountJsonSettings settings)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _logger = logger;
@@ -108,7 +108,7 @@ public class ServiceAccountFileCredentialFactory : IGoogleCredentialFactory
     private readonly ServiceAccountFileSettings _settings;
     private readonly ILogger<ServiceAccountFileCredentialFactory> _logger;
 
-    public ServiceAccountFileCredentialFactory(ServiceAccountFileSettings settings, ILogger<ServiceAccountFileCredentialFactory> logger)
+    public ServiceAccountFileCredentialFactory(ILogger<ServiceAccountFileCredentialFactory> logger, ServiceAccountFileSettings settings)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _logger = logger;

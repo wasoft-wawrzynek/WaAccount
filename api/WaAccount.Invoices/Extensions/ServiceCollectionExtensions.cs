@@ -1,11 +1,13 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using SendGrid.Extensions.DependencyInjection;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Services.Email;
-using WaAccount.Invoices.Services.GoogleSheet;
-using WaAccount.Invoices.Services.Storage;
+using WaAccount.Invoices.Services.Google;
+using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Google.Sheet;
 
 namespace WaAccount.Invoices.Extensions;
 
@@ -17,8 +19,7 @@ public static class ServiceCollectionExtensions
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
 
         services.AddSendGrid(invoicesOptions);
-        services.AddGoogleDrive(invoicesOptions);
-        services.AddGoogleSheets(invoicesOptions);
+        services.AddGoogleApi(invoicesOptions);
 
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
@@ -42,87 +43,41 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static IServiceCollection AddGoogleDrive(this IServiceCollection services, InvoicesOptions? options)
+    private static IServiceCollection AddGoogleApi(this IServiceCollection services, InvoicesOptions? options)
     {
-        var googleDriveConfig = options?.GoogleDrive;
-        
-        services.AddScoped<IDriveServiceFactory>(provider =>
+        var googleApiConfig = options?.GoogleApi;
+
+        services.AddScoped<IGoogleCredentialFactory>(provider =>
         {
-            if (googleDriveConfig?.OAuth != null && 
-                !string.IsNullOrEmpty(googleDriveConfig.OAuth.ClientId) &&
-                !string.IsNullOrEmpty(googleDriveConfig.OAuth.ClientSecret) &&
-                !string.IsNullOrEmpty(googleDriveConfig.OAuth.RefreshToken))
+            var loggerFactory = provider.GetRequiredService<ILoggerFactory>();
+
+            if (googleApiConfig?.OAuth != null)
             {
-                return provider.GetRequiredService<OAuthDriveServiceFactory>();
+                var logger = loggerFactory.CreateLogger<OAuthCredentialFactory>();
+                return new OAuthCredentialFactory(logger, googleApiConfig.OAuth);
             }
-            
-            if (googleDriveConfig?.ServiceAccountJson != null && 
-                !string.IsNullOrEmpty(googleDriveConfig.ServiceAccountJson.KeyJson))
+
+            if (googleApiConfig?.ServiceAccountJson != null)
             {
-                return provider.GetRequiredService<ServiceAccountJsonDriveServiceFactory>();
+                var logger = loggerFactory.CreateLogger<ServiceAccountJsonCredentialFactory>();
+                return new ServiceAccountJsonCredentialFactory(logger, googleApiConfig.ServiceAccountJson);
             }
-            
-            if (googleDriveConfig?.ServiceAccountFile != null && 
-                !string.IsNullOrEmpty(googleDriveConfig.ServiceAccountFile.KeyPath))
+
+            if (googleApiConfig?.ServiceAccountFile != null)
             {
-                return provider.GetRequiredService<ServiceAccountFileDriveServiceFactory>();
+                var logger = loggerFactory.CreateLogger<ServiceAccountFileCredentialFactory>();
+                return new ServiceAccountFileCredentialFactory(logger, googleApiConfig.ServiceAccountFile);
             }
-            
+
             throw new InvalidOperationException(
-                "No valid Google Drive authentication configured. Please configure one of: " +
+                "No valid Google Api authentication configured. Please configure one of: " +
                 "OAuth (ClientId, ClientSecret, RefreshToken), " +
                 "ServiceAccountJson (KeyJson), or " +
                 "ServiceAccountFile (KeyPath).");
         });
 
-        // Register factory implementations
-        services.AddScoped<OAuthDriveServiceFactory>();
-        services.AddScoped<ServiceAccountJsonDriveServiceFactory>();
-        services.AddScoped<ServiceAccountFileDriveServiceFactory>();
-
-        services.AddScoped<ICloudStorageService, GoogleDriveStorageService>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddGoogleSheets(this IServiceCollection services, InvoicesOptions? options)
-    {
-        var googleSheetConfig = options?.GoogleSheet;
-        
-        services.AddScoped<ISheetsServiceFactory>(provider =>
-        {
-            if (googleSheetConfig?.OAuth != null && 
-                !string.IsNullOrEmpty(googleSheetConfig.OAuth.ClientId) &&
-                !string.IsNullOrEmpty(googleSheetConfig.OAuth.ClientSecret) &&
-                !string.IsNullOrEmpty(googleSheetConfig.OAuth.RefreshToken))
-            {
-                return provider.GetRequiredService<OAuthSheetsServiceFactory>();
-            }
-            
-            if (googleSheetConfig?.ServiceAccountJson != null && 
-                !string.IsNullOrEmpty(googleSheetConfig.ServiceAccountJson.KeyJson))
-            {
-                return provider.GetRequiredService<ServiceAccountJsonSheetsServiceFactory>();
-            }
-            
-            if (googleSheetConfig?.ServiceAccountFile != null && 
-                !string.IsNullOrEmpty(googleSheetConfig.ServiceAccountFile.KeyPath))
-            {
-                return provider.GetRequiredService<ServiceAccountFileSheetsServiceFactory>();
-            }
-            
-            throw new InvalidOperationException(
-                "No valid Google Sheets authentication configured. Please configure one of: " +
-                "OAuth (ClientId, ClientSecret, RefreshToken), " +
-                "ServiceAccountJson (KeyJson), or " +
-                "ServiceAccountFile (KeyPath).");
-        });
-
-        // Register factory implementations
-        services.AddScoped<OAuthSheetsServiceFactory>();
-        services.AddScoped<ServiceAccountJsonSheetsServiceFactory>();
-        services.AddScoped<ServiceAccountFileSheetsServiceFactory>();
-
+        services.AddScoped<IGoogleServiceFactory, GoogleServiceFactory>();
+        services.AddScoped<IGoogleDriveService, GoogleDriveService>();
         services.AddScoped<IGoogleSheetService, GoogleSheetService>();
 
         return services;

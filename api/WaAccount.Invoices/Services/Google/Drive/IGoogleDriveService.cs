@@ -1,8 +1,8 @@
 using WaAccount.Invoices.Models;
 
-namespace WaAccount.Invoices.Services.Storage;
+namespace WaAccount.Invoices.Services.Google.Drive;
 
-public interface ICloudStorageService
+public interface IGoogleDriveService
 {
     Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData);
 }

@@ -1,4 +1,4 @@
-namespace WaAccount.Invoices.Services.GoogleSheet;
+namespace WaAccount.Invoices.Services.Google.Sheet;
 
 public interface IGoogleSheetService
 {

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services.Email;
-using WaAccount.Invoices.Services.Storage;
+using WaAccount.Invoices.Services.Google.Drive;
 
 namespace WaAccount.Invoices.Services;
 
@@ -22,7 +22,7 @@ public interface IInvoiceService
     Task<SendInvoiceResult> SendInvoiceByTimeLogAsync();
 }
 
-public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, ICloudStorageService cloudStorageService, IInvoiceDataProvider invoiceDataProvider, IOptions<InvoicesOptions> options) : IInvoiceService
+public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, IGoogleDriveService cloudStorageService, IInvoiceDataProvider invoiceDataProvider, IOptions<InvoicesOptions> options) : IInvoiceService
 {
     public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceModel)
     {

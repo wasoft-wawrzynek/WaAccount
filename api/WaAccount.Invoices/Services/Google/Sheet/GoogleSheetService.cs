@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
 
-namespace WaAccount.Invoices.Services.GoogleSheet;
+namespace WaAccount.Invoices.Services.Google.Sheet;
 
 public class GoogleSheetService : IGoogleSheetService, IDisposable
 {
@@ -11,11 +11,11 @@ public class GoogleSheetService : IGoogleSheetService, IDisposable
     private readonly GoogleSheetSettings _settings;
     private readonly Lazy<SheetsService> _sheetsService;
 
-    public GoogleSheetService(ILogger<GoogleSheetService> logger, ISheetsServiceFactory sheetsServiceFactory, IOptions<InvoicesOptions> options)
+    public GoogleSheetService(ILogger<GoogleSheetService> logger, IGoogleServiceFactory googleServiceFactory, IOptions<InvoicesOptions> options)
     {
-        _settings = options.Value.GoogleSheet;
+        _settings = options.Value.GoogleApi.Sheet;
         _logger = logger;
-        _sheetsService = new Lazy<SheetsService>(sheetsServiceFactory.CreateSheetsService);
+        _sheetsService = new Lazy<SheetsService>(googleServiceFactory.CreateSheetsService);
 
         if (string.IsNullOrEmpty(_settings.SpreadsheetId))
         {

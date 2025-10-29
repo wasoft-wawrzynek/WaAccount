@@ -1,11 +1,10 @@
 namespace WaAccount.Invoices.Configuration;
 
-/// <summary>
-/// Base class for Google API settings (Drive, Sheets, etc.)
-/// </summary>
-public abstract class GoogleApiSettings
+public class GoogleApiSettings
 {
     public string ApplicationName { get; set; } = "WaAccount Invoices";
+    public required GoogleDriveSettings Drive { get; set; }
+    public required GoogleSheetSettings Sheet { get; set; }
     public OAuthSettings? OAuth { get; set; }
     public ServiceAccountJsonSettings? ServiceAccountJson { get; set; }
     public ServiceAccountFileSettings? ServiceAccountFile { get; set; }
