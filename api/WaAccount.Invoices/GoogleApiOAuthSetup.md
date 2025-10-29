@@ -1,15 +1,15 @@
-# Google Drive OAuth 2.0 Setup Guide
+# Google API OAuth 2.0 Setup Guide
 
-This guide will help you set up OAuth 2.0 authentication for Google Drive integration in your WaAccount application.
+This guide will help you set up OAuth 2.0 authentication for Google Drive and Google Sheets integration in your WaAccount application. The unified configuration allows you to use the same credentials for both services.
 
-## Step 1: Create Google Cloud Project and Enable Drive API
+## Step 1: Create Google Cloud Project and Enable APIs
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select an existing one
-3. Enable the Google Drive API:
+3. Enable the required APIs:
    - Go to **APIs & Services** > **Library**
-   - Search for "Google Drive API"
-   - Click on it and press **Enable**
+   - Search for "Google Drive API" and click **Enable**
+   - Search for "Google Sheets API" and click **Enable**
 
 ## Step 2: Configure OAuth Consent Screen
 
@@ -91,7 +91,7 @@ class Program
             string credPath = "token.json";
             credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
                 GoogleClientSecrets.FromStream(stream).Secrets,
-                new[] { DriveService.Scope.Drive },  // IMPORTANT: Use Drive, not DriveFile
+                [DriveService.Scope.Drive, DriveService.Scope.DriveFile, SheetsService.Scope.Spreadsheets],
                 "user",
                 CancellationToken.None,
                 new FileDataStore(credPath, true));
@@ -136,7 +136,7 @@ This will:
 
 ## Step 6: Update Your Configuration
 
-Update your `local.settings.json` with the OAuth settings:
+Update your `local.settings.json` with the unified Google API settings:
 
 ```json
 {
@@ -144,14 +144,20 @@ Update your `local.settings.json` with the OAuth settings:
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
-    "Invoices__GoogleDrive__BaseFolderId": "your-folder-id",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__OAuth__ClientId": "your-client-id.googleusercontent.com",
-    "Invoices__GoogleDrive__OAuth__ClientSecret": "your-client-secret",
-    "Invoices__GoogleDrive__OAuth__RefreshToken": "your-refresh-token"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "your-folder-id",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-spreadsheet-id",
+    "Invoices__GoogleApi__OAuth__ClientId": "your-client-id.googleusercontent.com",
+    "Invoices__GoogleApi__OAuth__ClientSecret": "your-client-secret",
+    "Invoices__GoogleApi__OAuth__RefreshToken": "your-refresh-token",
+    "Invoices__Default__PurchaseNumber": "6430 0000 0507",
+    "Invoices__Default__RecipientEmail": "recipient@example.com",
+    "Invoices__Default__RecipientName": "Recipient Name"
   }
 }
 ```
+
+**Note**: The same OAuth credentials are used for both Google Drive and Google Sheets access.
 
 ### Alternative Authentication Methods
 
@@ -161,9 +167,10 @@ If you prefer to use service account authentication instead, you can use one of 
 ```json
 {
   "Values": {
-    "Invoices__GoogleDrive__BaseFolderId": "your-folder-id",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"...\"}"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "your-folder-id",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-spreadsheet-id",
+    "Invoices__GoogleApi__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"...\"}"
   }
 }
 ```
@@ -172,23 +179,25 @@ If you prefer to use service account authentication instead, you can use one of 
 ```json
 {
   "Values": {
-    "Invoices__GoogleDrive__BaseFolderId": "your-folder-id",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__ServiceAccountFile__KeyPath": "path/to/your/service-account-key.json"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "your-folder-id",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-spreadsheet-id",
+    "Invoices__GoogleApi__ServiceAccountFile__KeyPath": "path/to/your/service-account-key.json"
   }
 }
 ```
 
 ## Step 7: Test the Integration
 
-Run your Azure Functions application and test the invoice generation. The files should now upload to your personal Google Drive folder without any permission issues!
+Run your Azure Functions application and test the invoice generation. The files should now upload to your personal Google Drive folder and read data from Google Sheets without any permission issues!
 
 ## Security Notes
 
 - **Never commit** your `local.settings.json` with real credentials to source control
 - For production deployment, use Azure App Settings or Key Vault to store these sensitive values
-- The refresh token allows long-term access to your Google Drive, so keep it secure
+- The refresh token allows long-term access to your Google Drive and Sheets, so keep it secure
 - Consider creating a dedicated Google account for this application if you prefer separation
+- The same OAuth credentials grant access to both Drive and Sheets, simplifying credential management
 
 ## Troubleshooting
 

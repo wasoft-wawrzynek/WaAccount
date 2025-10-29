@@ -1,17 +1,22 @@
-# Google Drive Configuration Guide
+# Google API Configuration Guide
 
-The WaAccount application supports three different Google Drive authentication methods. The configuration is part of the unified `InvoicesOptions` class, maintaining logical hierarchy while keeping authentication methods cleanly separated.
+The WaAccount application uses a unified Google API configuration that supports both Google Drive and Google Sheets. Authentication is configured once and shared between both services.
 
 ## Configuration Structure
 
-All Google Drive settings are under the `Invoices:GoogleDrive` section (part of the main `Invoices` configuration) with three optional subsections for different authentication methods:
+All Google API settings are under the `Invoices:GoogleApi` section with three optional authentication subsections:
 
 ```json
 {
   "Invoices": {
-    "GoogleDrive": {
-      "BaseFolderId": "your-google-drive-folder-id",
+    "GoogleApi": {
       "ApplicationName": "WaAccount Invoices",
+      "Drive": {
+        "BaseFolderId": "your-google-drive-folder-id"
+      },
+      "Sheet": {
+        "SpreadsheetId": "your-google-sheets-spreadsheet-id"
+      },
       
       // Option 1: OAuth 2.0 User Authentication (recommended for personal accounts)
       "OAuth": {
@@ -57,11 +62,15 @@ The application will choose the authentication method in this order:
     "Invoices__SendGrid__TemplateId": "your-template-id",
     "Invoices__SendGrid__FromEmail": "your-email@example.com",
     "Invoices__SendGrid__FromName": "Your Name",
-    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__OAuth__ClientId": "123456789.apps.googleusercontent.com",
-    "Invoices__GoogleDrive__OAuth__ClientSecret": "GOCSPX-abcdefghijklmnop",
-    "Invoices__GoogleDrive__OAuth__RefreshToken": "1//0ABC123XYZ789"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__OAuth__ClientId": "123456789.apps.googleusercontent.com",
+    "Invoices__GoogleApi__OAuth__ClientSecret": "GOCSPX-abcdefghijklmnop",
+    "Invoices__GoogleApi__OAuth__RefreshToken": "1//0ABC123XYZ789",
+    "Invoices__Default__PurchaseNumber": "6430 0000 0507",
+    "Invoices__Default__RecipientEmail": "recipient@example.com",
+    "Invoices__Default__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -78,9 +87,13 @@ The application will choose the authentication method in this order:
     "Invoices__SendGrid__TemplateId": "your-template-id",
     "Invoices__SendGrid__FromEmail": "your-email@example.com",
     "Invoices__SendGrid__FromName": "Your Name",
-    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"your-project\",\"private_key_id\":\"...\",\"private_key\":\"...\",\"client_email\":\"...\",\"client_id\":\"...\",\"auth_uri\":\"...\",\"token_uri\":\"...\",\"auth_provider_x509_cert_url\":\"...\",\"client_x509_cert_url\":\"...\"}"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"your-project\",\"private_key_id\":\"...\",\"private_key\":\"...\",\"client_email\":\"...\",\"client_id\":\"...\",\"auth_uri\":\"...\",\"token_uri\":\"...\",\"auth_provider_x509_cert_url\":\"...\",\"client_x509_cert_url\":\"...\"}",
+    "Invoices__Default__PurchaseNumber": "6430 0000 0507",
+    "Invoices__Default__RecipientEmail": "recipient@example.com",
+    "Invoices__Default__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -97,9 +110,13 @@ The application will choose the authentication method in this order:
     "Invoices__SendGrid__TemplateId": "your-template-id",
     "Invoices__SendGrid__FromEmail": "your-email@example.com",
     "Invoices__SendGrid__FromName": "Your Name",
-    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleDrive__ServiceAccountFile__KeyPath": "C:\\path\\to\\service-account-key.json"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__ServiceAccountFile__KeyPath": "C:\\path\\to\\service-account-key.json",
+    "Invoices__Default__PurchaseNumber": "6430 0000 0507",
+    "Invoices__Default__RecipientEmail": "recipient@example.com",
+    "Invoices__Default__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -135,11 +152,22 @@ The application will choose the authentication method in this order:
 - For Service Account setup: Create service account in Google Cloud Console, download JSON key
 - For Shared Drives setup: Required for service accounts to avoid storage quota issues
 
+## Unified Configuration Benefits
+
+The unified Google API configuration provides several advantages:
+
+1. **Single Authentication**: Configure credentials once, use for both Drive and Sheets
+2. **Consistent Behavior**: Same authentication method across all Google services
+3. **Simplified Setup**: No need to duplicate OAuth or service account settings
+4. **Easier Maintenance**: Update credentials in one place
+5. **Reduced Configuration**: Fewer settings to manage and troubleshoot
+
 ## Troubleshooting
 
-### Error: "No valid Google Drive authentication configured"
+### Error: "No valid Google API authentication configured"
 - Make sure at least one authentication section is properly configured
 - Check that all required fields in the chosen method are filled
+- Verify the configuration path uses `GoogleApi` (not `GoogleDrive` or `GoogleSheet`)
 
 ### OAuth Errors: "invalid_grant"
 - Refresh token may have expired - re-run authorization flow

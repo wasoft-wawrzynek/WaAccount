@@ -24,9 +24,15 @@ For local development, configure the following settings in the API project's `lo
     "Invoices__SendGrid__TemplateId": "your-sendgrid-template-id",
     "Invoices__SendGrid__FromEmail": "noreply@yourdomain.com",
     "Invoices__SendGrid__FromName": "Your Company Name",
-    "Invoices__GoogleDrive__ServiceAccountKeyPath": "path/to/service-account-key.json",
-    "Invoices__GoogleDrive__BaseFolderId": "your-google-drive-base-folder-id",
-    "Invoices__GoogleDrive__ApplicationName": "WaAccount Invoices"
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "your-google-drive-base-folder-id",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-google-sheets-spreadsheet-id",
+    "Invoices__GoogleApi__OAuth__ClientId": "your-client-id.apps.googleusercontent.com",
+    "Invoices__GoogleApi__OAuth__ClientSecret": "your-client-secret",
+    "Invoices__GoogleApi__OAuth__RefreshToken": "your-refresh-token",
+    "Invoices__Default__PurchaseNumber": "your-purchase-number",
+    "Invoices__Default__RecipientEmail": "recipient@example.com",
+    "Invoices__Default__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -41,23 +47,46 @@ For production, set these environment variables in your Azure Function App:
 | `Invoices__SendGrid__TemplateId` | SendGrid template ID | `d-1234567890abcdef` |
 | `Invoices__SendGrid__FromEmail` | Sender email address | `noreply@yourcompany.com` |
 | `Invoices__SendGrid__FromName` | Sender display name | `Your Company Name` |
-| `Invoices__GoogleDrive__ServiceAccountKeyJson` | Service account JSON (production) | `{"type": "service_account"...}` |
-| `Invoices__GoogleDrive__ServiceAccountKeyPath` | Service account file path (dev) | `/path/to/key.json` |
-| `Invoices__GoogleDrive__BaseFolderId` | Base Google Drive folder ID | `1a2b3c4d5e6f7g8h9i0j` |
-| `Invoices__GoogleDrive__ApplicationName` | Application name | `WaAccount Invoices` |
-| `Invoices__GoogleSheet__SpreadsheetId` | Google Sheets spreadsheet ID | `1ABC123def456GHI789jkl` |
-| `Invoices__GoogleSheet__ServiceAccountKeyPath` | Service account file path (dev) | `/path/to/key.json` |
+| `Invoices__GoogleApi__ApplicationName` | Google API application name | `WaAccount Invoices` |
+| `Invoices__GoogleApi__Drive__BaseFolderId` | Base Google Drive folder ID | `1a2b3c4d5e6f7g8h9i0j` |
+| `Invoices__GoogleApi__Sheet__SpreadsheetId` | Google Sheets spreadsheet ID | `1ABC123def456GHI789jkl` |
+| `Invoices__GoogleApi__OAuth__ClientId` | OAuth client ID (if using OAuth) | `123.apps.googleusercontent.com` |
+| `Invoices__GoogleApi__OAuth__ClientSecret` | OAuth client secret (if using OAuth) | `GOCSPX-...` |
+| `Invoices__GoogleApi__OAuth__RefreshToken` | OAuth refresh token (if using OAuth) | `1//09...` |
+| `Invoices__GoogleApi__ServiceAccountJson__KeyJson` | Service account JSON (if using service account) | `{"type": "service_account"...}` |
+| `Invoices__GoogleApi__ServiceAccountFile__KeyPath` | Service account file path (dev only) | `/path/to/key.json` |
+| `Invoices__Default__PurchaseNumber` | Default purchase order number | `6430 0000 0507` |
+| `Invoices__Default__RecipientEmail` | Default recipient email | `recipient@example.com` |
+| `Invoices__Default__RecipientName` | Default recipient name | `Recipient Name` |
+
+**Note**: Configure only ONE authentication method (OAuth, ServiceAccountJson, or ServiceAccountFile). The system uses them in this priority order.
 
 ### Azure CLI Configuration Commands
 
 ```bash
-# Set Invoices configuration
+# Set SendGrid configuration
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__ApiKey=your-api-key"
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__TemplateId=your-template-id"
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__FromEmail=noreply@yourcompany.com"
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__FromName=Your Company Name"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__DefaultRecipientEmail=admin@yourcompany.com"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__DefaultRecipientName=Admin"
+
+# Set Google API configuration (unified for Drive and Sheets)
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__ApplicationName=WaAccount Invoices"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__Drive__BaseFolderId=your-folder-id"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__Sheet__SpreadsheetId=your-spreadsheet-id"
+
+# Set OAuth authentication (recommended for personal accounts)
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__OAuth__ClientId=your-client-id"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__OAuth__ClientSecret=your-client-secret"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__OAuth__RefreshToken=your-refresh-token"
+
+# OR set Service Account authentication (recommended for production)
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__ServiceAccountJson__KeyJson={\"type\":\"service_account\",...}"
+
+# Set default invoice settings
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__PurchaseNumber=6430 0000 0507"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientEmail=recipient@example.com"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientName=Recipient Name"
 ```
 
 ## SendGrid Setup
@@ -82,51 +111,118 @@ Create a dynamic template in SendGrid with the following template variables:
 <p>Thank you for your business!</p>
 ```
 
-## Google Drive Setup
+## Google API Setup (Drive & Sheets)
+
+Both Google Drive and Google Sheets now use **unified authentication configuration**. You configure authentication once under `Invoices__GoogleApi`, and it's used for both services.
+
+### Authentication Methods
+
+The system supports three authentication methods (choose ONE):
+
+1. **OAuth 2.0** (recommended for personal accounts)
+2. **Service Account with JSON** (recommended for production)
+3. **Service Account with File** (for local development)
+
+See **[GoogleDriveOAuthSetup.md](GoogleDriveOAuthSetup.md)** for detailed OAuth setup instructions.
 
 ### 1. Create Google Cloud Project
+
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select existing one
-3. Enable the Google Drive API for your project
+3. Enable **Google Drive API** and **Google Sheets API** for your project
 
-### 2. Create Service Account
+### 2. Configure Authentication
+
+Choose one of the following methods:
+
+#### Option A: OAuth 2.0 (Recommended for Personal Accounts)
+
+Follow the detailed guide in **[GoogleDriveOAuthSetup.md](GoogleDriveOAuthSetup.md)**.
+
+Quick summary:
+1. Configure OAuth Consent Screen
+2. Create OAuth 2.0 Client ID
+3. Generate refresh token using the authorization flow
+4. Add credentials to configuration
+
+#### Option B: Service Account (Recommended for Production)
+
 1. Navigate to "IAM & Admin" > "Service Accounts"
 2. Click "Create Service Account"
 3. Provide a name and description
-4. Click "Create and Continue"
-5. Skip role assignment (optional)
-6. Click "Done"
+4. Generate a JSON key
+5. For production: Store JSON content in `Invoices__GoogleApi__ServiceAccountJson__KeyJson`
+6. For development: Store file path in `Invoices__GoogleApi__ServiceAccountFile__KeyPath`
 
-### 3. Generate Service Account Key
-1. Click on your newly created service account
-2. Go to the "Keys" tab
-3. Click "Add Key" > "Create new key"
-4. Select "JSON" format
-5. Download the key file
-6. Store it securely (never commit to version control)
+### 3. Configure Google Drive
 
-### 4. Create and Configure Google Shared Drive
-1. **Create Shared Drive**
+1. **Create Shared Drive** (or use a regular folder)
    - Go to Google Drive > "Shared drives" > "New"
    - Name it: "WaAccount Invoices"
    - Click "Create"
 
-2. **Add Service Account**
-   - Open the shared drive
-   - Click "Manage members" (people icon)
-   - Add the service account email (from the JSON key file)
-   - Grant "Content manager" or "Manager" permissions
-   - Uncheck "Notify people"
-   - Click "Send"
+2. **Add Authentication Credentials**
+   - For OAuth: The folder must be in your personal Drive or a Shared Drive you have access to
+   - For Service Account: Share the folder with the service account email
 
-3. **Get Shared Drive ID**
-   - Click on the shared drive name
-   - Copy the ID from the URL: `https://drive.google.com/drive/folders/SHARED_DRIVE_ID`
+3. **Get Folder ID**
+   - Open the folder
+   - Copy the ID from the URL: `https://drive.google.com/drive/folders/FOLDER_ID`
+   - Set `Invoices__GoogleApi__Drive__BaseFolderId` to this value
 
-### 5. Configuration
-- **Development**: Set `ServiceAccountKeyPath` to the JSON file path
-- **Production**: Set `ServiceAccountKeyJson` to the entire JSON content as a string
-- **Shared Drive**: Set `BaseFolderId` to your shared drive ID (not a regular folder ID)
+### 4. Configure Google Sheets
+
+1. **Create or Open Spreadsheet**
+   - Create a new Google Sheet or open existing one
+   - Structure your data according to your invoice needs
+
+2. **Share with Authentication Credentials**
+   - For OAuth: The spreadsheet must be accessible by your Google account
+   - For Service Account: Share the spreadsheet with the service account email
+
+3. **Get Spreadsheet ID**
+   - Copy the ID from the URL: `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit`
+   - Set `Invoices__GoogleApi__Sheet__SpreadsheetId` to this value
+
+### 5. Configuration Examples
+
+**Using OAuth 2.0:**
+```json
+{
+  "Values": {
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__OAuth__ClientId": "123.apps.googleusercontent.com",
+    "Invoices__GoogleApi__OAuth__ClientSecret": "GOCSPX-...",
+    "Invoices__GoogleApi__OAuth__RefreshToken": "1//09..."
+  }
+}
+```
+
+**Using Service Account (Production):**
+```json
+{
+  "Values": {
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"...\"}"
+  }
+}
+```
+
+**Using Service Account File (Development):**
+```json
+{
+  "Values": {
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__ServiceAccountFile__KeyPath": "path/to/service-account-key.json"
+  }
+}
+```
 
 ### 6. Dynamic Folder Structure
 Invoices are automatically organized into subfolders:
@@ -145,56 +241,6 @@ Base Folder/
 ```
 
 The system automatically creates missing folders in the hierarchy.
-
-## Google Sheets Setup
-
-**NEW FEATURE!** Read invoice data directly from Google Sheets instead of passing it in the request body.
-
-### Quick Start
-
-See **[GoogleSheetService_QuickStart.md](GoogleSheetService_QuickStart.md)** for immediate setup.
-
-### Detailed Documentation
-
-- **[GoogleSheetServiceGuide.md](GoogleSheetServiceGuide.md)** - Complete API documentation
-- **[GoogleSheetIntegration_README.md](GoogleSheetIntegration_README.md)** - Integration guide with examples
-- **[InvoiceFromSheetFunctions.cs.example](../WaAccount.Api/Functions/Invoices/InvoiceFromSheetFunctions.cs.example)** - Azure Functions example
-
-### Configuration
-
-Add Google Sheets configuration (can use same credentials as Google Drive if on the same account):
-
-```json
-{
-  "Invoices": {
-    "GoogleSheet": {
-      "SpreadsheetId": "1ABC123def456GHI789jkl",
-      "OAuth": {
-        "ClientId": "same-as-drive",
-        "ClientSecret": "same-as-drive",
-        "RefreshToken": "same-as-drive"
-      }
-    }
-  }
-}
-```
-
-### Usage Example
-
-```csharp
-public class InvoiceService
-{
-    private readonly IGoogleSheetService _sheetService;
-
-    public async Task<string?> GetInvoiceNumber()
-    {
-        // Read from cell A1 in "Invoices" sheet
-        return await _sheetService.GetCellValueAsync("Invoices", "A1");
-    }
-}
-```
-
-See example files for complete integration scenarios.
 
 ## Usage
 
