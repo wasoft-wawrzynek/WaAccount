@@ -113,118 +113,73 @@ Create a dynamic template in SendGrid with the following template variables:
 
 ## Google API Setup (Drive & Sheets)
 
-Both Google Drive and Google Sheets now use **unified authentication configuration**. You configure authentication once under `Invoices__GoogleApi`, and it's used for both services.
+Both Google Drive and Google Sheets use **unified authentication configuration**. You configure authentication once under `Invoices__GoogleApi`, and it's used for both services.
 
 ### Authentication Methods
 
-The system supports three authentication methods (choose ONE):
+The system supports two authentication methods:
 
-1. **OAuth 2.0** (recommended for personal accounts)
-2. **Service Account with JSON** (recommended for production)
-3. **Service Account with File** (for local development)
+1. **Service Account** (recommended for production and server automation)
+2. **OAuth 2.0** (required for personal Google Drive accounts)
 
-See **[GoogleDriveOAuthSetup.md](GoogleDriveOAuthSetup.md)** for detailed OAuth setup instructions.
+**👉 For detailed setup instructions, see [GoogleApiAuth.md](GoogleApiAuth.md)**
 
-### 1. Create Google Cloud Project
+The guide covers:
+- Step-by-step authentication setup for both methods
+- Important limitations and use cases
+- Troubleshooting common issues
+- Security best practices
+- When to use which authentication method
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing one
-3. Enable **Google Drive API** and **Google Sheets API** for your project
+### Quick Configuration Reference
 
-### 2. Configure Authentication
+After completing the authentication setup, configure your application:
 
-Choose one of the following methods:
-
-#### Option A: OAuth 2.0 (Recommended for Personal Accounts)
-
-Follow the detailed guide in **[GoogleDriveOAuthSetup.md](GoogleDriveOAuthSetup.md)**.
-
-Quick summary:
-1. Configure OAuth Consent Screen
-2. Create OAuth 2.0 Client ID
-3. Generate refresh token using the authorization flow
-4. Add credentials to configuration
-
-#### Option B: Service Account (Recommended for Production)
-
-1. Navigate to "IAM & Admin" > "Service Accounts"
-2. Click "Create Service Account"
-3. Provide a name and description
-4. Generate a JSON key
-5. For production: Store JSON content in `Invoices__GoogleApi__ServiceAccountJson__KeyJson`
-6. For development: Store file path in `Invoices__GoogleApi__ServiceAccountFile__KeyPath`
-
-### 3. Configure Google Drive
-
-1. **Create Shared Drive** (or use a regular folder)
-   - Go to Google Drive > "Shared drives" > "New"
-   - Name it: "WaAccount Invoices"
-   - Click "Create"
-
-2. **Add Authentication Credentials**
-   - For OAuth: The folder must be in your personal Drive or a Shared Drive you have access to
-   - For Service Account: Share the folder with the service account email
-
-3. **Get Folder ID**
-   - Open the folder
-   - Copy the ID from the URL: `https://drive.google.com/drive/folders/FOLDER_ID`
-   - Set `Invoices__GoogleApi__Drive__BaseFolderId` to this value
-
-### 4. Configure Google Sheets
-
-1. **Create or Open Spreadsheet**
-   - Create a new Google Sheet or open existing one
-   - Structure your data according to your invoice needs
-
-2. **Share with Authentication Credentials**
-   - For OAuth: The spreadsheet must be accessible by your Google account
-   - For Service Account: Share the spreadsheet with the service account email
-
-3. **Get Spreadsheet ID**
-   - Copy the ID from the URL: `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit`
-   - Set `Invoices__GoogleApi__Sheet__SpreadsheetId` to this value
-
-### 5. Configuration Examples
-
-**Using OAuth 2.0:**
+#### Using Service Account with JSON Key (Production):
 ```json
 {
   "Values": {
+    "Invoices__GoogleApi__AuthenticationType": "ServiceAccount",
     "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
+    "Invoices__GoogleApi__ServiceAccount__JsonKeyPath": "secrets/service-account-key.json",
+    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleSheet__SpreadsheetId": "1DEF456UVW789"
+  }
+}
+```
+
+#### Using Service Account with Inline JSON (Azure Production):
+```json
+{
+  "Values": {
+    "Invoices__GoogleApi__AuthenticationType": "ServiceAccount",
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
+    "Invoices__GoogleApi__ServiceAccount__JsonKey": "{\"type\":\"service_account\",\"project_id\":\"your-project\",\"private_key_id\":\"...\",\"private_key\":\"-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n\",\"client_email\":\"your-sa@your-project.iam.gserviceaccount.com\",\"client_id\":\"...\",\"auth_uri\":\"https://accounts.google.com/o/oauth2/auth\",\"token_uri\":\"https://oauth2.googleapis.com/token\"}",
+    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleSheet__SpreadsheetId": "1DEF456UVW789"
+  }
+}
+```
+
+**Note:** For Azure deployments, use `ServiceAccount__JsonKey` (inline JSON string) instead of `ServiceAccount__JsonKeyPath` (file path).
+
+#### Using OAuth 2.0 (Personal Accounts):
+```json
+{
+  "Values": {
+    "Invoices__GoogleApi__AuthenticationType": "OAuth",
+    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
     "Invoices__GoogleApi__OAuth__ClientId": "123.apps.googleusercontent.com",
     "Invoices__GoogleApi__OAuth__ClientSecret": "GOCSPX-...",
-    "Invoices__GoogleApi__OAuth__RefreshToken": "1//09..."
+    "Invoices__GoogleApi__OAuth__RefreshToken": "1//09...",
+    "Invoices__GoogleDrive__BaseFolderId": "1ABC123XYZ789",
+    "Invoices__GoogleSheet__SpreadsheetId": "1DEF456UVW789"
   }
 }
 ```
 
-**Using Service Account (Production):**
-```json
-{
-  "Values": {
-    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
-    "Invoices__GoogleApi__ServiceAccountJson__KeyJson": "{\"type\":\"service_account\",\"project_id\":\"...\"}"
-  }
-}
-```
+### Folder Structure
 
-**Using Service Account File (Development):**
-```json
-{
-  "Values": {
-    "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
-    "Invoices__GoogleApi__Drive__BaseFolderId": "1ABC123XYZ789",
-    "Invoices__GoogleApi__Sheet__SpreadsheetId": "1DEF456UVW789",
-    "Invoices__GoogleApi__ServiceAccountFile__KeyPath": "path/to/service-account-key.json"
-  }
-}
-```
-
-### 6. Dynamic Folder Structure
 Invoices are automatically organized into subfolders:
 ```
 Base Folder/
@@ -241,6 +196,8 @@ Base Folder/
 ```
 
 The system automatically creates missing folders in the hierarchy.
+
+---
 
 ## Usage
 
