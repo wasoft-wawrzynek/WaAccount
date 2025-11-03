@@ -3,7 +3,7 @@ name: Build and deploy WaAccount API (.NET 9, Azure Functions)
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'api/**'
   workflow_dispatch:
@@ -47,18 +47,33 @@ jobs:
           app-settings-json: |
             [
               {
+                "name": "Invoices__Default__PurchaseNumber",
+                "value": "${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Default__RecipientEmail",
+                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Default__RecipientName",
+                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}",
+                "slotSetting": false
+              },
+              {
                 "name": "Invoices__SendGrid__ApiKey",
                 "value": "${{ secrets.SENDGRID_API_KEY }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__SendGrid__TemplateId",
-                "value": "${{ secrets.SENDGRID_TEMPLATE_ID }}",
+                "name": "Invoices__SendGrid__InvoiceTemplateId",
+                "value": "${{ secrets.SENDGRID_INVOICE_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__SendGrid__FromName",
-                "value": "WaAccount Invoices",
+                "name": "Invoices__SendGrid__ReminderTemplateId",
+                "value": "${{ secrets.SENDGRID_REMINDER_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
@@ -67,18 +82,38 @@ jobs:
                 "slotSetting": false
               },
               {
-                "name": "Invoices__GoogleDrive__ServiceAccountKeyJson",
-                "value": "${{ secrets.GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleDrive__BaseFolderId",
-                "value": "${{ secrets.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleDrive__ApplicationName",
+                "name": "Invoices__SendGrid__FromName",
                 "value": "WaAccount Invoices",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__ApplicationName",
+                "value": "WaAccount",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__Drive__BaseFolderId",
+                "value": "${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__Sheet__SpreadsheetId",
+                "value": "${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__ClientId",
+                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__ClientSecret",
+                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__RefreshToken",
+                "value": "${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}",
                 "slotSetting": false
               }
             ]
