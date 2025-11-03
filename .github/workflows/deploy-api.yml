@@ -68,17 +68,17 @@ jobs:
               },
               {
                 "name": "Invoices__SendGrid__InvoiceTemplateId",
-                "value": "${{ secrets.SENDGRID_INVOICE_TEMPLATE_ID }}",
+                "value": "${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
                 "name": "Invoices__SendGrid__ReminderTemplateId",
-                "value": "${{ secrets.SENDGRID_REMINDER_TEMPLATE_ID }}",
+                "value": "${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
                 "name": "Invoices__SendGrid__FromEmail",
-                "value": "${{ secrets.SENDGRID_FROM_EMAIL }}",
+                "value": "${{ vars.SENDGRID_FROM_EMAIL }}",
                 "slotSetting": false
               },
               {
