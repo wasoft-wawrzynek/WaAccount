@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using WaAccount.Api.Extensions;
 using WaAccount.Api.Helpers;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
-using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services;
 
 namespace WaAccount.Api.Functions.Invoices;
@@ -44,17 +44,15 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
         try
         {
-            var result = await invoiceService.ProcessInvoiceAsync();
-            if (!result.Success)
+
+            var invoiceRequest = await request.ReadFromJsonAsync<ProcessInvoiceRequest>();
+            if (invoiceRequest?.Invoice == null)
             {
-                return new ObjectResult(new { message = result.ErrorMessage ?? "Failed to send invoice email" }) { StatusCode = 500 };
+                return new BadRequestObjectResult("Invalid invoice data provided.");
             }
 
-            return new OkObjectResult(new
-            {
-                message = "Invoice processed successfully",
-                fileUrl = result.DriveFileUrl
-            });
+            var result = await invoiceService.ProcessInvoiceAsync(invoiceRequest);
+            return result.ToActionResult();
         }
         catch (Exception ex)
         {
@@ -76,13 +74,13 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
         try
         {
             var result = await invoiceService.ProcessInvoiceAsync();
-            if (!result.Success)
+            if (result.IsSuccess)
             {
-                logger.LogError("Failed to process scheduled invoice: {ErrorMessage}", result.ErrorMessage);
+                logger.LogInformation("Scheduled invoice processed successfully.");
             }
             else
             {
-                logger.LogInformation("Scheduled invoice processed successfully. File URL: {FileUrl}", result.DriveFileUrl);
+                logger.LogError("Scheduled invoice processing failed.");
             }
         }
         catch (Exception ex)
