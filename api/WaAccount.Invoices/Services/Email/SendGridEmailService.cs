@@ -26,6 +26,13 @@ public class SendGridEmailService(ISendGridClient sendGridClient, IOptions<Invoi
 
             var message = MailHelper.CreateSingleTemplateEmail(from, to, sendGridSettings.InvoiceTemplateId, templateData);
             
+            message.AddHeader("X-Priority", "1");
+            message.AddHeader("Importance", "high");
+            message.AddHeader("X-MSMail-Priority", "High");
+            
+            message.AddCategory("WaAccount");
+            message.AddCategory("Invoices");
+            
             if (invoicePdf.Length > 0)
             {
                 var attachment = new Attachment
@@ -75,6 +82,12 @@ public class SendGridEmailService(ISendGridClient sendGridClient, IOptions<Invoi
 
             var message = MailHelper.CreateSingleTemplateEmail(from, to, sendGridSettings.ReminderTemplateId, templateData);
 
+            message.AddHeader("X-Priority", "2");
+            message.AddHeader("Importance", "normal");
+            
+            message.AddCategory("WaAccount");
+            message.AddCategory("Invoices");
+            
             var response = await sendGridClient.SendEmailAsync(message);
 
             if (!response.IsSuccessStatusCode)
