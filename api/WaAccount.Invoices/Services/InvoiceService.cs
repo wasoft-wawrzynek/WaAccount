@@ -51,21 +51,37 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
     {
         var baseFolderId = request.BaseFolderId ?? options.Value.GoogleApi.Drive.BaseFolderId;
 
-        var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(request.Invoice.Year, request.Invoice.Month, baseFolderId);
+        var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(request.Year, request.Month, baseFolderId);
         if (invoiceExists)
         {
             logger.LogInformation("Invoice has already been processed for this month.");
             return new ProcessInvoiceResult.AlreadyProcessed();
         }
 
-        var invoiceData = request.Invoice.ToModel();
         var recipient = new EmailRecipient
         {
             Email = request.RecipientEmail ?? options.Value.Default.RecipientEmail,
             Name = request.RecipientName ?? options.Value.Default.RecipientName
         };
 
-        return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
+        if (request.Invoice == null)
+        {
+            var timeLogReady = await invoiceDataProvider.IsTimeLogReady(request.Year, request.Month);
+            if (!timeLogReady)
+            {
+                logger.LogInformation("Invoice data is not ready yet. Sending reminder...");
+                var reminderSent = await SendInvoiceReminderAsync(recipient, request.Year, request.Month);
+
+                return reminderSent
+                    ? new ProcessInvoiceResult.ReminderSent(recipient.Email)
+                    : new ProcessInvoiceResult.ReminderFailed("Failed to send reminder email");
+            }
+
+            var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(request.Year, request.Month, options.Value.Default.PurchaseNumber);
+            return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
+        }
+
+        return await ProcessInvoiceAsync(request.Invoice.ToModel(request.Year, request.Month), recipient, baseFolderId);
     }
 
     public async Task<ProcessInvoiceResult> ProcessInvoiceAsync()

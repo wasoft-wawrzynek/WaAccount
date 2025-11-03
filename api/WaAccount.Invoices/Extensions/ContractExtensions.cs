@@ -4,13 +4,13 @@ namespace WaAccount.Invoices.Extensions;
 
 public static class ContractExtensions
 {
-    public static Models.InvoiceData ToModel(this Contract.InvoiceDetails dto)
+    public static Models.InvoiceData ToModel(this Contract.InvoiceDetails dto, int year, int month)
     {
         return new Models.InvoiceData(
-            InvoiceNumber: $"1/{dto.Month}/{dto.Year}",
-            InvoiceDate: StringFormatHelpers.InvoiceDate(dto.Year, dto.Month),
-            SaleDate: StringFormatHelpers.InvoiceDate(dto.Year, dto.Month),
-            PaymentDueBy: StringFormatHelpers.PaymentDate(dto.Year, dto.Month),
+            InvoiceNumber: $"1/{month}/{year}",
+            InvoiceDate: StringFormatHelpers.InvoiceDate(year, month),
+            SaleDate: StringFormatHelpers.InvoiceDate(year, month),
+            PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
             Coding: new Models.Amount(dto.BaseAmountNet * (1 - dto.ManagementPercentage)), 
             Management: new Models.Amount(dto.BaseAmountNet * dto.ManagementPercentage),
             AdditionalServices: dto.AdditionalServicesNet.HasValue ? new Models.Amount(dto.AdditionalServicesNet.Value) : null,

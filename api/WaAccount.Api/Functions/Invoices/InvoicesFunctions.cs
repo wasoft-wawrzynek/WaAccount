@@ -19,13 +19,13 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
         try
         {
-            var input = await request.ReadFromJsonAsync<InvoiceDetails>();
+            var input = await request.ReadFromJsonAsync<DownloadInvoiceRequest>();
             if (input == null)
             {
                 return new BadRequestObjectResult("Invalid request payload.");
             }
 
-            var invoiceModel = input.ToModel();
+            var invoiceModel = input.Invoice.ToModel(input.Year, input.Month);
             var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(invoiceModel);
 
             return new FileContentResult(pdfBytes, "application/pdf") { FileDownloadName = invoiceModel.FileName };
@@ -46,7 +46,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
         {
 
             var invoiceRequest = await request.ReadFromJsonAsync<ProcessInvoiceRequest>();
-            if (invoiceRequest?.Invoice == null)
+            if (invoiceRequest == null)
             {
                 return new BadRequestObjectResult("Invalid invoice data provided.");
             }
