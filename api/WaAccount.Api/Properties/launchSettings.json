@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "WaAccount.Api": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 5000"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 34005,
+      "useSSL": false
+    }
+  }
+}

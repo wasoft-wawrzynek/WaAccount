@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Log Reminder - WaSoft</title>
+    <link href="https://fonts.googleapis.com/css?family=Teko:400" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:200;300;400" rel="stylesheet" type="text/css">
+    <style type="text/css">
+        body {
+            background-color: #111111;
+            margin: 0;
+            padding: 0;
+        }
+
+        p {
+            font-family: "Montserrat", Lucida Sans Unicode, sans-serif;
+            font-weight: 200;
+            font-size: 1.2rem;
+            color: white;
+            margin: 0 0 1rem 0;
+            line-height: 1.6;
+        }
+
+        span,
+        a {
+            text-decoration: none;
+            color: #96fd00;
+        }
+
+        .header {
+            background-color: #111111;
+            margin: 0 1rem;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .header .logo {
+            margin: 0 auto;
+            height: 8rem;
+        }
+
+        .content {
+            margin: 0 1rem;
+            padding: 2rem;
+            background-color: #333;
+        }
+
+        .content h2 {
+            font-family: "Teko", impact, sans-serif;
+            font-weight: 400;
+            font-size: 2.5rem;
+            text-align: center;
+            color: white;
+            margin: 0 0 1.5rem 0;
+        }
+
+        .highlight {
+            color: #96fd00;
+            font-weight: 400;
+        }
+
+        .signature {
+            margin-top: 2rem;
+            font-weight: 300;
+        }
+
+        .signature strong {
+            font-weight: 400;
+            color: #96fd00;
+        }
+
+        .footer {
+            margin: 0 1rem;
+            background: black;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .footer p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .header .logo {
+                height: 5rem;
+            }
+
+            .content {
+                padding: 1rem;
+                margin: 0 0.5rem;
+            }
+
+            .content h2 {
+                font-size: 1.8rem;
+                margin: 0 0 1rem 0;
+            }
+
+            p {
+                font-size: 1rem;
+            }
+
+            .footer {
+                padding: 1rem;
+            }
+
+            .footer p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <img class="logo"
+            src="https://cdn.mcauto-images-production.sendgrid.net/437f9d5523947287/9f6ac1bf-5ad0-420f-92e8-6d66ecf603f7/512x512.png"
+            alt="WaSoft Logo" width="128" height="128" />
+    </div>
+    <div class="content">
+        <h2>Reminder: Time Log for <span>{{month}}</span></h2>
+        <p>Hello,</p>
+        <p>This is a friendly reminder that the <span class="highlight">time log for {{month}}</span> is not ready yet.</p>
+        <p>I cannot generate the invoice until the time log data is available. Could you please complete and submit the time log at your earliest convenience?</p>
+        <p>Once the time log is ready, I'll be able to process and send the invoice.</p>
+        <p>Thank you for your attention to this matter.</p>
+        <div class="signature">
+            <p>Best regards,<br><strong>Paweł Wawrzynek</strong></p>
+        </div>
+    </div>
+    <div class="footer">
+        <p><a href="https://www.wasoft.pl">WaSoft</a> | All rights reserved | <a href="mailto:wasoft.wawrzynek@gmail.com">Contact</a></p>
+    </div>
+</body>
+
+</html>
