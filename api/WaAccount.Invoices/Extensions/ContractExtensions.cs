@@ -4,7 +4,7 @@ namespace WaAccount.Invoices.Extensions;
 
 public static class ContractExtensions
 {
-    public static Models.InvoiceData ToModel(this Contract.InvoiceData dto)
+    public static Models.InvoiceData ToModel(this Contract.InvoiceDetails dto)
     {
         return new Models.InvoiceData(
             InvoiceNumber: $"1/{dto.Month}/{dto.Year}",

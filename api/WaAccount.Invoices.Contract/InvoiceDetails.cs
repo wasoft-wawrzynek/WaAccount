@@ -1,6 +1,6 @@
 ﻿namespace WaAccount.Invoices.Contract;
 
-public record InvoiceData(
+public record InvoiceDetails(
     int Month,
     int Year,
     float BaseAmountNet,

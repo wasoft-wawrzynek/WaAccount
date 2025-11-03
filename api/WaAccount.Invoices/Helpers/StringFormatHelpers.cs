@@ -9,6 +9,31 @@ internal static class StringFormatHelpers
 
     public static DateTime PaymentDate(int year, int month) => new DateTime(year, month, 14).AddMonths(1);
 
+    public static bool TryParseNumber(string? input, out double value)
+    {
+        // Try current culture first (handles comma or dot depending on system)
+        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out value))
+        {
+            return true;
+        }
+
+        // Try a culture with comma decimal separator explicitly
+        var pl = CultureInfo.GetCultureInfo("pl-PL");
+        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, pl, out value))
+        {
+            return true;
+        }
+
+        // Fallback to invariant (dot decimal)
+        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out value))
+        {
+            return true;
+        }
+
+        value = 0d;
+        return false;
+    }
+
     public static bool TryParsePercent(string? input, out double value)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -21,32 +46,18 @@ internal static class StringFormatHelpers
 
         // Remove trailing % if present
         if (s.EndsWith("%", StringComparison.Ordinal))
+        {
             s = s[..^1].Trim();
-
-        // Try current culture first (handles comma or dot depending on system)
-        if (double.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var number))
-        {
-            value = number / 100d;
-            return true;
         }
 
-        // Try a culture with comma decimal separator explicitly
-        var pl = CultureInfo.GetCultureInfo("pl-PL");
-        if (double.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, pl, out number))
+        if(!TryParseNumber(s, out double number))
         {
-            value = number / 100d;
-            return true;
+            value = 0d;
+            return false;
         }
 
-        // Fallback to invariant (dot decimal)
-        if (double.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out number))
-        {
-            value = number / 100d;
-            return true;
-        }
-
-        value = 0d;
-        return false;
+        value = number / 100;
+        return true;
     }
 
     public static bool TryParsePln(string amountString, out Amount amount)

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
+using WaAccount.Invoices.Contract;
+using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services.Email;
 using WaAccount.Invoices.Services.Google.Drive;
@@ -15,11 +17,17 @@ public interface IInvoiceService
     Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData);
 
     /// <summary>
-    /// Generate and send invoice via email
+    /// Processes the invoice (generate PDF, send email, upload to Google Drive) based on client input.
+    /// For email recipient and Google Drive folder, uses provided values or defaults from configuration.
     /// </summary>
-    Task<SendInvoiceResult> SendInvoiceByInputAsync(InvoiceData invoiceData, string recipientEmail, string recipientName);
+    /// <returns></returns>
+    Task<ProcessInvoiceResult> ProcessInvoiceAsync(ProcessInvoiceRequest request);
 
-    Task<SendInvoiceResult> SendInvoiceByTimeLogAsync();
+    /// <summary>
+    /// Processes the invoice (generate PDF, send email, upload to Google Drive) based on current date and configuration.
+    /// </summary>
+    /// <returns></returns>
+    Task<ProcessInvoiceResult> ProcessInvoiceAsync();
 }
 
 public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileGenerator, IEmailService emailService, IGoogleDriveService cloudStorageService, IInvoiceDataProvider invoiceDataProvider, IOptions<InvoicesOptions> options) : IInvoiceService
@@ -39,15 +47,74 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
         }
     }
 
-    public async Task<SendInvoiceResult> SendInvoiceByInputAsync(InvoiceData invoiceData, string recipientEmail, string recipientName) => await SendInvoiceAsync(invoiceData, recipientEmail, recipientName);
-
-    public async Task<SendInvoiceResult> SendInvoiceByTimeLogAsync()
+    public async Task<ProcessInvoiceResult> ProcessInvoiceAsync(ProcessInvoiceRequest request)
     {
-        var invoiceModel = await invoiceDataProvider.GetInvoiceDataAsync(DateTime.UtcNow.Year, DateTime.UtcNow.Month, options.Value.Default.PurchaseNumber);
-        return await SendInvoiceAsync(invoiceModel, options.Value.Default.RecipientEmail, options.Value.Default.RecipientName);
+        var invoiceData = request.Invoice.ToModel();
+        var recipient = new EmailRecipient
+        {
+            Email = request.RecipientEmail ?? options.Value.Default.RecipientEmail,
+            Name = request.RecipientName ?? options.Value.Default.RecipientName
+        };
+        var baseFolderId = request.BaseFolderId ?? options.Value.GoogleApi.Drive.BaseFolderId;
+        return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
     }
 
-    private async Task<SendInvoiceResult> SendInvoiceAsync(InvoiceData invoiceModel, string recipientEmail, string recipientName)
+    public async Task<ProcessInvoiceResult> ProcessInvoiceAsync()
+    {
+        var now = DateTime.UtcNow;
+        var baseFolderId = options.Value.GoogleApi.Drive.BaseFolderId;
+        var recipient = new EmailRecipient { Email = options.Value.Default.RecipientEmail, Name = options.Value.Default.RecipientName };
+
+        var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(now.Year, now.Month, baseFolderId);
+        if (invoiceExists)
+        {
+            logger.LogInformation("Invoice has already been processed for this month.");
+            // TODO: This should be a success
+            return ProcessInvoiceResult.CreateFailure("Invoice has already been processed for this month.");
+        }
+
+        var timeLogReady = await invoiceDataProvider.IsTimeLogReady(now.Year, now.Month);
+        if (!timeLogReady)
+        {
+            logger.LogInformation("Invoice data is not ready yet. Sending reminder...");
+            var reminderSent = await SendInvoiceReminderAsync(recipient, now.Year, now.Month);
+            // TODO: This should be an error only if reminder email sending failed
+            return ProcessInvoiceResult.CreateFailure(
+                reminderSent
+                    ? "Invoice data not ready. Reminder email sent."
+                    : "Invoice data not ready. Failed to send reminder email.");
+        }
+
+        var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(now.Year, now.Month, options.Value.Default.PurchaseNumber);
+        return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
+    }
+
+    private async Task<bool> SendInvoiceReminderAsync(EmailRecipient recipient, int year, int month)
+    {
+        try
+        {
+            logger.LogInformation("Sending reminder email to {Email} for {Month}/{Year}", recipient.Email, month, year);
+            var result = await emailService.SendInvoiceReminderEmailAsync(recipient.Email, recipient.Name, year, month);
+            
+            if (result)
+            {
+                logger.LogInformation("Reminder email sent successfully to {Email}", recipient.Email);
+            }
+            else
+            {
+                logger.LogError("Failed to send reminder email to {Email}", recipient.Email);
+            }
+            
+            return result;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error sending reminder email to {Email}", recipient.Email);
+            return false;
+        }
+    }
+
+    private async Task<ProcessInvoiceResult> ProcessInvoiceAsync(InvoiceData invoiceModel, EmailRecipient recipient, string baseFolderId)
     {
         logger.LogInformation("Processing invoice {InvoiceNumber} - sending email and uploading to Google Drive", invoiceModel.InvoiceNumber);
 
@@ -55,39 +122,27 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
         {
             var pdfBytes = await GenerateInvoicePdfAsync(invoiceModel);
 
-            var driveUploadTask = cloudStorageService.UploadInvoiceAsync(pdfBytes, invoiceModel);
-            var emailTask = emailService.SendInvoiceEmailAsync(recipientEmail, recipientName, invoiceModel, pdfBytes);
-            await Task.WhenAll(driveUploadTask, emailTask);
-
-            var driveResult = await driveUploadTask;
-            var emailSent = await emailTask;
-
-            var errors = new List<string>();
-
-            if (!emailSent)
-            {
-                errors.Add("Failed to send email");
-                logger.LogError("Failed to send invoice {InvoiceNumber} to {Email}", invoiceModel.InvoiceNumber, recipientEmail);
-            }
-
+            var driveResult = await cloudStorageService.UploadInvoiceAsync(pdfBytes, invoiceModel, baseFolderId);
             if (!driveResult.Success)
             {
-                errors.Add($"Failed to upload to Google Drive: {driveResult.ErrorMessage}");
                 logger.LogError("Failed to upload invoice {InvoiceNumber} to Google Drive: {Error}", invoiceModel.InvoiceNumber, driveResult.ErrorMessage);
+                return ProcessInvoiceResult.CreateFailure($"Failed to upload to Google Drive: {driveResult.ErrorMessage}");
             }
 
-            if (errors.Count > 0)
+            var emailResult = await emailService.SendInvoiceEmailAsync(recipient.Email, recipient.Name, invoiceModel, pdfBytes);
+            if (!emailResult)
             {
-                return SendInvoiceResult.CreateFailure(string.Join("; ", errors));
+                logger.LogError("Failed to send invoice {InvoiceNumber} to {Email}", invoiceModel.InvoiceNumber, recipient.Email);
+                return ProcessInvoiceResult.CreateFailure("Failed to send email");
             }
 
-            logger.LogInformation("Invoice {InvoiceNumber} processed successfully - email sent to {Email} and uploaded to Google Drive", invoiceModel.InvoiceNumber, recipientEmail);
-            return SendInvoiceResult.CreateSuccess(driveResult.FileUrl);
+            logger.LogInformation("Invoice {InvoiceNumber} processed successfully - email sent to {Email} and uploaded to Google Drive", invoiceModel.InvoiceNumber, recipient.Email);
+            return ProcessInvoiceResult.CreateSuccess(driveResult.FileUrl ?? string.Empty);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error processing invoice {InvoiceNumber}", invoiceModel.InvoiceNumber);
-            return SendInvoiceResult.CreateFailure(ex.Message);
+            return ProcessInvoiceResult.CreateFailure(ex.Message);
         }
     }
 }

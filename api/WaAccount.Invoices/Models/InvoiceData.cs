@@ -14,4 +14,3 @@ public record InvoiceData(
 
     public string FileName => $"Faktura_{InvoiceNumber.Replace("/", "_")}.pdf";
 }
-

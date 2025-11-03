@@ -4,7 +4,9 @@ namespace WaAccount.Invoices.Services.Google.Drive;
 
 public interface IGoogleDriveService
 {
-    Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData);
+    Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData, string baseFolderId);
+    
+    Task<bool> InvoiceFileExistsAsync(int year, int month, string baseFolderId);
 }
 
 public class CloudStorageResult

@@ -1,34 +1,24 @@
 using Google.Apis.Drive.v3;
 using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Models;
-using WaAccount.Invoices.Services.Google;
 using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Google.Drive;
 
-public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServiceFactory googleServiceFactory, IOptions<InvoicesOptions> options)
-    : IGoogleDriveService, IDisposable
+public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServiceFactory googleServiceFactory) : IGoogleDriveService, IDisposable
 {
-    private readonly GoogleDriveSettings _settings = options.Value.GoogleApi.Drive;
     private readonly Lazy<DriveService> _driveService = new(googleServiceFactory.CreateDriveService);
 
-    public async Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData)
+    public async Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData, string baseFolderId)
     {
-        var folderPath = new string[]
-            {
-                invoiceData.InvoiceDate.Year.ToString(),
-                $"{invoiceData.InvoiceDate.Year}.{invoiceData.InvoiceDate.Month:D2}",
-                "Przychód"
-            };
+        var folderPath = GetInvoiceFolderPath(invoiceData.InvoiceDate.Year, invoiceData.InvoiceDate.Month);
 
         logger.LogInformation("Uploading file {FileName} to Google Drive path: /{FolderPath}", invoiceData.FileName, string.Join("/", folderPath));
 
         try
         {
-            var targetFolderId = await EnsureFolderPathExistsAsync(folderPath);
+            var targetFolderId = await FindFolderPathAsync(baseFolderId, folderPath, true);
             if (string.IsNullOrEmpty(targetFolderId))
             {
                 return CloudStorageResult.CreateFailure("Failed to create or find target folder path");
@@ -53,6 +43,35 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         }
     }
 
+    public async Task<bool> InvoiceFileExistsAsync(int year, int month, string baseFolderId)
+    {
+        var fileName = $"Faktura_1_{month}_{year}.pdf";
+        var folderPath = GetInvoiceFolderPath(year, month);
+
+        logger.LogInformation("Checking if invoice file {FileName} exists in Google Drive path: /{FolderPath}", fileName, string.Join("/", folderPath));
+
+        try
+        {
+            var targetFolderId = await FindFolderPathAsync(baseFolderId, folderPath, false);
+            if (string.IsNullOrEmpty(targetFolderId))
+            {
+                logger.LogInformation("Folder path does not exist, invoice file not found");
+                return false;
+            }
+
+            var fileId = await FindFileAsync(fileName, targetFolderId);
+            var exists = !string.IsNullOrEmpty(fileId);
+            
+            logger.LogInformation("Invoice file {FileName} {Status} in Google Drive", fileName, exists ? "exists" : "does not exist");
+            return exists;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error checking if invoice file {FileName} exists", fileName);
+            return false;
+        }
+    }
+
     public void Dispose()
     {
         if (_driveService.IsValueCreated)
@@ -61,15 +80,17 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         }
     }
 
-    private async Task<string?> EnsureFolderPathExistsAsync(string[] folderPath)
+    private static string[] GetInvoiceFolderPath(int year, int month) => [year.ToString(), $"{year}.{month:D2}", "PrzychÃ³d"];
+
+    private async Task<string?> FindFolderPathAsync(string baseFolderId, string[] folderPath, bool create)
     {
-        if (string.IsNullOrEmpty(_settings.BaseFolderId))
+        if (string.IsNullOrEmpty(baseFolderId))
         {
             logger.LogError("Base folder ID is not configured");
             return null;
         }
 
-        var currentParentId = _settings.BaseFolderId;
+        var currentParentId = baseFolderId;
 
         foreach (var folderName in folderPath)
         {
@@ -77,7 +98,10 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
 
             if (string.IsNullOrEmpty(folderId))
             {
-                folderId = await CreateFolderAsync(folderName, currentParentId);
+                if (create)
+                {
+                    folderId = await CreateFolderAsync(folderName, currentParentId);
+                }
                 if (string.IsNullOrEmpty(folderId))
                 {
                     return null;
@@ -112,26 +136,29 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         return request.ResponseBody?.Id;
     }
 
-    private async Task<string?> FindFolderAsync(string folderName, string parentId)
+    private async Task<string?> FindItemAsync(string parentId, string itemName, string mimeType)
     {
         try
         {
             var request = _driveService.Value.Files.List();
-            request.Q = $"'{parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+            request.Q = $"'{parentId}' in parents and mimeType='{mimeType}' and trashed=false";
             request.Fields = "files(id, name)";
             request.PageSize = 100;
 
             var response = await request.ExecuteAsync();
 
-            var folder = response.Files?.FirstOrDefault(f => f.Name == folderName);
-            return folder == null ? null : folder.Id;
+            return response.Files?.FirstOrDefault(f => f.Name == itemName)?.Id;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error searching for folder '{FolderName}' in parent {ParentId}", folderName, parentId);
+            logger.LogError(ex, "Error searching for item '{ItemName}' in parent {ParentId}", itemName, parentId);
             return null;
         }
     }
+
+    private async Task<string?> FindFolderAsync(string folderName, string parentId) => await FindItemAsync(parentId, folderName, "application/vnd.google-apps.folder");
+
+    private async Task<string?> FindFileAsync(string fileName, string parentId) => await FindItemAsync(parentId, fileName, "application/pdf");
 
     private async Task<string?> CreateFolderAsync(string folderName, string parentId)
     {

@@ -6,11 +6,19 @@ namespace WaAccount.Invoices.Services;
 
 public interface IInvoiceDataProvider
 {
+    Task<bool> IsTimeLogReady(int year, int month);
     Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber);
 }
 
 public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProvider
 {
+    public async Task<bool> IsTimeLogReady(int year, int month)
+    {
+        var managementHours = await ReadNumber($"{year}!AG{3 + 7 * (month - 1)}");
+        var codingHours = await ReadNumber($"{year}!AG{4 + 7 * (month - 1)}");
+        return managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
+    }
+
     public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber)
     {
         var baseAmount = await ReadBaseAmount(year, month);
@@ -36,54 +44,54 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         );
     }
 
-    private async Task<Amount?> ReadBaseAmount(int year, int month)
-    {
-        var cellCoordinates = $"{year}!V{1 + 7 * (month - 1)}";
+    private async Task<Amount?> ReadBaseAmount(int year, int month) => await ReadAmount($"{year}!V{1 + 7 * (month - 1)}");
 
-        var baseAmountString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
-        if (string.IsNullOrEmpty(baseAmountString))
-        {
-            return null;
-        }
-
-        if (!StringFormatHelpers.TryParsePln(baseAmountString, out var baseAmount))
-        {
-            return null;
-        }
-        return baseAmount;
-    }
-
-    private async Task<Amount?> ReadAdditionalServicesCellNumber(int year, int month)
-    {
-        var cellCoordinates = $"{year}!AB{1 + 7 * (month - 1)}";
-
-        var additionalServicesString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
-        if (string.IsNullOrEmpty(additionalServicesString))
-        {
-            return null;
-        }
-
-        if (!StringFormatHelpers.TryParsePln(additionalServicesString, out var additionalServices))
-        {
-            return null;
-        }
-        return additionalServices;
-    }
+    private async Task<Amount?> ReadAdditionalServicesCellNumber(int year, int month) => await ReadAmount($"{year}!AB{1 + 7 * (month - 1)}");
 
     private async Task<double?> ReadManagementRatio(int year, int month)
     {
         var cellCoordinates = $"{year}!AH{3 + 7 * (month - 1)}";
 
-        var managementRationString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
-        if (string.IsNullOrEmpty(managementRationString))
+        var managementRatioString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
+        if (string.IsNullOrEmpty(managementRatioString))
         {
             return null;
         }
 
-        if (!StringFormatHelpers.TryParsePercent(managementRationString, out var codingRatio))
+        if (!StringFormatHelpers.TryParsePercent(managementRatioString, out var codingRatio))
         {
             return null;
         }
         return codingRatio;
+    }
+
+    private async Task<Amount?> ReadAmount(string cellCoordinates)
+    {
+        var cellString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
+        if (string.IsNullOrEmpty(cellString))
+        {
+            return null;
+        }
+
+        if (!StringFormatHelpers.TryParsePln(cellString, out var cellValue))
+        {
+            return null;
+        }
+        return cellValue;
+    }
+
+    private async Task<double?> ReadNumber(string cellCoordinates)
+    {
+        var cellString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
+        if (string.IsNullOrEmpty(cellString))
+        {
+            return null;
+        }
+
+        if (!StringFormatHelpers.TryParseNumber(cellString, out var cellValue))
+        {
+            return null;
+        }
+        return cellValue;
     }
 }
