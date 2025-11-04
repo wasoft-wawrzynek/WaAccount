@@ -17,7 +17,8 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 {
     public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData)
     {
-        var content = await File.ReadAllTextAsync("Resources\\Invoice_template.svg");
+        var templatePath = Path.Combine(AppContext.BaseDirectory, "Resources", "Invoice_template.svg");
+        var content = await File.ReadAllTextAsync(templatePath);
 
         content = ReplacePlaceholders(content, invoiceData);
 
