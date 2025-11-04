@@ -38,7 +38,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
     }
 
     [Function("ProcessInvoice")]
-    public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Function, "post", Route = "invoices/process")] HttpRequest request)
+    public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ProcessInvoice));
 
