@@ -1,4 +1,5 @@
 using CsvHelper;
+using NPOI.SS.Formula.Functions;
 using System.Globalization;
 using WaAccount.Investments.Import.Degiro.Models;
 using WaAccount.Investments.Models;
@@ -21,8 +22,7 @@ public class AccountCsvImporter
     {
         try
         {
-            var rows = await GetRows(csvFilePath);
-            AnalyseRows(rows);
+            await Analyse(csvFilePath);
             Succeeded = true;
         }
         catch (Exception ex)
@@ -32,24 +32,18 @@ public class AccountCsvImporter
         }
     }
 
-    private static async Task<IEnumerable<AccountCsvRow>> GetRows(string csvFilePath)
-    {
-        using (var reader = new StreamReader(csvFilePath))
-        using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-        {
-            return await csv.GetRecordsAsync<AccountCsvRow>().ToListAsync();
-        }
-    }
-
-    private void AnalyseRows(IEnumerable<AccountCsvRow> rows)
+    private async Task Analyse(string csvFilePath)
     {
         Transactions = new List<ITransaction>();
         IgnoredRows = new List<string>();
 
-        foreach (var row in rows)
+        using var reader = new StreamReader(csvFilePath);
+        using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
+
+        await foreach (var row in csv.GetRecordsAsync<AccountCsvRow>())
         {
             if (ReadDividend(row, _config, out var dividend))
-            { 
+            {
                 Transactions.Add(dividend);
                 continue;
             }

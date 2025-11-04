@@ -1,6 +1,7 @@
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace WaAccount.Investments.Reports;
 
@@ -124,7 +125,7 @@ internal static class WorkbookExtensions
         XSSFCellStyle titleStyle = (XSSFCellStyle)workbook.CreateCellStyle();
         titleStyle.Alignment = HorizontalAlignment.Center;
         titleStyle.VerticalAlignment = VerticalAlignment.Center;
-        titleStyle.SetFillForegroundColor(new XSSFColor([106, 168, 79]));
+        titleStyle.SetFillForegroundColor(new XSSFColor(new Rgb24(106, 168, 79)));
         titleStyle.FillPattern = FillPattern.SolidForeground;
         return titleStyle;
     }
@@ -134,7 +135,7 @@ internal static class WorkbookExtensions
         XSSFCellStyle headerStyle = (XSSFCellStyle)workbook.CreateCellStyle();
         headerStyle.Alignment = HorizontalAlignment.Center;
         headerStyle.VerticalAlignment = VerticalAlignment.Center;
-        headerStyle.SetFillForegroundColor(new XSSFColor([182, 215, 168]));
+        headerStyle.SetFillForegroundColor(new XSSFColor(new Rgb24(182, 215, 168)));
         headerStyle.FillPattern = FillPattern.SolidForeground;
         headerStyle.WrapText = true;
         return headerStyle;
