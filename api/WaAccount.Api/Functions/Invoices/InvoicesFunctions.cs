@@ -19,7 +19,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
         try
         {
-            var input = await request.ReadFromJsonAsync<DownloadInvoiceRequest>();
+            var input = await request.ToDto<DownloadInvoiceRequest>();
             if (input == null)
             {
                 return new BadRequestObjectResult("Invalid request payload.");
@@ -44,14 +44,10 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
         try
         {
-
-            var invoiceRequest = await request.ReadFromJsonAsync<ProcessInvoiceRequest>();
-            if (invoiceRequest == null)
-            {
-                return new BadRequestObjectResult("Invalid invoice data provided.");
-            }
-
-            var result = await invoiceService.ProcessInvoiceAsync(invoiceRequest);
+            var invoiceRequest = await request.ToDto<ProcessInvoiceRequest>();
+            var result = invoiceRequest == null 
+                ? await invoiceService.ProcessInvoiceAsync() 
+                : await invoiceService.ProcessInvoiceAsync(invoiceRequest);
             return result.ToActionResult();
         }
         catch (Exception ex)
@@ -62,7 +58,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
     }
 
     [Function("ProcessInvoiceScheduled")]
-    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 9 23-31 * *")] TimerInfo timerInfo)
+    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
     {
         if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
         {
