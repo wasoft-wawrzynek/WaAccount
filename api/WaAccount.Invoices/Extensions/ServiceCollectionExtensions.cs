@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using QuestPDF.Drawing;
 using SendGrid.Extensions.DependencyInjection;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSendGrid(invoicesOptions);
         services.AddGoogleApi(invoicesOptions);
+        services.AddFonts();
 
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
@@ -79,6 +81,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGoogleServiceFactory, GoogleServiceFactory>();
         services.AddScoped<IGoogleDriveService, GoogleDriveService>();
         services.AddScoped<IGoogleSheetService, GoogleSheetService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddFonts(this IServiceCollection services)
+    {
+        FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Jura.ttf");
+        FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Inter-Italic.ttf");
 
         return services;
     }

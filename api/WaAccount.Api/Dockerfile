@@ -3,13 +3,6 @@
 # Use the official Azure Functions dotnet-isolated runtime image (Linux)
 FROM mcr.microsoft.com/azure-functions/dotnet-isolated:4-dotnet-isolated9.0 AS base
 
-# Install Jura font required for PDF generation
-RUN apt-get update && \
-    apt-get install -y fonts-jura && \
-    apt-get install -y fonts-inter && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
 WORKDIR /home/site/wwwroot
 EXPOSE 80
 
