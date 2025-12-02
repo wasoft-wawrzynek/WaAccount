@@ -1,10 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
+using Svg.Skia;
+using SkiaSharp;
 
 namespace WaAccount.Invoices.Services;
 
@@ -71,20 +70,42 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
     {
         try
         {
-            QuestPDF.Settings.License = LicenseType.Community;
-            
-            var pdfBytes = Document.Create(container =>
-                {
-                    container.Page(page =>
-                    {
-                        page.Size(PageSizes.A4);
-                        page.Content().Svg(svgContent);
-                    });
-                })
-                .GeneratePdf();
-            
+            using var svg = new SKSvg();
+            svg.FromSvg(svgContent);
+
+            if (svg.Picture == null)
+                throw new InvalidOperationException("Failed to parse SVG content.");
+
+            const float pageWidth = 595f;
+            const float pageHeight = 842f;
+
+            using var outputStream = new MemoryStream();
+            using (var document = SKDocument.CreatePdf(outputStream))
+            {
+                using var canvas = document.BeginPage(pageWidth, pageHeight);
+
+                var pic = svg.Picture;
+                var picBounds = pic.CullRect;
+                var scaleX = pageWidth / picBounds.Width;
+                var scaleY = pageHeight / picBounds.Height;
+                var scale = Math.Min(scaleX, scaleY);
+
+                var translateX = (pageWidth - picBounds.Width * scale) / 2f;
+                var translateY = (pageHeight - picBounds.Height * scale) / 2f;
+
+                canvas.Save();
+                canvas.Translate(translateX, translateY);
+                var matrix = SKMatrix.CreateScale(scale, scale);
+                canvas.Concat(ref matrix);
+                canvas.DrawPicture(pic);
+                canvas.Restore();
+
+                document.EndPage();
+                document.Close();
+            }
+
+            var pdfBytes = outputStream.ToArray();
             logger.LogInformation("PDF generated successfully. Size: {Size} bytes", pdfBytes.Length);
-            
             return pdfBytes;
         }
         catch (Exception ex)
