@@ -87,8 +87,18 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddFonts(this IServiceCollection services)
     {
-        FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Jura.ttf");
-        FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Inter-Italic.ttf");
+        try
+        {
+            FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Jura.ttf");
+            FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Inter-Italic.ttf");
+            
+            Console.WriteLine("Fonts registered successfully: Jura, Inter-Italic");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error registering fonts: {ex.Message}");
+            throw;
+        }
 
         return services;
     }
