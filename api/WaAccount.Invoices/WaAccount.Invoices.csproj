@@ -7,18 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Resources\Fonts\Inter-Italic.ttf" />
-    <None Remove="Resources\Fonts\Jura.ttf" />
     <None Remove="Resources\Invoice_template.svg" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources\Fonts\Inter-Italic.ttf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Resources\Fonts\Jura.ttf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </EmbeddedResource>
     <EmbeddedResource Include="Resources\Invoice_template.html">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -40,6 +32,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Resources\Fonts\Inter-Italic.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Resources\Fonts\Jura.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

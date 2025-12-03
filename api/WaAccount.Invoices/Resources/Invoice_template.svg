@@ -516,6 +516,26 @@
        inkscape:label="bank-account"
        style="font-size:10.6667px"
        x="55.270515"
+       y="202.9064"><tspan
+         style="font-size:10.6667px"
+         sodipodi:role="line"
+         id="tspan84"
+         x="55.270515"
+         y="202.9064">To wcale nie ma definicji fonta</tspan></text>
+    <text
+       id="text152"
+       xml:space="preserve"
+       x="55"
+       y="235"
+       style="font-size:10.66666667px"><tspan
+         style="font-weight:700;font-size:10.66666667px"
+         id="tspan153">Jura - To jest napisane boldem</tspan></text>
+    <text
+       id="text199"
+       xml:space="preserve"
+       inkscape:label="bank-account"
+       style="font-size:10.6667px"
+       x="55.270515"
        y="252.9064"><tspan
          style="font-size:10.6667px;font-family:Jura"
          sodipodi:role="line"
@@ -527,21 +547,13 @@
        xml:space="preserve"
        inkscape:label="bank-account"
        style="font-size:10.6667px"
-       x="212.68456"
+       x="55.68456"
        y="293.79123"><tspan
          style="font-style:italic;font-size:10.6667px;font-family:Jura"
          sodipodi:role="line"
          id="tspan84-2"
-         x="212.68456"
+         x="55.68456"
          y="293.79123">Inter - To jest napisane italiciem</tspan></text>
-    <text
-       id="text152"
-       xml:space="preserve"
-       x="55"
-       y="235"
-       style="font-size:10.66666667px"><tspan
-         style="font-weight:700;font-size:10.66666667px"
-         id="tspan153">Jura - To jest napisane boldem</tspan></text>
   </g>
   <g
      inkscape:groupmode="layer"

@@ -89,10 +89,19 @@ public static class ServiceCollectionExtensions
     {
         try
         {
-            FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Jura.ttf");
-            FontManager.RegisterFontFromEmbeddedResource("WaAccount.Invoices.Resources.Fonts.Inter-Italic.ttf");
+            var fontsDir = Path.Combine(AppContext.BaseDirectory, "Resources", "Fonts");
 
-            Console.WriteLine("Fonts registered successfully: Jura, Inter-Italic");
+            using (var juraStream = File.OpenRead(Path.Combine(fontsDir, "Jura.ttf")))
+            {
+                FontManager.RegisterFontWithCustomName("Jura", juraStream);
+            }
+
+            using (var interItalicStream = File.OpenRead(Path.Combine(fontsDir, "Inter-Italic.ttf")))
+            {
+                FontManager.RegisterFontWithCustomName("Inter", interItalicStream);
+            }
+
+            Console.WriteLine("Fonts registered successfully via streams: Jura, Inter-Italic");
         }
         catch (Exception ex)
         {

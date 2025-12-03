@@ -77,11 +77,11 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             {
                 container.Page(page =>
                 {
+                    page.DefaultTextStyle(s => s.FontFamily("Jura", "Inter", "Lato"));
                     page.Size(PageSizes.A4);
                     page.Content().Svg(svgContent);
                 });
-            })
-                .GeneratePdf();
+            }).GeneratePdf();
 
             logger.LogInformation("PDF generated successfully. Size: {Size} bytes", pdfBytes.Length);
 
