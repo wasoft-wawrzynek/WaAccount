@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
