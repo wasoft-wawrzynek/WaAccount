@@ -79,7 +79,8 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
                 {
                     page.DefaultTextStyle(s => s.FontFamily("Jura", "Inter", "Lato"));
                     page.Size(PageSizes.A4);
-                    page.Content().Svg(svgContent);
+                    page.Content().Text("Hello");
+                    // page.Content().Svg(svgContent);
                 });
             }).GeneratePdf();
 
