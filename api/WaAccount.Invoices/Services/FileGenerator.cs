@@ -71,16 +71,12 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
     {
         try
         {
-            QuestPDF.Settings.License = LicenseType.Community;
-
             var pdfBytes = Document.Create(container =>
             {
                 container.Page(page =>
                 {
-                    page.DefaultTextStyle(s => s.FontFamily("Jura", "Inter", "Lato"));
                     page.Size(PageSizes.A4);
-                    page.Content().Text("Hello");
-                    // page.Content().Svg(svgContent);
+                    page.Content().Svg(svgContent);
                 });
             }).GeneratePdf();
 
