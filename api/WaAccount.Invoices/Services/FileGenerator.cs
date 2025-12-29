@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
@@ -17,9 +16,13 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
 {
     public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData)
     {
-        var content = await File.ReadAllTextAsync("Resources\\Invoice_template.svg");
+        var templatePath = Path.Combine(AppContext.BaseDirectory, "Resources", "Invoice_template.svg");
+        var content = await File.ReadAllTextAsync(templatePath);
 
         content = ReplacePlaceholders(content, invoiceData);
+
+        logger.LogInformation("Generating PDF for invoice {InvoiceNumber}. Template path: {TemplatePath}",
+            invoiceData.InvoiceNumber, templatePath);
 
         return ConvertSvgToPdf(content);
     }
@@ -67,16 +70,18 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
     {
         try
         {
-            QuestPDF.Settings.License = LicenseType.Community;
-            return Document.Create(container =>
+            var pdfBytes = Document.Create(container =>
+            {
+                container.Page(page =>
                 {
-                    container.Page(page =>
-                    {
-                        page.Size(PageSizes.A4);
-                        page.Content().Svg(svgContent);
-                    });
-                })
-                .GeneratePdf();
+                    page.Size(PageSizes.A4);
+                    page.Content().Svg(svgContent);
+                });
+            }).GeneratePdf();
+
+            logger.LogInformation("PDF generated successfully. Size: {Size} bytes", pdfBytes.Length);
+
+            return pdfBytes;
         }
         catch (Exception ex)
         {
