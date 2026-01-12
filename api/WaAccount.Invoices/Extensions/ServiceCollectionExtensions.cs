@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using QuestPDF.Drawing;
+using QuestPDF.Infrastructure;
 using SendGrid.Extensions.DependencyInjection;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
@@ -20,6 +22,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSendGrid(invoicesOptions);
         services.AddGoogleApi(invoicesOptions);
+        services.AddQuestPdf();
 
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
@@ -79,6 +82,36 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGoogleServiceFactory, GoogleServiceFactory>();
         services.AddScoped<IGoogleDriveService, GoogleDriveService>();
         services.AddScoped<IGoogleSheetService, GoogleSheetService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddQuestPdf(this IServiceCollection services)
+    {
+        try
+        {
+            QuestPDF.Settings.License = LicenseType.Community;
+            QuestPDF.Settings.UseEnvironmentFonts = false;
+
+            var fontsDir = Path.Combine(AppContext.BaseDirectory, "Resources", "Fonts");
+
+            using (var juraStream = File.OpenRead(Path.Combine(fontsDir, "Jura.ttf")))
+            {
+                FontManager.RegisterFontWithCustomName("Jura", juraStream);
+            }
+
+            using (var interItalicStream = File.OpenRead(Path.Combine(fontsDir, "Inter-Italic.ttf")))
+            {
+                FontManager.RegisterFontWithCustomName("Inter", interItalicStream);
+            }
+
+            Console.WriteLine("Fonts registered successfully via streams: Jura, Inter-Italic");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error registering fonts: {ex.Message}");
+            throw;
+        }
 
         return services;
     }

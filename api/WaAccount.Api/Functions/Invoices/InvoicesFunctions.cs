@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 using WaAccount.Api.Extensions;
 using WaAccount.Api.Helpers;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
+using WaAccount.Invoices.Validation;
 
 namespace WaAccount.Api.Functions.Invoices;
 
@@ -19,16 +21,22 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
         try
         {
-            var input = await request.ReadFromJsonAsync<DownloadInvoiceRequest>();
-            if (input == null)
+            var input = await request.ToDto<DownloadInvoiceRequest>();
+            var errors = InvoiceRequestValidator.Validate(input!);
+            if (errors.Count > 0)
             {
-                return new BadRequestObjectResult("Invalid request payload.");
+                return new BadRequestObjectResult(new { message = "Validation failed.", errors });
             }
 
-            var invoiceModel = input.Invoice.ToModel(input.Year, input.Month);
+            var invoiceModel = input!.Invoice!.ToModel(input.Year, input.Month);
             var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(invoiceModel);
 
             return new FileContentResult(pdfBytes, "application/pdf") { FileDownloadName = invoiceModel.FileName };
+        }
+        catch (JsonException jsonEx)
+        {
+            logger.LogWarning(jsonEx, "Invalid request payload for DownloadInvoice");
+            return new BadRequestObjectResult(new { message = "Invalid request payload.", detail = jsonEx.Message });
         }
         catch (Exception ex)
         {
@@ -38,20 +46,22 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
     }
 
     [Function("ProcessInvoice")]
-    public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Function, "post", Route = "invoices/process")] HttpRequest request)
+    public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ProcessInvoice));
 
         try
         {
-
-            var invoiceRequest = await request.ReadFromJsonAsync<ProcessInvoiceRequest>();
-            if (invoiceRequest == null)
+            var invoiceRequest = await request.ToDto<ProcessInvoiceRequest>();
+            var errors = InvoiceRequestValidator.Validate(invoiceRequest!);
+            if (errors.Count > 0)
             {
-                return new BadRequestObjectResult("Invalid invoice data provided.");
+                return new BadRequestObjectResult(new { message = "Validation failed.", errors });
             }
 
-            var result = await invoiceService.ProcessInvoiceAsync(invoiceRequest);
+            var result = invoiceRequest == null 
+                ? await invoiceService.ProcessInvoiceAsync() 
+                : await invoiceService.ProcessInvoiceAsync(invoiceRequest);
             return result.ToActionResult();
         }
         catch (Exception ex)
@@ -62,7 +72,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
     }
 
     [Function("ProcessInvoiceScheduled")]
-    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 9 23-31 * *")] TimerInfo timerInfo)
+    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
     {
         if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
         {
