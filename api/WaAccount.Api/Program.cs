@@ -1,5 +1,6 @@
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.Hosting;
+using WaAccount.Investments.Extensions;
 using WaAccount.Invoices.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
@@ -12,5 +13,6 @@ builder.ConfigureFunctionsWebApplication();
 //     .ConfigureFunctionsApplicationInsights();
 
 builder.Services.AddInvoices(builder.Configuration);
+builder.Services.AddInvestments();
 
 builder.Build().Run();

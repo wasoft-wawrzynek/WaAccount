@@ -20,6 +20,9 @@
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices\WaAccount.Invoices.csproj" />
+    <ProjectReference Include="..\WaAccount.Investments.Contract\WaAccount.Investments.Contract.csproj" />
+    <ProjectReference Include="..\WaAccount.Investments\WaAccount.Investments.csproj" />
+    <ProjectReference Include="..\WaAccount.Investments.Import.Degiro\WaAccount.Investments.Import.Degiro.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">
