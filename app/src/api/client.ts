@@ -2,12 +2,12 @@
  * API Client for Azure Functions
  */
 
-import type { ApiError } from './models';
+import type { ApiError } from './index';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:7071/api';
 
 export class ApiClient {
-  private baseUrl: string;
+  baseUrl: string;
 
   constructor(baseUrl: string = API_BASE_URL) {
     this.baseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;

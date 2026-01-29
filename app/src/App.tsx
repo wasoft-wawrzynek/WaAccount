@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { processInvoice } from './api/invoices';
-import type { ProcessInvoiceResponse, ApiError } from './api/models';
+import { processInvoice, ping } from './api/index';
+import type { ProcessInvoiceResponse, ApiError } from './api/index';
 import { useTheme } from './context/ThemeContext';
 
 function App() {
@@ -12,6 +12,8 @@ function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<ProcessInvoiceResponse | null>(null);
   const [error, setError] = useState<string>('');
+  const [pingLoading, setPingLoading] = useState<boolean>(false);
+  const [pingStatus, setPingStatus] = useState<'idle' | 'alive' | 'dead'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +38,24 @@ function App() {
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
+  };
+
+  const handlePing = async () => {
+    setPingLoading(true);
+    setPingStatus('idle');
+    
+    try {
+      const response = await ping();
+      if (response === 'Alive!') {
+        setPingStatus('alive');
+      } else {
+        setPingStatus('dead');
+      }
+    } catch (err) {
+      setPingStatus('dead');
+    } finally {
+      setPingLoading(false);
+    }
   };
 
   return (
@@ -92,6 +112,36 @@ function App() {
                 )}
               </button>
             </div>
+          </div>
+          
+          {/* Ping Status */}
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handlePing}
+              disabled={pingLoading}
+              className="px-6 py-2.5 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 font-bold text-sm text-light-700 dark:text-gray-300 disabled:opacity-50"
+            >
+              {pingLoading ? 'Checking...' : 'Check API Status'}
+            </button>
+            
+            {pingStatus !== 'idle' && (
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-sm ${
+                pingStatus === 'alive' 
+                  ? 'bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50'
+                  : 'bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50'
+              }`}>
+                <span className={`inline-block w-2 h-2 rounded-full ${
+                  pingStatus === 'alive' ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+                }`}></span>
+                <span className={`text-sm font-bold ${
+                  pingStatus === 'alive' 
+                    ? 'text-green-700 dark:text-green-400' 
+                    : 'text-red-700 dark:text-red-400'
+                }`}>
+                  {pingStatus === 'alive' ? 'API is Alive!' : 'API is Down'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
