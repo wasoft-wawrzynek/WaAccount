@@ -4,7 +4,7 @@
 
 import type { ApiError } from './index';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:7071/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export class ApiClient {
   baseUrl: string;
@@ -24,6 +24,7 @@ export class ApiClient {
     
     const config: RequestInit = {
       ...options,
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,

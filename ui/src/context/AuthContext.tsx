@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function fetchUser() {
     try {
-      const response = await fetch('/.auth/me');
+      const response = await fetch('/.auth/me', { credentials: 'include' });
       const data = await response.json();
       
       if (data.clientPrincipal) {
@@ -44,11 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function login() {
-    window.location.href = '/login';
+    window.location.href = '/.auth/login/github';
   }
 
   function logout() {
-    window.location.href = '/logout';
+    window.location.href = '/.auth/logout';
   }
 
   return (
