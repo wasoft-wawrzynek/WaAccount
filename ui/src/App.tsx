@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '../node_modules/react-i18next';
 import { processInvoice, ping } from './api/index';
 import type { ProcessInvoiceResponse, ApiError } from './api/index';
 import { useTheme } from './context/ThemeContext';
