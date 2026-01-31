@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from '../../node_modules/react-i18next';
 import { processInvoice, ping } from '../api/index';
 import type { ProcessInvoiceResponse, ApiError } from '../api/index';
-import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function MainScreen() {
-  const { t, i18n } = useTranslation();
-  const { isDark, toggleTheme } = useTheme();
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [month, setMonth] = useState<string>('');
   const [year, setYear] = useState<string>('');
@@ -38,9 +38,6 @@ export function MainScreen() {
     }
   };
 
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-  };
 
   const handlePing = async () => {
     setPingLoading(true);
@@ -87,45 +84,8 @@ export function MainScreen() {
               </div>
 
               {/* Language Switcher */}
-              <div className="flex rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 overflow-hidden">
-                <button
-                  onClick={() => changeLanguage('en')}
-                  className={`px-5 py-2.5 text-sm font-bold transition-all duration-300 ${
-                    i18n.language === 'en'
-                      ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/50'
-                      : 'text-light-700 dark:text-gray-300 hover:bg-light-200/50 dark:hover:bg-dark-700/50'
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  onClick={() => changeLanguage('pl')}
-                  className={`px-5 py-2.5 text-sm font-bold transition-all duration-300 ${
-                    i18n.language === 'pl'
-                      ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/50'
-                      : 'text-light-700 dark:text-gray-300 hover:bg-light-200/50 dark:hover:bg-dark-700/50'
-                  }`}
-                >
-                  PL
-                </button>
-              </div>
-
-              {/* Theme Toggle */}
-              <button
-                onClick={toggleTheme}
-                className="p-2.5 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 group"
-                aria-label="Toggle theme"
-              >
-                {isDark ? (
-                  <svg className="w-6 h-6 text-primary-500 group-hover:text-primary-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                ) : (
-                  <svg className="w-6 h-6 text-dark-700 group-hover:text-dark-900 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                  </svg>
-                )}
-              </button>
+              <LanguageSwitcher />
+              <ThemeToggle />
             </div>
           </div>
           
