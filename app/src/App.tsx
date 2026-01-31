@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { processInvoice, ping } from './api/index';
 import type { ProcessInvoiceResponse, ApiError } from './api/index';
 import { useTheme } from './context/ThemeContext';
+import { useAuth } from './context/AuthContext';
 
 function App() {
   const { t, i18n } = useTranslation();
   const { isDark, toggleTheme } = useTheme();
+  const { user, loading: authLoading, login, logout } = useAuth();
   const [month, setMonth] = useState<string>('');
   const [year, setYear] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -14,6 +16,37 @@ function App() {
   const [error, setError] = useState<string>('');
   const [pingLoading, setPingLoading] = useState<boolean>(false);
   const [pingStatus, setPingStatus] = useState<'idle' | 'alive' | 'dead'>('idle');
+
+  // Show loading while checking auth
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-gray-600 dark:text-gray-400">Loading...</div>
+      </div>
+    );
+  }
+
+  // Show login page if not authenticated
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
+          <h1 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">
+            WaAccount
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            Please sign in to continue
+          </p>
+          <button
+            onClick={login}
+            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded"
+          >
+            Sign In with GitHub
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,6 +104,19 @@ function App() {
             </h1>
             
             <div className="flex gap-3">
+              {/* User Info */}
+              <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20">
+                <span className="text-sm text-gray-700 dark:text-gray-300">
+                  {user.userDetails}
+                </span>
+                <button
+                  onClick={logout}
+                  className="text-sm font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
+                >
+                  Logout
+                </button>
+              </div>
+
               {/* Language Switcher */}
               <div className="flex rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 overflow-hidden">
                 <button
