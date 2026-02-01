@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
+using System.Net;
+using WaAccount.Api.Auth;
 using WaAccount.Investments.Contract;
 using WaAccount.Investments.Import.Degiro;
 using WaAccount.Investments.Models;
@@ -12,18 +15,21 @@ namespace WaAccount.Api.Functions.Investments;
 public class InvestmentsFunctions(
     ILogger<InvestmentsFunctions> logger,
     ITransactionService transactionService,
-    IReportsService reportsService)
+    IReportsService reportsService,
+    UserContext userContext)
 {
     [Function("Ping")]
-    public IActionResult Ping([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ping")] HttpRequest request)
+    public async Task<HttpResponseData> Ping([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ping")] HttpRequestData request)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(Ping));
-        return new OkObjectResult("Alive!");
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(Ping), userContext.UserId);
+
+        var response = request.CreateResponse(HttpStatusCode.OK);
+        await response.WriteStringAsync("Alive!");
+        return response;
     }
 
     [Function("ImportDegiroAccount")]
-    public async Task<IActionResult> ImportDegiroAccount(
-        [HttpTrigger(AuthorizationLevel.Function, "post", Route = "investments/degiro/import")] HttpRequest request)
+    public async Task<IActionResult> ImportDegiroAccount([HttpTrigger(AuthorizationLevel.Function, "post", Route = "investments/degiro/import")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ImportDegiroAccount));
 
@@ -76,9 +82,7 @@ public class InvestmentsFunctions(
     }
 
     [Function("GetDividendReport")]
-    public async Task<IActionResult> GetDividendReport(
-        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/dividends/{year:int}")] HttpRequest request,
-        int year)
+    public async Task<IActionResult> GetDividendReport([HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/dividends/{year:int}")] HttpRequest request, int year)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for year {Year}.", nameof(GetDividendReport), year);
 
@@ -98,9 +102,7 @@ public class InvestmentsFunctions(
     }
 
     [Function("GetFeesReport")]
-    public async Task<IActionResult> GetFeesReport(
-        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/fees/{year:int}")] HttpRequest request,
-        int year)
+    public async Task<IActionResult> GetFeesReport([HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/fees/{year:int}")] HttpRequest request, int year)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for year {Year}.", nameof(GetFeesReport), year);
 
@@ -120,9 +122,7 @@ public class InvestmentsFunctions(
     }
 
     [Function("GetSalesReport")]
-    public async Task<IActionResult> GetSalesReport(
-        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/sales/{year:int}")] HttpRequest request,
-        int year)
+    public async Task<IActionResult> GetSalesReport([HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/sales/{year:int}")] HttpRequest request, int year)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for year {Year}.", nameof(GetSalesReport), year);
 
@@ -142,9 +142,7 @@ public class InvestmentsFunctions(
     }
 
     [Function("GetYearReport")]
-    public async Task<IActionResult> GetYearReport(
-        [HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/year/{year:int}")] HttpRequest request,
-        int year)
+    public async Task<IActionResult> GetYearReport([HttpTrigger(AuthorizationLevel.Function, "get", Route = "investments/reports/year/{year:int}")] HttpRequest request, int year)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for year {Year}.", nameof(GetYearReport), year);
 
