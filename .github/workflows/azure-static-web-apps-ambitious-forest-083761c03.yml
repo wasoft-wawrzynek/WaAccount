@@ -2,7 +2,7 @@ name: Build and deploy UI (React, Azure Static Web Apps)
 on:
   push:
     branches:
-      - main
+      - feature/auth
     paths:
       - 'ui/**'
   workflow_dispatch:
