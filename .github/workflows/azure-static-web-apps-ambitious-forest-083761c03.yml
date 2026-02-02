@@ -33,7 +33,7 @@ jobs:
           action: "upload"
           app_location: "/ui"
           api_location: "/api"
-          output_location: "ui/dist"
+          output_location: "dist"
 
         # Update version based on conventional commits and create tag
       - name: Create tag
