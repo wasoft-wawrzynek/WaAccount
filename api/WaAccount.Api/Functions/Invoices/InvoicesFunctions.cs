@@ -72,11 +72,13 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
     }
 
     [Function("ProcessInvoiceScheduled")]
-    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
+    public async Task<IActionResult> ProcessInvoiceScheduled([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process-scheduled")] HttpRequest request)
     {
+        // TODO: Either remove this function or figure out a way to trigger it on a schedule (Timer Trigger is not allowed for SWA Auth protected functions)
+                
         if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
         {
-            return;
+            return new OkObjectResult(new { message = "Not a scheduled processing date." });
         }
 
         logger.LogInformation("Scheduled invoice generation triggered...");
@@ -92,10 +94,12 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
             {
                 logger.LogError("Scheduled invoice processing failed.");
             }
+            return result.ToActionResult();
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error processing scheduled invoice");
+            return new ObjectResult(new { message = "Internal server error occurred while processing scheduled invoice" }) { StatusCode = 500 };
         }
     }
 
