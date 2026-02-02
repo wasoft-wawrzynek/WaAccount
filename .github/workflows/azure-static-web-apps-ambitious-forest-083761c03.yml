@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - feature/auth
-    paths:
-      - 'ui/**'
   workflow_dispatch:
 
 permissions:
