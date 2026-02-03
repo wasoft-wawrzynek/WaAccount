@@ -35,9 +35,86 @@ jobs:
           api_location: "/api/WaAccount.Api"
           output_location: "dist"
 
-        # Update version based on conventional commits and create tag
-      - name: Create tag
-        uses: laputansoft/github-tag-action@v4.6
+      - name: Azure Login
+        uses: azure/login@v1
         with:
-          release_branches: main
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
+
+      - name: Update app settings on Azure Function
+        uses: azure/appservice-settings@v1
+        with:
+          app-name: 'waaccount-ui'
+          slot-name: 'Production'
+          app-settings-json: |
+            [
+              {
+                "name": "Invoices__Default__PurchaseNumber",
+                "value": "${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Default__RecipientEmail",
+                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Default__RecipientName",
+                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__ApiKey",
+                "value": "${{ secrets.SENDGRID_API_KEY }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__InvoiceTemplateId",
+                "value": "${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__ReminderTemplateId",
+                "value": "${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__FromEmail",
+                "value": "${{ vars.SENDGRID_FROM_EMAIL }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SendGrid__FromName",
+                "value": "WaAccount Invoices",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__ApplicationName",
+                "value": "WaAccount",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__Drive__BaseFolderId",
+                "value": "${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__Sheet__SpreadsheetId",
+                "value": "${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__ClientId",
+                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__ClientSecret",
+                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__GoogleApi__OAuth__RefreshToken",
+                "value": "${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}",
+                "slotSetting": false
+              }
+            ]
