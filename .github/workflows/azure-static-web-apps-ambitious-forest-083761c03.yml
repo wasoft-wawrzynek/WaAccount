@@ -34,87 +34,14 @@ jobs:
           app_location: "/ui"
           api_location: "/api/WaAccount.Api"
           output_location: "dist"
+        env:
+          Testing__Env__Test: "production-asd"
 
-      - name: Azure Login
-        uses: azure/login@v1
+      - name: Configure environment variables
+        uses: Azure/CLI@v1
         with:
-          creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
-
-      - name: Update app settings on Azure Function
-        uses: azure/appservice-settings@v1
-        with:
-          app-name: 'waaccount-ui'
-          slot-name: 'Production'
-          app-settings-json: |
-            [
-              {
-                "name": "Invoices__Default__PurchaseNumber",
-                "value": "${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__Default__RecipientEmail",
-                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__Default__RecipientName",
-                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__SendGrid__ApiKey",
-                "value": "${{ secrets.SENDGRID_API_KEY }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__SendGrid__InvoiceTemplateId",
-                "value": "${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__SendGrid__ReminderTemplateId",
-                "value": "${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__SendGrid__FromEmail",
-                "value": "${{ vars.SENDGRID_FROM_EMAIL }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__SendGrid__FromName",
-                "value": "WaAccount Invoices",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__ApplicationName",
-                "value": "WaAccount",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__Drive__BaseFolderId",
-                "value": "${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__Sheet__SpreadsheetId",
-                "value": "${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__OAuth__ClientId",
-                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__OAuth__ClientSecret",
-                "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__OAuth__RefreshToken",
-                "value": "${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}",
-                "slotSetting": false
-              }
-            ]
+          inlineScript: |
+            az staticwebapp appsettings set \
+              --name waaccount-ui \
+              --resource-group rg-waaccount \
+              --setting-names "Testing__Cli__Test=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" "VAR_NAME2=test-value"
