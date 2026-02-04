@@ -4,13 +4,12 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using WaAccount.Api.Extensions;
-using WaAccount.Api.Helpers;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Validation;
 
-namespace WaAccount.Api.Functions.Invoices;
+namespace WaAccount.Api.Functions;
 
 public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
 {
@@ -69,43 +68,5 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
             logger.LogError(ex, "Error processing invoice process request");
             return new ObjectResult(new { message = "Internal server error occurred while processing invoice" }) { StatusCode = 500 };
         }
-    }
-
-    [Function("ProcessInvoiceScheduled")]
-    public async Task<IActionResult> ProcessInvoiceScheduled([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process-scheduled")] HttpRequest request)
-    {
-        // TODO: Either remove this function or figure out a way to trigger it on a schedule (Timer Trigger is not allowed for SWA Auth protected functions)
-                
-        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
-        {
-            return new OkObjectResult(new { message = "Not a scheduled processing date." });
-        }
-
-        logger.LogInformation("Scheduled invoice generation triggered...");
-
-        try
-        {
-            var result = await invoiceService.ProcessInvoiceAsync();
-            if (result.IsSuccess)
-            {
-                logger.LogInformation("Scheduled invoice processed successfully.");
-            }
-            else
-            {
-                logger.LogError("Scheduled invoice processing failed.");
-            }
-            return result.ToActionResult();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing scheduled invoice");
-            return new ObjectResult(new { message = "Internal server error occurred while processing scheduled invoice" }) { StatusCode = 500 };
-        }
-    }
-
-    private static IEnumerable<DateOnly> GetScheduledDates()
-    {
-        var lastBusinessDay = DateTimeHelpers.GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
-        return [lastBusinessDay.AddDays(-3), lastBusinessDay.AddDays(-1), lastBusinessDay];
     }
 }

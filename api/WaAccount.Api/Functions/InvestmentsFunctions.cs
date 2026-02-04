@@ -10,7 +10,7 @@ using WaAccount.Investments.Import.Degiro;
 using WaAccount.Investments.Models;
 using WaAccount.Investments.Services;
 
-namespace WaAccount.Api.Functions.Investments;
+namespace WaAccount.Api.Functions;
 
 public class InvestmentsFunctions(
     ILogger<InvestmentsFunctions> logger,
