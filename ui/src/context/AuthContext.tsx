@@ -11,7 +11,7 @@ interface ClientPrincipal {
 interface AuthContextType {
   user: ClientPrincipal | null;
   loading: boolean;
-  login: () => void;
+  login: (provider: 'github' | 'google') => void;
   logout: () => void;
 }
 
@@ -43,8 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function login() {
-    window.location.href = '/.auth/login/github';
+  function loginWithProvider(provider: 'github' | 'google') {
+    window.location.href = `/.auth/login/${provider}`;
   }
 
   function logout() {
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login: loginWithProvider, logout }}>
       {children}
     </AuthContext.Provider>
   );
