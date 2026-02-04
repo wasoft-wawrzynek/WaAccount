@@ -3,6 +3,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { GithubLogo } from '../components/icons/GithubLogo';
 import { GoogleLogo } from '../components/icons/GoogleLogo';
+import { WaSoftLogo } from '../components/icons/WaSoftLogo';
 
 interface LoginScreenProps {
   onLogin: (provider: 'github' | 'google') => void;
@@ -29,15 +30,13 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
               {/* Logo and Title */}
               <div className="text-center mb-8">
                 <div className="flex justify-center mb-6">
-                  <div className="p-4 bg-gradient-to-br from-primary-500/20 to-primary-600/20 dark:from-primary-500/30 dark:to-primary-600/30 rounded-2xl">
-                    <svg className="w-10 h-10 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
+                  <div className="p-2 bg-gradient-to-br from-primary-500/10 to-primary-600/10 dark:from-primary-500/15 dark:to-primary-600/15 rounded-2xl">
+                    <WaSoftLogo />
                   </div>
                 </div>
                 <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-3">
                   <span className="bg-gradient-to-r from-dark-700 via-dark-900 to-black dark:from-primary-400 dark:via-primary-500 dark:to-primary-600 bg-clip-text text-transparent drop-shadow-lg">
-                    {t('title')}
+                    WaAccount
                   </span>
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400 font-medium">

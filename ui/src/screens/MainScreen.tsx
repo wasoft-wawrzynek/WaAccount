@@ -5,6 +5,7 @@ import type { ProcessInvoiceResponse, ApiError } from '../api/index';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { WaSoftLogo } from '../components/icons/WaSoftLogo';
 
 export function MainScreen() {
   const { t } = useTranslation();
@@ -63,11 +64,16 @@ export function MainScreen() {
         {/* Header */}
         <div className="mb-12">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
-            <h1 className="text-5xl sm:text-6xl font-black tracking-tight">
-              <span className="bg-gradient-to-r from-dark-700 via-dark-900 to-black dark:from-primary-400 dark:via-primary-500 dark:to-primary-600 bg-clip-text text-transparent drop-shadow-lg">
-                {t('title')}
-              </span>
-            </h1>
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+                <WaSoftLogo />
+              </div>
+              <h1 className="text-5xl sm:text-6xl font-black tracking-tight">
+                <span className="bg-gradient-to-r from-dark-700 via-dark-900 to-black dark:from-primary-400 dark:via-primary-500 dark:to-primary-600 bg-clip-text text-transparent drop-shadow-lg">
+                  WaAccount
+                </span>
+              </h1>
+            </div>
             
             <div className="flex gap-3">
               {/* User Info */}
