@@ -3,7 +3,10 @@ name: Build and deploy SWA (Azure Static Web App on Vite with embedded Azure Fun
 on:
   push:
     branches:
-      - feature/auth
+      - main
+    paths:
+      - 'ui/**'
+      - 'api/**'
   workflow_dispatch:
 
 permissions:
