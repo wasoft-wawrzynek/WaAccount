@@ -4,13 +4,12 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using WaAccount.Api.Extensions;
-using WaAccount.Api.Helpers;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Validation;
 
-namespace WaAccount.Api.Functions.Invoices;
+namespace WaAccount.Api.Functions;
 
 public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
 {
@@ -69,39 +68,5 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
             logger.LogError(ex, "Error processing invoice process request");
             return new ObjectResult(new { message = "Internal server error occurred while processing invoice" }) { StatusCode = 500 };
         }
-    }
-
-    [Function("ProcessInvoiceScheduled")]
-    public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
-    {
-        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
-        {
-            return;
-        }
-
-        logger.LogInformation("Scheduled invoice generation triggered...");
-
-        try
-        {
-            var result = await invoiceService.ProcessInvoiceAsync();
-            if (result.IsSuccess)
-            {
-                logger.LogInformation("Scheduled invoice processed successfully.");
-            }
-            else
-            {
-                logger.LogError("Scheduled invoice processing failed.");
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing scheduled invoice");
-        }
-    }
-
-    private static IEnumerable<DateOnly> GetScheduledDates()
-    {
-        var lastBusinessDay = DateTimeHelpers.GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
-        return [lastBusinessDay.AddDays(-3), lastBusinessDay.AddDays(-1), lastBusinessDay];
     }
 }

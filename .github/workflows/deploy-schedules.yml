@@ -1,4 +1,4 @@
-name: Build and deploy WaAccount API (.NET 9, Azure Functions)
+name: Build and deploy schedules (timer-triggered Azure Functions)
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
       - name: 'Build project'
         shell: pwsh
         run: |
-          dotnet build ./api/WaAccount.Api/WaAccount.Api.csproj --configuration Release --output ./api/output
+          dotnet build ./api/WaAccount.Schedules/WaAccount.Schedules.csproj --configuration Release --output ./api/output
 
       - uses: azure/login@v1
         with:

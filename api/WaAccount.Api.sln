@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.3.32929.385
+# Visual Studio Version 18
+VisualStudioVersion = 18.2.11415.280 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WaAccount.Investments.Database", "WaAccount.Investments.Database\WaAccount.Investments.Database.csproj", "{FC857234-19DC-4AA9-9E12-83C9E0715D23}"
 EndProject
@@ -16,6 +16,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaAccount.Invoices.Contract", "WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj", "{7CAA7090-1759-4BCD-90C4-45FC1F4C8182}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaAccount.Api", "WaAccount.Api\WaAccount.Api.csproj", "{CA83CD8B-BF66-42B0-816C-C4397AB061D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaAccount.Schedules", "WaAccount.Schedules\WaAccount.Schedules.csproj", "{F25B549C-01D6-2B64-6194-7E8DA03A9A0F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,6 +53,10 @@ Global
 		{CA83CD8B-BF66-42B0-816C-C4397AB061D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CA83CD8B-BF66-42B0-816C-C4397AB061D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CA83CD8B-BF66-42B0-816C-C4397AB061D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F25B549C-01D6-2B64-6194-7E8DA03A9A0F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F25B549C-01D6-2B64-6194-7E8DA03A9A0F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F25B549C-01D6-2B64-6194-7E8DA03A9A0F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F25B549C-01D6-2B64-6194-7E8DA03A9A0F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

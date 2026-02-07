@@ -1,4 +1,4 @@
-namespace WaAccount.Api.Helpers;
+namespace WaAccount.Schedules.Helpers;
 
 internal static class DateTimeHelpers
 {

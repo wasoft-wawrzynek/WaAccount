@@ -1,0 +1,21 @@
+{
+  "monthLabel": "Month",
+  "yearLabel": "Year",
+  "processButton": "Process Invoice",
+  "resultTitle": "Result",
+  "error": "Error occurred",
+  "processing": "Processing...",
+  "monthPlaceholder": "1-12",
+  "yearPlaceholder": "e.g., 2025",
+  "loginSubtitle": "Please sign in to continue",
+  "signInWithGithub": "Sign In with GitHub",
+  "signInWithGoogle": "Sign In with Google",
+  "signingIn": "Signing in...",
+  "loginFooter": "Secure authentication powered by GitHub and Google",
+  "logout": "Logout",
+  "checkApiStatus": "Check API Status",
+  "checking": "Checking...",
+  "apiAlive": "API is Alive!",
+  "apiDown": "API is Down",
+  "poweredBy": "Powered by WaSoft"
+}

@@ -1,0 +1,67 @@
+name: Build and deploy SWA (Azure Static Web App on Vite with embedded Azure Functions API)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ui/**'
+      - 'api/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_deploy_job:
+    environment: PROD
+    runs-on: ubuntu-latest
+    name: Build and Deploy Job
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: true
+          lfs: false
+          
+      - name: Set up front-end production configuration
+        run: |
+          echo "VITE_API_BASE_URL=/api" > ./ui/.env.production
+
+      - name: Build And Deploy
+        id: builddeploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AMBITIOUS_FOREST_083761C03 }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: "upload"
+          app_location: "/ui"
+          api_location: "/api/WaAccount.Api"
+          output_location: "dist"
+
+      - uses: azure/login@v1
+        with:
+          creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
+
+      - name: Configure back-end configuration
+        uses: Azure/CLI@v1
+        with:
+          inlineScript: |
+            az staticwebapp appsettings set \
+              --name waaccount-ui \
+              --resource-group rg-waaccount \
+              --setting-names \
+                "Invoices__Default__PurchaseNumber=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" \
+                "Invoices__Default__RecipientEmail=${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}" \
+                "Invoices__Default__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \
+                "Invoices__SendGrid__ApiKey=${{ secrets.SENDGRID_API_KEY }}" \
+                "Invoices__SendGrid__InvoiceTemplateId=${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}" \
+                "Invoices__SendGrid__ReminderTemplateId=${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}" \
+                "Invoices__SendGrid__FromEmail=${{ vars.SENDGRID_FROM_EMAIL }}" \
+                "Invoices__SendGrid__FromName=WaAccount Invoices" \
+                "Invoices__GoogleApi__ApplicationName=WaAccount" \
+                "Invoices__GoogleApi__Drive__BaseFolderId=${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}" \
+                "Invoices__GoogleApi__Sheet__SpreadsheetId=${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}" \
+                "Invoices__GoogleApi__OAuth__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
+                "Invoices__GoogleApi__OAuth__ClientSecret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
+                "Invoices__GoogleApi__OAuth__RefreshToken=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}"
