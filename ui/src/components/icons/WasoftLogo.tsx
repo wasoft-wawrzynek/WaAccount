@@ -1,6 +1,6 @@
 import { useTheme } from '../../context/ThemeContext';
 
-export function WaSoftLogo() {
+export function WasoftLogo() {
   const { isDark } = useTheme();
 
   return (

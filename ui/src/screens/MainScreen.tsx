@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useTranslation } from '../../node_modules/react-i18next';
+import { useTranslation } from 'react-i18next';
 import { processInvoice, ping } from '../api/index';
 import type { ProcessInvoiceResponse, ApiError } from '../api/index';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { WaSoftLogo } from '../components/icons/WaSoftLogo';
+import { WasoftLogo } from '../components/icons/WasoftLogo';
 
 export function MainScreen() {
   const { t } = useTranslation();
@@ -66,7 +66,7 @@ export function MainScreen() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
-                <WaSoftLogo />
+                <WasoftLogo />
               </div>
               <h1 className="text-5xl sm:text-6xl font-black tracking-tight">
                 <span className="bg-gradient-to-r from-dark-700 via-dark-900 to-black dark:from-primary-400 dark:via-primary-500 dark:to-primary-600 bg-clip-text text-transparent drop-shadow-lg">

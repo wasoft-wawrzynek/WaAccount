@@ -1,9 +1,9 @@
-import { useTranslation } from '../../node_modules/react-i18next';
+import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { GithubLogo } from '../components/icons/GithubLogo';
 import { GoogleLogo } from '../components/icons/GoogleLogo';
-import { WaSoftLogo } from '../components/icons/WaSoftLogo';
+import { WasoftLogo } from '../components/icons/WasoftLogo';
 
 interface LoginScreenProps {
   onLogin: (provider: 'github' | 'google') => void;
@@ -31,7 +31,7 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
               <div className="text-center mb-8">
                 <div className="flex justify-center mb-6">
                   <div className="p-2 bg-gradient-to-br from-primary-500/10 to-primary-600/10 dark:from-primary-500/15 dark:to-primary-600/15 rounded-2xl">
-                    <WaSoftLogo />
+                    <WasoftLogo />
                   </div>
                 </div>
                 <h1 className="text-4xl sm:text-5xl font-black tracking-tight mb-3">
