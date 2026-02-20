@@ -63,13 +63,6 @@ public class ImportService(
 
 	private async Task ProcessRowAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
 	{
-		// Skip internal fund conversion transactions (platform-internal transfers)
-		if (IsFundConversionTransaction(row))
-		{
-			result.SkippedTransactions++;
-			return;
-		}
-
 		// Identify transaction type and process accordingly
 		var transactionType = IdentifyTransactionType(row);
 
@@ -106,17 +99,15 @@ public class ImportService(
 				await ProcessTransferTransactionAsync(userId, row, transactionType, result, cancellationToken);
 				break;
 
+			case TransactionType.FundConversionBuy:
+			case TransactionType.FundConversionSell:
+				await ProcessFundConversionTransactionAsync(userId, row, transactionType, result, cancellationToken);
+				break;
+
 			default:
 				result.Warnings.Add($"Unknown transaction type for row {row.RowIndex}: {row.Description}");
 				break;
 		}
-	}
-
-	private static bool IsFundConversionTransaction(DegiroCsvRow row)
-	{
-		// Skip internal fund conversion transactions (e.g., "Konwersja funduszu gotówkowego: ...")
-		// These are platform-internal transfers and always come in pairs
-		return row.Description.Contains("Konwersja funduszu gotówkowego", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private async Task ProcessBuyTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
@@ -404,6 +395,31 @@ public class ImportService(
 		result.TransactionsImported++;
 	}
 
+	private async Task ProcessFundConversionTransactionAsync(string userId, DegiroCsvRow row, TransactionType type, ImportResult result, CancellationToken cancellationToken)
+	{
+		// Fund conversion transactions are platform-internal and don't need product linking or lot allocation
+		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await _productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
+
+		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
+
+		var transaction = new Transaction
+		{
+			UserId = userId,
+			Type = type,
+			ProductId = product?.Id,
+			CurrencyCode = currencyCode,
+			TransactionDate = row.TransactionDateTime,
+			ExecutionDate = row.ExecutionDate,
+			Amount = row.ChangeAmount ?? 0,
+			BalanceAfter = row.BalanceAmount,
+			Description = row.Description,
+			ExternalId = row.OrderId
+		};
+
+		await _transactionRepository.AddAsync(transaction, cancellationToken);
+		result.TransactionsImported++;
+	}
+
 	private async Task AllocateFromLotsAsync(string userId, int productId, int sellTransactionId, decimal quantityToSell, decimal salePrice, string currencyCode, DateTime saleDate, ImportResult result, CancellationToken cancellationToken)
 	{
 		var availableLots = await _lotRepository.GetAvailableLotsAsync(userId, productId, cancellationToken);
@@ -510,6 +526,14 @@ public class ImportService(
 	private static TransactionType IdentifyTransactionType(DegiroCsvRow row)
 	{
 		var description = row.Description.ToLowerInvariant();
+
+		if (description.Contains("konwersja funduszu gotówkowego"))
+		{
+			if (description.Contains("zakup"))
+				return TransactionType.FundConversionBuy;
+			if (description.Contains("sprzedaż"))
+				return TransactionType.FundConversionSell;
+		}
 
 		if (description.Contains("kupno") || description.Contains("purchase"))
 			return TransactionType.Buy;
@@ -700,7 +724,6 @@ public class ImportResult
 	public int TransactionsImported { get; set; }
 	public int PurchaseLotsCreated { get; set; }
 	public int LotAllocationsCreated { get; set; }
-	public int SkippedTransactions { get; set; }
 	public List<string> Warnings { get; set; } = new();
 	public List<string> Errors { get; set; } = new();
 }

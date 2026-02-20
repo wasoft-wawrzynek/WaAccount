@@ -11,7 +11,9 @@ public enum TransactionType
     WithdrawalTransfer = 7, // Transfer OUT money (negative)
     FxCredit = 8,           // Currency exchange credit (selling one currency)
     FxWithdrawal = 9,       // Currency exchange withdrawal (buying another currency)
-    Sweep = 10              // Cash sweep transfers
+    Sweep = 10,             // Cash sweep transfers
+    FundConversionBuy = 11, // Internal fund conversion purchase (platform-internal)
+    FundConversionSell = 12 // Internal fund conversion sale (platform-internal)
 }
 
 public class Transaction

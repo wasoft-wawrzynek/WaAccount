@@ -12,7 +12,7 @@ using WaAccount.Degiro.Database;
 namespace WaAccount.Degiro.Database.Migrations
 {
     [DbContext(typeof(InvestmentsDbContext))]
-    [Migration("20260219202700_InitialCreate")]
+    [Migration("20260220175145_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
