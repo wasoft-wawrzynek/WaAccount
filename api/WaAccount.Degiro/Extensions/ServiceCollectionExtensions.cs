@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<INbpExchangeRateClient, NbpExchangeRateClient>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<IImportService, ImportService>();
+        services.AddScoped<ISalesService, SalesService>();
 
         services.AddCsvProcessors();
 
