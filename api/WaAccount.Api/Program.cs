@@ -1,7 +1,8 @@
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using WaAccount.Api.Auth;
+using WaAccount.Api.Extensions;
+using WaAccount.Degiro.Extensions;
 using WaAccount.Investments.Extensions;
 using WaAccount.Invoices.Extensions;
 
@@ -14,10 +15,10 @@ builder.ConfigureFunctionsWebApplication();
 //     .AddApplicationInsightsTelemetryWorkerService()
 //     .ConfigureFunctionsApplicationInsights();
 
-builder.UseMiddleware<SwaAuthenticationMiddleware>();
-builder.Services.AddScoped<UserContext>();
+builder.AddAuthentication();
 
-builder.Services.AddInvoices(builder.Configuration);
+//builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddInvestments();
+builder.Services.AddDegiro(builder.Configuration);
 
 builder.Build().Run();

@@ -12,11 +12,7 @@ using WaAccount.Investments.Services;
 
 namespace WaAccount.Api.Functions;
 
-public class InvestmentsFunctions(
-    ILogger<InvestmentsFunctions> logger,
-    ITransactionService transactionService,
-    IReportsService reportsService,
-    UserContext userContext)
+public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, ITransactionService transactionService, IReportsService reportsService, UserContext userContext)
 {
     [Function("Ping")]
     public async Task<HttpResponseData> Ping([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ping")] HttpRequestData request)

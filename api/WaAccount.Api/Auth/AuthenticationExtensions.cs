@@ -40,18 +40,9 @@ public static class AuthenticationExtensions
         }
     }
 
-    public static bool IsAuthenticated(this HttpRequestData req)
-    {
-        return req.GetClientPrincipal() != null;
-    }
+    public static bool IsAuthenticated(this HttpRequestData req) => req.GetClientPrincipal() != null;
 
-    public static string? GetUserId(this HttpRequestData req)
-    {
-        return req.GetClientPrincipal()?.UserId;
-    }
+    public static string? GetUserId(this HttpRequestData req) => req.GetClientPrincipal()?.UserId;
 
-    public static string? GetUserEmail(this HttpRequestData req)
-    {
-        return req.GetClientPrincipal()?.UserDetails;
-    }
+    public static string? GetUserEmail(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
 }
