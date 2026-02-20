@@ -11,6 +11,7 @@
 
 - **API Types**: Place types exposed in the API interface (request and response) in DTO folders.
 - **Constructors**: Use default constructors.
+- **Primary Constructors**: When using C# primary constructors, use the parameters directly without creating redundant private fields. Do not write `private readonly IService _service = service;` - just use `service` directly in the class.
 - **Method Signatures**: Keep method signatures on a single line as long as they don't exceed 200 characters. Avoid splitting arguments across multiple lines.
 
 ## .NET & C# Best Practices

@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Services.TransactionProcessors;
 
 namespace WaAccount.Degiro.Services;
 
@@ -10,23 +10,8 @@ public interface IImportService
 	Task<ImportResult> ImportFromCsvAsync(string userId, string userEmail, string identityProvider, Stream csvStream, CancellationToken cancellationToken = default);
 }
 
-public class ImportService(
-	IFinancialProductRepository productRepository,
-	ITransactionRepository transactionRepository,
-	IPurchaseLotRepository lotRepository,
-	ILotAllocationRepository allocationRepository,
-	IPositionRepository positionRepository,
-	IExchangeRateService exchangeRateService,
-	IUserRepository userRepository) : IImportService
+public class ImportService(IUserRepository userRepository, ITransactionProcessorFactory processorFactory) : IImportService
 {
-	private readonly IFinancialProductRepository _productRepository = productRepository;
-	private readonly ITransactionRepository _transactionRepository = transactionRepository;
-	private readonly IPurchaseLotRepository _lotRepository = lotRepository;
-	private readonly ILotAllocationRepository _allocationRepository = allocationRepository;
-	private readonly IPositionRepository _positionRepository = positionRepository;
-	private readonly IExchangeRateService _exchangeRateService = exchangeRateService;
-	private readonly IUserRepository _userRepository = userRepository;
-
 	public async Task<ImportResult> ImportFromCsvAsync(string userId, string userEmail, string identityProvider, Stream csvStream, CancellationToken cancellationToken = default)
 	{
 		var result = new ImportResult();
@@ -34,7 +19,6 @@ public class ImportService(
 		await EnsureUserExistsAsync(userId, userEmail, identityProvider, cancellationToken);
 		var rows = ParseCsv(csvStream);
 
-		// Process in chronological order (oldest first)
 		var sortedRows = rows.OrderBy(r => r.ExecutionDate).ThenBy(r => r.TransactionDateTime).ToList();
 
 		foreach (var row in sortedRows)
@@ -54,472 +38,25 @@ public class ImportService(
 
 	private async Task EnsureUserExistsAsync(string userId, string userEmail, string identityProvider, CancellationToken cancellationToken)
 	{
-		var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
+		var user = await userRepository.GetByIdAsync(userId, cancellationToken);
 		if (user == null)
 		{
-			await _userRepository.AddAsync(userId, userEmail, identityProvider, cancellationToken);
+			await userRepository.AddAsync(userId, userEmail, identityProvider, cancellationToken);
 		}
 	}
 
 	private async Task ProcessRowAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
 	{
-		// Identify transaction type and process accordingly
 		var transactionType = IdentifyTransactionType(row);
+		var processor = processorFactory.GetProcessor(transactionType);
 
-		switch (transactionType)
+		if (processor != null)
 		{
-			case TransactionType.Buy:
-				await ProcessBuyTransactionAsync(userId, row, result, cancellationToken);
-				break;
-
-			case TransactionType.Sell:
-				await ProcessSellTransactionAsync(userId, row, result, cancellationToken);
-				break;
-
-			case TransactionType.Dividend:
-				await ProcessDividendTransactionAsync(userId, row, result, cancellationToken);
-				break;
-
-			case TransactionType.Fee:
-				await ProcessFeeTransactionAsync(userId, row, result, cancellationToken);
-				break;
-
-			case TransactionType.Interest:
-				await ProcessInterestTransactionAsync(userId, row, result, cancellationToken);
-				break;
-
-			case TransactionType.FxCredit:
-			case TransactionType.FxWithdrawal:
-				await ProcessFxTransactionAsync(userId, row, transactionType, result, cancellationToken);
-				break;
-
-			case TransactionType.DepositTransfer:
-			case TransactionType.WithdrawalTransfer:
-			case TransactionType.Sweep:
-				await ProcessTransferTransactionAsync(userId, row, transactionType, result, cancellationToken);
-				break;
-
-			case TransactionType.FundConversionBuy:
-			case TransactionType.FundConversionSell:
-				await ProcessFundConversionTransactionAsync(userId, row, transactionType, result, cancellationToken);
-				break;
-
-			default:
-				result.Warnings.Add($"Unknown transaction type for row {row.RowIndex}: {row.Description}");
-				break;
+			await processor.ProcessAsync(userId, row, result, cancellationToken);
 		}
-	}
-
-	private async Task ProcessBuyTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
-	{
-		if (string.IsNullOrWhiteSpace(row.Isin) || string.IsNullOrWhiteSpace(row.ProductName))
+		else
 		{
-			result.Warnings.Add($"Row {row.RowIndex}: Missing product info for buy transaction: {row.Description}");
-			return;
-		}
-
-		var product = await _productRepository.GetByIsinAsync(row.Isin, cancellationToken) ?? await _productRepository.AddAsync(row.Isin, row.ProductName, cancellationToken);
-
-		var (quantity, pricePerUnit) = ParseBuySellDetails(row.Description);
-
-		if (!quantity.HasValue || !pricePerUnit.HasValue)
-		{
-			result.Warnings.Add($"Row {row.RowIndex}: Could not parse buy details: {row.Description}");
-			return;
-		}
-
-		var currencyCode = row.ChangeCurrency ?? "EUR";
-
-		int? exchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var exchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (exchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			exchangeRateId = exchangeRate.Id;
-		}
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = TransactionType.Buy,
-			ProductId = product.Id,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			Price = pricePerUnit.Value,
-			Quantity = quantity.Value,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId,
-			ExchangeRateId = exchangeRateId
-		};
-
-		transaction = await _transactionRepository.AddAsync(transaction, cancellationToken);
-
-		int? lotExchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var exchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (exchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			lotExchangeRateId = exchangeRate.Id;
-		}
-
-		var lot = new PurchaseLot
-		{
-			UserId = userId,
-			ProductId = product.Id,
-			TransactionId = transaction.Id,
-			QuantityPurchased = quantity.Value,
-			QuantityRemaining = quantity.Value,
-			PricePerUnit = pricePerUnit.Value,
-			CurrencyCode = currencyCode,
-			PurchaseDate = row.ExecutionDate,
-			ExchangeRateId = lotExchangeRateId
-		};
-
-		await _lotRepository.AddAsync(lot, cancellationToken);
-
-		await UpdatePositionAsync(userId, product.Id, quantity.Value, pricePerUnit.Value, currencyCode, cancellationToken);
-
-		result.TransactionsImported++;
-		result.PurchaseLotsCreated++;
-	}
-
-	private async Task ProcessSellTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
-	{
-		if (string.IsNullOrWhiteSpace(row.Isin) || string.IsNullOrWhiteSpace(row.ProductName))
-		{
-			result.Warnings.Add($"Row {row.RowIndex}: Missing product info for sell transaction: {row.Description}");
-			return;
-		}
-
-		var product = await _productRepository.GetByIsinAsync(row.Isin, cancellationToken);
-		if (product == null)
-		{
-			result.Errors.Add($"Row {row.RowIndex}: Product not found for sell transaction: {row.Isin}");
-			return;
-		}
-
-		var (quantity, pricePerUnit) = ParseBuySellDetails(row.Description);
-
-		if (!quantity.HasValue || !pricePerUnit.HasValue)
-		{
-			result.Warnings.Add($"Row {row.RowIndex}: Could not parse sell details: {row.Description}");
-			return;
-		}
-
-		var currencyCode = row.ChangeCurrency ?? "EUR";
-
-		int? saleExchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var saleExchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (saleExchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			saleExchangeRateId = saleExchangeRate.Id;
-		}
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = TransactionType.Sell,
-			ProductId = product.Id,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			Price = pricePerUnit.Value,
-			Quantity = quantity.Value,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId,
-			ExchangeRateId = saleExchangeRateId
-		};
-
-		transaction = await _transactionRepository.AddAsync(transaction, cancellationToken);
-
-		await AllocateFromLotsAsync(userId, product.Id, transaction.Id, quantity.Value, pricePerUnit.Value, currencyCode, row.ExecutionDate, result, cancellationToken);
-
-		await UpdatePositionAsync(userId, product.Id, -quantity.Value, pricePerUnit.Value, currencyCode, cancellationToken);
-
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessDividendTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
-	{
-		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await _productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
-
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		int? exchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var exchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (exchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			exchangeRateId = exchangeRate.Id;
-		}
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = TransactionType.Dividend,
-			ProductId = product?.Id,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId,
-			ExchangeRateId = exchangeRateId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessFeeTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
-	{
-		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await _productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
-
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		int? exchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var exchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (exchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			exchangeRateId = exchangeRate.Id;
-		}
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = TransactionType.Fee,
-			ProductId = product?.Id,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId,
-			ExchangeRateId = exchangeRateId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessInterestTransactionAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken)
-	{
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = TransactionType.Interest,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessFxTransactionAsync(string userId, DegiroCsvRow row, TransactionType type, ImportResult result, CancellationToken cancellationToken)
-	{
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = type,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			FxRate = row.ExchangeRate,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessTransferTransactionAsync(string userId, DegiroCsvRow row, TransactionType type, ImportResult result, CancellationToken cancellationToken)
-	{
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = type,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task ProcessFundConversionTransactionAsync(string userId, DegiroCsvRow row, TransactionType type, ImportResult result, CancellationToken cancellationToken)
-	{
-		// Fund conversion transactions are platform-internal and don't need product linking or lot allocation
-		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await _productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
-
-		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
-
-		var transaction = new Transaction
-		{
-			UserId = userId,
-			Type = type,
-			ProductId = product?.Id,
-			CurrencyCode = currencyCode,
-			TransactionDate = row.TransactionDateTime,
-			ExecutionDate = row.ExecutionDate,
-			Amount = row.ChangeAmount ?? 0,
-			BalanceAfter = row.BalanceAmount,
-			Description = row.Description,
-			ExternalId = row.OrderId
-		};
-
-		await _transactionRepository.AddAsync(transaction, cancellationToken);
-		result.TransactionsImported++;
-	}
-
-	private async Task AllocateFromLotsAsync(string userId, int productId, int sellTransactionId, decimal quantityToSell, decimal salePrice, string currencyCode, DateTime saleDate, ImportResult result, CancellationToken cancellationToken)
-	{
-		var availableLots = await _lotRepository.GetAvailableLotsAsync(userId, productId, cancellationToken);
-		var remainingToAllocate = quantityToSell;
-		var rowIndex = 0; // Will be updated when we process allocations
-
-		foreach (var lot in availableLots)
-		{
-			if (remainingToAllocate <= 0)
-				break;
-
-			var quantityFromThisLot = Math.Min(remainingToAllocate, lot.QuantityRemaining);
-
-			int? costBasisExchangeRateId = null;
-			if (!string.Equals(lot.CurrencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-			{
-				var costBasisExchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(lot.CurrencyCode, lot.PurchaseDate, cancellationToken);
-				if (costBasisExchangeRate == null)
-				{
-					result.Errors.Add($"Lot from row {lot.Id}: Could not obtain exchange rate for {lot.CurrencyCode} on {lot.PurchaseDate:yyyy-MM-dd}");
-					continue;
-				}
-				costBasisExchangeRateId = costBasisExchangeRate.Id;
-			}
-
-			int? saleExchangeRateId = null;
-			if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-			{
-				var saleExchangeRate = await _exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, saleDate, cancellationToken);
-				if (saleExchangeRate == null)
-				{
-					result.Errors.Add($"Could not obtain exchange rate for {currencyCode} on {saleDate:yyyy-MM-dd}");
-					continue;
-				}
-				saleExchangeRateId = saleExchangeRate.Id;
-			}
-
-			var allocation = new LotAllocation
-			{
-				SellTransactionId = sellTransactionId,
-				PurchaseLotId = lot.Id,
-				QuantitySold = quantityFromThisLot,
-				SalePrice = salePrice,
-				CurrencyCode = currencyCode,
-				SaleDate = saleDate,
-				SaleExchangeRateId = saleExchangeRateId,
-				CostBasisExchangeRateId = costBasisExchangeRateId
-			};
-
-			await _allocationRepository.AddAsync(allocation, cancellationToken);
-
-			// Update lot remaining quantity
-			lot.QuantityRemaining -= quantityFromThisLot;
-			await _lotRepository.UpdateAsync(lot, cancellationToken);
-
-			remainingToAllocate -= quantityFromThisLot;
-			result.LotAllocationsCreated++;
-		}
-
-		if (remainingToAllocate > 0)
-		{
-			result.Warnings.Add($"Could not fully allocate sale: {remainingToAllocate} units remaining for product {productId}");
-		}
-	}
-
-	private async Task UpdatePositionAsync(string userId, int productId, decimal quantityChange, decimal price, string currencyCode, CancellationToken cancellationToken)
-	{
-		var position = await _positionRepository.GetByUserAndProductAsync(userId, productId, cancellationToken);
-
-		if (position == null && quantityChange > 0)
-		{
-			// Create new position
-			position = new Position
-			{
-				UserId = userId,
-				ProductId = productId,
-				Quantity = quantityChange,
-				AverageCostPrice = price,
-				CurrencyCode = currencyCode
-			};
-
-			await _positionRepository.AddAsync(position, cancellationToken);
-		}
-		else if (position != null)
-		{
-			if (quantityChange > 0)
-			{
-				// Adding to position - recalculate average cost
-				var totalCost = (position.Quantity * position.AverageCostPrice) + (quantityChange * price);
-				position.Quantity += quantityChange;
-				position.AverageCostPrice = totalCost / position.Quantity;
-			}
-			else
-			{
-				// Reducing position
-				position.Quantity += quantityChange; // quantityChange is negative
-			}
-
-			position.UpdatedAt = DateTime.UtcNow;
-			await _positionRepository.UpdateAsync(position, cancellationToken);
+			result.Warnings.Add($"Unknown transaction type for row {row.RowIndex}: {row.Description}");
 		}
 	}
 
@@ -565,29 +102,7 @@ public class ImportService(
 		if (description.Contains("transfer to"))
 			return TransactionType.WithdrawalTransfer;
 
-		return TransactionType.DepositTransfer; // Default fallback
-	}
-
-	private static (decimal? quantity, decimal? pricePerUnit) ParseBuySellDetails(string description)
-	{
-		// Pattern: "Kupno 39 VanEck Semiconductor UCITS ETF@27,22 EUR (IE00BMC38736)"
-		// or: "Sprzedaż 125 ALLEGRO.EU SA@34,5 PLN (LU2237380790)"
-
-		var match = Regex.Match(description, @"(\d+)\s+.*?@([\d,\.]+)", RegexOptions.IgnoreCase);
-
-		if (match.Success)
-		{
-			var quantityStr = match.Groups[1].Value;
-			var priceStr = match.Groups[2].Value.Replace(",", ".");
-
-			if (decimal.TryParse(quantityStr, out var quantity) &&
-				decimal.TryParse(priceStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var price))
-			{
-				return (quantity, price);
-			}
-		}
-
-		return (null, null);
+		return TransactionType.DepositTransfer;
 	}
 
 	private static List<DegiroCsvRow> ParseCsv(Stream stream)
@@ -595,9 +110,8 @@ public class ImportService(
 		var rows = new List<DegiroCsvRow>();
 		using var reader = new StreamReader(stream);
 
-		// Skip header
 		reader.ReadLine();
-		var rowIndex = 2; // Start at 2 because row 1 is the header
+		var rowIndex = 2;
 
 		while (!reader.EndOfStream)
 		{
@@ -691,7 +205,6 @@ public class ImportService(
 		if (string.IsNullOrWhiteSpace(value))
 			return null;
 
-		// Handle European number format (comma as decimal separator)
 		value = value.Replace(" ", "").Replace(",", ".");
 
 		if (decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
@@ -705,18 +218,18 @@ public class ImportService(
 
 public class DegiroCsvRow
 {
-    public int RowIndex { get; set; } // 1-based row number in the CSV file (including header)
-    public DateTime TransactionDateTime { get; set; }
-    public DateTime ExecutionDate { get; set; }
-    public string? ProductName { get; set; }
-    public string? Isin { get; set; }
-    public string Description { get; set; } = null!;
-    public decimal? ExchangeRate { get; set; }
-    public string? ChangeCurrency { get; set; }
-    public decimal? ChangeAmount { get; set; }
-    public string? BalanceCurrency { get; set; }
-    public decimal? BalanceAmount { get; set; }
-    public string? OrderId { get; set; }
+	public int RowIndex { get; set; }
+	public DateTime TransactionDateTime { get; set; }
+	public DateTime ExecutionDate { get; set; }
+	public string? ProductName { get; set; }
+	public string? Isin { get; set; }
+	public string Description { get; set; } = null!;
+	public decimal? ExchangeRate { get; set; }
+	public string? ChangeCurrency { get; set; }
+	public decimal? ChangeAmount { get; set; }
+	public string? BalanceCurrency { get; set; }
+	public decimal? BalanceAmount { get; set; }
+	public string? OrderId { get; set; }
 }
 
 public class ImportResult
