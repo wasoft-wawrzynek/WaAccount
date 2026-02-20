@@ -1,6 +1,7 @@
 using System.Globalization;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Services.TransactionProcessors;
 
 namespace WaAccount.Degiro.Services;
@@ -230,13 +231,4 @@ public class DegiroCsvRow
 	public string? BalanceCurrency { get; set; }
 	public decimal? BalanceAmount { get; set; }
 	public string? OrderId { get; set; }
-}
-
-public class ImportResult
-{
-	public int TransactionsImported { get; set; }
-	public int PurchaseLotsCreated { get; set; }
-	public int LotAllocationsCreated { get; set; }
-	public List<string> Warnings { get; set; } = new();
-	public List<string> Errors { get; set; } = new();
 }

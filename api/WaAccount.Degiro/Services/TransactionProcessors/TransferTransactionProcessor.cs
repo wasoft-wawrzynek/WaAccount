@@ -1,5 +1,6 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Dto;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
