@@ -1,44 +1,19 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { processInvoice, ping } from '../api/index';
-import type { ProcessInvoiceResponse, ApiError } from '../api/index';
+import { ping } from '../api/index';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { WasoftLogo } from '../components/icons/WasoftLogo';
+import { InvoicesModule } from '../components/modules/InvoicesModule';
+import { DegiroModule } from '../components/modules/DegiroModule';
 
 export function MainScreen() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
-  const [month, setMonth] = useState<string>('');
-  const [year, setYear] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [result, setResult] = useState<ProcessInvoiceResponse | null>(null);
-  const [error, setError] = useState<string>('');
+  const [activeModule, setActiveModule] = useState<'invoices' | 'degiro'>('invoices');
   const [pingLoading, setPingLoading] = useState<boolean>(false);
   const [pingStatus, setPingStatus] = useState<'idle' | 'alive' | 'dead'>('idle');
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    setResult(null);
-
-    try {
-      const data = await processInvoice({
-        month: parseInt(month),
-        year: parseInt(year),
-      });
-
-      setResult(data);
-    } catch (err) {
-      const apiError = err as ApiError;
-      setError(apiError.message || t('error'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
 
   const handlePing = async () => {
     setPingLoading(true);
@@ -60,7 +35,7 @@ export function MainScreen() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
-      <div className="container mx-auto px-4 py-12 max-w-5xl">
+      <div className="container mx-auto px-4 py-12 max-w-7xl">
         {/* Header */}
         <div className="mb-12">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
@@ -95,135 +70,68 @@ export function MainScreen() {
             </div>
           </div>
           
-          {/* Ping Status */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handlePing}
-              disabled={pingLoading}
-              className="px-6 py-2.5 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 font-bold text-sm text-light-700 dark:text-gray-300 disabled:opacity-50"
-            >
-              {pingLoading ? t('checking') : t('checkApiStatus')}
-            </button>
-            
-            {pingStatus !== 'idle' && (
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-sm ${
-                pingStatus === 'alive' 
-                  ? 'bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50'
-                  : 'bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50'
-              }`}>
-                <span className={`inline-block w-2 h-2 rounded-full ${
-                  pingStatus === 'alive' ? 'bg-green-500 animate-pulse' : 'bg-red-500'
-                }`}></span>
-                <span className={`text-sm font-bold ${
-                  pingStatus === 'alive' 
-                    ? 'text-green-700 dark:text-green-400' 
-                    : 'text-red-700 dark:text-red-400'
+          {/* Root Navigation + API Status */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="inline-flex p-1 rounded-xl bg-light-100/70 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 w-fit">
+              <button
+                type="button"
+                onClick={() => setActiveModule('invoices')}
+                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 ${
+                  activeModule === 'invoices'
+                    ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/30'
+                    : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60'
+                }`}
+              >
+                {t('moduleInvoices')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModule('degiro')}
+                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 ${
+                  activeModule === 'degiro'
+                    ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/30'
+                    : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60'
+                }`}
+              >
+                {t('moduleDegiro')}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handlePing}
+                disabled={pingLoading}
+                className="px-6 py-2.5 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 font-bold text-sm text-light-700 dark:text-gray-300 disabled:opacity-50"
+              >
+                {pingLoading ? t('checking') : t('checkApiStatus')}
+              </button>
+
+              {pingStatus !== 'idle' && (
+                <div className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-sm ${
+                  pingStatus === 'alive'
+                    ? 'bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50'
+                    : 'bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50'
                 }`}>
-                  {pingStatus === 'alive' ? t('apiAlive') : t('apiDown')}
-                </span>
-              </div>
-            )}
+                  <span className={`inline-block w-2 h-2 rounded-full ${
+                    pingStatus === 'alive' ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+                  }`}></span>
+                  <span className={`text-sm font-bold ${
+                    pingStatus === 'alive'
+                      ? 'text-green-700 dark:text-green-400'
+                      : 'text-red-700 dark:text-red-400'
+                  }`}>
+                    {pingStatus === 'alive' ? t('apiAlive') : t('apiDown')}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Main Card */}
         <div className="bg-gradient-to-br from-white/80 to-light-50/80 dark:from-dark-800/90 dark:to-dark-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-primary-600/20 dark:border-primary-500/20 overflow-hidden transition-all duration-500 hover:border-primary-600/40 dark:hover:border-primary-500/40 hover:shadow-primary-600/10 dark:hover:shadow-primary-500/10">
           <div className="p-8 sm:p-12">
-            <form onSubmit={handleSubmit} className="space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Month Input */}
-                <div className="space-y-2">
-                  <label htmlFor="month" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-                    {t('monthLabel')}
-                  </label>
-                  <input
-                    id="month"
-                    type="number"
-                    min="1"
-                    max="12"
-                    value={month}
-                    onChange={(e) => setMonth(e.target.value)}
-                    placeholder={t('monthPlaceholder')}
-                    required
-                    className="w-full px-6 py-4 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-300 font-medium text-lg hover:border-light-400 dark:hover:border-dark-500"
-                  />
-                </div>
-
-                {/* Year Input */}
-                <div className="space-y-2">
-                  <label htmlFor="year" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-                    {t('yearLabel')}
-                  </label>
-                  <input
-                    id="year"
-                    type="number"
-                    min="2000"
-                    max="2100"
-                    value={year}
-                    onChange={(e) => setYear(e.target.value)}
-                    placeholder={t('yearPlaceholder')}
-                    required
-                    className="w-full px-6 py-4 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-300 font-medium text-lg hover:border-light-400 dark:hover:border-dark-500"
-                  />
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full relative group overflow-hidden bg-gradient-to-r from-primary-500 via-primary-400 to-primary-500 hover:from-primary-400 hover:via-primary-500 hover:to-primary-400 text-black font-black py-5 px-8 rounded-xl shadow-2xl shadow-primary-500/30 hover:shadow-primary-500/50 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-3 text-lg"
-              >
-                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></span>
-                {loading ? (
-                  <>
-                    <svg className="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span className="relative">{t('processing')}</span>
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-6 h-6 relative group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    <span className="relative">{t('processButton')}</span>
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* Error Message */}
-            {error && (
-              <div className="mt-8 p-6 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 backdrop-blur-sm rounded-2xl animate-in fade-in slide-in-from-top-4 duration-500">
-                <div className="flex items-start gap-4">
-                  <svg className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <p className="text-red-700 dark:text-red-300 font-semibold">{error}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Result */}
-            {result && (
-              <div className="mt-8 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary-600/20 dark:bg-primary-500/20 rounded-lg">
-                    <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{t('resultTitle')}</h2>
-                </div>
-                <div className="bg-light-100/50 dark:bg-black/60 border-2 border-primary-600/30 dark:border-primary-500/30 backdrop-blur-sm rounded-2xl p-6 overflow-x-auto">
-                  <pre className="text-sm text-dark-700 dark:text-primary-300/90 font-mono leading-relaxed">
-                    {JSON.stringify(result, null, 2)}
-                  </pre>
-                </div>
-              </div>
-            )}
+          {activeModule === 'invoices' ? <InvoicesModule /> : <DegiroModule />}
           </div>
         </div>
 

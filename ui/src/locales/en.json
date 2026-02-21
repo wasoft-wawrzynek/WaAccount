@@ -17,5 +17,13 @@
   "checking": "Checking...",
   "apiAlive": "API is Alive!",
   "apiDown": "API is Down",
-  "poweredBy": "Powered by WaSoft"
+  "poweredBy": "Powered by WaSoft",
+  "moduleInvoices": "Invoices",
+  "moduleDegiro": "Degiro",
+  "degiroImportTitle": "Import Degiro CSV",
+  "degiroImportButton": "Import CSV",
+  "degiroFileRequired": "Please select a CSV file first",
+  "degiroImportSummary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations",
+  "degiroSalesTitle": "Degiro Sales",
+  "degiroLoadSalesButton": "Load Sales"
 }
