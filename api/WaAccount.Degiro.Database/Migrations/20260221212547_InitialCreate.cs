@@ -181,22 +181,22 @@ namespace WaAccount.Degiro.Database.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    SellTransactionId = table.Column<int>(type: "integer", nullable: false),
+                    SaleTransactionId = table.Column<int>(type: "integer", nullable: false),
                     PurchaseLotId = table.Column<int>(type: "integer", nullable: false),
                     QuantitySold = table.Column<decimal>(type: "numeric", nullable: false),
                     SalePrice = table.Column<decimal>(type: "numeric", nullable: false),
                     CurrencyCode = table.Column<string>(type: "text", nullable: false),
                     SaleDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     SaleExchangeRateId = table.Column<int>(type: "integer", nullable: true),
-                    CostBasisExchangeRateId = table.Column<int>(type: "integer", nullable: true),
+                    PurchaseExchangeRateId = table.Column<int>(type: "integer", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_LotAllocations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_LotAllocations_ExchangeRates_CostBasisExchangeRateId",
-                        column: x => x.CostBasisExchangeRateId,
+                        name: "FK_LotAllocations_ExchangeRates_PurchaseExchangeRateId",
+                        column: x => x.PurchaseExchangeRateId,
                         principalTable: "ExchangeRates",
                         principalColumn: "Id");
                     table.ForeignKey(
@@ -211,17 +211,17 @@ namespace WaAccount.Degiro.Database.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_LotAllocations_Transactions_SellTransactionId",
-                        column: x => x.SellTransactionId,
+                        name: "FK_LotAllocations_Transactions_SaleTransactionId",
+                        column: x => x.SaleTransactionId,
                         principalTable: "Transactions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_LotAllocations_CostBasisExchangeRateId",
+                name: "IX_LotAllocations_PurchaseExchangeRateId",
                 table: "LotAllocations",
-                column: "CostBasisExchangeRateId");
+                column: "PurchaseExchangeRateId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_LotAllocations_PurchaseLotId",
@@ -234,9 +234,9 @@ namespace WaAccount.Degiro.Database.Migrations
                 column: "SaleExchangeRateId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LotAllocations_SellTransactionId",
+                name: "IX_LotAllocations_SaleTransactionId",
                 table: "LotAllocations",
-                column: "SellTransactionId");
+                column: "SaleTransactionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Positions_ProductId",

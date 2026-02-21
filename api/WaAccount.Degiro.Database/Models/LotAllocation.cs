@@ -2,29 +2,73 @@ namespace WaAccount.Degiro.Database.Models;
 
 public class LotAllocation
 {
+    /// <summary>
+    /// Primary key for the lot allocation.
+    /// </summary>
     public int Id { get; set; }
     
-    public int SellTransactionId { get; set; } // Reference to the sell transaction
+    /// <summary>
+    /// Reference to the sale transaction that consumed this purchase lot.
+    /// </summary>
+    public int SaleTransactionId { get; set; }
     
-    public int PurchaseLotId { get; set; } // Which purchase lot this allocation came from
+    /// <summary>
+    /// Reference to the purchase lot the allocation was taken from.
+    /// </summary>
+    public int PurchaseLotId { get; set; }
     
-    public decimal QuantitySold { get; set; } // How many units from this lot were sold in this sale
+    /// <summary>
+    /// Number of units from the purchase lot that were sold in the sale transaction.
+    /// </summary>
+    public decimal QuantitySold { get; set; }
     
-    public decimal SalePrice { get; set; } // Price per unit at sale (for gain/loss calculation)
+    /// <summary>
+    /// Price per unit at the time of sale in the original currency.
+    /// </summary>
+    public decimal SalePrice { get; set; }
 
-    public string CurrencyCode { get; set; } = null!; // Currency the product was sold in
+    /// <summary>
+    /// Currency code of the sale transaction.
+    /// </summary>
+    public string CurrencyCode { get; set; } = null!;
 
-    public DateTime SaleDate { get; set; } // When the sale occurred
+    /// <summary>
+    /// Date the sale transaction occurred.
+    /// </summary>
+    public DateTime SaleDate { get; set; }
     
-    // Foreign keys to ExchangeRate for conversions (tracks rate date and publish date)
-    public int? SaleExchangeRateId { get; set; } // Exchange rate used for sale price conversion
-    public int? CostBasisExchangeRateId { get; set; } // Exchange rate used for cost basis conversion
+    /// <summary>
+    /// Exchange rate used to convert the sale price to PLN.
+    /// </summary>
+    public int? SaleExchangeRateId { get; set; }
+
+    /// <summary>
+    /// Exchange rate used to convert the purchase price to PLN.
+    /// </summary>
+    public int? PurchaseExchangeRateId { get; set; }
     
+    /// <summary>
+    /// UTC timestamp when the allocation record was created.
+    /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
-    // Navigation properties
-    public Transaction SellTransaction { get; set; } = null!;
+    /// <summary>
+    /// Sale transaction associated with this allocation.
+    /// </summary>
+    public Transaction SaleTransaction { get; set; } = null!;
+
+    /// <summary>
+    /// Purchase lot that provided the allocated quantity.
+    /// </summary>
     public PurchaseLot PurchaseLot { get; set; } = null!;
+
+    /// <summary>
+    /// Exchange rate used for sale price conversion.
+    /// </summary>
     public ExchangeRate? SaleExchangeRate { get; set; }
-    public ExchangeRate? CostBasisExchangeRate { get; set; }
+
+    /// <summary>
+    /// Exchange rate used for purchase price conversion.
+    /// </summary>
+    public ExchangeRate? PurchaseExchangeRate { get; set; }
 }

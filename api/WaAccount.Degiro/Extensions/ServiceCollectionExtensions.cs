@@ -27,7 +27,7 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddCsvProcessors(this IServiceCollection services)
     { 
         services.AddScoped<ITransactionProcessor, BuyTransactionProcessor>();
-        services.AddScoped<ITransactionProcessor, SellTransactionProcessor>();
+        services.AddScoped<ITransactionProcessor, SaleTransactionProcessor>();
         services.AddScoped<ITransactionProcessor, DividendTransactionProcessor>();
         services.AddScoped<ITransactionProcessor, FeeTransactionProcessor>();
         services.AddScoped<ITransactionProcessor, InterestTransactionProcessor>();

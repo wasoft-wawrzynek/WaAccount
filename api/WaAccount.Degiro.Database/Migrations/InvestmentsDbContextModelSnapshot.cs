@@ -83,15 +83,15 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CostBasisExchangeRateId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CurrencyCode")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("PurchaseExchangeRateId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("PurchaseLotId")
                         .HasColumnType("integer");
@@ -108,18 +108,18 @@ namespace WaAccount.Degiro.Database.Migrations
                     b.Property<decimal>("SalePrice")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("SellTransactionId")
+                    b.Property<int>("SaleTransactionId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CostBasisExchangeRateId");
+                    b.HasIndex("PurchaseExchangeRateId");
 
                     b.HasIndex("PurchaseLotId");
 
                     b.HasIndex("SaleExchangeRateId");
 
-                    b.HasIndex("SellTransactionId");
+                    b.HasIndex("SaleTransactionId");
 
                     b.ToTable("LotAllocations");
                 });
@@ -300,9 +300,9 @@ namespace WaAccount.Degiro.Database.Migrations
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.LotAllocation", b =>
                 {
-                    b.HasOne("WaAccount.Degiro.Database.Models.ExchangeRate", "CostBasisExchangeRate")
+                    b.HasOne("WaAccount.Degiro.Database.Models.ExchangeRate", "PurchaseExchangeRate")
                         .WithMany()
-                        .HasForeignKey("CostBasisExchangeRateId");
+                        .HasForeignKey("PurchaseExchangeRateId");
 
                     b.HasOne("WaAccount.Degiro.Database.Models.PurchaseLot", "PurchaseLot")
                         .WithMany("Allocations")
@@ -314,19 +314,19 @@ namespace WaAccount.Degiro.Database.Migrations
                         .WithMany()
                         .HasForeignKey("SaleExchangeRateId");
 
-                    b.HasOne("WaAccount.Degiro.Database.Models.Transaction", "SellTransaction")
+                    b.HasOne("WaAccount.Degiro.Database.Models.Transaction", "SaleTransaction")
                         .WithMany()
-                        .HasForeignKey("SellTransactionId")
+                        .HasForeignKey("SaleTransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CostBasisExchangeRate");
+                    b.Navigation("PurchaseExchangeRate");
 
                     b.Navigation("PurchaseLot");
 
                     b.Navigation("SaleExchangeRate");
 
-                    b.Navigation("SellTransaction");
+                    b.Navigation("SaleTransaction");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.Position", b =>

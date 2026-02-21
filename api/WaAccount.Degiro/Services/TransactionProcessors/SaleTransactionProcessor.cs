@@ -6,9 +6,12 @@ using WaAccount.Degiro.Dto;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
-public class SellTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, IPurchaseLotRepository lotRepository, ILotAllocationRepository allocationRepository, IPositionRepository positionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
+public class SaleTransactionProcessor(
+	IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, 
+	IPurchaseLotRepository lotRepository, ILotAllocationRepository allocationRepository, 
+	IPositionRepository positionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.Sell;
+	public TransactionType TransactionType => TransactionType.Sale;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
@@ -50,7 +53,7 @@ public class SellTransactionProcessor(IFinancialProductRepository productReposit
 		var transaction = new Transaction
 		{
 			UserId = userId,
-			Type = TransactionType.Sell,
+			Type = TransactionType.Sale,
 			ProductId = product.Id,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,
@@ -73,7 +76,7 @@ public class SellTransactionProcessor(IFinancialProductRepository productReposit
 		result.TransactionsImported++;
 	}
 
-	private async Task AllocateFromLotsAsync(string userId, int productId, int sellTransactionId, decimal quantityToSell, decimal salePrice, string currencyCode, DateTime saleDate, ImportResult result, CancellationToken cancellationToken)
+	private async Task AllocateFromLotsAsync(string userId, int productId, int saleTransactionId, decimal quantityToSell, decimal salePrice, string currencyCode, DateTime saleDate, ImportResult result, CancellationToken cancellationToken)
 	{
 		var availableLots = await lotRepository.GetAvailableLotsAsync(userId, productId, cancellationToken);
 		var remainingToAllocate = quantityToSell;
@@ -85,16 +88,16 @@ public class SellTransactionProcessor(IFinancialProductRepository productReposit
 
 			var quantityFromThisLot = Math.Min(remainingToAllocate, lot.QuantityRemaining);
 
-			int? costBasisExchangeRateId = null;
+			int? purchaseExchangeRateId = null;
 			if (!string.Equals(lot.CurrencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
 			{
-				var costBasisExchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(lot.CurrencyCode, lot.PurchaseDate, cancellationToken);
-				if (costBasisExchangeRate == null)
+				var purchaseExchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(lot.CurrencyCode, lot.PurchaseDate, cancellationToken);
+				if (purchaseExchangeRate == null)
 				{
 					result.Errors.Add($"Lot from row {lot.Id}: Could not obtain exchange rate for {lot.CurrencyCode} on {lot.PurchaseDate:yyyy-MM-dd}");
 					continue;
 				}
-				costBasisExchangeRateId = costBasisExchangeRate.Id;
+				purchaseExchangeRateId = purchaseExchangeRate.Id;
 			}
 
 			int? saleExchangeRateId = null;
@@ -111,14 +114,14 @@ public class SellTransactionProcessor(IFinancialProductRepository productReposit
 
 			var allocation = new LotAllocation
 			{
-				SellTransactionId = sellTransactionId,
+				SaleTransactionId = saleTransactionId,
 				PurchaseLotId = lot.Id,
 				QuantitySold = quantityFromThisLot,
 				SalePrice = salePrice,
 				CurrencyCode = currencyCode,
 				SaleDate = saleDate,
 				SaleExchangeRateId = saleExchangeRateId,
-				CostBasisExchangeRateId = costBasisExchangeRateId
+				PurchaseExchangeRateId = purchaseExchangeRateId
 			};
 
 			await allocationRepository.AddAsync(allocation, cancellationToken);

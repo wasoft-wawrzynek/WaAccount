@@ -31,7 +31,7 @@ The Strategy Pattern allows you to define a family of algorithms (transaction pr
 Each processor is a separate class handling one transaction type:
 
 - **BuyTransactionProcessor** - Handles buy transactions, creates purchase lots and updates positions
-- **SellTransactionProcessor** - Handles sell transactions, allocates from lots (FIFO) and updates positions
+- **SaleTransactionProcessor** - Handles sell transactions, allocates from lots (FIFO) and updates positions
 - **DividendTransactionProcessor** - Handles dividend payments
 - **FeeTransactionProcessor** - Handles various fees
 - **InterestTransactionProcessor** - Handles interest income

@@ -74,10 +74,10 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 		}
 
 		if (description.Contains("kupno") || description.Contains("purchase"))
-			return TransactionType.Buy;
+			return TransactionType.Purchase;
 
 		if (description.Contains("sprzedaż") || description.Contains("sale") || description.Contains("sell"))
-			return TransactionType.Sell;
+			return TransactionType.Sale;
 
 		if (description.Contains("dywidenda") || description.Contains("dividend"))
 			return TransactionType.Dividend;

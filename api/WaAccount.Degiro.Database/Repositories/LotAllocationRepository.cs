@@ -31,15 +31,15 @@ public class LotAllocationRepository(InvestmentsDbContext dbContext) : ILotAlloc
 	{
 		return await _dbContext.LotAllocations
 			.AsNoTracking()
-			.Include(allocation => allocation.SellTransaction)
+			.Include(allocation => allocation.SaleTransaction)
 			.ThenInclude(transaction => transaction.Product)
-			.Include(allocation => allocation.SellTransaction)
+			.Include(allocation => allocation.SaleTransaction)
 			.ThenInclude(transaction => transaction.ExchangeRate)
 			.Include(allocation => allocation.PurchaseLot)
 			.ThenInclude(lot => lot.ExchangeRate)
 			.Include(allocation => allocation.SaleExchangeRate)
-			.Include(allocation => allocation.CostBasisExchangeRate)
-			.Where(allocation => allocation.SellTransaction.UserId == userId && allocation.SellTransaction.Type == TransactionType.Sell)
+			.Include(allocation => allocation.PurchaseExchangeRate)
+			.Where(allocation => allocation.SaleTransaction.UserId == userId && allocation.SaleTransaction.Type == TransactionType.Sale)
 			.ToListAsync(cancellationToken);
 	}
 }

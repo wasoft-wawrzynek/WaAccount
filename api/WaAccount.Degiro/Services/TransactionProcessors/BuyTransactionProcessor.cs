@@ -8,7 +8,7 @@ namespace WaAccount.Degiro.Services.TransactionProcessors;
 
 public class BuyTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, IPurchaseLotRepository lotRepository, IPositionRepository positionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.Buy;
+	public TransactionType TransactionType => TransactionType.Purchase;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
@@ -45,7 +45,7 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 		var transaction = new Transaction
 		{
 			UserId = userId,
-			Type = TransactionType.Buy,
+			Type = TransactionType.Purchase,
 			ProductId = product.Id,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,

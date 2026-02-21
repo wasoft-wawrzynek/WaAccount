@@ -27,10 +27,10 @@ public class SalesService : ISalesService
 		var allocations = await _lotAllocationRepository.GetSalesAllocationsAsync(userId, cancellationToken);
 		var sales = new List<SaleDetails>();
 
-		foreach (var saleGroup in allocations.GroupBy(allocation => allocation.SellTransactionId)
-			.OrderBy(group => group.First().SellTransaction.TransactionDate))
+		foreach (var saleGroup in allocations.GroupBy(allocation => allocation.SaleTransactionId)
+			.OrderBy(group => group.First().SaleTransaction.TransactionDate))
 		{
-			var transaction = saleGroup.First().SellTransaction;
+			var transaction = saleGroup.First().SaleTransaction;
 			var saleDetails = new SaleDetails
 			{
 				ProductName = transaction.Product?.Name,
@@ -58,8 +58,8 @@ public class SalesService : ISalesService
 		var resultPerUnit = allocation.SalePrice - purchaseLot.PricePerUnit;
 		var totalResult = resultPerUnit * allocation.QuantitySold;
 		var saleRate = allocation.SaleExchangeRate?.Rate ?? 0m;
-		var costRate = allocation.CostBasisExchangeRate?.Rate ?? 0m;
-		var resultPerUnitPln = (allocation.SalePrice * saleRate) - (purchaseLot.PricePerUnit * costRate);
+		var purchaseRate = allocation.PurchaseExchangeRate?.Rate ?? 0m;
+		var resultPerUnitPln = (allocation.SalePrice * saleRate) - (purchaseLot.PricePerUnit * purchaseRate);
 		var totalResultPln = resultPerUnitPln * allocation.QuantitySold;
 
 		return new SaleAllocation

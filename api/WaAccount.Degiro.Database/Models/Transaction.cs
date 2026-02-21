@@ -2,8 +2,8 @@ namespace WaAccount.Degiro.Database.Models;
 
 public enum TransactionType
 {
-    Buy = 1,
-    Sell = 2,
+    Purchase = 1,
+    Sale = 2,
     Dividend = 3,
     Interest = 4,
     Fee = 5,
