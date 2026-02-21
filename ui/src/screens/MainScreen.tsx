@@ -6,7 +6,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { WasoftLogo } from '../components/icons/WasoftLogo';
 import { InvoicesModule } from '../components/modules/InvoicesModule';
-import { DegiroModule } from '../components/modules/DegiroModule';
+import { DegiroModule } from '../components/modules/Degiro';
 
 export function MainScreen() {
   const { t } = useTranslation();

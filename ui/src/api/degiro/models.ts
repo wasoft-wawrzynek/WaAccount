@@ -81,6 +81,7 @@ export interface Dividend {
  */
 export interface Fee {
   productName?: string | null;
+  productIsin?: string | null;
   currencyCode: string;
   transactionDate: string;
   amount: number;

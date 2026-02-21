@@ -33,6 +33,7 @@ public class FeeService : IFeeService
 		return new Fee
 		{
 			ProductName = transaction.Product?.Name,
+			ProductIsin = transaction.Product?.Isin,
 			CurrencyCode = transaction.CurrencyCode,
 			TransactionDate = transaction.TransactionDate,
 			Amount = transaction.Amount,
