@@ -12,7 +12,7 @@ export function DegiroModule() {
   const [salesResult, setSalesResult] = useState<SaleDetailsResponse[] | null>(null);
   const [error, setError] = useState<string>('');
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
-  const [expandedSaleIndex, setExpandedSaleIndex] = useState<number | null>(null);
+  const [expandedSaleKey, setExpandedSaleKey] = useState<string | null>(null);
 
   const getErrorMessage = (err: unknown): string => {
     if (err instanceof Error && err.message) {
@@ -67,6 +67,29 @@ export function DegiroModule() {
     }
 
     return value * exchangeRate.rate;
+  };
+
+  const getCurrencySymbol = (currencyCode: string): string => {
+    const symbols: Record<string, string> = {
+      USD: '$',
+      EUR: '€',
+      GBP: '£',
+      PLN: 'zł',
+    };
+    return symbols[currencyCode] || currencyCode;
+  };
+
+  const getSalesGroupedByYear = () => {
+    const grouped = new Map<number, SaleDetailsResponse[]>();
+    sortedSales.forEach((sale) => {
+      const year = new Date(sale.transactionDate).getFullYear();
+      if (!grouped.has(year)) {
+        grouped.set(year, []);
+      }
+      grouped.get(year)!.push(sale);
+    });
+    return Array.from(grouped.entries())
+      .sort(([yearA], [yearB]) => yearB - yearA);
   };
 
   const handleImport = async () => {
@@ -151,7 +174,14 @@ export function DegiroModule() {
           </div>
         )}
 
-        {sortedSales.map((sale, saleIndex) => {
+        {getSalesGroupedByYear().map(([year, yearlySales]) => (
+          <div key={`year-${year}`} className="space-y-4">
+            <div className="flex items-center gap-4 py-4">
+              <h2 className="text-3xl font-black text-dark-900 dark:text-primary-300">{year}</h2>
+              <div className="h-1 flex-1 bg-gradient-to-r from-primary-500/50 to-transparent rounded-full"></div>
+            </div>
+            {yearlySales.map((sale, saleIndex) => {
+          const saleKey = `${year}-${saleIndex}`;
           const originalAmount = formatCurrency(sale.amount, sale.currencyCode);
           const plnAmount = formatCurrency(toPln(sale.amount, sale.currencyCode, sale.exchangeRate), 'PLN');
           const originalPrice = formatCurrency(sale.price ?? null, sale.currencyCode);
@@ -161,7 +191,7 @@ export function DegiroModule() {
             toPln(sale.totalGainLoss, sale.currencyCode, sale.exchangeRate),
             'PLN'
           );
-          const isExpanded = expandedSaleIndex === saleIndex;
+          const isExpanded = expandedSaleKey === saleKey;
 
           return (
             <div
@@ -170,10 +200,10 @@ export function DegiroModule() {
             >
               <button
                 type="button"
-                onClick={() => setExpandedSaleIndex(isExpanded ? null : saleIndex)}
-                className="w-full text-left p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex items-start justify-between gap-4 flex-wrap"
+                onClick={() => setExpandedSaleKey(isExpanded ? null : saleKey)}
+                className="w-full text-left p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex items-start justify-between gap-4"
               >
-                <div>
+                <div className="flex-1">
                   <h3 className="text-xl font-black text-dark-900 dark:text-primary-300">
                     {sale.productName || t('degiroUnknownProduct')}
                   </h3>
@@ -181,7 +211,7 @@ export function DegiroModule() {
                     {sale.productIsin || '—'}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="text-right w-fit flex flex-col items-end gap-1">
                   <p className="text-sm font-semibold text-light-700 dark:text-gray-400">
                     {t('degiroSoldOn')}
                   </p>
@@ -209,25 +239,25 @@ export function DegiroModule() {
                     </div>
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroSellPricePerUnit')}</p>
-                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalPrice}</p>
-                      <p className="text-xs text-light-700 dark:text-gray-400">{plnPrice}</p>
+                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalPrice} ({getCurrencySymbol(sale.currencyCode)})</p>
+                      <p className="text-xs text-light-700 dark:text-gray-400">{plnPrice} (PLN)</p>
                     </div>
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroSaleTotalAmount')}</p>
-                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalAmount}</p>
-                      <p className="text-xs text-light-700 dark:text-gray-400">{plnAmount}</p>
+                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalAmount} ({getCurrencySymbol(sale.currencyCode)})</p>
+                      <p className="text-xs text-light-700 dark:text-gray-400">{plnAmount} (PLN)</p>
                     </div>
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroTotalGainLoss')}</p>
-                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalGainLoss}</p>
-                      <p className="text-xs text-light-700 dark:text-gray-400">{plnGainLoss}</p>
+                      <p className="text-sm font-bold text-dark-900 dark:text-white">{originalGainLoss} ({getCurrencySymbol(sale.currencyCode)})</p>
+                      <p className="text-xs text-light-700 dark:text-gray-400">{plnGainLoss} (PLN)</p>
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
                     <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroExchangeRate')}</p>
                     <p className="text-sm font-semibold text-dark-900 dark:text-white">
-                      {sale.exchangeRate?.rate
+                      {sale.exchangeRate && sale.exchangeRate.rate
                         ? `${sale.exchangeRate.currencyCode}/PLN: ${sale.exchangeRate.rate}`
                         : '—'}
                     </p>
@@ -275,13 +305,13 @@ export function DegiroModule() {
                             </div>
                             <div>
                               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroPurchasePricePerUnit')}</p>
-                              <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalPurchasePrice}</p>
-                              <p className="text-xs text-light-700 dark:text-gray-400">{plnPurchasePrice}</p>
+                            <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalPurchasePrice} ({getCurrencySymbol(sale.currencyCode)})</p>
+                            <p className="text-xs text-light-700 dark:text-gray-400">{plnPurchasePrice} (PLN)</p>
                             </div>
                             <div>
                               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroLotGainLoss')}</p>
-                              <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalLotGainLoss}</p>
-                              <p className="text-xs text-light-700 dark:text-gray-400">{plnLotGainLoss}</p>
+                              <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalLotGainLoss} ({getCurrencySymbol(sale.currencyCode)})</p>
+                              <p className="text-xs text-light-700 dark:text-gray-400">{plnLotGainLoss} (PLN)</p>
                             </div>
                           </div>
                         </div>
@@ -293,6 +323,8 @@ export function DegiroModule() {
             </div>
           );
         })}
+          </div>
+        ))}
       </div>
 
       {isImportModalOpen && (
