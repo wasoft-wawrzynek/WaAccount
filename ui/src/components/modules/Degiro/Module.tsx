@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { createPortal } from 'react-dom';
 import { importDegiroCsv } from '../../../api/index';
 import { SegmentedSwitcher } from '../../SegmentedSwitcher';
 import { DividendsTab } from './DividendsTab';
@@ -74,7 +75,7 @@ export function Module() {
         {activeTab === 'fees' && <FeesTab />}
       </div>
 
-      {isImportModalOpen && (
+      {isImportModalOpen && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
           <div className="w-full max-w-2xl rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-6 bg-white/95 dark:bg-dark-900/95 shadow-2xl space-y-4 my-auto">
             <div className="flex items-center justify-between gap-3">
@@ -113,7 +114,8 @@ export function Module() {
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {error && (
