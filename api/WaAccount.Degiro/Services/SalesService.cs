@@ -1,6 +1,7 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Mappers;
 
 namespace WaAccount.Degiro.Services;
 
@@ -39,7 +40,7 @@ public class SalesService : ISalesService
 				Amount = transaction.Amount,
 				Price = transaction.Price,
 				Quantity = transaction.Quantity,
-				ExchangeRate = MapExchangeRate(transaction.ExchangeRate),
+				ExchangeRate = transaction.ExchangeRate.ToDetails(),
 				Allocations = saleGroup.Select(MapAllocation).ToList()
 			};
 
@@ -67,27 +68,11 @@ public class SalesService : ISalesService
 			PurchasePricePerUnit = purchaseLot.PricePerUnit,
 			PurchaseDate = purchaseLot.PurchaseDate,
 			QuantityPurchased = purchaseLot.QuantityPurchased,
-			PurchaseExchangeRate = MapExchangeRate(purchaseLot.ExchangeRate),
+			PurchaseExchangeRate = purchaseLot.ExchangeRate.ToDetails(),
 			ResultPerUnit = resultPerUnit,
 			ResultPerUnitPln = resultPerUnitPln,
 			TotalResult = totalResult,
 			TotalResultPln = totalResultPln
-		};
-	}
-
-	private static ExchangeRateDetails? MapExchangeRate(ExchangeRate? exchangeRate)
-	{
-		if (exchangeRate == null)
-		{
-			return null;
-		}
-
-		return new ExchangeRateDetails
-		{
-			CurrencyCode = exchangeRate.CurrencyCode,
-			RateDate = exchangeRate.RateDate,
-			PublishDate = exchangeRate.PublishDate,
-			Rate = exchangeRate.Rate
 		};
 	}
 }

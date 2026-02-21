@@ -1,6 +1,7 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Mappers;
 
 namespace WaAccount.Degiro.Services;
 
@@ -36,23 +37,7 @@ public class FeeService : IFeeService
 			TransactionDate = transaction.TransactionDate,
 			Amount = transaction.Amount,
 			Description = transaction.Description,
-			ExchangeRate = MapExchangeRate(transaction.ExchangeRate)
-		};
-	}
-
-	private static ExchangeRateDetails? MapExchangeRate(ExchangeRate? exchangeRate)
-	{
-		if (exchangeRate == null)
-		{
-			return null;
-		}
-
-		return new ExchangeRateDetails
-		{
-			CurrencyCode = exchangeRate.CurrencyCode,
-			RateDate = exchangeRate.RateDate,
-			PublishDate = exchangeRate.PublishDate,
-			Rate = exchangeRate.Rate
+			ExchangeRate = transaction.ExchangeRate.ToDetails()
 		};
 	}
 }
