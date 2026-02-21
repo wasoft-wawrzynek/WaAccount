@@ -5,9 +5,11 @@
 
 import { apiClient } from '../client';
 import type {
+  Dividend,
+  Fee,
   ImportDegiroCsvRequest,
   ImportDegiroCsvResponse,
-  SaleDetailsResponse,
+  SaleDetails,
 } from './models';
 
 /**
@@ -44,6 +46,20 @@ export const importDegiroCsv = async (
 /**
  * Get Degiro sales details for current user
  */
-export const getDegiroSales = async (): Promise<SaleDetailsResponse[]> => {
-  return apiClient.get<SaleDetailsResponse[]>('/degiro/sales');
+export const getDegiroSales = async (): Promise<SaleDetails[]> => {
+  return apiClient.get<SaleDetails[]>('/degiro/sales');
+};
+
+/**
+ * Get Degiro dividend history for current user
+ */
+export const getDegiroDividends = async (): Promise<Dividend[]> => {
+  return apiClient.get<Dividend[]>('/degiro/dividends');
+};
+
+/**
+ * Get Degiro fee history for current user
+ */
+export const getDegiroFees = async (): Promise<Fee[]> => {
+  return apiClient.get<Fee[]>('/degiro/fees');
 };

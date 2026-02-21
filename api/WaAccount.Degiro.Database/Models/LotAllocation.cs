@@ -27,10 +27,4 @@ public class LotAllocation
     public PurchaseLot PurchaseLot { get; set; } = null!;
     public ExchangeRate? SaleExchangeRate { get; set; }
     public ExchangeRate? CostBasisExchangeRate { get; set; }
-    
-    // Computed property for gain/loss per unit (original currency)
-    public decimal? GainLossPerUnit => SalePrice - PurchaseLot.PricePerUnit;
-    
-    // Computed property for total gain/loss (original currency)
-    public decimal? TotalGainLoss => GainLossPerUnit * QuantitySold;
 }

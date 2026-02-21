@@ -40,14 +40,16 @@ export interface SaleAllocation {
   purchaseDate: string;
   quantityPurchased: number;
   purchaseExchangeRate?: ExchangeRateDetails | null;
-  gainLossPerUnit: number;
-  totalGainLoss: number;
+  resultPerUnit: number;
+  resultPerUnitPln: number;
+  totalResult: number;
+  totalResultPln: number;
 }
 
 /**
  * Degiro sale details response item
  */
-export interface SaleDetailsResponse {
+export interface SaleDetails {
   productName?: string | null;
   productIsin?: string | null;
   currencyCode: string;
@@ -56,6 +58,32 @@ export interface SaleDetailsResponse {
   price?: number | null;
   quantity?: number | null;
   exchangeRate?: ExchangeRateDetails | null;
-  totalGainLoss: number;
+  totalResult: number;
+  totalResultPln: number;
   allocations: SaleAllocation[];
+}
+
+/**
+ * Degiro dividend response item
+ */
+export interface Dividend {
+  productName?: string | null;
+  productIsin?: string | null;
+  currencyCode: string;
+  transactionDate: string;
+  amount: number;
+  description?: string | null;
+  exchangeRate?: ExchangeRateDetails | null;
+}
+
+/**
+ * Degiro fee response item
+ */
+export interface Fee {
+  productName?: string | null;
+  currencyCode: string;
+  transactionDate: string;
+  amount: number;
+  description?: string | null;
+  exchangeRate?: ExchangeRateDetails | null;
 }

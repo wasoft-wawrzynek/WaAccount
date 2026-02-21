@@ -43,7 +43,8 @@ public class SalesService : ISalesService
 				Allocations = saleGroup.Select(MapAllocation).ToList()
 			};
 
-			saleDetails.TotalGainLoss = saleDetails.Allocations.Sum(allocation => allocation.TotalGainLoss);
+			saleDetails.TotalResult = saleDetails.Allocations.Sum(allocation => allocation.TotalResult);
+			saleDetails.TotalResultPln = saleDetails.Allocations.Sum(allocation => allocation.TotalResultPln);
 			sales.Add(saleDetails);
 		}
 
@@ -53,6 +54,13 @@ public class SalesService : ISalesService
 	private static SaleAllocation MapAllocation(LotAllocation allocation)
 	{
 		var purchaseLot = allocation.PurchaseLot;
+		var resultPerUnit = allocation.SalePrice - purchaseLot.PricePerUnit;
+		var totalResult = resultPerUnit * allocation.QuantitySold;
+		var saleRate = allocation.SaleExchangeRate?.Rate ?? 0m;
+		var costRate = allocation.CostBasisExchangeRate?.Rate ?? 0m;
+		var resultPerUnitPln = (allocation.SalePrice * saleRate) - (purchaseLot.PricePerUnit * costRate);
+		var totalResultPln = resultPerUnitPln * allocation.QuantitySold;
+
 		return new SaleAllocation
 		{
 			QuantitySold = allocation.QuantitySold,
@@ -60,8 +68,10 @@ public class SalesService : ISalesService
 			PurchaseDate = purchaseLot.PurchaseDate,
 			QuantityPurchased = purchaseLot.QuantityPurchased,
 			PurchaseExchangeRate = MapExchangeRate(purchaseLot.ExchangeRate),
-			GainLossPerUnit = allocation.GainLossPerUnit ?? 0m,
-			TotalGainLoss = allocation.TotalGainLoss ?? 0m
+			ResultPerUnit = resultPerUnit,
+			ResultPerUnitPln = resultPerUnitPln,
+			TotalResult = totalResult,
+			TotalResultPln = totalResultPln
 		};
 	}
 

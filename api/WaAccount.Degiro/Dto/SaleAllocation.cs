@@ -7,6 +7,8 @@ public class SaleAllocation
 	public DateTime PurchaseDate { get; set; }
 	public decimal QuantityPurchased { get; set; }
 	public ExchangeRateDetails? PurchaseExchangeRate { get; set; }
-	public decimal GainLossPerUnit { get; set; }
-	public decimal TotalGainLoss { get; set; }
+	public decimal ResultPerUnit { get; set; }
+	public decimal ResultPerUnitPln { get; set; }
+	public decimal TotalResult { get; set; }
+	public decimal TotalResultPln { get; set; }
 }

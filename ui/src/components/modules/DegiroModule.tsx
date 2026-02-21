@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { importDegiroCsv, getDegiroSales } from '../../api/index';
-import type { SaleDetailsResponse, ApiError } from '../../api/index';
+import type { SaleDetails, ApiError } from '../../api/index';
 
 export function DegiroModule() {
   const { t } = useTranslation();
@@ -9,7 +9,7 @@ export function DegiroModule() {
   const [importLoading, setImportLoading] = useState<boolean>(false);
   const [salesLoading, setSalesLoading] = useState<boolean>(false);
   const [importResult, setImportResult] = useState<string>('');
-  const [salesResult, setSalesResult] = useState<SaleDetailsResponse[] | null>(null);
+  const [salesResult, setSalesResult] = useState<SaleDetails[] | null>(null);
   const [error, setError] = useState<string>('');
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
   const [expandedSaleKey, setExpandedSaleKey] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function DegiroModule() {
   };
 
   const getSalesGroupedByYear = () => {
-    const grouped = new Map<number, SaleDetailsResponse[]>();
+    const grouped = new Map<number, SaleDetails[]>();
     sortedSales.forEach((sale) => {
       const year = new Date(sale.transactionDate).getFullYear();
       if (!grouped.has(year)) {
@@ -176,12 +176,9 @@ export function DegiroModule() {
           const plnAmount = formatCurrency(toPln(sale.amount, sale.currencyCode, sale.exchangeRate), 'PLN');
           const originalPrice = formatCurrency(sale.price ?? null, sale.currencyCode);
           const plnPrice = formatCurrency(toPln(sale.price ?? null, sale.currencyCode, sale.exchangeRate), 'PLN');
-          const originalGainLoss = formatCurrency(sale.totalGainLoss, sale.currencyCode);
-          const plnGainLoss = formatCurrency(
-            toPln(sale.totalGainLoss, sale.currencyCode, sale.exchangeRate),
-            'PLN'
-          );
-          const isNegativeGainLoss = (sale.totalGainLoss ?? 0) < 0;
+          const originalGainLoss = formatCurrency(sale.totalResult, sale.currencyCode);
+          const plnGainLoss = formatCurrency(sale.totalResultPln, 'PLN');
+          const isNegativeGainLoss = (sale.totalResult ?? 0) < 0;
           const gainLossIndicatorClass = isNegativeGainLoss
             ? 'text-red-700 dark:text-red-300 bg-red-100/70 dark:bg-red-500/15 border-red-400/50 dark:border-red-500/40'
             : 'text-green-700 dark:text-green-300 bg-green-100/70 dark:bg-green-500/15 border-green-400/50 dark:border-green-500/40';
@@ -282,11 +279,8 @@ export function DegiroModule() {
                         ),
                         'PLN'
                       );
-                      const originalLotGainLoss = formatCurrency(allocation.totalGainLoss, sale.currencyCode);
-                      const plnLotGainLoss = formatCurrency(
-                        toPln(allocation.totalGainLoss, sale.currencyCode, sale.exchangeRate),
-                        'PLN'
-                      );
+                      const originalLotGainLoss = formatCurrency(allocation.totalResult, sale.currencyCode);
+                      const plnLotGainLoss = formatCurrency(allocation.totalResultPln, 'PLN');
 
                       return (
                         <div

@@ -10,6 +10,7 @@ public class SaleDetails
 	public decimal? Price { get; set; }
 	public decimal? Quantity { get; set; }
 	public ExchangeRateDetails? ExchangeRate { get; set; }
-	public decimal TotalGainLoss { get; set; }
+	public decimal TotalResult { get; set; }
+	public decimal TotalResultPln { get; set; }
 	public List<SaleAllocation> Allocations { get; set; } = new();
 }
