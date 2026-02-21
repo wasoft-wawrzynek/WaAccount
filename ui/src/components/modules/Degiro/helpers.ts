@@ -7,7 +7,7 @@ export const getErrorMessage = (err: unknown, t: TFunction): string => {
   }
 
   const apiError = err as ApiError;
-  return apiError.message || t('error');
+  return apiError.message || t('common.error');
 };
 
 export const formatDate = (value?: string | null): string => {

@@ -26,7 +26,7 @@ export function InvoicesModule() {
       setResult(data);
     } catch (err) {
       const apiError = err as ApiError;
-      setError(apiError.message || t('error'));
+      setError(apiError.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -38,7 +38,7 @@ export function InvoicesModule() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2">
             <label htmlFor="month" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-              {t('monthLabel')}
+              {t('invoices.form.monthLabel')}
             </label>
             <input
               id="month"
@@ -47,7 +47,7 @@ export function InvoicesModule() {
               max="12"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              placeholder={t('monthPlaceholder')}
+              placeholder={t('invoices.form.monthPlaceholder')}
               required
               className="w-full px-6 py-4 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-300 font-medium text-lg hover:border-light-400 dark:hover:border-dark-500"
             />
@@ -55,7 +55,7 @@ export function InvoicesModule() {
 
           <div className="space-y-2">
             <label htmlFor="year" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-              {t('yearLabel')}
+              {t('invoices.form.yearLabel')}
             </label>
             <input
               id="year"
@@ -64,7 +64,7 @@ export function InvoicesModule() {
               max="2100"
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              placeholder={t('yearPlaceholder')}
+              placeholder={t('invoices.form.yearPlaceholder')}
               required
               className="w-full px-6 py-4 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-300 font-medium text-lg hover:border-light-400 dark:hover:border-dark-500"
             />
@@ -83,14 +83,14 @@ export function InvoicesModule() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span className="relative">{t('processing')}</span>
+              <span className="relative">{t('common.processing')}</span>
             </>
           ) : (
             <>
               <svg className="w-6 h-6 relative group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
-              <span className="relative">{t('processButton')}</span>
+              <span className="relative">{t('invoices.form.processButton')}</span>
             </>
           )}
         </button>
@@ -115,7 +115,7 @@ export function InvoicesModule() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{t('resultTitle')}</h2>
+            <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{t('invoices.result.title')}</h2>
           </div>
           <div className="bg-light-100/50 dark:bg-black/60 border-2 border-primary-600/30 dark:border-primary-500/30 backdrop-blur-sm rounded-2xl p-6 overflow-x-auto">
             <pre className="text-sm text-dark-700 dark:text-primary-300/90 font-mono leading-relaxed">

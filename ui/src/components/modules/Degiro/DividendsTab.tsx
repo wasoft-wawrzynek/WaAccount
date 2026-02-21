@@ -48,12 +48,12 @@ export function DividendsTab() {
   return (
     <div className="space-y-4">
       {dividendsLoading && (
-        <LoadingCard message={t('degiroDividendsLoading')} />
+        <LoadingCard message={t('degiro.dividends.loading')} />
       )}
 
       {!dividendsLoading && sortedDividends.length === 0 && (
         <div className="p-5 bg-light-100/50 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 rounded-xl text-dark-700 dark:text-gray-300">
-          {t('degiroDividendsEmpty')}
+          {t('degiro.dividends.empty')}
         </div>
       )}
 
@@ -70,7 +70,7 @@ export function DividendsTab() {
               (sum, dividend) => sum + (toPln(dividend.amount, dividend.currencyCode, dividend.exchangeRate) ?? 0),
               0
             )}
-            totalLabel={t('degiroYearSummaryTotalPln')}
+            totalLabel={t('degiro.summary.totalPln')}
           />
 
           {dividends.map((dividend, index) => {
@@ -94,12 +94,12 @@ export function DividendsTab() {
                 >
                   <div className="flex-1">
                     <h3 className="text-xl font-black text-dark-900 dark:text-primary-300">
-                      {dividend.productName || t('degiroUnknownProduct')}
+                      {dividend.productName || t('degiro.common.unknownProduct')}
                     </h3>
                     <p className="text-sm text-light-700 dark:text-gray-400">{dividend.productIsin || '—'}</p>
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
-                    <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiroDividendPaidOn')}</p>
+                    <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.dividends.paidOn')}</p>
                     <p className="text-base font-bold text-dark-900 dark:text-white">{formatDate(dividend.transactionDate)}</p>
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
@@ -123,19 +123,19 @@ export function DividendsTab() {
                 {isExpanded && (
                   <div className="px-6 pb-6 space-y-4 border-t border-primary-600/20 dark:border-primary-500/20 pt-5">
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroDescription')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{dividend.description || t('degiroNoDescription')}</p>
+                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.description')}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{dividend.description || t('degiro.common.noDescription')}</p>
                     </div>
 
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroExchangeRate')}</p>
+                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
                       <p className="text-sm font-semibold text-dark-900 dark:text-white">
                         {dividend.exchangeRate && dividend.exchangeRate.rate
                           ? `${dividend.exchangeRate.currencyCode}/PLN: ${dividend.exchangeRate.rate}`
                           : '—'}
                       </p>
                       <p className="text-xs text-light-700 dark:text-gray-400 mt-1">
-                        {t('degiroRateDate')}: {formatDate(dividend.exchangeRate?.rateDate ?? null)}
+                        {t('degiro.common.rateDate')}: {formatDate(dividend.exchangeRate?.rateDate ?? null)}
                       </p>
                     </div>
                   </div>

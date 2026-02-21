@@ -1,63 +1,94 @@
 {
-  "monthLabel": "Miesiąc",
-  "yearLabel": "Rok",
-  "processButton": "Przetwórz Fakturę",
-  "resultTitle": "Wynik",
-  "error": "Wystąpił błąd",
-  "processing": "Przetwarzanie...",
-  "monthPlaceholder": "1-12",
-  "yearPlaceholder": "np. 2025",
-  "loginSubtitle": "Zaloguj się, aby kontynuować",
-  "signInWithGithub": "Zaloguj się przez GitHub",
-  "signInWithGoogle": "Zaloguj się przez Google",
-  "signingIn": "Logowanie...",
-  "loginFooter": "Bezpieczne uwierzytelnianie obsługiwane przez GitHub i Google",
-  "logout": "Wyloguj się",
-  "poweredBy": "Napędzane przez WaSoft",
-  "moduleInvoices": "Faktury",
-  "moduleDegiro": "Degiro",
-  "degiroImportTitle": "Import CSV z Degiro",
-  "degiroImportHint": "Używaj tylko, gdy pojawią się nowe transakcje (zazwyczaj raz w roku).",
-  "degiroOpenImportModal": "Importuj CSV",
-  "degiroCloseModal": "Zamknij",
-  "degiroImportButton": "Importuj CSV",
-  "degiroFileRequired": "Najpierw wybierz plik CSV",
-  "degiroImportSummary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji",
-  "degiroTabSales": "Sprzedaże",
-  "degiroTabDividends": "Dywidendy",
-  "degiroTabFees": "Opłaty",
-  "degiroSalesTitle": "Sprzedaże Degiro",
-  "degiroLoadSalesButton": "Odśwież sprzedaże",
-  "degiroSalesLoading": "Ładowanie sprzedaży...",
-  "degiroSalesEmpty": "Brak sprzedaży w danych już zapisanych w systemie.",
-  "degiroDividendsLoading": "Ładowanie dywidend...",
-  "degiroDividendsEmpty": "Brak dywidend w danych już zapisanych w systemie.",
-  "degiroDividendPaidOn": "Data wypłaty",
-  "degiroDividendAmount": "Kwota dywidendy",
-  "degiroFeesLoading": "Ładowanie opłat...",
-  "degiroFeesEmpty": "Brak opłat w danych już zapisanych w systemie.",
-  "degiroFeeChargedOn": "Data naliczenia",
-  "degiroFeeAmount": "Kwota opłaty",
-  "degiroDescription": "Opis",
-  "degiroNoDescription": "Brak opisu",
-  "degiroExpand": "Pokaż szczegóły",
-  "degiroCollapse": "Ukryj szczegóły",
-  "degiroUnknownProduct": "Nieznany instrument",
-  "degiroSoldOn": "Data sprzedaży",
-  "degiroSoldQuantity": "Sprzedana ilość",
-  "degiroSellPricePerUnit": "Cena sprzedaży za szt.",
-  "degiroSaleTotalAmount": "Kwota sprzedaży",
-  "degiroTotalGainLoss": "Łączny zysk / strata",
-  "degiroExchangeRate": "Kurs waluty",
-  "degiroRateDate": "Data kursu",
-  "degiroPurchaseLotsTitle": "Loty zakupu użyte do tej sprzedaży",
-  "degiroNoPurchaseLots": "Brak szczegółów lotów zakupu",
-  "degiroPurchasedOn": "Data zakupu",
-  "degiroAllocatedQuantity": "Przypisana ilość",
-  "degiroPurchasePricePerUnit": "Cena zakupu za szt.",
-  "degiroLotGainLoss": "Zysk / strata lotu",
-  "degiroYearSummaryCount": "Pozycje",
-  "degiroYearSummaryTotalPln": "Suma roku (PLN)",
-  "degiroYearSummaryAveragePln": "Średnia (PLN)",
-  "degiroYearSummaryTotalResultPln": "Łączny wynik (PLN)"
+  "common": {
+    "error": "Wystąpił błąd",
+    "processing": "Przetwarzanie...",
+    "logout": "Wyloguj się"
+  },
+  "app": {
+    "poweredBy": "Napędzane przez WaSoft",
+    "modules": {
+      "invoices": "Faktury",
+      "degiro": "Degiro"
+    }
+  },
+  "auth": {
+    "login": {
+      "subtitle": "Zaloguj się, aby kontynuować",
+      "signInWithGithub": "Zaloguj się przez GitHub",
+      "signInWithGoogle": "Zaloguj się przez Google",
+      "signingIn": "Logowanie...",
+      "footer": "Bezpieczne uwierzytelnianie obsługiwane przez GitHub i Google"
+    }
+  },
+  "invoices": {
+    "form": {
+      "monthLabel": "Miesiąc",
+      "monthPlaceholder": "1-12",
+      "yearLabel": "Rok",
+      "yearPlaceholder": "np. 2025",
+      "processButton": "Przetwórz Fakturę"
+    },
+    "result": {
+      "title": "Wynik"
+    }
+  },
+  "degiro": {
+    "tabs": {
+      "sales": "Sprzedaże",
+      "dividends": "Dywidendy",
+      "fees": "Opłaty"
+    },
+    "import": {
+      "title": "Import CSV z Degiro",
+      "hint": "Używaj tylko, gdy pojawią się nowe transakcje (zazwyczaj raz w roku).",
+      "openModal": "Importuj CSV",
+      "closeModal": "Zamknij",
+      "button": "Importuj CSV",
+      "fileRequired": "Najpierw wybierz plik CSV",
+      "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji"
+    },
+    "common": {
+      "description": "Opis",
+      "noDescription": "Brak opisu",
+      "unknownProduct": "Nieznany instrument",
+      "exchangeRate": "Kurs waluty",
+      "rateDate": "Data kursu"
+    },
+    "summary": {
+      "count": "Pozycje",
+      "totalPln": "Suma roku (PLN)",
+      "averagePln": "Średnia (PLN)",
+      "totalResultPln": "Łączny wynik (PLN)"
+    },
+    "sales": {
+      "title": "Sprzedaże Degiro",
+      "loading": "Ładowanie sprzedaży...",
+      "empty": "Brak sprzedaży w danych już zapisanych w systemie.",
+      "soldOn": "Data sprzedaży",
+      "soldQuantity": "Sprzedana ilość",
+      "sellPricePerUnit": "Cena sprzedaży za szt.",
+      "saleTotalAmount": "Kwota sprzedaży",
+      "totalGainLoss": "Łączny zysk / strata",
+      "purchaseLots": {
+        "title": "Loty zakupu użyte do tej sprzedaży",
+        "empty": "Brak szczegółów lotów zakupu",
+        "purchasedOn": "Data zakupu",
+        "allocatedQuantity": "Przypisana ilość",
+        "purchasePricePerUnit": "Cena zakupu za szt.",
+        "lotGainLoss": "Zysk / strata lotu"
+      }
+    },
+    "dividends": {
+      "loading": "Ładowanie dywidend...",
+      "empty": "Brak dywidend w danych już zapisanych w systemie.",
+      "paidOn": "Data wypłaty",
+      "amount": "Kwota dywidendy"
+    },
+    "fees": {
+      "loading": "Ładowanie opłat...",
+      "empty": "Brak opłat w danych już zapisanych w systemie.",
+      "chargedOn": "Data naliczenia",
+      "amount": "Kwota opłaty"
+    }
+  }
 }

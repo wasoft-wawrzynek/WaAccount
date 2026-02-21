@@ -40,7 +40,7 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
                   </span>
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400 font-medium">
-                  {t('loginSubtitle')}
+                  {t('auth.login.subtitle')}
                 </p>
               </div>
 
@@ -66,12 +66,12 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      <span className="relative">{t('signingIn')}</span>
+                      <span className="relative">{t('auth.login.signingIn')}</span>
                     </>
                   ) : (
                     <>
                       <GithubLogo />
-                      <span className="relative">{t('signInWithGithub')}</span>
+                      <span className="relative">{t('auth.login.signInWithGithub')}</span>
                     </>
                   )}
                 </button>
@@ -89,12 +89,12 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      <span className="relative">{t('signingIn')}</span>
+                      <span className="relative">{t('auth.login.signingIn')}</span>
                     </>
                   ) : (
                     <>
                       <GoogleLogo />
-                      <span className="relative">{t('signInWithGoogle')}</span>
+                      <span className="relative">{t('auth.login.signInWithGoogle')}</span>
                     </>
                   )}
                 </button>
@@ -103,7 +103,7 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
               {/* Footer Text */}
               <div className="mt-8 text-center">
                 <p className="text-sm text-light-600 dark:text-gray-500">
-                  {t('loginFooter')}
+                  {t('auth.login.footer')}
                 </p>
               </div>
             </div>
@@ -112,7 +112,7 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
             <div className="mt-8 text-center">
               <p className="text-light-600 dark:text-gray-500 font-medium flex items-center justify-center gap-2">
                 <span className="inline-block w-2 h-2 bg-primary-500 rounded-full animate-pulse"></span>
-                {t('poweredBy')}
+                {t('app.poweredBy')}
               </p>
             </div>
           </div>

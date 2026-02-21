@@ -20,7 +20,7 @@ export function Module() {
 
   const handleImport = async () => {
     if (!file) {
-      setError(t('degiroFileRequired'));
+      setError(t('degiro.import.fileRequired'));
       return;
     }
 
@@ -31,7 +31,7 @@ export function Module() {
     try {
       const result = await importDegiroCsv({ file });
       setImportResult(
-        t('degiroImportSummary', {
+        t('degiro.import.summary', {
           transactionsImported: result.transactionsImported,
           purchaseLotsCreated: result.purchaseLotsCreated,
           lotAllocationsCreated: result.lotAllocationsCreated,
@@ -41,7 +41,7 @@ export function Module() {
       if (err instanceof Error && err.message) {
         setError(err.message);
       } else {
-        setError(t('error'));
+        setError(t('common.error'));
       }
     } finally {
       setImportLoading(false);
@@ -56,9 +56,9 @@ export function Module() {
             value={activeTab}
             onChange={setActiveTab}
             options={[
-              { value: 'sales', label: t('degiroTabSales') },
-              { value: 'dividends', label: t('degiroTabDividends') },
-              { value: 'fees', label: t('degiroTabFees') },
+              { value: 'sales', label: t('degiro.tabs.sales') },
+              { value: 'dividends', label: t('degiro.tabs.dividends') },
+              { value: 'fees', label: t('degiro.tabs.fees') },
             ]}
           />
           <button
@@ -66,7 +66,7 @@ export function Module() {
             onClick={() => setIsImportModalOpen(true)}
             className="px-6 py-3 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 font-bold text-sm text-light-700 dark:text-gray-300 disabled:opacity-50"
           >
-            {t('degiroOpenImportModal')}
+            {t('degiro.import.openModal')}
           </button>
         </div>
 
@@ -79,17 +79,17 @@ export function Module() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
           <div className="w-full max-w-2xl rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-6 bg-white/95 dark:bg-dark-900/95 shadow-2xl space-y-4 my-auto">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-black text-dark-900 dark:text-primary-400">{t('degiroImportTitle')}</h2>
+              <h2 className="text-xl font-black text-dark-900 dark:text-primary-400">{t('degiro.import.title')}</h2>
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
                 className="px-4 py-2 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60 transition-colors"
               >
-                {t('degiroCloseModal')}
+                {t('degiro.import.closeModal')}
               </button>
             </div>
 
-            <p className="text-sm text-light-700 dark:text-gray-400">{t('degiroImportHint')}</p>
+            <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.import.hint')}</p>
 
             <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
               <input
@@ -104,7 +104,7 @@ export function Module() {
                 disabled={importLoading}
                 className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary-500 via-primary-400 to-primary-500 hover:from-primary-400 hover:via-primary-500 hover:to-primary-400 text-black font-bold shadow-xl shadow-primary-500/30 disabled:opacity-50"
               >
-                {importLoading ? t('processing') : t('degiroImportButton')}
+                {importLoading ? t('common.processing') : t('degiro.import.button')}
               </button>
             </div>
 

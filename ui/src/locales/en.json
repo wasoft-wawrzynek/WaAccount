@@ -1,63 +1,94 @@
 {
-  "monthLabel": "Month",
-  "yearLabel": "Year",
-  "processButton": "Process Invoice",
-  "resultTitle": "Result",
-  "error": "Error occurred",
-  "processing": "Processing...",
-  "monthPlaceholder": "1-12",
-  "yearPlaceholder": "e.g., 2025",
-  "loginSubtitle": "Please sign in to continue",
-  "signInWithGithub": "Sign In with GitHub",
-  "signInWithGoogle": "Sign In with Google",
-  "signingIn": "Signing in...",
-  "loginFooter": "Secure authentication powered by GitHub and Google",
-  "logout": "Logout",
-  "poweredBy": "Powered by WaSoft",
-  "moduleInvoices": "Invoices",
-  "moduleDegiro": "Degiro",
-  "degiroImportTitle": "Import Degiro CSV",
-  "degiroImportHint": "Use this only when new transactions are available (typically once a year).",
-  "degiroOpenImportModal": "Import CSV",
-  "degiroCloseModal": "Close",
-  "degiroImportButton": "Import CSV",
-  "degiroFileRequired": "Please select a CSV file first",
-  "degiroImportSummary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations",
-  "degiroTabSales": "Sales",
-  "degiroTabDividends": "Dividends",
-  "degiroTabFees": "Fees",
-  "degiroSalesTitle": "Degiro Sales",
-  "degiroLoadSalesButton": "Refresh Sales",
-  "degiroSalesLoading": "Loading sales...",
-  "degiroSalesEmpty": "No sales found in existing system data.",
-  "degiroDividendsLoading": "Loading dividends...",
-  "degiroDividendsEmpty": "No dividends found in existing system data.",
-  "degiroDividendPaidOn": "Paid on",
-  "degiroDividendAmount": "Dividend amount",
-  "degiroFeesLoading": "Loading fees...",
-  "degiroFeesEmpty": "No fees found in existing system data.",
-  "degiroFeeChargedOn": "Charged on",
-  "degiroFeeAmount": "Fee amount",
-  "degiroDescription": "Description",
-  "degiroNoDescription": "No description",
-  "degiroExpand": "Show details",
-  "degiroCollapse": "Hide details",
-  "degiroUnknownProduct": "Unknown product",
-  "degiroSoldOn": "Sold on",
-  "degiroSoldQuantity": "Quantity sold",
-  "degiroSellPricePerUnit": "Sell price per unit",
-  "degiroSaleTotalAmount": "Sale amount",
-  "degiroTotalGainLoss": "Total gain / loss",
-  "degiroExchangeRate": "Exchange rate",
-  "degiroRateDate": "Rate date",
-  "degiroPurchaseLotsTitle": "Purchase lots used for this sale",
-  "degiroNoPurchaseLots": "No purchase lot details available",
-  "degiroPurchasedOn": "Purchased on",
-  "degiroAllocatedQuantity": "Allocated quantity",
-  "degiroPurchasePricePerUnit": "Purchase price per unit",
-  "degiroLotGainLoss": "Lot gain / loss",
-  "degiroYearSummaryCount": "Items",
-  "degiroYearSummaryTotalPln": "Year total (PLN)",
-  "degiroYearSummaryAveragePln": "Average (PLN)",
-  "degiroYearSummaryTotalResultPln": "Total result (PLN)"
+  "common": {
+    "error": "Error occurred",
+    "processing": "Processing...",
+    "logout": "Logout"
+  },
+  "app": {
+    "poweredBy": "Powered by WaSoft",
+    "modules": {
+      "invoices": "Invoices",
+      "degiro": "Degiro"
+    }
+  },
+  "auth": {
+    "login": {
+      "subtitle": "Please sign in to continue",
+      "signInWithGithub": "Sign In with GitHub",
+      "signInWithGoogle": "Sign In with Google",
+      "signingIn": "Signing in...",
+      "footer": "Secure authentication powered by GitHub and Google"
+    }
+  },
+  "invoices": {
+    "form": {
+      "monthLabel": "Month",
+      "monthPlaceholder": "1-12",
+      "yearLabel": "Year",
+      "yearPlaceholder": "e.g., 2025",
+      "processButton": "Process Invoice"
+    },
+    "result": {
+      "title": "Result"
+    }
+  },
+  "degiro": {
+    "tabs": {
+      "sales": "Sales",
+      "dividends": "Dividends",
+      "fees": "Fees"
+    },
+    "import": {
+      "title": "Import Degiro CSV",
+      "hint": "Use this only when new transactions are available (typically once a year).",
+      "openModal": "Import CSV",
+      "closeModal": "Close",
+      "button": "Import CSV",
+      "fileRequired": "Please select a CSV file first",
+      "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations"
+    },
+    "common": {
+      "description": "Description",
+      "noDescription": "No description",
+      "unknownProduct": "Unknown product",
+      "exchangeRate": "Exchange rate",
+      "rateDate": "Rate date"
+    },
+    "summary": {
+      "count": "Items",
+      "totalPln": "Year total (PLN)",
+      "averagePln": "Average (PLN)",
+      "totalResultPln": "Total result (PLN)"
+    },
+    "sales": {
+      "title": "Degiro Sales",
+      "loading": "Loading sales...",
+      "empty": "No sales found in existing system data.",
+      "soldOn": "Sold on",
+      "soldQuantity": "Quantity sold",
+      "sellPricePerUnit": "Sell price per unit",
+      "saleTotalAmount": "Sale amount",
+      "totalGainLoss": "Total gain / loss",
+      "purchaseLots": {
+        "title": "Purchase lots used for this sale",
+        "empty": "No purchase lot details available",
+        "purchasedOn": "Purchased on",
+        "allocatedQuantity": "Allocated quantity",
+        "purchasePricePerUnit": "Purchase price per unit",
+        "lotGainLoss": "Lot gain / loss"
+      }
+    },
+    "dividends": {
+      "loading": "Loading dividends...",
+      "empty": "No dividends found in existing system data.",
+      "paidOn": "Paid on",
+      "amount": "Dividend amount"
+    },
+    "fees": {
+      "loading": "Loading fees...",
+      "empty": "No fees found in existing system data.",
+      "chargedOn": "Charged on",
+      "amount": "Fee amount"
+    }
+  }
 }

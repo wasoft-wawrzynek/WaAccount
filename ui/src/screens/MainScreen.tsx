@@ -40,7 +40,7 @@ export function MainScreen() {
                   onClick={logout}
                   className="text-sm font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                 >
-                  {t('logout')}
+                  {t('common.logout')}
                 </button>
               </div>
 
@@ -56,8 +56,8 @@ export function MainScreen() {
               value={activeModule}
               onChange={setActiveModule}
               options={[
-                { value: 'invoices', label: t('moduleInvoices') },
-                { value: 'degiro', label: t('moduleDegiro') },
+                { value: 'invoices', label: t('app.modules.invoices') },
+                { value: 'degiro', label: t('app.modules.degiro') },
               ]}
             />
           </div>
@@ -74,7 +74,7 @@ export function MainScreen() {
         <div className="mt-12 text-center">
           <p className="text-light-600 dark:text-gray-500 font-medium flex items-center justify-center gap-2">
             <span className="inline-block w-2 h-2 bg-primary-500 rounded-full animate-pulse"></span>
-            {t('poweredBy')}
+            {t('app.poweredBy')}
           </p>
         </div>
       </div>

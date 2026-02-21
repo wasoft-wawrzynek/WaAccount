@@ -48,12 +48,12 @@ export function FeesTab() {
   return (
     <div className="space-y-4">
       {feesLoading && (
-        <LoadingCard message={t('degiroFeesLoading')} />
+        <LoadingCard message={t('degiro.fees.loading')} />
       )}
 
       {!feesLoading && sortedFees.length === 0 && (
         <div className="p-5 bg-light-100/50 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 rounded-xl text-dark-700 dark:text-gray-300">
-          {t('degiroFeesEmpty')}
+          {t('degiro.fees.empty')}
         </div>
       )}
 
@@ -70,7 +70,7 @@ export function FeesTab() {
               (sum, fee) => sum + (toPln(fee.amount, fee.currencyCode, fee.exchangeRate) ?? 0),
               0
             )}
-            totalLabel={t('degiroYearSummaryTotalPln')}
+            totalLabel={t('degiro.summary.totalPln')}
           />
 
           {fees.map((fee, index) => {
@@ -91,12 +91,12 @@ export function FeesTab() {
                 >
                   <div className="flex-1">
                     <h3 className="text-xl font-black text-dark-900 dark:text-primary-300">
-                      {fee.productName || t('degiroUnknownProduct')}
+                      {fee.productName || t('degiro.common.unknownProduct')}
                     </h3>
                     <p className="text-sm text-light-700 dark:text-gray-400">{fee.productIsin || '—'}</p>
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
-                    <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiroFeeChargedOn')}</p>
+                    <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.fees.chargedOn')}</p>
                     <p className="text-base font-bold text-dark-900 dark:text-white">{formatDate(fee.transactionDate)}</p>
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
@@ -120,19 +120,19 @@ export function FeesTab() {
                 {isExpanded && (
                   <div className="px-6 pb-6 space-y-4 border-t border-primary-600/20 dark:border-primary-500/20 pt-5">
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroDescription')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{fee.description || t('degiroNoDescription')}</p>
+                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.description')}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{fee.description || t('degiro.common.noDescription')}</p>
                     </div>
 
                     <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiroExchangeRate')}</p>
+                      <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
                       <p className="text-sm font-semibold text-dark-900 dark:text-white">
                         {fee.exchangeRate && fee.exchangeRate.rate
                           ? `${fee.exchangeRate.currencyCode}/PLN: ${fee.exchangeRate.rate}`
                           : '—'}
                       </p>
                       <p className="text-xs text-light-700 dark:text-gray-400 mt-1">
-                        {t('degiroRateDate')}: {formatDate(fee.exchangeRate?.rateDate ?? null)}
+                        {t('degiro.common.rateDate')}: {formatDate(fee.exchangeRate?.rateDate ?? null)}
                       </p>
                     </div>
                   </div>
