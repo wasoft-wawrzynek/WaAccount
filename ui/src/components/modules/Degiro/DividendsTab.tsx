@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDegiroDividends } from '../../../api';
+import { LoadingCard } from '../../LoadingCard';
 import type { Dividend } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
 
@@ -46,9 +47,7 @@ export function DividendsTab() {
   return (
     <div className="space-y-4">
       {dividendsLoading && (
-        <div className="p-5 bg-light-100/50 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 rounded-xl text-dark-700 dark:text-gray-300">
-          {t('degiroDividendsLoading')}
-        </div>
+        <LoadingCard message={t('degiroDividendsLoading')} />
       )}
 
       {!dividendsLoading && sortedDividends.length === 0 && (

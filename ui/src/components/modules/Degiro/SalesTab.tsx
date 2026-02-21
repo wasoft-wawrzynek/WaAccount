@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDegiroSales } from '../../../api';
+import { LoadingCard } from '../../LoadingCard';
 import type { SaleDetails } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
 
@@ -46,9 +47,7 @@ export function SalesTab() {
   return (
     <div className="space-y-4">
       {salesLoading && (
-        <div className="p-5 bg-light-100/50 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 rounded-xl text-dark-700 dark:text-gray-300">
-          {t('degiroSalesLoading')}
-        </div>
+        <LoadingCard message={t('degiroSalesLoading')} />
       )}
 
       {!salesLoading && sortedSales.length === 0 && (
