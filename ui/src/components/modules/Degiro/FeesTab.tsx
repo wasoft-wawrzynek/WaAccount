@@ -4,6 +4,7 @@ import { getDegiroFees } from '../../../api';
 import { LoadingCard } from '../../LoadingCard';
 import type { Fee } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
+import { YearSummary } from './YearSummary';
 
 export function FeesTab() {
   const { t } = useTranslation();
@@ -62,6 +63,15 @@ export function FeesTab() {
             <h2 className="text-3xl font-black text-dark-900 dark:text-primary-300">{year}</h2>
             <div className="h-1 flex-1 bg-gradient-to-r from-primary-500/50 to-transparent rounded-full"></div>
           </div>
+
+          <YearSummary
+            itemsCount={fees.length}
+            totalPln={fees.reduce(
+              (sum, fee) => sum + (toPln(fee.amount, fee.currencyCode, fee.exchangeRate) ?? 0),
+              0
+            )}
+            totalLabel={t('degiroYearSummaryTotalPln')}
+          />
 
           {fees.map((fee, index) => {
             const feeKey = `${year}-${index}`;

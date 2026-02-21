@@ -59,5 +59,9 @@
   "degiroPurchasedOn": "Purchased on",
   "degiroAllocatedQuantity": "Allocated quantity",
   "degiroPurchasePricePerUnit": "Purchase price per unit",
-  "degiroLotGainLoss": "Lot gain / loss"
+  "degiroLotGainLoss": "Lot gain / loss",
+  "degiroYearSummaryCount": "Items",
+  "degiroYearSummaryTotalPln": "Year total (PLN)",
+  "degiroYearSummaryAveragePln": "Average (PLN)",
+  "degiroYearSummaryTotalResultPln": "Total result (PLN)"
 }

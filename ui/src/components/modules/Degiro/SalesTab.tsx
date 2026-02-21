@@ -4,6 +4,7 @@ import { getDegiroSales } from '../../../api';
 import { LoadingCard } from '../../LoadingCard';
 import type { SaleDetails } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
+import { YearSummary } from './YearSummary';
 
 export function SalesTab() {
   const { t } = useTranslation();
@@ -62,6 +63,12 @@ export function SalesTab() {
             <h2 className="text-3xl font-black text-dark-900 dark:text-primary-300">{year}</h2>
             <div className="h-1 flex-1 bg-gradient-to-r from-primary-500/50 to-transparent rounded-full"></div>
           </div>
+
+          <YearSummary
+            itemsCount={sales.length}
+            totalPln={sales.reduce((sum, sale) => sum + (sale.totalResultPln ?? 0), 0)}
+            totalLabel={t('degiroYearSummaryTotalResultPln')}
+          />
 
           {sales.map((sale, saleIndex) => {
             const saleKey = `${year}-${saleIndex}`;

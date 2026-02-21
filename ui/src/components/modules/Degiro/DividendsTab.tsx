@@ -4,6 +4,7 @@ import { getDegiroDividends } from '../../../api';
 import { LoadingCard } from '../../LoadingCard';
 import type { Dividend } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
+import { YearSummary } from './YearSummary';
 
 export function DividendsTab() {
   const { t } = useTranslation();
@@ -62,6 +63,15 @@ export function DividendsTab() {
             <h2 className="text-3xl font-black text-dark-900 dark:text-primary-300">{year}</h2>
             <div className="h-1 flex-1 bg-gradient-to-r from-primary-500/50 to-transparent rounded-full"></div>
           </div>
+
+          <YearSummary
+            itemsCount={dividends.length}
+            totalPln={dividends.reduce(
+              (sum, dividend) => sum + (toPln(dividend.amount, dividend.currencyCode, dividend.exchangeRate) ?? 0),
+              0
+            )}
+            totalLabel={t('degiroYearSummaryTotalPln')}
+          />
 
           {dividends.map((dividend, index) => {
             const dividendKey = `${year}-${index}`;

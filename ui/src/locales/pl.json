@@ -59,5 +59,9 @@
   "degiroPurchasedOn": "Data zakupu",
   "degiroAllocatedQuantity": "Przypisana ilość",
   "degiroPurchasePricePerUnit": "Cena zakupu za szt.",
-  "degiroLotGainLoss": "Zysk / strata lotu"
+  "degiroLotGainLoss": "Zysk / strata lotu",
+  "degiroYearSummaryCount": "Pozycje",
+  "degiroYearSummaryTotalPln": "Suma roku (PLN)",
+  "degiroYearSummaryAveragePln": "Średnia (PLN)",
+  "degiroYearSummaryTotalResultPln": "Łączny wynik (PLN)"
 }
