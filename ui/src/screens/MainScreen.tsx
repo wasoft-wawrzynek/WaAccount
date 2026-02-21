@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ping } from '../api/index';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { SegmentedSwitcher } from '../components/SegmentedSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { WasoftLogo } from '../components/icons/WasoftLogo';
 import { InvoicesModule } from '../components/modules/InvoicesModule';
@@ -11,27 +11,7 @@ import { DegiroModule } from '../components/modules/Degiro';
 export function MainScreen() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
-  const [activeModule, setActiveModule] = useState<'invoices' | 'degiro'>('invoices');
-  const [pingLoading, setPingLoading] = useState<boolean>(false);
-  const [pingStatus, setPingStatus] = useState<'idle' | 'alive' | 'dead'>('idle');
-
-  const handlePing = async () => {
-    setPingLoading(true);
-    setPingStatus('idle');
-    
-    try {
-      const response = await ping();
-      if (response === 'Alive!') {
-        setPingStatus('alive');
-      } else {
-        setPingStatus('dead');
-      }
-    } catch (err) {
-      setPingStatus('dead');
-    } finally {
-      setPingLoading(false);
-    }
-  };
+  const [activeModule, setActiveModule] = useState<'invoices' | 'degiro'>('degiro');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
@@ -70,61 +50,16 @@ export function MainScreen() {
             </div>
           </div>
           
-          {/* Root Navigation + API Status */}
+          {/* Root Navigation */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="inline-flex p-1 rounded-xl bg-light-100/70 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 w-fit">
-              <button
-                type="button"
-                onClick={() => setActiveModule('invoices')}
-                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 ${
-                  activeModule === 'invoices'
-                    ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/30'
-                    : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60'
-                }`}
-              >
-                {t('moduleInvoices')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModule('degiro')}
-                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 ${
-                  activeModule === 'degiro'
-                    ? 'bg-primary-500 text-black shadow-lg shadow-primary-500/30'
-                    : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60'
-                }`}
-              >
-                {t('moduleDegiro')}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <button
-                onClick={handlePing}
-                disabled={pingLoading}
-                className="px-6 py-2.5 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 hover:bg-light-200/50 dark:hover:bg-dark-700/50 transition-all duration-300 font-bold text-sm text-light-700 dark:text-gray-300 disabled:opacity-50"
-              >
-                {pingLoading ? t('checking') : t('checkApiStatus')}
-              </button>
-
-              {pingStatus !== 'idle' && (
-                <div className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-sm ${
-                  pingStatus === 'alive'
-                    ? 'bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50'
-                    : 'bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50'
-                }`}>
-                  <span className={`inline-block w-2 h-2 rounded-full ${
-                    pingStatus === 'alive' ? 'bg-green-500 animate-pulse' : 'bg-red-500'
-                  }`}></span>
-                  <span className={`text-sm font-bold ${
-                    pingStatus === 'alive'
-                      ? 'text-green-700 dark:text-green-400'
-                      : 'text-red-700 dark:text-red-400'
-                  }`}>
-                    {pingStatus === 'alive' ? t('apiAlive') : t('apiDown')}
-                  </span>
-                </div>
-              )}
-            </div>
+            <SegmentedSwitcher
+              value={activeModule}
+              onChange={setActiveModule}
+              options={[
+                { value: 'invoices', label: t('moduleInvoices') },
+                { value: 'degiro', label: t('moduleDegiro') },
+              ]}
+            />
           </div>
         </div>
 

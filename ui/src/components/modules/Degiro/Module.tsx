@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { importDegiroCsv } from '../../../api/index';
+import { SegmentedSwitcher } from '../../SegmentedSwitcher';
 import { DividendsTab } from './DividendsTab';
 import { FeesTab } from './FeesTab';
 import { SalesTab } from './SalesTab';
@@ -46,28 +47,19 @@ export function Module() {
     }
   };
 
-  const tabClassName = (tab: Tab): string =>
-    `px-5 py-2.5 rounded-xl border text-sm font-bold transition-colors ${
-      activeTab === tab
-        ? 'bg-primary-500/20 border-primary-500/50 text-dark-900 dark:text-primary-300'
-        : 'bg-white/40 dark:bg-dark-800/50 border-primary-600/20 dark:border-primary-500/20 text-light-700 dark:text-gray-300 hover:border-primary-600/50 dark:hover:border-primary-500/40'
-    }`;
-
   return (
     <div className="p-8 sm:p-12 space-y-8">
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <button type="button" onClick={() => setActiveTab('sales')} className={tabClassName('sales')}>
-              {t('degiroTabSales')}
-            </button>
-            <button type="button" onClick={() => setActiveTab('dividends')} className={tabClassName('dividends')}>
-              {t('degiroTabDividends')}
-            </button>
-            <button type="button" onClick={() => setActiveTab('fees')} className={tabClassName('fees')}>
-              {t('degiroTabFees')}
-            </button>
-          </div>
+          <SegmentedSwitcher
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: 'sales', label: t('degiroTabSales') },
+              { value: 'dividends', label: t('degiroTabDividends') },
+              { value: 'fees', label: t('degiroTabFees') },
+            ]}
+          />
           <button
             type="button"
             onClick={() => setIsImportModalOpen(true)}
