@@ -8,7 +8,7 @@ using WaAccount.Degiro.Services;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
@@ -63,6 +63,52 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         {
             logger.LogError(ex, "Error retrieving Degiro sales details for user {UserId}", UserContext.UserId);
             return new ObjectResult(new { message = "Internal server error occurred while retrieving sales details" }) { StatusCode = 500 };
+        }
+    }
+
+    [Function("GetDegiroDividends")]
+    public async Task<IActionResult> GetDegiroDividends([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/dividends")] HttpRequest request)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroDividends), UserContext.UserId);
+
+        if (string.IsNullOrWhiteSpace(UserContext.UserId))
+        {
+            return new UnauthorizedResult();
+        }
+
+        try
+        {
+            var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await dividendService.GetDividendHistoryAsync(UserContext.UserId, cancellationToken);
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving Degiro dividend history for user {UserId}", UserContext.UserId);
+            return new ObjectResult(new { message = "Internal server error occurred while retrieving dividend history" }) { StatusCode = 500 };
+        }
+    }
+
+    [Function("GetDegiroFees")]
+    public async Task<IActionResult> GetDegiroFees([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/fees")] HttpRequest request)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroFees), UserContext.UserId);
+
+        if (string.IsNullOrWhiteSpace(UserContext.UserId))
+        {
+            return new UnauthorizedResult();
+        }
+
+        try
+        {
+            var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await feeService.GetFeeHistoryAsync(UserContext.UserId, cancellationToken);
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving Degiro fee history for user {UserId}", UserContext.UserId);
+            return new ObjectResult(new { message = "Internal server error occurred while retrieving fee history" }) { StatusCode = 500 };
         }
     }
 }

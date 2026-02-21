@@ -9,7 +9,7 @@ public interface ISalesService
 	/// <summary>
 	/// Returns detailed sale information for the specified user.
 	/// </summary>
-	Task<IReadOnlyList<SaleDetailsResponse>> GetSalesAsync(string userId, CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<SaleDetails>> GetSalesAsync(string userId, CancellationToken cancellationToken = default);
 }
 
 public class SalesService : ISalesService
@@ -21,16 +21,16 @@ public class SalesService : ISalesService
 		_lotAllocationRepository = lotAllocationRepository;
 	}
 
-	public async Task<IReadOnlyList<SaleDetailsResponse>> GetSalesAsync(string userId, CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<SaleDetails>> GetSalesAsync(string userId, CancellationToken cancellationToken = default)
 	{
 		var allocations = await _lotAllocationRepository.GetSalesAllocationsAsync(userId, cancellationToken);
-		var sales = new List<SaleDetailsResponse>();
+		var sales = new List<SaleDetails>();
 
 		foreach (var saleGroup in allocations.GroupBy(allocation => allocation.SellTransactionId)
 			.OrderBy(group => group.First().SellTransaction.TransactionDate))
 		{
 			var transaction = saleGroup.First().SellTransaction;
-			var saleDetails = new SaleDetailsResponse
+			var saleDetails = new SaleDetails
 			{
 				ProductName = transaction.Product?.Name,
 				ProductIsin = transaction.Product?.Isin,

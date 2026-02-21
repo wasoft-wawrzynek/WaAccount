@@ -1,6 +1,6 @@
 namespace WaAccount.Degiro.Dto;
 
-public class SaleDetailsResponse
+public class SaleDetails
 {
 	public string? ProductName { get; set; }
 	public string? ProductIsin { get; set; }

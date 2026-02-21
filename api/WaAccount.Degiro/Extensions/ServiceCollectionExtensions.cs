@@ -16,6 +16,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<IImportService, ImportService>();
         services.AddScoped<ISalesService, SalesService>();
+        services.AddScoped<IDividendService, DividendService>();
+        services.AddScoped<IFeeService, FeeService>();
 
         services.AddCsvProcessors();
 
