@@ -45,8 +45,6 @@ export function FeesTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-light-700 dark:text-gray-400">{t('degiroFeesHint')}</p>
-
       {feesLoading && (
         <div className="p-5 bg-light-100/50 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 rounded-xl text-dark-700 dark:text-gray-300">
           {t('degiroFeesLoading')}
