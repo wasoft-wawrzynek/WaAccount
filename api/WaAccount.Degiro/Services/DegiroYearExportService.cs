@@ -1,0 +1,506 @@
+using Google.Apis.Auth.OAuth2;
+using Google.Apis.Auth.OAuth2.Flows;
+using Google.Apis.Auth.OAuth2.Responses;
+using Google.Apis.Drive.v3;
+using Google.Apis.Services;
+using Google.Apis.Sheets.v4;
+using Google.Apis.Sheets.v4.Data;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using WaAccount.Degiro.Configuration;
+using WaAccount.Degiro.Dto;
+using File = Google.Apis.Drive.v3.Data.File;
+
+namespace WaAccount.Degiro.Services;
+
+public interface IDegiroYearExportService
+{
+	Task<DegiroYearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
+}
+
+public class DegiroYearExportService(ILogger<DegiroYearExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IOptions<DegiroOptions> options) : IDegiroYearExportService
+{
+	private const string SpreadsheetFontFamily = "Comfortaa";
+
+	public async Task<DegiroYearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
+	{
+		if (string.IsNullOrWhiteSpace(userId))
+		{
+			throw new InvalidOperationException("User id is required for export.");
+		}
+
+		if (year is < 1900 or > 3000)
+		{
+			throw new ArgumentOutOfRangeException(nameof(year), "Year must be between 1900 and 3000.");
+		}
+
+		var googleApi = options.Value.GoogleApi;
+		ValidateGoogleSettings(googleApi);
+
+		logger.LogInformation("Starting Degiro year export for user {UserId}, year {Year}", userId, year);
+
+		var sales = (await salesService.GetSalesAsync(userId, cancellationToken)).Where(sale => sale.TransactionDate.Year == year).OrderBy(sale => sale.TransactionDate).ToList();
+		var dividends = (await dividendService.GetDividendHistoryAsync(userId, cancellationToken)).Where(dividend => dividend.TransactionDate.Year == year).OrderBy(dividend => dividend.TransactionDate).ToList();
+		var fees = (await feeService.GetFeeHistoryAsync(userId, cancellationToken)).Where(fee => fee.TransactionDate.Year == year).OrderBy(fee => fee.TransactionDate).ToList();
+
+		var credential = CreateCredential(googleApi.OAuth, [DriveService.Scope.Drive, SheetsService.Scope.Spreadsheets]);
+		using var driveService = new DriveService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
+		using var sheetsService = new SheetsService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
+
+		var yearFolderName = year.ToString();
+		var yearFolderId = await FindFolderAsync(driveService, googleApi.Drive.BaseFolderId, yearFolderName, cancellationToken);
+		if (string.IsNullOrWhiteSpace(yearFolderId))
+		{
+			yearFolderId = await CreateFolderAsync(driveService, googleApi.Drive.BaseFolderId, yearFolderName, cancellationToken);
+		}
+
+		if (string.IsNullOrWhiteSpace(yearFolderId))
+		{
+			throw new InvalidOperationException($"Could not access or create target folder for year {year}.");
+		}
+
+		var spreadsheetId = await CreateSpreadsheetAsync(driveService, yearFolderId, "Degiro", cancellationToken);
+
+		if (string.IsNullOrWhiteSpace(spreadsheetId))
+		{
+			throw new InvalidOperationException("Could not access or create target spreadsheet.");
+		}
+
+		await PrepareAndFormatSheetsAsync(sheetsService, spreadsheetId, sales, dividends, fees, cancellationToken);
+
+		logger.LogInformation("Degiro export completed for user {UserId}, year {Year}, spreadsheet {SpreadsheetId}", userId, year, spreadsheetId);
+
+		return new DegiroYearExportResult
+		{
+			Year = year,
+			SpreadsheetId = spreadsheetId,
+			SpreadsheetUrl = $"https://docs.google.com/spreadsheets/d/{spreadsheetId}/edit",
+			FolderId = yearFolderId,
+			SalesCount = sales.Count,
+			DividendsCount = dividends.Count,
+			FeesCount = fees.Count
+		};
+	}
+
+	private static UserCredential CreateCredential(OAuthSettings settings, string[] scopes)
+	{
+		var clientSecrets = new ClientSecrets { ClientId = settings.ClientId, ClientSecret = settings.ClientSecret };
+		var tokenResponse = new TokenResponse { RefreshToken = settings.RefreshToken };
+		var flow = new GoogleAuthorizationCodeFlow(new GoogleAuthorizationCodeFlow.Initializer { ClientSecrets = clientSecrets, Scopes = scopes });
+		return new UserCredential(flow, "user", tokenResponse);
+	}
+
+	private static void ValidateGoogleSettings(GoogleApiSettings settings)
+	{
+		if (string.IsNullOrWhiteSpace(settings.Drive.BaseFolderId))
+		{
+			throw new InvalidOperationException("Degiro Google Drive base folder id is missing.");
+		}
+
+		if (string.IsNullOrWhiteSpace(settings.OAuth.ClientId) || string.IsNullOrWhiteSpace(settings.OAuth.ClientSecret) || string.IsNullOrWhiteSpace(settings.OAuth.RefreshToken))
+		{
+			throw new InvalidOperationException("Degiro Google OAuth credentials are missing.");
+		}
+	}
+
+	private static async Task<string?> FindFolderAsync(DriveService driveService, string parentFolderId, string folderName, CancellationToken cancellationToken)
+	{
+		var request = driveService.Files.List();
+		request.Q = $"'{parentFolderId}' in parents and trashed=false and mimeType='application/vnd.google-apps.folder' and name='{EscapeForQuery(folderName)}'";
+		request.Fields = "files(id,name)";
+		request.PageSize = 10;
+		var response = await request.ExecuteAsync(cancellationToken);
+		return response.Files?.FirstOrDefault()?.Id;
+	}
+
+	private static async Task<string?> CreateFolderAsync(DriveService driveService, string parentFolderId, string folderName, CancellationToken cancellationToken)
+	{
+		var metadata = new File { Name = folderName, MimeType = "application/vnd.google-apps.folder", Parents = [parentFolderId] };
+		var request = driveService.Files.Create(metadata);
+		request.Fields = "id";
+		var folder = await request.ExecuteAsync(cancellationToken);
+		return folder.Id;
+	}
+
+	private static async Task<string?> CreateSpreadsheetAsync(DriveService driveService, string parentFolderId, string spreadsheetName, CancellationToken cancellationToken)
+	{
+		var metadata = new File { Name = spreadsheetName, MimeType = "application/vnd.google-apps.spreadsheet", Parents = [parentFolderId] };
+		var request = driveService.Files.Create(metadata);
+		request.Fields = "id";
+		var spreadsheet = await request.ExecuteAsync(cancellationToken);
+		return spreadsheet.Id;
+	}
+
+	private static async Task PrepareAndFormatSheetsAsync(SheetsService sheetsService, string spreadsheetId, IReadOnlyCollection<SaleDetails> sales, IReadOnlyCollection<Dividend> dividends, IReadOnlyCollection<Fee> fees, CancellationToken cancellationToken)
+	{
+		var getRequest = sheetsService.Spreadsheets.Get(spreadsheetId);
+		getRequest.Fields = "sheets(properties(sheetId,title))";
+		var spreadsheet = await getRequest.ExecuteAsync(cancellationToken);
+		var defaultSheet = spreadsheet.Sheets?.FirstOrDefault();
+		var defaultSheetId = defaultSheet?.Properties?.SheetId ?? 0;
+
+		var requests = new List<Request>();
+
+		requests.Add(new Request { UpdateSheetProperties = new UpdateSheetPropertiesRequest { Properties = new SheetProperties { SheetId = defaultSheetId, Title = "Sprzedaże" }, Fields = "title" } });
+
+		requests.Add(new Request { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Dywidendy" } } });
+		requests.Add(new Request { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } });
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = requests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+
+		var getRequestAfter = sheetsService.Spreadsheets.Get(spreadsheetId);
+		getRequestAfter.Fields = "sheets(properties(sheetId,title))";
+		var spreadsheetAfter = await getRequestAfter.ExecuteAsync(cancellationToken);
+		var dividendsSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Dywidendy")?.Properties?.SheetId ?? 0;
+		var feesSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Opłaty")?.Properties?.SheetId ?? 0;
+
+		await WriteSalesSheetAsync(sheetsService, spreadsheetId, defaultSheetId, sales, cancellationToken);
+		await WriteDividendsSheetAsync(sheetsService, spreadsheetId, dividendsSheetId, dividends, cancellationToken);
+		await WriteFeesSheetAsync(sheetsService, spreadsheetId, feesSheetId, fees, cancellationToken);
+	}
+
+	private static async Task WriteSalesSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<SaleDetails> sales, CancellationToken cancellationToken)
+	{
+		var (values, mergeRanges) = BuildSalesRowsWithMerges(sales);
+
+		var valueRange = new ValueRange { Values = values };
+		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "Sprzedaże!A1");
+		updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+		await updateRequest.ExecuteAsync(cancellationToken);
+
+		var formatRequests = new List<Request>
+        {
+            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 3 }, MergeType = "MERGE_ALL" } },
+            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 3, EndColumnIndex = 10 }, MergeType = "MERGE_ALL" } },
+            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 10, EndColumnIndex = 17 }, MergeType = "MERGE_ALL" } },
+            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 17, EndColumnIndex = 21 }, MergeType = "MERGE_ALL" } }
+        };
+
+		formatRequests.AddRange(mergeRanges.Select(range => new Request { MergeCells = new MergeCellsRequest { Range = range, MergeType = "MERGE_ALL" } }));
+
+		formatRequests.Add(new Request
+		{
+			RepeatCell = new RepeatCellRequest
+			{
+				Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 21 },
+				Cell = new CellData { UserEnteredFormat = new CellFormat { TextFormat = new TextFormat { FontFamily = SpreadsheetFontFamily } } },
+				Fields = "userEnteredFormat.textFormat.fontFamily"
+			}
+		});
+
+		formatRequests.Add(new Request
+		{
+			RepeatCell = new RepeatCellRequest
+			{
+				Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 2, StartColumnIndex = 0, EndColumnIndex = 21 },
+				Cell = new CellData
+				{
+					UserEnteredFormat = new CellFormat
+					{
+						BackgroundColor = new Color { Red = 0.56f, Green = 0.77f, Blue = 0.49f },
+						TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+						HorizontalAlignment = "CENTER",
+						VerticalAlignment = "MIDDLE",
+						WrapStrategy = "WRAP"
+					}
+				},
+				Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)"
+			}
+		});
+
+		formatRequests.Add(new Request
+		{
+			RepeatCell = new RepeatCellRequest
+			{
+				Range = new GridRange { SheetId = sheetId, StartRowIndex = 2, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 21 },
+				Cell = new CellData
+				{
+					UserEnteredFormat = new CellFormat
+					{
+						HorizontalAlignment = "CENTER",
+						VerticalAlignment = "MIDDLE"
+					}
+				},
+				Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+			}
+		});
+
+		formatRequests.Add(new Request
+		{
+			RepeatCell = new RepeatCellRequest
+			{
+				Range = new GridRange { SheetId = sheetId, StartRowIndex = 2, EndRowIndex = values.Count, StartColumnIndex = 17, EndColumnIndex = 21 },
+				Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" } } },
+				Fields = "userEnteredFormat.numberFormat"
+			}
+		});
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = formatRequests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+	}
+
+	private static async Task WriteDividendsSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<Dividend> dividends, CancellationToken cancellationToken)
+	{
+		var values = BuildDividendsRows(dividends);
+
+		var valueRange = new ValueRange { Values = values };
+		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "Dywidendy!A1");
+		updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+		await updateRequest.ExecuteAsync(cancellationToken);
+
+		var formatRequests = new List<Request>
+		{
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { TextFormat = new TextFormat { FontFamily = SpreadsheetFontFamily } } },
+					Fields = "userEnteredFormat.textFormat.fontFamily"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.56f, Green = 0.77f, Blue = 0.49f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE",
+							WrapStrategy = "WRAP"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 9, EndColumnIndex = 10 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" } } },
+					Fields = "userEnteredFormat.numberFormat"
+				}
+			}
+		};
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = formatRequests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+	}
+
+	private static async Task WriteFeesSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<Fee> fees, CancellationToken cancellationToken)
+	{
+		var values = BuildFeesRows(fees);
+
+		var valueRange = new ValueRange { Values = values };
+		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "Opłaty!A1");
+		updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+		await updateRequest.ExecuteAsync(cancellationToken);
+
+		var formatRequests = new List<Request>
+		{
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { TextFormat = new TextFormat { FontFamily = SpreadsheetFontFamily } } },
+					Fields = "userEnteredFormat.textFormat.fontFamily"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.56f, Green = 0.77f, Blue = 0.49f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE",
+							WrapStrategy = "WRAP"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 10 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 9, EndColumnIndex = 10 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" } } },
+					Fields = "userEnteredFormat.numberFormat"
+				}
+			}
+		};
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = formatRequests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+	}
+
+	private static (IList<IList<object>> values, List<GridRange> mergeRanges) BuildSalesRowsWithMerges(IReadOnlyCollection<SaleDetails> sales)
+	{
+		var rows = new List<IList<object>>
+		{
+			new List<object>
+			{
+				"Produkt", string.Empty, string.Empty, "Sprzedaż", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+				"Zakup", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+				"Wynik", string.Empty, string.Empty, string.Empty
+			},
+			new List<object>
+			{
+				"Data sprzedaży", "Produkt", "ISIN", "Waluta", "Ilość sprzedana", "Cena/jedn.", "Kwota sprzedaży", "Kurs FX", "Data kursu FX", "Data publikacji FX",
+				"Data zakupu lota", "Ilość sprzedana z lota", "Ilość zakupiona", "Cena zakupu/jedn.", "Kurs zakupu FX", "Data kursu zakupu FX", "Data publikacji zakupu FX",
+				"Wynik/jedn.", "Wynik/jedn. PLN", "Wynik całkowity", "Wynik całkowity PLN"
+			}
+		};
+
+		var mergeRanges = new List<GridRange>();
+		var currentRow = 2;
+
+		foreach (var sale in sales)
+		{
+			var saleQuantity = sale.Allocations.Count > 0 ? sale.Allocations.Sum(allocation => allocation.QuantitySold) : sale.Quantity ?? 0m;
+
+			if (sale.Allocations.Count == 0)
+			{
+				rows.Add(new List<object>
+				{
+					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty, sale.CurrencyCode,
+					saleQuantity, sale.Price ?? 0m, sale.Amount, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.RateDate), FormatDate(sale.ExchangeRate?.PublishDate),
+					string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+					string.Empty, string.Empty, sale.TotalResult, sale.TotalResultPln
+				});
+				currentRow++;
+				continue;
+			}
+
+			var startRow = currentRow;
+			foreach (var allocation in sale.Allocations)
+			{
+				rows.Add(new List<object>
+				{
+					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty, sale.CurrencyCode,
+					saleQuantity, sale.Price ?? 0m, sale.Amount, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.RateDate), FormatDate(sale.ExchangeRate?.PublishDate),
+					allocation.PurchaseDate.ToString("yyyy-MM-dd"), allocation.QuantitySold, allocation.QuantityPurchased, allocation.PurchasePricePerUnit,
+					allocation.PurchaseExchangeRate?.Rate ?? 0m, FormatDate(allocation.PurchaseExchangeRate?.RateDate), FormatDate(allocation.PurchaseExchangeRate?.PublishDate),
+					allocation.ResultPerUnit, allocation.ResultPerUnitPln, allocation.TotalResult, allocation.TotalResultPln
+				});
+				currentRow++;
+			}
+
+			if (sale.Allocations.Count > 1)
+			{
+				for (int col = 0; col < 10; col++)
+				{
+					mergeRanges.Add(new GridRange { SheetId = 0, StartRowIndex = startRow, EndRowIndex = currentRow, StartColumnIndex = col, EndColumnIndex = col + 1 });
+				}
+			}
+		}
+
+		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(U3:U{rows.Count})" });
+
+		return (rows, mergeRanges);
+	}
+
+	private static IList<IList<object>> BuildDividendsRows(IReadOnlyCollection<Dividend> dividends)
+	{
+		var rows = new List<IList<object>>
+		{
+			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" }
+		};
+
+		foreach (var dividend in dividends)
+		{
+			rows.Add(new List<object>
+			{
+				dividend.TransactionDate.ToString("yyyy-MM-dd"), dividend.ProductName ?? string.Empty, dividend.ProductIsin ?? string.Empty, dividend.Description ?? string.Empty,
+				dividend.CurrencyCode, dividend.Amount, dividend.ExchangeRate?.Rate ?? 0m, FormatDate(dividend.ExchangeRate?.RateDate), FormatDate(dividend.ExchangeRate?.PublishDate),
+				ConvertAmountToPln(dividend.Amount, dividend.CurrencyCode, dividend.ExchangeRate?.Rate)
+			});
+		}
+
+		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(J2:J{rows.Count})" });
+
+		return rows;
+	}
+
+	private static IList<IList<object>> BuildFeesRows(IReadOnlyCollection<Fee> fees)
+	{
+		var rows = new List<IList<object>>
+		{
+			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" }
+		};
+
+		foreach (var fee in fees)
+		{
+			rows.Add(new List<object>
+			{
+				fee.TransactionDate.ToString("yyyy-MM-dd"), fee.ProductName ?? string.Empty, fee.ProductIsin ?? string.Empty, fee.Description ?? string.Empty,
+				fee.CurrencyCode, fee.Amount, fee.ExchangeRate?.Rate ?? 0m, FormatDate(fee.ExchangeRate?.RateDate), FormatDate(fee.ExchangeRate?.PublishDate),
+				ConvertAmountToPln(fee.Amount, fee.CurrencyCode, fee.ExchangeRate?.Rate)
+			});
+		}
+
+		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(J2:J{rows.Count})" });
+
+		return rows;
+	}
+
+	private static string EscapeForQuery(string value) => value.Replace("'", "\\'");
+
+	private static string FormatDate(DateTime? date) => date?.ToString("yyyy-MM-dd") ?? string.Empty;
+
+	private static decimal ConvertAmountToPln(decimal amount, string currencyCode, decimal? rate)
+	{
+		if (string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
+		{
+			return amount;
+		}
+
+		return rate.HasValue ? amount * rate.Value : 0m;
+	}
+}

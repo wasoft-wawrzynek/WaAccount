@@ -3,12 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using WaAccount.Api.Auth;
-using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Services;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IDegiroYearExportService degiroYearExportService)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
@@ -43,7 +42,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         }
     }
 
-    [Function("GetDegiroSales")]
+    [Function("GetSales")]
     public async Task<IActionResult> GetDegiroSales([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/sales")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroSales), UserContext.UserId);
@@ -66,7 +65,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         }
     }
 
-    [Function("GetDegiroDividends")]
+    [Function("GetDividends")]
     public async Task<IActionResult> GetDegiroDividends([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/dividends")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroDividends), UserContext.UserId);
@@ -89,7 +88,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         }
     }
 
-    [Function("GetDegiroFees")]
+    [Function("GetFees")]
     public async Task<IActionResult> GetDegiroFees([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/fees")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroFees), UserContext.UserId);
@@ -109,6 +108,39 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         {
             logger.LogError(ex, "Error retrieving Degiro fee history for user {UserId}", UserContext.UserId);
             return new ObjectResult(new { message = "Internal server error occurred while retrieving fee history" }) { StatusCode = 500 };
+        }
+    }
+
+    [Function("ExportYearSummary")]
+    public async Task<IActionResult> ExportDegiroYearSummary([HttpTrigger(AuthorizationLevel.Function, "post", Route = "degiro/export/{year:int}")] HttpRequest request, int year)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}, year {Year}.", nameof(ExportDegiroYearSummary), UserContext.UserId, year);
+
+        if (string.IsNullOrWhiteSpace(UserContext.UserId))
+        {
+            return new UnauthorizedResult();
+        }
+
+        try
+        {
+            var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await degiroYearExportService.ExportYearSummaryAsync(UserContext.UserId, year, cancellationToken);
+            return new OkObjectResult(result);
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            logger.LogWarning(ex, "Invalid year value provided for Degiro export by user {UserId}: {Year}", UserContext.UserId, year);
+            return new BadRequestObjectResult(new { message = "Invalid year value." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            logger.LogError(ex, "Configuration or export precondition failed for user {UserId}, year {Year}", UserContext.UserId, year);
+            return new BadRequestObjectResult(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error exporting Degiro year summary for user {UserId}, year {Year}", UserContext.UserId, year);
+            return new ObjectResult(new { message = "Internal server error occurred while exporting Degiro summary" }) { StatusCode = 500 };
         }
     }
 }
