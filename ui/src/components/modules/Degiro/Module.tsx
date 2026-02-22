@@ -77,12 +77,28 @@ export function Module() {
 
       {isImportModalOpen && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-6 bg-white/95 dark:bg-dark-900/95 shadow-2xl space-y-4 my-auto">
+          <div
+            className="relative w-full max-w-2xl rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-6 bg-white/95 dark:bg-dark-900/95 shadow-2xl space-y-4 my-auto"
+            aria-busy={importLoading}
+          >
+            {importLoading && (
+              <div className="absolute inset-0 z-20 rounded-2xl bg-white/70 dark:bg-dark-900/70 backdrop-blur-sm flex items-center justify-center p-6">
+                <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-primary-600/30 dark:border-primary-500/30 bg-light-100/60 dark:bg-black/50">
+                  <span className="relative inline-flex w-6 h-6">
+                    <span className="absolute inset-0 rounded-full border-2 border-primary-500/30"></span>
+                    <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary-500 border-r-primary-400 animate-spin"></span>
+                  </span>
+                  <span className="text-sm font-semibold text-dark-900 dark:text-gray-200">{t('degiro.import.processingNotice')}</span>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-black text-dark-900 dark:text-primary-400">{t('degiro.import.title')}</h2>
               <button
                 type="button"
                 onClick={() => setIsImportModalOpen(false)}
+                disabled={importLoading}
                 className="px-4 py-2 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60 transition-colors"
               >
                 {t('degiro.import.closeModal')}
@@ -95,6 +111,7 @@ export function Module() {
               <input
                 type="file"
                 accept=".csv,text/csv"
+                disabled={importLoading}
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm text-dark-700 dark:text-gray-300 file:mr-4 file:py-3 file:px-4 file:rounded-lg file:border-0 file:bg-light-200 dark:file:bg-dark-700 file:text-dark-800 dark:file:text-gray-200 file:font-semibold hover:file:bg-light-300 dark:hover:file:bg-dark-600"
               />

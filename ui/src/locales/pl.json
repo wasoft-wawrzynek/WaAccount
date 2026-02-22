@@ -44,6 +44,7 @@
       "openModal": "Importuj CSV",
       "closeModal": "Zamknij",
       "button": "Importuj CSV",
+      "processingNotice": "Trwa import. Proszę czekać...",
       "fileRequired": "Najpierw wybierz plik CSV",
       "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji"
     },

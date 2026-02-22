@@ -44,6 +44,7 @@
       "openModal": "Import CSV",
       "closeModal": "Close",
       "button": "Import CSV",
+      "processingNotice": "Import in progress. Please wait...",
       "fileRequired": "Please select a CSV file first",
       "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations"
     },
