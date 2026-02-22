@@ -7,7 +7,10 @@ using WaAccount.Degiro.Services;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IDegiroYearExportService degiroYearExportService, IDegiroYearExcelExportService degiroYearExcelExportService)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, 
+    IImportService importService, ISalesService salesService,
+    IDividendService dividendService, IFeeService feeService, 
+    IYearExportService degiroYearExportService, IYearExcelExportService degiroYearExcelExportService)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)

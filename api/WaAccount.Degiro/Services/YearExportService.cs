@@ -13,16 +13,16 @@ using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Degiro.Services;
 
-public interface IDegiroYearExportService
+public interface IYearExportService
 {
-	Task<DegiroYearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
+	Task<YearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
 }
 
-public class DegiroYearExportService(ILogger<DegiroYearExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IOptions<DegiroOptions> options) : IDegiroYearExportService
+public class YearExportService(ILogger<YearExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IOptions<DegiroOptions> options) : IYearExportService
 {
 	private const string SpreadsheetFontFamily = "Comfortaa";
 
-	public async Task<DegiroYearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
+	public async Task<YearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(userId))
 		{
@@ -70,7 +70,7 @@ public class DegiroYearExportService(ILogger<DegiroYearExportService> logger, IS
 
 		logger.LogInformation("Degiro export completed for user {UserId}, year {Year}, spreadsheet {SpreadsheetId}", userId, year, spreadsheetId);
 
-		return new DegiroYearExportResult
+		return new YearExportResult
 		{
 			Year = year,
 			SpreadsheetId = spreadsheetId,

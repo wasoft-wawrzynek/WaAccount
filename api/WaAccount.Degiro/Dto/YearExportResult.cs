@@ -1,6 +1,6 @@
 namespace WaAccount.Degiro.Dto;
 
-public class DegiroYearExportResult
+public class YearExportResult
 {
 	public int Year { get; set; }
 	public string SpreadsheetId { get; set; } = string.Empty;

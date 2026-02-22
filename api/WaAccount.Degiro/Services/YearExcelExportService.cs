@@ -4,17 +4,17 @@ using WaAccount.Degiro.Dto;
 
 namespace WaAccount.Degiro.Services;
 
-public interface IDegiroYearExcelExportService
+public interface IYearExcelExportService
 {
-	Task<DegiroYearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
+	Task<YearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
 }
 
-public class DegiroYearExcelExportService(ILogger<DegiroYearExcelExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService) : IDegiroYearExcelExportService
+public class YearExcelExportService(ILogger<YearExcelExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService) : IYearExcelExportService
 {
 	private const string SpreadsheetFontFamily = "Comfortaa";
 	private const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-	public async Task<DegiroYearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
+	public async Task<YearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
 	{
 		if (string.IsNullOrWhiteSpace(userId))
 		{
@@ -43,7 +43,7 @@ public class DegiroYearExcelExportService(ILogger<DegiroYearExcelExportService> 
 
 		logger.LogInformation("Degiro Excel export completed for user {UserId}, year {Year}", userId, year);
 
-		return new DegiroYearExcelExportFile
+		return new YearExcelExportFile
 		{
 			Content = stream.ToArray(),
 			FileName = $"Degiro_{year}.xlsx",
