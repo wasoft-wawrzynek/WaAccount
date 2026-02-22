@@ -1,0 +1,155 @@
+{
+  "info": {
+    "_postman_id": "44da97fc-93d8-4cd1-8c93-71a41bbd3a47",
+    "name": "Degiro",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Import",
+      "id": "adde2345-1950-4e38-8fa8-b3037ff1fcd5",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "fileNotInWorkingDirectoryWarning": "This file isn't in your working directory. Teammates you share this request with won't be able to use this file. To make collaboration easier you can setup your working directory in Settings.",
+              "filesNotInWorkingDirectory": [
+                "/C:/Users/WFH/Downloads/Degiro_account_all.csv"
+              ],
+              "src": [
+                "/C:/Users/WFH/Downloads/Degiro_account_all.csv"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/degiro/import",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "import"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetSales",
+      "id": "b52f5286-9abf-4d99-b765-aa304ec32723",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true,
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        },
+        "url": {
+          "raw": "{{baseUrl}}/degiro/sales",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "sales"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetDividends",
+      "id": "1b9960da-aa55-48c8-8eb0-92ce51d410c4",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true,
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        },
+        "url": {
+          "raw": "{{baseUrl}}/degiro/dividends",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "dividends"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetFees",
+      "id": "5133a116-90bb-4fdc-96fd-9171541e2ca9",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true,
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        },
+        "url": {
+          "raw": "{{baseUrl}}/degiro/fees",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "fees"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetYearSummary",
+      "id": "2025dfc4-5dc7-4cb0-8178-37d0ce56af98",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/degiro/export/:year",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "export",
+            ":year"
+          ],
+          "variable": [
+            {
+              "key": "year",
+              "value": "2021",
+              "uuid": "a9f6829e-6772-428d-a61a-93d093d843c3"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
