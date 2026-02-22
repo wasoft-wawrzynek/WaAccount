@@ -150,6 +150,34 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "ExportYearSummaryExcel",
+      "id": "f68f8d83-c9fb-418f-bf1f-69d02d01dbe1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/degiro/export/excel/:year",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "degiro",
+            "export",
+            "excel",
+            ":year"
+          ],
+          "variable": [
+            {
+              "key": "year",
+              "value": "2021",
+              "uuid": "82281cf5-6c62-4cfa-ad15-2562e3a4a53e"
+            }
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }

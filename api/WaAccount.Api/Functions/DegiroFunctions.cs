@@ -7,7 +7,7 @@ using WaAccount.Degiro.Services;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IDegiroYearExportService degiroYearExportService)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, IImportService importService, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IDegiroYearExportService degiroYearExportService, IDegiroYearExcelExportService degiroYearExcelExportService)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
@@ -141,6 +141,39 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         {
             logger.LogError(ex, "Error exporting Degiro year summary for user {UserId}, year {Year}", UserContext.UserId, year);
             return new ObjectResult(new { message = "Internal server error occurred while exporting Degiro summary" }) { StatusCode = 500 };
+        }
+    }
+
+    [Function("ExportYearSummaryExcel")]
+    public async Task<IActionResult> ExportDegiroYearSummaryExcel([HttpTrigger(AuthorizationLevel.Function, "post", Route = "degiro/export/excel/{year:int}")] HttpRequest request, int year)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}, year {Year}.", nameof(ExportDegiroYearSummaryExcel), UserContext.UserId, year);
+
+        if (string.IsNullOrWhiteSpace(UserContext.UserId))
+        {
+            return new UnauthorizedResult();
+        }
+
+        try
+        {
+            var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await degiroYearExcelExportService.ExportYearSummaryAsync(UserContext.UserId, year, cancellationToken);
+            return new FileContentResult(result.Content, result.ContentType) { FileDownloadName = result.FileName };
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            logger.LogWarning(ex, "Invalid year value provided for Degiro Excel export by user {UserId}: {Year}", UserContext.UserId, year);
+            return new BadRequestObjectResult(new { message = "Invalid year value." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            logger.LogError(ex, "Export precondition failed for Excel export for user {UserId}, year {Year}", UserContext.UserId, year);
+            return new BadRequestObjectResult(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error exporting Degiro year summary to Excel for user {UserId}, year {Year}", UserContext.UserId, year);
+            return new ObjectResult(new { message = "Internal server error occurred while exporting Degiro Excel summary" }) { StatusCode = 500 };
         }
     }
 }

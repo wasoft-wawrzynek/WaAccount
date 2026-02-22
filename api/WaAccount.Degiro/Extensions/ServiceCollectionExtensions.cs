@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDividendService, DividendService>();
         services.AddScoped<IFeeService, FeeService>();
         services.AddScoped<IDegiroYearExportService, DegiroYearExportService>();
+        services.AddScoped<IDegiroYearExcelExportService, DegiroYearExcelExportService>();
 
         services.AddCsvProcessors();
 
