@@ -40,10 +40,10 @@
     },
     "import": {
       "title": "Import CSV z Degiro",
-      "hint": "Używaj tylko, gdy pojawią się nowe transakcje (zazwyczaj raz w roku).",
-      "openModal": "Importuj CSV",
+      "hint": "Prześlij plik CSV z Degiro wyeksportowany z portalu z sekcji \"przegląd rachunku\".",
+      "openModal": "Importuj",
       "closeModal": "Zamknij",
-      "button": "Importuj CSV",
+      "button": "Importuj",
       "processingNotice": "Trwa import. Proszę czekać...",
       "fileRequired": "Najpierw wybierz plik CSV",
       "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji"

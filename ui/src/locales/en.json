@@ -40,10 +40,10 @@
     },
     "import": {
       "title": "Import Degiro CSV",
-      "hint": "Use this only when new transactions are available (typically once a year).",
-      "openModal": "Import CSV",
+      "hint": "Upload a Degiro CSV file exported from the portal section \"przegląd rachunku\".",
+      "openModal": "Import",
       "closeModal": "Close",
-      "button": "Import CSV",
+      "button": "Import",
       "processingNotice": "Import in progress. Please wait...",
       "fileRequired": "Please select a CSV file first",
       "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations"
