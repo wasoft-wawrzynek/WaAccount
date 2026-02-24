@@ -1,34 +1,21 @@
+using MediatR;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Mappers;
 
-namespace WaAccount.Degiro.Services;
+namespace WaAccount.Degiro.Queries;
 
-public interface ISalesService
+public record GetSalesQuery(string UserId) : IRequest<IReadOnlyList<SaleDetails>>;
+
+public class GetSalesQueryHandler(ILotAllocationRepository lotAllocationRepository) : IRequestHandler<GetSalesQuery, IReadOnlyList<SaleDetails>>
 {
-	/// <summary>
-	/// Returns detailed sale information for the specified user.
-	/// </summary>
-	Task<IReadOnlyList<SaleDetails>> GetSalesAsync(string userId, CancellationToken cancellationToken = default);
-}
-
-public class SalesService : ISalesService
-{
-	private readonly ILotAllocationRepository _lotAllocationRepository;
-
-	public SalesService(ILotAllocationRepository lotAllocationRepository)
+	public async Task<IReadOnlyList<SaleDetails>> Handle(GetSalesQuery request, CancellationToken cancellationToken)
 	{
-		_lotAllocationRepository = lotAllocationRepository;
-	}
-
-	public async Task<IReadOnlyList<SaleDetails>> GetSalesAsync(string userId, CancellationToken cancellationToken = default)
-	{
-		var allocations = await _lotAllocationRepository.GetSalesAllocationsAsync(userId, cancellationToken);
+		var allocations = await lotAllocationRepository.GetSalesAllocationsAsync(request.UserId, cancellationToken);
 		var sales = new List<SaleDetails>();
 
-		foreach (var saleGroup in allocations.GroupBy(allocation => allocation.SaleTransactionId)
-			.OrderBy(group => group.First().SaleTransaction.TransactionDate))
+		foreach (var saleGroup in allocations.GroupBy(allocation => allocation.SaleTransactionId).OrderBy(group => group.First().SaleTransaction.TransactionDate))
 		{
 			var transaction = saleGroup.First().SaleTransaction;
 			var saleDetails = new SaleDetails

@@ -1,6 +1,8 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using MediatR;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Degiro.Configuration;
+using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Services;
 using WaAccount.Degiro.Services.TransactionProcessors;
@@ -13,15 +15,10 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<DegiroOptions>(configuration.GetSection(DegiroOptions.SectionName));
         services.AddDegiroDatabase(configuration);
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetSalesQuery>());
 
         services.AddHttpClient<INbpExchangeRateClient, NbpExchangeRateClient>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
-        services.AddScoped<IImportService, ImportService>();
-        services.AddScoped<ISalesService, SalesService>();
-        services.AddScoped<IDividendService, DividendService>();
-        services.AddScoped<IFeeService, FeeService>();
-        services.AddScoped<IYearExportService, YearExportService>();
-        services.AddScoped<IYearExcelExportService, YearExcelExportService>();
 
         services.AddCsvProcessors();
 

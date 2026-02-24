@@ -1,24 +1,29 @@
 using System.Globalization;
+using MediatR;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Services.TransactionProcessors;
 
-namespace WaAccount.Degiro.Services;
+namespace WaAccount.Degiro.Commands;
 
-public interface IImportService
-{
-	Task<ImportResult> ImportFromCsvAsync(string userId, string userEmail, string identityProvider, Stream csvStream, CancellationToken cancellationToken = default);
-}
+public record ImportFromCsvCommand(string? UserId, string? UserEmail, string? IdentityProvider, Stream CsvStream) : IRequest<ImportResult>;
 
-public class ImportService(IUserRepository userRepository, ITransactionProcessorFactory processorFactory) : IImportService
+public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransactionProcessorFactory processorFactory) : IRequestHandler<ImportFromCsvCommand, ImportResult>
 {
-	public async Task<ImportResult> ImportFromCsvAsync(string userId, string userEmail, string identityProvider, Stream csvStream, CancellationToken cancellationToken = default)
+	public async Task<ImportResult> Handle(ImportFromCsvCommand request, CancellationToken cancellationToken)
 	{
-		var result = new ImportResult();
+		if (string.IsNullOrWhiteSpace(request.UserId))
+		{
+			throw new InvalidOperationException("User id is required for import.");
+		}
 
-		await EnsureUserExistsAsync(userId, userEmail, identityProvider, cancellationToken);
-		var rows = ParseCsv(csvStream);
+		var result = new ImportResult();
+		var userEmail = request.UserEmail ?? string.Empty;
+		var identityProvider = request.IdentityProvider ?? string.Empty;
+
+		await EnsureUserExistsAsync(request.UserId, userEmail, identityProvider, cancellationToken);
+		var rows = ParseCsv(request.CsvStream);
 
 		var sortedRows = rows.OrderBy(r => r.ExecutionDate).ThenBy(r => r.TransactionDateTime).ToList();
 
@@ -26,7 +31,7 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 		{
 			try
 			{
-				await ProcessRowAsync(userId, row, result, cancellationToken);
+				await ProcessRowAsync(request.UserId, row, result, cancellationToken);
 			}
 			catch (Exception ex)
 			{
@@ -159,7 +164,7 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 		var current = new System.Text.StringBuilder();
 		var inQuotes = false;
 
-		for (int i = 0; i < line.Length; i++)
+		for (var i = 0; i < line.Length; i++)
 		{
 			var c = line[i];
 
@@ -189,6 +194,7 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 		{
 			return DateTime.SpecifyKind(date.Add(time), DateTimeKind.Utc);
 		}
+
 		return DateTime.SpecifyKind(date, DateTimeKind.Utc);
 	}
 
@@ -198,15 +204,18 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 		{
 			return DateTime.SpecifyKind(date, DateTimeKind.Utc);
 		}
+
 		return DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
 	}
 
 	private static decimal? ParseDecimal(string value)
 	{
 		if (string.IsNullOrWhiteSpace(value))
+		{
 			return null;
+		}
 
-		value = value.Replace(" ", "").Replace(",", ".");
+		value = value.Replace(" ", string.Empty).Replace(",", ".");
 
 		if (decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
 		{
@@ -215,20 +224,4 @@ public class ImportService(IUserRepository userRepository, ITransactionProcessor
 
 		return null;
 	}
-}
-
-public class DegiroCsvRow
-{
-	public int RowIndex { get; set; }
-	public DateTime TransactionDateTime { get; set; }
-	public DateTime ExecutionDate { get; set; }
-	public string? ProductName { get; set; }
-	public string? Isin { get; set; }
-	public string Description { get; set; } = null!;
-	public decimal? ExchangeRate { get; set; }
-	public string? ChangeCurrency { get; set; }
-	public decimal? ChangeAmount { get; set; }
-	public string? BalanceCurrency { get; set; }
-	public decimal? BalanceAmount { get; set; }
-	public string? OrderId { get; set; }
 }

@@ -1,36 +1,35 @@
 using ClosedXML.Excel;
+using MediatR;
 using Microsoft.Extensions.Logging;
+using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Dto;
 
-namespace WaAccount.Degiro.Services;
+namespace WaAccount.Degiro.Commands;
 
-public interface IYearExcelExportService
-{
-	Task<YearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
-}
+public record ExportYearSummaryExcelCommand(string UserId, int Year) : IRequest<YearExcelExportFile>;
 
-public class YearExcelExportService(ILogger<YearExcelExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService) : IYearExcelExportService
+public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcelCommandHandler> logger, ISender sender) : IRequestHandler<ExportYearSummaryExcelCommand, YearExcelExportFile>
 {
 	private const string SpreadsheetFontFamily = "Comfortaa";
 	private const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-	public async Task<YearExcelExportFile> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
+	public async Task<YearExcelExportFile> Handle(ExportYearSummaryExcelCommand request, CancellationToken cancellationToken)
 	{
-		if (string.IsNullOrWhiteSpace(userId))
+		if (string.IsNullOrWhiteSpace(request.UserId))
 		{
 			throw new InvalidOperationException("User id is required for export.");
 		}
 
-		if (year is < 1900 or > 3000)
+		if (request.Year is < 1900 or > 3000)
 		{
-			throw new ArgumentOutOfRangeException(nameof(year), "Year must be between 1900 and 3000.");
+			throw new ArgumentOutOfRangeException(nameof(request.Year), "Year must be between 1900 and 3000.");
 		}
 
-		logger.LogInformation("Starting Degiro Excel year export for user {UserId}, year {Year}", userId, year);
+		logger.LogInformation("Starting Degiro Excel year export for user {UserId}, year {Year}", request.UserId, request.Year);
 
-		var sales = (await salesService.GetSalesAsync(userId, cancellationToken)).Where(sale => sale.TransactionDate.Year == year).OrderBy(sale => sale.TransactionDate).ToList();
-		var dividends = (await dividendService.GetDividendHistoryAsync(userId, cancellationToken)).Where(dividend => dividend.TransactionDate.Year == year).OrderBy(dividend => dividend.TransactionDate).ToList();
-		var fees = (await feeService.GetFeeHistoryAsync(userId, cancellationToken)).Where(fee => fee.TransactionDate.Year == year).OrderBy(fee => fee.TransactionDate).ToList();
+		var sales = (await sender.Send(new GetSalesQuery(request.UserId), cancellationToken)).Where(sale => sale.TransactionDate.Year == request.Year).OrderBy(sale => sale.TransactionDate).ToList();
+		var dividends = (await sender.Send(new GetDividendHistoryQuery(request.UserId), cancellationToken)).Where(dividend => dividend.TransactionDate.Year == request.Year).OrderBy(dividend => dividend.TransactionDate).ToList();
+		var fees = (await sender.Send(new GetFeeHistoryQuery(request.UserId), cancellationToken)).Where(fee => fee.TransactionDate.Year == request.Year).OrderBy(fee => fee.TransactionDate).ToList();
 
 		using var workbook = new XLWorkbook();
 
@@ -41,12 +40,12 @@ public class YearExcelExportService(ILogger<YearExcelExportService> logger, ISal
 		using var stream = new MemoryStream();
 		workbook.SaveAs(stream);
 
-		logger.LogInformation("Degiro Excel export completed for user {UserId}, year {Year}", userId, year);
+		logger.LogInformation("Degiro Excel export completed for user {UserId}, year {Year}", request.UserId, request.Year);
 
 		return new YearExcelExportFile
 		{
 			Content = stream.ToArray(),
-			FileName = $"Degiro_{year}.xlsx",
+			FileName = $"Degiro_{request.Year}.xlsx",
 			ContentType = ExcelContentType
 		};
 	}

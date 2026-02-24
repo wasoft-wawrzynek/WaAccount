@@ -5,49 +5,48 @@ using Google.Apis.Drive.v3;
 using Google.Apis.Services;
 using Google.Apis.Sheets.v4;
 using Google.Apis.Sheets.v4.Data;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Degiro.Configuration;
+using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Dto;
 using File = Google.Apis.Drive.v3.Data.File;
 
-namespace WaAccount.Degiro.Services;
+namespace WaAccount.Degiro.Commands;
 
-public interface IYearExportService
-{
-	Task<YearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default);
-}
+public record ExportYearSummaryCommand(string UserId, int Year) : IRequest<YearExportResult>;
 
-public class YearExportService(ILogger<YearExportService> logger, ISalesService salesService, IDividendService dividendService, IFeeService feeService, IOptions<DegiroOptions> options) : IYearExportService
+public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHandler> logger, ISender sender, IOptions<DegiroOptions> options) : IRequestHandler<ExportYearSummaryCommand, YearExportResult>
 {
 	private const string SpreadsheetFontFamily = "Comfortaa";
 
-	public async Task<YearExportResult> ExportYearSummaryAsync(string userId, int year, CancellationToken cancellationToken = default)
+	public async Task<YearExportResult> Handle(ExportYearSummaryCommand request, CancellationToken cancellationToken)
 	{
-		if (string.IsNullOrWhiteSpace(userId))
+		if (string.IsNullOrWhiteSpace(request.UserId))
 		{
 			throw new InvalidOperationException("User id is required for export.");
 		}
 
-		if (year is < 1900 or > 3000)
+		if (request.Year is < 1900 or > 3000)
 		{
-			throw new ArgumentOutOfRangeException(nameof(year), "Year must be between 1900 and 3000.");
+			throw new ArgumentOutOfRangeException(nameof(request.Year), "Year must be between 1900 and 3000.");
 		}
 
 		var googleApi = options.Value.GoogleApi;
 		ValidateGoogleSettings(googleApi);
 
-		logger.LogInformation("Starting Degiro year export for user {UserId}, year {Year}", userId, year);
+		logger.LogInformation("Starting Degiro year export for user {UserId}, year {Year}", request.UserId, request.Year);
 
-		var sales = (await salesService.GetSalesAsync(userId, cancellationToken)).Where(sale => sale.TransactionDate.Year == year).OrderBy(sale => sale.TransactionDate).ToList();
-		var dividends = (await dividendService.GetDividendHistoryAsync(userId, cancellationToken)).Where(dividend => dividend.TransactionDate.Year == year).OrderBy(dividend => dividend.TransactionDate).ToList();
-		var fees = (await feeService.GetFeeHistoryAsync(userId, cancellationToken)).Where(fee => fee.TransactionDate.Year == year).OrderBy(fee => fee.TransactionDate).ToList();
+		var sales = (await sender.Send(new GetSalesQuery(request.UserId), cancellationToken)).Where(sale => sale.TransactionDate.Year == request.Year).OrderBy(sale => sale.TransactionDate).ToList();
+		var dividends = (await sender.Send(new GetDividendHistoryQuery(request.UserId), cancellationToken)).Where(dividend => dividend.TransactionDate.Year == request.Year).OrderBy(dividend => dividend.TransactionDate).ToList();
+		var fees = (await sender.Send(new GetFeeHistoryQuery(request.UserId), cancellationToken)).Where(fee => fee.TransactionDate.Year == request.Year).OrderBy(fee => fee.TransactionDate).ToList();
 
 		var credential = CreateCredential(googleApi.OAuth, [DriveService.Scope.Drive, SheetsService.Scope.Spreadsheets]);
 		using var driveService = new DriveService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
 		using var sheetsService = new SheetsService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
 
-		var yearFolderName = year.ToString();
+		var yearFolderName = request.Year.ToString();
 		var yearFolderId = await FindFolderAsync(driveService, googleApi.Drive.BaseFolderId, yearFolderName, cancellationToken);
 		if (string.IsNullOrWhiteSpace(yearFolderId))
 		{
@@ -56,7 +55,7 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 
 		if (string.IsNullOrWhiteSpace(yearFolderId))
 		{
-			throw new InvalidOperationException($"Could not access or create target folder for year {year}.");
+			throw new InvalidOperationException($"Could not access or create target folder for year {request.Year}.");
 		}
 
 		var spreadsheetId = await CreateSpreadsheetAsync(driveService, yearFolderId, "Degiro", cancellationToken);
@@ -68,11 +67,11 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 
 		await PrepareAndFormatSheetsAsync(sheetsService, spreadsheetId, sales, dividends, fees, cancellationToken);
 
-		logger.LogInformation("Degiro export completed for user {UserId}, year {Year}, spreadsheet {SpreadsheetId}", userId, year, spreadsheetId);
+		logger.LogInformation("Degiro export completed for user {UserId}, year {Year}, spreadsheet {SpreadsheetId}", request.UserId, request.Year, spreadsheetId);
 
 		return new YearExportResult
 		{
-			Year = year,
+			Year = request.Year,
 			SpreadsheetId = spreadsheetId,
 			SpreadsheetUrl = $"https://docs.google.com/spreadsheets/d/{spreadsheetId}/edit",
 			FolderId = yearFolderId,
@@ -139,12 +138,12 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 		var defaultSheet = spreadsheet.Sheets?.FirstOrDefault();
 		var defaultSheetId = defaultSheet?.Properties?.SheetId ?? 0;
 
-		var requests = new List<Request>();
-
-		requests.Add(new Request { UpdateSheetProperties = new UpdateSheetPropertiesRequest { Properties = new SheetProperties { SheetId = defaultSheetId, Title = "Sprzedaże" }, Fields = "title" } });
-
-		requests.Add(new Request { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Dywidendy" } } });
-		requests.Add(new Request { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } });
+		var requests = new List<Request>
+		{
+			new() { UpdateSheetProperties = new UpdateSheetPropertiesRequest { Properties = new SheetProperties { SheetId = defaultSheetId, Title = "Sprzedaże" }, Fields = "title" } },
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Dywidendy" } } },
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } }
+		};
 
 		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = requests };
 		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
@@ -162,7 +161,7 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 
 	private static async Task WriteSalesSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<SaleDetails> sales, CancellationToken cancellationToken)
 	{
-		var (values, mergeRanges) = BuildSalesRowsWithMerges(sales);
+		var (values, mergeRanges) = BuildSalesRowsWithMerges(sales, sheetId);
 
 		var valueRange = new ValueRange { Values = values };
 		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "Sprzedaże!A1");
@@ -170,12 +169,12 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 		await updateRequest.ExecuteAsync(cancellationToken);
 
 		var formatRequests = new List<Request>
-        {
-            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 3 }, MergeType = "MERGE_ALL" } },
-            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 3, EndColumnIndex = 10 }, MergeType = "MERGE_ALL" } },
-            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 10, EndColumnIndex = 17 }, MergeType = "MERGE_ALL" } },
-            new Request { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 17, EndColumnIndex = 21 }, MergeType = "MERGE_ALL" } }
-        };
+		{
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 3 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 3, EndColumnIndex = 10 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 10, EndColumnIndex = 17 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 17, EndColumnIndex = 21 }, MergeType = "MERGE_ALL" } }
+		};
 
 		formatRequests.AddRange(mergeRanges.Select(range => new Request { MergeCells = new MergeCellsRequest { Range = range, MergeType = "MERGE_ALL" } }));
 
@@ -380,7 +379,7 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
 	}
 
-	private static (IList<IList<object>> values, List<GridRange> mergeRanges) BuildSalesRowsWithMerges(IReadOnlyCollection<SaleDetails> sales)
+	private static (IList<IList<object>> values, List<GridRange> mergeRanges) BuildSalesRowsWithMerges(IReadOnlyCollection<SaleDetails> sales, int sheetId)
 	{
 		var rows = new List<IList<object>>
 		{
@@ -434,9 +433,9 @@ public class YearExportService(ILogger<YearExportService> logger, ISalesService 
 
 			if (sale.Allocations.Count > 1)
 			{
-				for (int col = 0; col < 10; col++)
+				for (var col = 0; col < 10; col++)
 				{
-					mergeRanges.Add(new GridRange { SheetId = 0, StartRowIndex = startRow, EndRowIndex = currentRow, StartColumnIndex = col, EndColumnIndex = col + 1 });
+					mergeRanges.Add(new GridRange { SheetId = sheetId, StartRowIndex = startRow, EndRowIndex = currentRow, StartColumnIndex = col, EndColumnIndex = col + 1 });
 				}
 			}
 		}

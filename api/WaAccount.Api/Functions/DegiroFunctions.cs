@@ -1,16 +1,15 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using WaAccount.Api.Auth;
-using WaAccount.Degiro.Services;
+using WaAccount.Degiro.Commands;
+using WaAccount.Degiro.Queries;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, 
-    IImportService importService, ISalesService salesService,
-    IDividendService dividendService, IFeeService feeService, 
-    IYearExportService degiroYearExportService, IYearExcelExportService degiroYearExcelExportService)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, ISender sender)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
@@ -29,7 +28,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
 
             await using var fileStream = file.OpenReadStream();
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await importService.ImportFromCsvAsync(UserContext.UserId, UserContext.UserEmail, UserContext.IdentityProvider, fileStream, cancellationToken);
+            var result = await sender.Send(new ImportFromCsvCommand(UserContext.UserId, UserContext.UserEmail, UserContext.IdentityProvider, fileStream), cancellationToken);
 
             if (result.Errors.Count > 0)
             {
@@ -58,7 +57,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         try
         {
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await salesService.GetSalesAsync(UserContext.UserId, cancellationToken);
+            var result = await sender.Send(new GetSalesQuery(UserContext.UserId), cancellationToken);
             return new OkObjectResult(result);
         }
         catch (Exception ex)
@@ -81,7 +80,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         try
         {
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await dividendService.GetDividendHistoryAsync(UserContext.UserId, cancellationToken);
+            var result = await sender.Send(new GetDividendHistoryQuery(UserContext.UserId), cancellationToken);
             return new OkObjectResult(result);
         }
         catch (Exception ex)
@@ -104,7 +103,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         try
         {
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await feeService.GetFeeHistoryAsync(UserContext.UserId, cancellationToken);
+            var result = await sender.Send(new GetFeeHistoryQuery(UserContext.UserId), cancellationToken);
             return new OkObjectResult(result);
         }
         catch (Exception ex)
@@ -127,7 +126,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         try
         {
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await degiroYearExportService.ExportYearSummaryAsync(UserContext.UserId, year, cancellationToken);
+            var result = await sender.Send(new ExportYearSummaryCommand(UserContext.UserId, year), cancellationToken);
             return new OkObjectResult(result);
         }
         catch (ArgumentOutOfRangeException ex)
@@ -160,7 +159,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         try
         {
             var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
-            var result = await degiroYearExcelExportService.ExportYearSummaryAsync(UserContext.UserId, year, cancellationToken);
+            var result = await sender.Send(new ExportYearSummaryExcelCommand(UserContext.UserId, year), cancellationToken);
             return new FileContentResult(result.Content, result.ContentType) { FileDownloadName = result.FileName };
         }
         catch (ArgumentOutOfRangeException ex)
