@@ -22,6 +22,29 @@ export interface ImportDegiroCsvResponse {
 }
 
 /**
+ * Start import response payload
+ */
+export interface StartImportDegiroCsvResponse {
+  jobId: string;
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+}
+
+/**
+ * Import progress response payload
+ */
+export interface ImportDegiroCsvStatusResponse {
+  jobId: string;
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  processedRows: number;
+  totalRows: number;
+  percentage: number;
+  result?: ImportDegiroCsvResponse | null;
+  error?: string | null;
+  createdAtUtc: string;
+  completedAtUtc?: string | null;
+}
+
+/**
  * Exchange rate metadata used for calculations
  */
 export interface ExchangeRateDetails {

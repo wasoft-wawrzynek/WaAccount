@@ -7,17 +7,18 @@ import { apiClient } from '../client';
 import type {
   Dividend,
   Fee,
+  ImportDegiroCsvStatusResponse,
   ImportDegiroCsvRequest,
-  ImportDegiroCsvResponse,
   SaleDetails,
+  StartImportDegiroCsvResponse,
 } from './models';
 
 /**
  * Import Degiro transactions from CSV file
  */
-export const importDegiroCsv = async (
+export const startImportDegiroCsv = async (
   params: ImportDegiroCsvRequest
-): Promise<ImportDegiroCsvResponse> => {
+): Promise<StartImportDegiroCsvResponse> => {
   const formData = new FormData();
   formData.append('file', params.file);
 
@@ -36,11 +37,20 @@ export const importDegiroCsv = async (
     throw new Error(
       (typeof data === 'object' && data?.message) ||
         (typeof data === 'string' && data) ||
-        `Failed to import Degiro CSV: ${response.statusText}`
+        `Failed to start Degiro CSV import: ${response.statusText}`
     );
   }
 
-  return data as ImportDegiroCsvResponse;
+  return data as StartImportDegiroCsvResponse;
+};
+
+/**
+ * Get Degiro CSV import status by job id
+ */
+export const getImportDegiroCsvStatus = async (
+  jobId: string
+): Promise<ImportDegiroCsvStatusResponse> => {
+  return apiClient.get<ImportDegiroCsvStatusResponse>(`/degiro/import/${jobId}`);
 };
 
 /**

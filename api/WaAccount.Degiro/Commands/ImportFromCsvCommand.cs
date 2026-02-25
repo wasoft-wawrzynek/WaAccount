@@ -7,7 +7,12 @@ using WaAccount.Degiro.Services.TransactionProcessors;
 
 namespace WaAccount.Degiro.Commands;
 
-public record ImportFromCsvCommand(string? UserId, string? UserEmail, string? IdentityProvider, Stream CsvStream) : IRequest<ImportResult>;
+public record ImportFromCsvCommand(
+	string? UserId,
+	string? UserEmail,
+	string? IdentityProvider,
+	Stream CsvStream,
+	IProgress<ImportProgressUpdate>? Progress = null) : IRequest<ImportResult>;
 
 public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransactionProcessorFactory processorFactory) : IRequestHandler<ImportFromCsvCommand, ImportResult>
 {
@@ -26,6 +31,8 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		var rows = ParseCsv(request.CsvStream);
 
 		var sortedRows = rows.OrderBy(r => r.ExecutionDate).ThenBy(r => r.TransactionDateTime).ToList();
+		request.Progress?.Report(new ImportProgressUpdate(0, sortedRows.Count));
+		var processedRows = 0;
 
 		foreach (var row in sortedRows)
 		{
@@ -37,6 +44,9 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 			{
 				result.Errors.Add($"Row {row.RowIndex}: Error processing transaction (Date: {row.ExecutionDate:yyyy-MM-dd}, Description: {row.Description}): {ex.Message}");
 			}
+
+			processedRows++;
+			request.Progress?.Report(new ImportProgressUpdate(processedRows, sortedRows.Count));
 		}
 
 		return result;

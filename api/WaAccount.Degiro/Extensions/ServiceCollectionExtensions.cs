@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<INbpExchangeRateClient, NbpExchangeRateClient>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
+        services.AddSingleton<IDegiroImportJobStore, DegiroImportJobStore>();
 
         services.AddCsvProcessors();
 
