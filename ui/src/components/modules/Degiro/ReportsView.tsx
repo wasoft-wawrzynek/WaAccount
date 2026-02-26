@@ -9,6 +9,7 @@ import {
 import { getErrorMessage } from './helpers';
 
 type ReportsViewProps = {
+  onBack: () => void;
   onBusyChange: (busy: boolean) => void;
 };
 
@@ -17,7 +18,7 @@ type ReportType = 'google' | 'excel';
 const MIN_YEAR = 1900;
 const MAX_YEAR = 3000;
 
-export function ReportsView({ onBusyChange }: ReportsViewProps) {
+export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
   const { t } = useTranslation();
   const [reportType, setReportType] = useState<ReportType>('google');
   const [year, setYear] = useState<string>(new Date().getFullYear().toString());
@@ -70,9 +71,22 @@ export function ReportsView({ onBusyChange }: ReportsViewProps) {
 
   return (
     <div className="space-y-6" aria-busy={loading}>
-      <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
-        {t('degiro.reports.title')}
-      </h2>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
+          {t('degiro.reports.title')}
+        </h2>
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={loading}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60 transition-colors disabled:opacity-50"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+          </svg>
+          {t('degiro.common.backToHistory')}
+        </button>
+      </div>
 
       <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.reports.hint')}</p>
 

@@ -61,7 +61,8 @@
       "noDescription": "Brak opisu",
       "unknownProduct": "Nieznany instrument",
       "exchangeRate": "Kurs waluty",
-      "rateDate": "Data kursu"
+      "rateDate": "Data kursu",
+      "backToHistory": "Wróć do Historii"
     },
     "summary": {
       "count": "Pozycje",
