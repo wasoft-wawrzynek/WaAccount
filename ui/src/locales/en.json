@@ -33,6 +33,11 @@
     }
   },
   "degiro": {
+    "views": {
+      "history": "History",
+      "import": "Import",
+      "reports": "Reports"
+    },
     "tabs": {
       "sales": "Sales",
       "dividends": "Dividends",
@@ -93,6 +98,10 @@
       "empty": "No fees found in existing system data.",
       "chargedOn": "Charged on",
       "amount": "Fee amount"
+    },
+    "reports": {
+      "title": "Degiro Reports",
+      "empty": "Reports view is ready for upcoming report features."
     }
   }
 }

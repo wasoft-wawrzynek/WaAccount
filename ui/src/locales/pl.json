@@ -33,6 +33,11 @@
     }
   },
   "degiro": {
+    "views": {
+      "history": "Historia",
+      "import": "Import",
+      "reports": "Raporty"
+    },
     "tabs": {
       "sales": "Sprzedaże",
       "dividends": "Dywidendy",
@@ -93,6 +98,10 @@
       "empty": "Brak opłat w danych już zapisanych w systemie.",
       "chargedOn": "Data naliczenia",
       "amount": "Kwota opłaty"
+    },
+    "reports": {
+      "title": "Raporty Degiro",
+      "empty": "Widok raportów jest gotowy na kolejne funkcjonalności raportowe."
     }
   }
 }

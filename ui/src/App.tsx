@@ -1,6 +1,7 @@
 import { useAuth } from './context/AuthContext';
 import { LoginScreen } from './screens/LoginScreen';
 import { MainScreen } from './screens/MainScreen';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
 function App() {
   const { user, loading: authLoading, login } = useAuth();
@@ -14,8 +15,20 @@ function App() {
     );
   }
 
-  // Show login screen if not authenticated, otherwise show main screen
-  return user ? <MainScreen /> : <LoginScreen onLogin={login} />;
+  // Show login screen if not authenticated, otherwise show routed main screen
+  if (!user) {
+    return <LoginScreen onLogin={login} />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/degiro" replace />} />
+      <Route path="/invoices" element={<MainScreen />} />
+      <Route path="/degiro" element={<MainScreen />} />
+      <Route path="/degiro/*" element={<Navigate to="/degiro" replace />} />
+      <Route path="*" element={<Navigate to="/degiro" replace />} />
+    </Routes>
+  );
 }
 
 export default App;
