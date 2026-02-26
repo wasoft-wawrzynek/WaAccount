@@ -11,7 +11,34 @@ import type {
   ImportDegiroCsvRequest,
   SaleDetails,
   StartImportDegiroCsvResponse,
+  YearExportResult,
 } from './models';
+
+const parseContentDispositionFileName = (contentDisposition: string): string | null => {
+  if (!contentDisposition) {
+    return null;
+  }
+
+  const filenameStarMatch = contentDisposition.match(/filename\*\s*=\s*([^;]+)/i);
+  if (filenameStarMatch?.[1]) {
+    const rawValue = filenameStarMatch[1].trim();
+    const encodedPart = rawValue.includes("''") ? rawValue.split("''").slice(1).join("''") : rawValue;
+    const cleaned = encodedPart.replace(/^"|"$/g, '');
+
+    try {
+      return decodeURIComponent(cleaned);
+    } catch {
+      return cleaned;
+    }
+  }
+
+  const filenameMatch = contentDisposition.match(/filename\s*=\s*([^;]+)/i);
+  if (!filenameMatch?.[1]) {
+    return null;
+  }
+
+  return filenameMatch[1].trim().replace(/^"|"$/g, '');
+};
 
 /**
  * Import Degiro transactions from CSV file
@@ -72,4 +99,53 @@ export const getDegiroDividends = async (): Promise<Dividend[]> => {
  */
 export const getDegiroFees = async (): Promise<Fee[]> => {
   return apiClient.get<Fee[]>('/degiro/fees');
+};
+
+/**
+ * Export Degiro yearly summary to Google Sheets
+ */
+export const exportDegiroYearSummaryGoogle = async (
+  year: number
+): Promise<YearExportResult> => {
+  return apiClient.post<YearExportResult>(`/degiro/export/${year}`);
+};
+
+/**
+ * Export Degiro yearly summary to Excel and trigger file download
+ */
+export const exportDegiroYearSummaryExcel = async (
+  year: number
+): Promise<{ fileName: string }> => {
+  const response = await fetch(`${apiClient.baseUrl}/degiro/export/${year}/excel`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type');
+    const data = contentType?.includes('application/json')
+      ? await response.json()
+      : await response.text();
+
+    throw new Error(
+      (typeof data === 'object' && data?.message) ||
+        (typeof data === 'string' && data) ||
+        `Failed to export Degiro Excel report: ${response.statusText}`
+    );
+  }
+
+  const blob = await response.blob();
+  const contentDisposition = response.headers.get('content-disposition') || '';
+  const fileName = parseContentDispositionFileName(contentDisposition) || `Degiro_${year}.xlsx`;
+
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+
+  return { fileName };
 };

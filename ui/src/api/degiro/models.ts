@@ -111,3 +111,17 @@ export interface Fee {
   description?: string | null;
   exchangeRate?: ExchangeRateDetails | null;
 }
+
+/**
+ * Year export result payload for Google Sheets export
+ */
+export interface YearExportResult {
+  year: number;
+  spreadsheetId: string;
+  spreadsheetName: string;
+  spreadsheetUrl: string;
+  folderId: string;
+  salesCount: number;
+  dividendsCount: number;
+  feesCount: number;
+}

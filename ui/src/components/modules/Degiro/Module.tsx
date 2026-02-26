@@ -10,13 +10,21 @@ type View = 'history' | 'import' | 'reports';
 export function Module() {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState<View>('history');
+  const [reportsBusy, setReportsBusy] = useState(false);
 
   return (
     <div className="p-8 sm:p-12 space-y-8">
       <div className="space-y-4">
         <SegmentedSwitcher
           value={activeView}
-          onChange={setActiveView}
+          onChange={(nextView) => {
+            if (reportsBusy) {
+              return;
+            }
+
+            setActiveView(nextView);
+          }}
+          disabled={reportsBusy}
           options={[
             { value: 'history', label: t('degiro.views.history') },
             { value: 'import', label: t('degiro.views.import') },
@@ -26,7 +34,7 @@ export function Module() {
 
         {activeView === 'history' && <HistoryView />}
         {activeView === 'import' && <ImportView onBack={() => setActiveView('history')} />}
-        {activeView === 'reports' && <ReportsView />}
+        {activeView === 'reports' && <ReportsView onBusyChange={setReportsBusy} />}
       </div>
     </div>
   );

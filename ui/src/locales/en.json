@@ -101,7 +101,23 @@
     },
     "reports": {
       "title": "Degiro Reports",
-      "empty": "Reports view is ready for upcoming report features."
+      "hint": "Choose report type and tax year, then generate your report.",
+      "typeLabel": "Report type",
+      "yearLabel": "Tax year",
+      "generateButton": "Generate report",
+      "generating": "Generating...",
+      "processingNotice": "Report generation is in progress. Please keep this view open.",
+      "navigationBlocked": "Report generation is still running. Please wait until it finishes.",
+      "invalidYear": "Please provide a valid year between 1900 and 3000.",
+      "googleSuccess": "Google Sheet report generated successfully.",
+      "excelSuccess": "Excel report downloaded: {{fileName}}",
+      "openGoogleSheet": "Open Google Sheet",
+      "types": {
+        "google": "Google Sheet",
+        "googleDescription": "Create a formatted spreadsheet in Google Drive.",
+        "excel": "Excel (.xlsx)",
+        "excelDescription": "Generate and download an Excel file instantly."
+      }
     }
   }
 }

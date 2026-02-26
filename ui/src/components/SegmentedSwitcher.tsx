@@ -8,6 +8,7 @@ interface SegmentedSwitcherProps<T extends string> {
   onChange: (nextValue: T) => void;
   options: SegmentedOption<T>[];
   className?: string;
+  disabled?: boolean;
 }
 
 export function SegmentedSwitcher<T extends string>({
@@ -15,15 +16,17 @@ export function SegmentedSwitcher<T extends string>({
   onChange,
   options,
   className = '',
+  disabled = false,
 }: SegmentedSwitcherProps<T>) {
   return (
     <div
-      className={`inline-flex p-1 rounded-xl bg-light-100/70 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 w-fit ${className}`.trim()}
+      className={`inline-flex p-1 rounded-xl bg-light-100/70 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20 w-fit ${disabled ? 'opacity-70' : ''} ${className}`.trim()}
     >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
+          disabled={disabled}
           onClick={() => onChange(option.value)}
           className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 ${
             value === option.value
