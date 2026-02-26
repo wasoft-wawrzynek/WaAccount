@@ -72,9 +72,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		return new YearExportResult
 		{
 			Year = request.Year,
-			SpreadsheetId = spreadsheetId,
 			SpreadsheetUrl = $"https://docs.google.com/spreadsheets/d/{spreadsheetId}/edit",
-			FolderId = yearFolderId,
 			SalesCount = sales.Count,
 			DividendsCount = dividends.Count,
 			FeesCount = fees.Count

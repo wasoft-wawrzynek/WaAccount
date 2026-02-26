@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WaAccount.Api.Extensions;
 using WaAccount.Degiro.Extensions;
-using WaAccount.Investments.Extensions;
 using WaAccount.Invoices.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
@@ -17,8 +16,7 @@ builder.ConfigureFunctionsWebApplication();
 
 builder.AddAuthentication();
 
-//builder.Services.AddInvoices(builder.Configuration);
-builder.Services.AddInvestments();
+builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddDegiro(builder.Configuration);
 
 builder.Build().Run();
