@@ -6,7 +6,7 @@ using WaAccount.Api.Auth;
 
 namespace WaAccount.Api.Functions;
 
-public class CommonFunctions(ILogger<InvestmentsFunctions> logger, UserContext userContext)
+public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userContext)
 {
     [Function("Ping")]
     public async Task<HttpResponseData> Ping([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ping")] HttpRequestData request)
