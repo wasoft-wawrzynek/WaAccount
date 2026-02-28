@@ -53,7 +53,7 @@
       "progress": "Processed {{processedRows}} / {{totalRows}} rows",
       "progressPreparing": "Preparing rows for processing...",
       "fileRequired": "Please select a CSV file first",
-      "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations",
+      "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations, duplicates skipped: {{duplicatesSkipped}}",
       "goToHistory": "Go to History"
     },
     "common": {

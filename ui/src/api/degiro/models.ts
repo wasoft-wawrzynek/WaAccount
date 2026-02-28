@@ -17,6 +17,7 @@ export interface ImportDegiroCsvResponse {
   transactionsImported: number;
   purchaseLotsCreated: number;
   lotAllocationsCreated: number;
+  duplicatesSkipped: number;
   warnings: string[];
   errors: string[];
 }

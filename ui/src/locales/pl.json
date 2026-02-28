@@ -53,7 +53,7 @@
       "progress": "Przetworzono {{processedRows}} / {{totalRows}} wierszy",
       "progressPreparing": "Przygotowywanie wierszy do przetworzenia...",
       "fileRequired": "Najpierw wybierz plik CSV",
-      "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji",
+      "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji, zignorowano duplikaty: {{duplicatesSkipped}}",
       "goToHistory": "Przejdź do Historii"
     },
     "common": {

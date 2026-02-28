@@ -55,6 +55,7 @@ export function ImportView({ onBack }: ImportViewProps) {
               transactionsImported: status.result.transactionsImported,
               purchaseLotsCreated: status.result.purchaseLotsCreated,
               lotAllocationsCreated: status.result.lotAllocationsCreated,
+              duplicatesSkipped: status.result.duplicatesSkipped,
             }),
           );
           return;
@@ -117,11 +118,15 @@ export function ImportView({ onBack }: ImportViewProps) {
     }
   };
 
-  const showProgress = importLoading && !!importJobId;
   const progressPercent = importStatus?.percentage ?? 0;
   const totalRows = importStatus?.totalRows ?? 0;
   const processedRows = importStatus?.processedRows ?? 0;
-  const showControls = !importLoading && !importJobId && !importResult && !error;
+  const hasAfterStateContent = !!error || !!importResult;
+  const viewState: "before" | "during" | "after" = importLoading
+    ? "during"
+    : hasAfterStateContent
+      ? "after"
+      : "before";
 
   return (
     <div className="space-y-6" aria-busy={importLoading}>
@@ -142,14 +147,14 @@ export function ImportView({ onBack }: ImportViewProps) {
         </button>
       </div>
 
-      {showControls && (
+      {viewState === "before" && (
         <p className="text-sm text-light-700 dark:text-gray-400">
           {t("degiro.import.hint")}
         </p>
       )}
 
-      <div className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-5 bg-white/70 dark:bg-dark-900/60 space-y-4">
-        {showControls && (
+      {viewState === "before" && (
+        <div className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-5 bg-white/70 dark:bg-dark-900/60">
           <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
             <input
               type="file"
@@ -170,84 +175,84 @@ export function ImportView({ onBack }: ImportViewProps) {
               {importLoading ? t("common.processing") : t("degiro.import.button")}
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {showProgress && (
-          <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-primary-600/30 dark:border-primary-500/30 bg-light-100/60 dark:bg-black/50">
-            <span className="relative inline-flex w-6 h-6">
-              <span className="absolute inset-0 rounded-full border-2 border-primary-500/30"></span>
-              <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary-500 border-r-primary-400 animate-spin"></span>
-            </span>
-            <div className="w-full space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-dark-900 dark:text-gray-200">
-                  {t("degiro.import.processingNotice")}
-                </span>
-                <span className="text-sm font-bold text-dark-900 dark:text-gray-200">
-                  {progressPercent}%
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-light-300/80 dark:bg-dark-700/80 overflow-hidden">
-                <div
-                  className="h-full bg-primary-500 transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-              <p className="text-xs text-light-700 dark:text-gray-400">
-                {totalRows > 0
-                  ? t("degiro.import.progress", {
-                      processedRows,
-                      totalRows,
-                    })
-                  : t("degiro.import.progressPreparing")}
+      {viewState === "during" && (
+        <div className="flex items-center gap-3 px-5 py-4 rounded-xl border border-primary-600/30 dark:border-primary-500/30 bg-light-100/60 dark:bg-black/50">
+          <span className="relative inline-flex w-6 h-6">
+            <span className="absolute inset-0 rounded-full border-2 border-primary-500/30"></span>
+            <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary-500 border-r-primary-400 animate-spin"></span>
+          </span>
+          <div className="w-full space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-dark-900 dark:text-gray-200">
+                {t("degiro.import.processingNotice")}
+              </span>
+              <span className="text-sm font-bold text-dark-900 dark:text-gray-200">
+                {progressPercent}%
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-light-300/80 dark:bg-dark-700/80 overflow-hidden">
+              <div
+                className="h-full bg-primary-500 transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <p className="text-xs text-light-700 dark:text-gray-400">
+              {totalRows > 0
+                ? t("degiro.import.progress", {
+                    processedRows,
+                    totalRows,
+                  })
+                : t("degiro.import.progressPreparing")}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {viewState === "after" && error && (
+        <div className="p-4 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-xl">
+          <div className="flex items-start gap-3">
+            <svg
+              className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-red-800 dark:text-red-300">
+                {t("common.error")}
+              </p>
+              <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+                {error}
               </p>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {error && (
-          <div className="p-4 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-xl">
-            <div className="flex items-start gap-3">
-              <svg
-                className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-red-800 dark:text-red-300">
-                  {t("common.error")}
-                </p>
-                <p className="text-sm text-red-700 dark:text-red-300 font-medium">
-                  {error}
-                </p>
-              </div>
-            </div>
+      {viewState === "after" && !error && importResult && (
+        <div className="space-y-4">
+          <div className="p-4 bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50 rounded-xl text-green-800 dark:text-green-300 font-semibold">
+            {importResult}
           </div>
-        )}
-
-        {importResult && (
-          <div className="space-y-4">
-            <div className="p-4 bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50 rounded-xl text-green-800 dark:text-green-300 font-semibold">
-              {importResult}
-            </div>
-            <button
-              type="button"
-              onClick={onBack}
-              className="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-primary-500 via-primary-400 to-primary-500 hover:from-primary-400 hover:via-primary-500 hover:to-primary-400 text-black font-bold shadow-xl shadow-primary-500/30"
-            >
-              {t("degiro.import.goToHistory")}
-            </button>
-          </div>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-primary-500 via-primary-400 to-primary-500 hover:from-primary-400 hover:via-primary-500 hover:to-primary-400 text-black font-bold shadow-xl shadow-primary-500/30"
+          >
+            {t("degiro.import.goToHistory")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

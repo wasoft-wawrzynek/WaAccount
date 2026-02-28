@@ -55,6 +55,7 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		{
 			if (!fileImportKeys.Add(row.ImportKey))
 			{
+				result.DuplicatesSkipped++;
 				result.Warnings.Add($"Row {row.RowIndex}: Skipped duplicate row within file (ImportKey: {row.ImportKey}).");
 				processedRows++;
 				request.Progress?.Report(new ImportProgressUpdate(processedRows, sortedRows.Count));
@@ -63,6 +64,7 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 
 			if (existingImportKeys.Contains(row.ImportKey))
 			{
+				result.DuplicatesSkipped++;
 				result.Warnings.Add($"Row {row.RowIndex}: Skipped already imported transaction.");
 				processedRows++;
 				request.Progress?.Report(new ImportProgressUpdate(processedRows, sortedRows.Count));
@@ -76,6 +78,7 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 			}
 			catch (DuplicateTransactionException)
 			{
+				result.DuplicatesSkipped++;
 				result.Warnings.Add($"Row {row.RowIndex}: Skipped already imported transaction.");
 				existingImportKeys.Add(row.ImportKey);
 			}
