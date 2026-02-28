@@ -1,27 +1,34 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
-public class FundConversionTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository) : ITransactionProcessor
+public class TransferTransactionProcessor(ITransactionRepository transactionRepository) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.FundConversionBuy;
+	public TransactionType TransactionType => TransactionType.DepositTransfer;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
-		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
-
 		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
 
 		var description = row.Description.ToLowerInvariant();
-		var type = description.Contains("zakup") ? TransactionType.FundConversionBuy : TransactionType.FundConversionSell;
+		TransactionType type;
+
+		if (description.Contains("transfer from"))
+			type = TransactionType.DepositTransfer;
+		else if (description.Contains("transfer to"))
+			type = TransactionType.WithdrawalTransfer;
+		else if (description.Contains("cash sweep") || description.Contains("flatex euro bankaccount"))
+			type = TransactionType.Sweep;
+		else
+			type = TransactionType.DepositTransfer;
 
 		var transaction = new Transaction
 		{
 			UserId = userId,
 			Type = type,
-			ProductId = product?.Id,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,
 			ExecutionDate = row.ExecutionDate,

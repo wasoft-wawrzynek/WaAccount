@@ -1,12 +1,13 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
-public class FeeTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
+public class DividendTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.Fee;
+	public TransactionType TransactionType => TransactionType.Dividend;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
@@ -29,7 +30,7 @@ public class FeeTransactionProcessor(IFinancialProductRepository productReposito
 		var transaction = new Transaction
 		{
 			UserId = userId,
-			Type = TransactionType.Fee,
+			Type = TransactionType.Dividend,
 			ProductId = product?.Id,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,

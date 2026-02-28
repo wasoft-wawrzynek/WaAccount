@@ -1,4 +1,4 @@
-namespace WaAccount.Degiro.Services.TransactionProcessors;
+namespace WaAccount.Degiro.Services.Import;
 
 public class DegiroCsvRow
 {

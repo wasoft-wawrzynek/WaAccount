@@ -1,33 +1,22 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
-public class TransferTransactionProcessor(ITransactionRepository transactionRepository) : ITransactionProcessor
+public class InterestTransactionProcessor(ITransactionRepository transactionRepository) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.DepositTransfer;
+	public TransactionType TransactionType => TransactionType.Interest;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
 		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
 
-		var description = row.Description.ToLowerInvariant();
-		TransactionType type;
-
-		if (description.Contains("transfer from"))
-			type = TransactionType.DepositTransfer;
-		else if (description.Contains("transfer to"))
-			type = TransactionType.WithdrawalTransfer;
-		else if (description.Contains("cash sweep") || description.Contains("flatex euro bankaccount"))
-			type = TransactionType.Sweep;
-		else
-			type = TransactionType.DepositTransfer;
-
 		var transaction = new Transaction
 		{
 			UserId = userId,
-			Type = type,
+			Type = TransactionType.Interest,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,
 			ExecutionDate = row.ExecutionDate,

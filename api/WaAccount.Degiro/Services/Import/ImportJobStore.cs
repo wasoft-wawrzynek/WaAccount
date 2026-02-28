@@ -1,19 +1,19 @@
 using System.Collections.Concurrent;
 using WaAccount.Degiro.Dto;
 
-namespace WaAccount.Degiro.Services;
+namespace WaAccount.Degiro.Services.Import;
 
-public interface IDegiroImportJobStore
+public interface IImportJobStore
 {
     Guid Create(string userId);
-    bool TryGet(string userId, Guid jobId, out DegiroImportJobStatus status);
+    bool TryGet(string userId, Guid jobId, out ImportJobStatus status);
     void MarkProcessing(Guid jobId);
     void ReportProgress(Guid jobId, int processedRows, int totalRows);
     void MarkCompleted(Guid jobId, ImportResult result);
     void MarkFailed(Guid jobId, string errorMessage);
 }
 
-public sealed class DegiroImportJobStore : IDegiroImportJobStore
+public sealed class ImportJobStore : IImportJobStore
 {
     private readonly ConcurrentDictionary<Guid, DegiroImportJobEntry> jobs = new();
 
@@ -22,9 +22,9 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
         CleanupExpiredJobs();
 
         var jobId = Guid.NewGuid();
-        var status = new DegiroImportJobStatus(
+        var status = new ImportJobStatus(
             jobId,
-            DegiroImportJobStates.Queued,
+            ImportJobStates.Queued,
             0,
             0,
             0,
@@ -37,7 +37,7 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
         return jobId;
     }
 
-    public bool TryGet(string userId, Guid jobId, out DegiroImportJobStatus status)
+    public bool TryGet(string userId, Guid jobId, out ImportJobStatus status)
     {
         status = default!;
 
@@ -70,7 +70,7 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
                 {
                     Status = entry.Status with
                     {
-                        Status = DegiroImportJobStates.Processing,
+                        Status = ImportJobStates.Processing,
                         Result = null,
                         Error = null,
                         CompletedAtUtc = null
@@ -99,7 +99,7 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
                 {
                     Status = entry.Status with
                     {
-                        Status = DegiroImportJobStates.Processing,
+                        Status = ImportJobStates.Processing,
                         ProcessedRows = boundedProcessedRows,
                         TotalRows = safeTotalRows,
                         Percentage = percentage,
@@ -118,7 +118,7 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
             {
                 Status = entry.Status with
                 {
-                    Status = DegiroImportJobStates.Completed,
+                    Status = ImportJobStates.Completed,
                     Percentage = 100,
                     ProcessedRows = entry.Status.TotalRows > 0
                         ? entry.Status.TotalRows
@@ -138,7 +138,7 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
             {
                 Status = entry.Status with
                 {
-                    Status = DegiroImportJobStates.Failed,
+                    Status = ImportJobStates.Failed,
                     Error = errorMessage,
                     CompletedAtUtc = DateTime.UtcNow
                 }
@@ -147,8 +147,8 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
 
     private static bool IsTerminal(string status)
     {
-        return string.Equals(status, DegiroImportJobStates.Completed, StringComparison.Ordinal) ||
-            string.Equals(status, DegiroImportJobStates.Failed, StringComparison.Ordinal);
+        return string.Equals(status, ImportJobStates.Completed, StringComparison.Ordinal) ||
+            string.Equals(status, ImportJobStates.Failed, StringComparison.Ordinal);
     }
 
     private void UpdateExisting(Guid jobId, Func<DegiroImportJobEntry, DegiroImportJobEntry> update)
@@ -177,24 +177,5 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
         }
     }
 
-    private sealed record DegiroImportJobEntry(string UserId, DegiroImportJobStatus Status);
+    private sealed record DegiroImportJobEntry(string UserId, ImportJobStatus Status);
 }
-
-public static class DegiroImportJobStates
-{
-    public const string Queued = "queued";
-    public const string Processing = "processing";
-    public const string Completed = "completed";
-    public const string Failed = "failed";
-}
-
-public sealed record DegiroImportJobStatus(
-    Guid JobId,
-    string Status,
-    int ProcessedRows,
-    int TotalRows,
-    int Percentage,
-    ImportResult? Result,
-    string? Error,
-    DateTime CreatedAtUtc,
-    DateTime? CompletedAtUtc);

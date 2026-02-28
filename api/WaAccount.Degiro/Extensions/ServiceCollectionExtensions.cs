@@ -6,6 +6,7 @@ using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Services;
 using WaAccount.Degiro.Services.TransactionProcessors;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Extensions;
 
@@ -19,7 +20,7 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<INbpExchangeRateClient, NbpExchangeRateClient>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
-        services.AddSingleton<IDegiroImportJobStore, DegiroImportJobStore>();
+        services.AddSingleton<IImportJobStore, ImportJobStore>();
 
         services.AddCsvProcessors();
 

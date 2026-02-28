@@ -1,12 +1,13 @@
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Services.TransactionProcessors;
 
-public class DividendTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository, IExchangeRateService exchangeRateService) : ITransactionProcessor
+public class FundConversionTransactionProcessor(IFinancialProductRepository productRepository, ITransactionRepository transactionRepository) : ITransactionProcessor
 {
-	public TransactionType TransactionType => TransactionType.Dividend;
+	public TransactionType TransactionType => TransactionType.FundConversionBuy;
 
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
@@ -14,22 +15,13 @@ public class DividendTransactionProcessor(IFinancialProductRepository productRep
 
 		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
 
-		int? exchangeRateId = null;
-		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
-		{
-			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
-			if (exchangeRate == null)
-			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
-				return;
-			}
-			exchangeRateId = exchangeRate.Id;
-		}
+		var description = row.Description.ToLowerInvariant();
+		var type = description.Contains("zakup") ? TransactionType.FundConversionBuy : TransactionType.FundConversionSell;
 
 		var transaction = new Transaction
 		{
 			UserId = userId,
-			Type = TransactionType.Dividend,
+			Type = type,
 			ProductId = product?.Id,
 			CurrencyCode = currencyCode,
 			TransactionDate = row.TransactionDateTime,
@@ -38,8 +30,7 @@ public class DividendTransactionProcessor(IFinancialProductRepository productRep
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
-			ImportKey = row.ImportKey,
-			ExchangeRateId = exchangeRateId
+			ImportKey = row.ImportKey
 		};
 
 		await transactionRepository.AddAsync(transaction, cancellationToken);

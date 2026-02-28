@@ -6,6 +6,7 @@ using WaAccount.Degiro.Database.Exceptions;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
+using WaAccount.Degiro.Services.Import;
 using WaAccount.Degiro.Services.TransactionProcessors;
 
 namespace WaAccount.Degiro.Commands;

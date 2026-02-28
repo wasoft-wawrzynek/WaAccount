@@ -8,11 +8,11 @@ using WaAccount.Api.Auth;
 using WaAccount.Degiro.Commands;
 using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Queries;
-using WaAccount.Degiro.Services;
+using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Api.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, ISender sender, IServiceScopeFactory scopeFactory, IDegiroImportJobStore importJobStore)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserContext, ISender sender, IServiceScopeFactory scopeFactory, IImportJobStore importJobStore)
 {
     [Function("Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
@@ -72,7 +72,7 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
                 }
             });
 
-            return new ObjectResult(new { jobId, status = DegiroImportJobStates.Queued })
+            return new ObjectResult(new { jobId, status = ImportJobStates.Queued })
             {
                 StatusCode = StatusCodes.Status202Accepted
             };
