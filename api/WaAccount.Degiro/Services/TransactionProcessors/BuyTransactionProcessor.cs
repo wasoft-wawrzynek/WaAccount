@@ -56,6 +56,7 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey,
 			ExchangeRateId = exchangeRateId
 		};
 

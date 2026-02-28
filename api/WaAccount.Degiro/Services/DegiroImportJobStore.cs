@@ -57,85 +57,110 @@ public sealed class DegiroImportJobStore : IDegiroImportJobStore
 
     public void MarkProcessing(Guid jobId)
     {
-        if (!jobs.TryGetValue(jobId, out var entry))
-        {
-            return;
-        }
-
-        jobs[jobId] = entry with
-        {
-            Status = entry.Status with
+        UpdateExisting(
+            jobId,
+            entry =>
             {
-                Status = DegiroImportJobStates.Processing,
-                Result = null,
-                Error = null,
-                CompletedAtUtc = null
-            }
-        };
+                if (IsTerminal(entry.Status.Status))
+                {
+                    return entry;
+                }
+
+                return entry with
+                {
+                    Status = entry.Status with
+                    {
+                        Status = DegiroImportJobStates.Processing,
+                        Result = null,
+                        Error = null,
+                        CompletedAtUtc = null
+                    }
+                };
+            });
     }
 
     public void ReportProgress(Guid jobId, int processedRows, int totalRows)
     {
-        if (!jobs.TryGetValue(jobId, out var entry))
-        {
-            return;
-        }
-
         var safeTotalRows = Math.Max(totalRows, 0);
         var safeProcessedRows = Math.Max(processedRows, 0);
         var boundedProcessedRows = safeTotalRows > 0 ? Math.Min(safeProcessedRows, safeTotalRows) : safeProcessedRows;
         var percentage = safeTotalRows > 0 ? (int)Math.Round((double)boundedProcessedRows / safeTotalRows * 100) : 0;
 
-        jobs[jobId] = entry with
-        {
-            Status = entry.Status with
+        UpdateExisting(
+            jobId,
+            entry =>
             {
-                Status = DegiroImportJobStates.Processing,
-                ProcessedRows = boundedProcessedRows,
-                TotalRows = safeTotalRows,
-                Percentage = percentage,
-                Result = null,
-                Error = null
-            }
-        };
+                if (IsTerminal(entry.Status.Status))
+                {
+                    return entry;
+                }
+
+                return entry with
+                {
+                    Status = entry.Status with
+                    {
+                        Status = DegiroImportJobStates.Processing,
+                        ProcessedRows = boundedProcessedRows,
+                        TotalRows = safeTotalRows,
+                        Percentage = percentage,
+                        Result = null,
+                        Error = null
+                    }
+                };
+            });
     }
 
     public void MarkCompleted(Guid jobId, ImportResult result)
     {
-        if (!jobs.TryGetValue(jobId, out var entry))
-        {
-            return;
-        }
-
-        jobs[jobId] = entry with
-        {
-            Status = entry.Status with
+        UpdateExisting(
+            jobId,
+            entry => entry with
             {
-                Status = DegiroImportJobStates.Completed,
-                Percentage = 100,
-                Result = result,
-                Error = null,
-                CompletedAtUtc = DateTime.UtcNow
-            }
-        };
+                Status = entry.Status with
+                {
+                    Status = DegiroImportJobStates.Completed,
+                    Percentage = 100,
+                    ProcessedRows = entry.Status.TotalRows > 0
+                        ? entry.Status.TotalRows
+                        : entry.Status.ProcessedRows,
+                    Result = result,
+                    Error = null,
+                    CompletedAtUtc = DateTime.UtcNow
+                }
+            });
     }
 
     public void MarkFailed(Guid jobId, string errorMessage)
     {
-        if (!jobs.TryGetValue(jobId, out var entry))
-        {
-            return;
-        }
-
-        jobs[jobId] = entry with
-        {
-            Status = entry.Status with
+        UpdateExisting(
+            jobId,
+            entry => entry with
             {
-                Status = DegiroImportJobStates.Failed,
-                Error = errorMessage,
-                CompletedAtUtc = DateTime.UtcNow
+                Status = entry.Status with
+                {
+                    Status = DegiroImportJobStates.Failed,
+                    Error = errorMessage,
+                    CompletedAtUtc = DateTime.UtcNow
+                }
+            });
+    }
+
+    private static bool IsTerminal(string status)
+    {
+        return string.Equals(status, DegiroImportJobStates.Completed, StringComparison.Ordinal) ||
+            string.Equals(status, DegiroImportJobStates.Failed, StringComparison.Ordinal);
+    }
+
+    private void UpdateExisting(Guid jobId, Func<DegiroImportJobEntry, DegiroImportJobEntry> update)
+    {
+        while (jobs.TryGetValue(jobId, out var currentEntry))
+        {
+            var updatedEntry = update(currentEntry);
+            if (jobs.TryUpdate(jobId, updatedEntry, currentEntry))
+            {
+                return;
             }
-        };
+        }
     }
 
     private void CleanupExpiredJobs()

@@ -38,6 +38,7 @@ public class DividendTransactionProcessor(IFinancialProductRepository productRep
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey,
 			ExchangeRateId = exchangeRateId
 		};
 

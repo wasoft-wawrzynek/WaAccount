@@ -45,6 +45,8 @@ public class Transaction
     public string? Description { get; set; } // Transaction description/notes
     
     public string? ExternalId { get; set; } // Platform's transaction ID or order ID for linking related transactions
+
+    public string? ImportKey { get; set; } // Deterministic key for idempotent CSV imports
     
     // Foreign key to ExchangeRate for conversion (tracks rate date and publish date)
     public int? ExchangeRateId { get; set; } // Exchange rate used for conversion

@@ -3,6 +3,7 @@ namespace WaAccount.Degiro.Services.TransactionProcessors;
 public class DegiroCsvRow
 {
 	public int RowIndex { get; set; }
+	public string ImportKey { get; set; } = null!;
 	public DateTime TransactionDateTime { get; set; }
 	public DateTime ExecutionDate { get; set; }
 	public string? ProductName { get; set; }

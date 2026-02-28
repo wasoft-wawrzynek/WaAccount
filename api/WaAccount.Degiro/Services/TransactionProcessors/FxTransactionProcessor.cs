@@ -26,7 +26,8 @@ public class FxTransactionProcessor(ITransactionRepository transactionRepository
 			FxRate = row.ExchangeRate,
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
-			ExternalId = row.OrderId
+			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey
 		};
 
 		await transactionRepository.AddAsync(transaction, cancellationToken);

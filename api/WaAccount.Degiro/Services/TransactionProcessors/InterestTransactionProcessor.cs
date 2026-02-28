@@ -22,7 +22,8 @@ public class InterestTransactionProcessor(ITransactionRepository transactionRepo
 			Amount = row.ChangeAmount ?? 0,
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
-			ExternalId = row.OrderId
+			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey
 		};
 
 		await transactionRepository.AddAsync(transaction, cancellationToken);

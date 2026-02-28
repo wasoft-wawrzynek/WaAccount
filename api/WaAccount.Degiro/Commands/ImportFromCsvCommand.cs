@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using MediatR;
+using WaAccount.Degiro.Database.Exceptions;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
@@ -14,7 +17,7 @@ public record ImportFromCsvCommand(
 	Stream CsvStream,
 	IProgress<ImportProgressUpdate>? Progress = null) : IRequest<ImportResult>;
 
-public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransactionProcessorFactory processorFactory) : IRequestHandler<ImportFromCsvCommand, ImportResult>
+public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransactionRepository transactionRepository, ITransactionProcessorFactory processorFactory) : IRequestHandler<ImportFromCsvCommand, ImportResult>
 {
 	public async Task<ImportResult> Handle(ImportFromCsvCommand request, CancellationToken cancellationToken)
 	{
@@ -31,14 +34,49 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		var rows = ParseCsv(request.CsvStream);
 
 		var sortedRows = rows.OrderBy(r => r.ExecutionDate).ThenBy(r => r.TransactionDateTime).ToList();
+		foreach (var row in sortedRows)
+		{
+			var transactionType = IdentifyTransactionType(row);
+			row.ImportKey = BuildImportKey(transactionType, row);
+		}
+
+		var existingImportKeys = await transactionRepository.GetExistingImportKeysAsync(
+			request.UserId,
+			sortedRows.Select(r => r.ImportKey).Distinct(StringComparer.Ordinal).ToList(),
+			cancellationToken);
+
+		var fileImportKeys = new HashSet<string>(StringComparer.Ordinal);
+
 		request.Progress?.Report(new ImportProgressUpdate(0, sortedRows.Count));
 		var processedRows = 0;
 
 		foreach (var row in sortedRows)
 		{
+			if (!fileImportKeys.Add(row.ImportKey))
+			{
+				result.Warnings.Add($"Row {row.RowIndex}: Skipped duplicate row within file (ImportKey: {row.ImportKey}).");
+				processedRows++;
+				request.Progress?.Report(new ImportProgressUpdate(processedRows, sortedRows.Count));
+				continue;
+			}
+
+			if (existingImportKeys.Contains(row.ImportKey))
+			{
+				result.Warnings.Add($"Row {row.RowIndex}: Skipped already imported transaction.");
+				processedRows++;
+				request.Progress?.Report(new ImportProgressUpdate(processedRows, sortedRows.Count));
+				continue;
+			}
+
 			try
 			{
 				await ProcessRowAsync(request.UserId, row, result, cancellationToken);
+				existingImportKeys.Add(row.ImportKey);
+			}
+			catch (DuplicateTransactionException)
+			{
+				result.Warnings.Add($"Row {row.RowIndex}: Skipped already imported transaction.");
+				existingImportKeys.Add(row.ImportKey);
 			}
 			catch (Exception ex)
 			{
@@ -216,6 +254,44 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		}
 
 		return DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
+	}
+
+	private static string BuildImportKey(TransactionType transactionType, DegiroCsvRow row)
+	{
+		var normalizedDescription = NormalizeText(row.Description);
+		var normalizedIsin = NormalizeText(row.Isin);
+		var normalizedProductName = NormalizeText(row.ProductName);
+		var normalizedOrderId = NormalizeText(row.OrderId);
+		var normalizedChangeCurrency = NormalizeText(row.ChangeCurrency);
+		var normalizedBalanceCurrency = NormalizeText(row.BalanceCurrency);
+
+		var rawKey = string.Join("|",
+			transactionType,
+			row.TransactionDateTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+			row.ExecutionDate.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+			normalizedIsin,
+			normalizedProductName,
+			normalizedDescription,
+			normalizedOrderId,
+			normalizedChangeCurrency,
+			FormatDecimal(row.ChangeAmount),
+			normalizedBalanceCurrency,
+			FormatDecimal(row.BalanceAmount),
+			FormatDecimal(row.ExchangeRate));
+
+		var bytes = Encoding.UTF8.GetBytes(rawKey);
+		var hash = SHA256.HashData(bytes);
+		return Convert.ToHexString(hash);
+	}
+
+	private static string NormalizeText(string? value)
+	{
+		return string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim().ToUpperInvariant();
+	}
+
+	private static string FormatDecimal(decimal? value)
+	{
+		return value?.ToString("0.############################", CultureInfo.InvariantCulture) ?? string.Empty;
 	}
 
 	private static decimal? ParseDecimal(string value)

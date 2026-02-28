@@ -250,6 +250,9 @@ namespace WaAccount.Degiro.Database.Migrations
                     b.Property<decimal?>("FxRate")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("ImportKey")
+                        .HasColumnType("text");
+
                     b.Property<decimal?>("Price")
                         .HasColumnType("numeric");
 
@@ -275,7 +278,10 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "ImportKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Transactions_UserId_ImportKey")
+                        .HasFilter("\"ImportKey\" IS NOT NULL");
 
                     b.ToTable("Transactions");
                 });

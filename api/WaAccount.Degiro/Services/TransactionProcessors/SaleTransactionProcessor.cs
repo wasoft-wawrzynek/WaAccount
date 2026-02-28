@@ -64,6 +64,7 @@ public class SaleTransactionProcessor(
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey,
 			ExchangeRateId = saleExchangeRateId
 		};
 

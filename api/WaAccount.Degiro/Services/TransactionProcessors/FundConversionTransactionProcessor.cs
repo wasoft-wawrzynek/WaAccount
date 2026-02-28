@@ -28,7 +28,8 @@ public class FundConversionTransactionProcessor(IFinancialProductRepository prod
 			Amount = row.ChangeAmount ?? 0,
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
-			ExternalId = row.OrderId
+			ExternalId = row.OrderId,
+			ImportKey = row.ImportKey
 		};
 
 		await transactionRepository.AddAsync(transaction, cancellationToken);
