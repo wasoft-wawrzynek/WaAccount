@@ -19,8 +19,8 @@ public class ExchangeRateRepository(InvestmentsDbContext dbContext) : IExchangeR
 		var targetDate = new DateTime(date.Year, date.Month, date.Day, 0, 0, 0, DateTimeKind.Utc);
 
 		return await _dbContext.ExchangeRates
-			.Where(r => r.CurrencyCode == code && r.PublishDate <= targetDate)
-			.OrderByDescending(r => r.PublishDate)
+			.Where(r => r.CurrencyCode == code && r.RateDate <= targetDate)
+			.OrderByDescending(r => r.RateDate)
 			.FirstOrDefaultAsync(cancellationToken);
 	}
 

@@ -12,16 +12,17 @@ public class DividendTransactionProcessor(IFinancialProductRepository productRep
 	public async Task ProcessAsync(string userId, DegiroCsvRow row, ImportResult result, CancellationToken cancellationToken = default)
 	{
 		var product = !string.IsNullOrWhiteSpace(row.Isin) ? await productRepository.GetByIsinAsync(row.Isin, cancellationToken) : null;
+		var rateReferenceDate = row.TransactionDateTime;
 
 		var currencyCode = row.ChangeCurrency ?? row.BalanceCurrency ?? "EUR";
 
 		int? exchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
 		{
-			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
+			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, rateReferenceDate, cancellationToken);
 			if (exchangeRate == null)
 			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
+				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {rateReferenceDate:yyyy-MM-dd}");
 				return;
 			}
 			exchangeRateId = exchangeRate.Id;

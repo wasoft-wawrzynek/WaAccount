@@ -23,6 +23,7 @@ public class SaleTransactionProcessor(
 		}
 
 		var product = await productRepository.GetByIsinAsync(row.Isin, cancellationToken);
+		var rateReferenceDate = row.TransactionDateTime;
 		if (product == null)
 		{
 			result.Errors.Add($"Row {row.RowIndex}: Product not found for sell transaction: {row.Isin}");
@@ -42,10 +43,10 @@ public class SaleTransactionProcessor(
 		int? saleExchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
 		{
-			var saleExchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
+			var saleExchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, rateReferenceDate, cancellationToken);
 			if (saleExchangeRate == null)
 			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
+				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {rateReferenceDate:yyyy-MM-dd}");
 				return;
 			}
 			saleExchangeRateId = saleExchangeRate.Id;
@@ -71,7 +72,7 @@ public class SaleTransactionProcessor(
 
 		transaction = await transactionRepository.AddAsync(transaction, cancellationToken);
 
-		await AllocateFromLotsAsync(userId, product.Id, transaction.Id, quantity.Value, pricePerUnit.Value, currencyCode, row.ExecutionDate, result, cancellationToken);
+		await AllocateFromLotsAsync(userId, product.Id, transaction.Id, quantity.Value, pricePerUnit.Value, currencyCode, rateReferenceDate, result, cancellationToken);
 
 		await UpdatePositionAsync(userId, product.Id, -quantity.Value, pricePerUnit.Value, currencyCode, cancellationToken);
 

@@ -20,6 +20,7 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 		}
 
 		var product = await productRepository.GetByIsinAsync(row.Isin, cancellationToken) ?? await productRepository.AddAsync(row.Isin, row.ProductName, cancellationToken);
+		var rateReferenceDate = row.TransactionDateTime;
 
 		var (quantity, pricePerUnit) = ParseBuySellDetails(row.Description);
 
@@ -34,10 +35,10 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 		int? exchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
 		{
-			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
+			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, rateReferenceDate, cancellationToken);
 			if (exchangeRate == null)
 			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
+				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {rateReferenceDate:yyyy-MM-dd}");
 				return;
 			}
 			exchangeRateId = exchangeRate.Id;
@@ -66,10 +67,10 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 		int? lotExchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
 		{
-			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, row.ExecutionDate, cancellationToken);
+			var exchangeRate = await exchangeRateService.GetTransactionExchangeRateAsync(currencyCode, rateReferenceDate, cancellationToken);
 			if (exchangeRate == null)
 			{
-				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {row.ExecutionDate:yyyy-MM-dd}");
+				result.Errors.Add($"Row {row.RowIndex}: Could not obtain exchange rate for {currencyCode} on {rateReferenceDate:yyyy-MM-dd}");
 				return;
 			}
 			lotExchangeRateId = exchangeRate.Id;
@@ -84,7 +85,7 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 			QuantityRemaining = quantity.Value,
 			PricePerUnit = pricePerUnit.Value,
 			CurrencyCode = currencyCode,
-			PurchaseDate = row.ExecutionDate,
+			PurchaseDate = rateReferenceDate,
 			ExchangeRateId = lotExchangeRateId
 		};
 
