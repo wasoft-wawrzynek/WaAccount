@@ -183,13 +183,19 @@ export function SalesTab() {
                         );
                         const originalLotGainLoss = formatCurrency(allocation.totalResult, sale.currencyCode);
                         const plnLotGainLoss = formatCurrency(allocation.totalResultPln, 'PLN');
+                        const purchaseExchangeRate = allocation.purchaseExchangeRate;
+                        const purchaseExchangeRateValue =
+                          purchaseExchangeRate && purchaseExchangeRate.rate
+                            ? `${purchaseExchangeRate.currencyCode ?? sale.currencyCode}/PLN: ${purchaseExchangeRate.rate}`
+                            : '—';
+                        const purchaseExchangeRateDate = formatDate(purchaseExchangeRate?.publishDate ?? null);
 
                         return (
                           <div
                             key={`${sale.transactionDate}-${allocation.purchaseDate}-${allocationIndex}`}
                             className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40"
                           >
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
                               <div>
                                 <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.purchasedOn')}</p>
                                 <p className="text-sm font-semibold text-dark-900 dark:text-white">{formatDate(allocation.purchaseDate)}</p>
@@ -202,6 +208,11 @@ export function SalesTab() {
                                 <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.purchasePricePerUnit')}</p>
                                 <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalPurchasePrice}</p>
                                 <p className="text-xs text-light-700 dark:text-gray-400">{plnPurchasePrice}</p>
+                              </div>
+                              <div>
+                                <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
+                                <p className="text-sm font-semibold text-dark-900 dark:text-white">{purchaseExchangeRateValue}</p>
+                                <p className="text-xs text-light-700 dark:text-gray-400">{t('degiro.common.rateDate')}: {purchaseExchangeRateDate}</p>
                               </div>
                               <div>
                                 <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.lotGainLoss')}</p>
