@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDegiroSales } from '../../../api';
-import { LoadingCard } from '../../LoadingCard';
-import type { SaleDetails } from '../../../api';
-import { getErrorMessage, groupByYear } from './helpers';
-import { YearSummary } from './YearSummary';
-import { historyCache } from './historyCache';
-import { SaleListItem } from './SaleListItem';
+import { getDegiroSales } from '../../../../api';
+import { LoadingCard } from '../../../../components/LoadingCard';
+import type { SaleDetails } from '../../../../api';
+import { getErrorMessage, groupByYear } from '../../shared/helpers';
+import { YearSummary } from '../components/YearSummary';
+import { historyCache } from '../historyCache';
+import { SaleListItem } from '../components/SaleListItem';
 
 export function SalesTab() {
   const { t } = useTranslation();

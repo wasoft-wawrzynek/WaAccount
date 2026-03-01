@@ -8,9 +8,9 @@ import {
   type PitYearSummary,
   type YearExportResult,
 } from '../../../api';
-import { getErrorMessage } from './helpers';
-import { PitValuesSection } from './PitValuesSection';
-import { ReportExportSection } from './ReportExportSection';
+import { getErrorMessage } from '../shared/helpers';
+import { PitValuesSection } from './components/PitValuesSection';
+import { ReportExportSection } from './components/ReportExportSection';
 
 type ReportsViewProps = {
   onBack: () => void;

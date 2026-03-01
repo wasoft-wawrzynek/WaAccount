@@ -5,7 +5,7 @@ import {
   startImportDegiroCsv,
   type ImportDegiroCsvStatusResponse,
 } from "../../../api";
-import { clearHistoryCache } from "./historyCache";
+import { clearHistoryCache } from "../history/historyCache";
 
 type ImportViewProps = {
   onBack: () => void;

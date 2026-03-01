@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from './helpers';
+import { formatCurrency } from '../../shared/helpers';
 
 interface YearSummaryProps {
   itemsCount: number;

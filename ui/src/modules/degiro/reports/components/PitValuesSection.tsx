@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { PitYearSummary } from '../../../api';
-import { formatCurrency } from './helpers';
+import type { PitYearSummary } from '../../../../api';
+import { formatCurrency } from '../../shared/helpers';
 
 type PitValuesSectionProps = {
   loading: boolean;

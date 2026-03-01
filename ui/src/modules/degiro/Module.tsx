@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HistoryView } from './HistoryView';
-import { ImportView } from './ImportView';
-import { ReportsView } from './ReportsView';
+import { HistoryView } from './history/HistoryView';
+import { ImportView } from './import/ImportView';
+import { ReportsView } from './reports/ReportsView';
 
 type View = 'history' | 'import' | 'reports';
 

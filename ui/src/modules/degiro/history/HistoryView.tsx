@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SegmentedSwitcher } from '../../SegmentedSwitcher';
-import { DividendsTab } from './DividendsTab';
-import { FeesTab } from './FeesTab';
-import { SalesTab } from './SalesTab';
+import { SegmentedSwitcher } from '../../../components/SegmentedSwitcher';
+import { DividendsTab } from './tabs/DividendsTab';
+import { FeesTab } from './tabs/FeesTab';
+import { SalesTab } from './tabs/SalesTab';
 
 type Tab = 'sales' | 'dividends' | 'fees';
 

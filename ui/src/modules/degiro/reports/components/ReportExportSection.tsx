@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { YearExportResult } from '../../../api';
+import type { YearExportResult } from '../../../../api';
 
 type ReportType = 'google' | 'excel';
 

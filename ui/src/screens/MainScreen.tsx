@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import { InvoicesModule } from '../components/modules/InvoicesModule';
-import { DegiroModule } from '../components/modules/Degiro';
+import { InvoicesModule } from '../modules/invoices/InvoicesModule';
+import { DegiroModule } from '../modules/degiro';
 import { MainTopBar } from '../components/MainTopBar';
 
 export function MainScreen() {

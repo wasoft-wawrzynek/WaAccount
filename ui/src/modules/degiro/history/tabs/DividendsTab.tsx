@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDegiroDividends } from '../../../api';
-import { LoadingCard } from '../../LoadingCard';
-import type { Dividend } from '../../../api';
-import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
-import { YearSummary } from './YearSummary';
-import { historyCache } from './historyCache';
+import { getDegiroDividends } from '../../../../api';
+import { LoadingCard } from '../../../../components/LoadingCard';
+import type { Dividend } from '../../../../api';
+import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from '../../shared/helpers';
+import { YearSummary } from '../components/YearSummary';
+import { historyCache } from '../historyCache';
 
 export function DividendsTab() {
   const { t } = useTranslation();

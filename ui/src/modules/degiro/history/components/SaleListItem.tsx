@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { SaleDetails } from '../../../api';
-import { formatCurrency, formatDate, toPln } from './helpers';
+import type { SaleDetails } from '../../../../api';
+import { formatCurrency, formatDate, toPln } from '../../shared/helpers';
 
 type SaleListItemProps = {
   sale: SaleDetails;
