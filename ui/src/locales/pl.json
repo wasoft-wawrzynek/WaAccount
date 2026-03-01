@@ -102,17 +102,41 @@
     },
     "reports": {
       "title": "Raporty Degiro",
-      "hint": "Wybierz typ raportu i rok podatkowy, a następnie wygeneruj raport.",
+      "hint": "Wybierz rok podatkowy, sprawdź wartości PIT, a następnie wygeneruj raport.",
+      "taxValuesTitle": "Wartości do PIT",
+      "taxValuesHint": "Poniższe kwoty są wyliczone dla wybranego roku i gotowe do przeniesienia do deklaracji.",
       "typeLabel": "Typ raportu",
       "yearLabel": "Rok podatkowy",
       "generateButton": "Generuj raport",
       "generating": "Generowanie...",
+      "loadingTaxValues": "Ładowanie wartości PIT...",
+      "noTaxData": "Brak danych do wyliczenia wartości PIT dla wybranego roku.",
+      "noYearsAvailable": "Brak lat z dostępnymi transakcjami.",
       "processingNotice": "Trwa generowanie raportu. Pozostaw ten widok otwarty.",
       "navigationBlocked": "Generowanie raportu nadal trwa. Poczekaj, aż się zakończy.",
       "invalidYear": "Podaj poprawny rok z zakresu 1900–3000.",
       "googleSuccess": "Raport Google Sheet został wygenerowany.",
       "excelSuccess": "Pobrano raport Excel: {{fileName}}",
       "openGoogleSheet": "Otwórz Google Sheet",
+      "breakdownTitle": "Rachunek wyliczenia",
+      "components": {
+        "salesRevenue": "Przychód ze sprzedaży",
+        "salesCost": "Koszt sprzedaży",
+        "transactionFees": "Opłaty transakcyjne",
+        "dividendsTotal": "Suma dywidend"
+      },
+      "formulas": {
+        "taxDeductibleCosts": "Koszt uzyskania przychodów = {{salesCost}} + {{fees}} = {{total}}",
+        "dividendTax": "Podatek od dywidend = 19% × {{dividends}} = {{tax}}"
+      },
+      "pitFields": {
+        "revenueTitle": "Przychód ze sprzedaży",
+        "revenueField": "Sekcja C.2, pole 22 (przychód)",
+        "costsTitle": "Koszt uzyskania przychodów",
+        "costsField": "Sekcja C.2, pole 23 (koszty)",
+        "dividendTaxTitle": "Podatek od dywidend",
+        "dividendTaxField": "Sekcja G, pole 45"
+      },
       "types": {
         "google": "Google Sheet",
         "googleDescription": "Utwórz sformatowany arkusz w Google Drive.",

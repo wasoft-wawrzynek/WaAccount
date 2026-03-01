@@ -9,6 +9,7 @@ import type {
   Fee,
   ImportDegiroCsvStatusResponse,
   ImportDegiroCsvRequest,
+  PitYearSummary,
   SaleDetails,
   StartImportDegiroCsvResponse,
   YearExportResult,
@@ -99,6 +100,13 @@ export const getDegiroDividends = async (): Promise<Dividend[]> => {
  */
 export const getDegiroFees = async (): Promise<Fee[]> => {
   return apiClient.get<Fee[]>('/degiro/fees');
+};
+
+/**
+ * Get Degiro yearly PIT summaries for current user
+ */
+export const getDegiroPitYearSummaries = async (): Promise<PitYearSummary[]> => {
+  return apiClient.get<PitYearSummary[]>('/degiro/reports/pit');
 };
 
 /**

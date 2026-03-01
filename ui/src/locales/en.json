@@ -102,17 +102,41 @@
     },
     "reports": {
       "title": "Degiro Reports",
-      "hint": "Choose report type and tax year, then generate your report.",
+      "hint": "Choose tax year, review PIT values, then generate your report.",
+      "taxValuesTitle": "PIT Values",
+      "taxValuesHint": "The amounts below are calculated for the selected year and ready to copy to your tax return.",
       "typeLabel": "Report type",
       "yearLabel": "Tax year",
       "generateButton": "Generate report",
       "generating": "Generating...",
+      "loadingTaxValues": "Loading PIT values...",
+      "noTaxData": "No data available to calculate PIT values for the selected year.",
+      "noYearsAvailable": "No years with available transactions.",
       "processingNotice": "Report generation is in progress. Please keep this view open.",
       "navigationBlocked": "Report generation is still running. Please wait until it finishes.",
       "invalidYear": "Please provide a valid year between 1900 and 3000.",
       "googleSuccess": "Google Sheet report generated successfully.",
       "excelSuccess": "Excel report downloaded: {{fileName}}",
       "openGoogleSheet": "Open Google Sheet",
+      "breakdownTitle": "Calculation Breakdown",
+      "components": {
+        "salesRevenue": "Sales revenue",
+        "salesCost": "Sales cost",
+        "transactionFees": "Transaction fees",
+        "dividendsTotal": "Total dividends"
+      },
+      "formulas": {
+        "taxDeductibleCosts": "Tax deductible costs = {{salesCost}} + {{fees}} = {{total}}",
+        "dividendTax": "Dividend tax = 19% × {{dividends}} = {{tax}}"
+      },
+      "pitFields": {
+        "revenueTitle": "Sales Revenue",
+        "revenueField": "Section C.2, field 22 (revenue)",
+        "costsTitle": "Tax Deductible Costs",
+        "costsField": "Section C.2, field 23 (costs)",
+        "dividendTaxTitle": "Dividend Tax",
+        "dividendTaxField": "Section G, field 45"
+      },
       "types": {
         "google": "Google Sheet",
         "googleDescription": "Create a formatted spreadsheet in Google Drive.",

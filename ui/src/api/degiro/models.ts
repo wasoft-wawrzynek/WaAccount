@@ -123,3 +123,16 @@ export interface YearExportResult {
   dividendsCount: number;
   feesCount: number;
 }
+
+/**
+ * Yearly PIT values derived from Degiro transactions
+ */
+export interface PitYearSummary {
+  year: number;
+  salesRevenuePln: number;
+  salesCostPln: number;
+  transactionFeesPln: number;
+  dividendsTotalPln: number;
+  taxDeductibleCostsPln: number;
+  dividendTaxPln: number;
+}

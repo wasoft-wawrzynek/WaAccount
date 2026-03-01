@@ -171,6 +171,29 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext UserCo
         }
     }
 
+    [Function("GetPitYearSummaries")]
+    public async Task<IActionResult> GetDegiroPitYearSummaries([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/reports/pit")] HttpRequest request)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request for user {UserId}.", nameof(GetDegiroPitYearSummaries), UserContext.UserId);
+
+        if (string.IsNullOrWhiteSpace(UserContext.UserId))
+        {
+            return new UnauthorizedResult();
+        }
+
+        try
+        {
+            var cancellationToken = request.HttpContext?.RequestAborted ?? CancellationToken.None;
+            var result = await sender.Send(new GetPitYearSummariesQuery(UserContext.UserId), cancellationToken);
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving Degiro PIT year summaries for user {UserId}", UserContext.UserId);
+            return new ObjectResult(new { message = "Internal server error occurred while retrieving PIT year summaries" }) { StatusCode = 500 };
+        }
+    }
+
     [Function("ExportToGoogle")]
     public async Task<IActionResult> ExportDegiroYearSummary([HttpTrigger(AuthorizationLevel.Function, "post", Route = "degiro/export/{year:int}")] HttpRequest request, int year)
     {
