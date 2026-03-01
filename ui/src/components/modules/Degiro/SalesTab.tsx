@@ -160,7 +160,7 @@ export function SalesTab() {
                           : '—'}
                       </p>
                       <p className="text-xs text-light-700 dark:text-gray-400 mt-1">
-                        {t('degiro.common.rateDate')}: {formatDate(sale.exchangeRate?.rateDate ?? null)}
+                        {t('degiro.common.rateDate')}: {formatDate(sale.exchangeRate?.publishDate ?? null)}
                       </p>
                     </div>
 

@@ -141,7 +141,7 @@ export function DividendsTab() {
                           : '—'}
                       </p>
                       <p className="text-xs text-light-700 dark:text-gray-400 mt-1">
-                        {t('degiro.common.rateDate')}: {formatDate(dividend.exchangeRate?.rateDate ?? null)}
+                        {t('degiro.common.rateDate')}: {formatDate(dividend.exchangeRate?.publishDate ?? null)}
                       </p>
                     </div>
                   </div>
