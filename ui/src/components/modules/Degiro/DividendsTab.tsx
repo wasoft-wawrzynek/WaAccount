@@ -5,21 +5,27 @@ import { LoadingCard } from '../../LoadingCard';
 import type { Dividend } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
 import { YearSummary } from './YearSummary';
+import { historyCache } from './historyCache';
 
 export function DividendsTab() {
   const { t } = useTranslation();
   const [dividendsLoading, setDividendsLoading] = useState<boolean>(false);
-  const [dividendsResult, setDividendsResult] = useState<Dividend[] | null>(null);
+  const [dividendsResult, setDividendsResult] = useState<Dividend[] | null>(historyCache.dividends);
   const [error, setError] = useState<string>('');
   const [expandedDividendKey, setExpandedDividendKey] = useState<string | null>(null);
 
   const loadDividends = async () => {
+    if (historyCache.dividends) {
+      setDividendsResult(historyCache.dividends);
+      return;
+    }
+
     setDividendsLoading(true);
     setError('');
-    setDividendsResult(null);
 
     try {
       const result = await getDegiroDividends();
+      historyCache.dividends = result;
       setDividendsResult(result);
     } catch (err) {
       setError(getErrorMessage(err, t));

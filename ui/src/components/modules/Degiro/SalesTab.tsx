@@ -5,21 +5,27 @@ import { LoadingCard } from '../../LoadingCard';
 import type { SaleDetails } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
 import { YearSummary } from './YearSummary';
+import { historyCache } from './historyCache';
 
 export function SalesTab() {
   const { t } = useTranslation();
   const [salesLoading, setSalesLoading] = useState<boolean>(false);
-  const [salesResult, setSalesResult] = useState<SaleDetails[] | null>(null);
+  const [salesResult, setSalesResult] = useState<SaleDetails[] | null>(historyCache.sales);
   const [error, setError] = useState<string>('');
   const [expandedSaleKey, setExpandedSaleKey] = useState<string | null>(null);
 
   const loadSales = async () => {
+    if (historyCache.sales) {
+      setSalesResult(historyCache.sales);
+      return;
+    }
+
     setSalesLoading(true);
     setError('');
-    setSalesResult(null);
 
     try {
       const result = await getDegiroSales();
+      historyCache.sales = result;
       setSalesResult(result);
     } catch (err) {
       setError(getErrorMessage(err, t));

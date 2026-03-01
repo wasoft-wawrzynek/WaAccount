@@ -5,6 +5,7 @@ import {
   startImportDegiroCsv,
   type ImportDegiroCsvStatusResponse,
 } from "../../../api";
+import { clearHistoryCache } from "./historyCache";
 
 type ImportViewProps = {
   onBack: () => void;
@@ -39,6 +40,8 @@ export function ImportView({ onBack }: ImportViewProps) {
         if (status.status === "completed") {
           setImportLoading(false);
           setImportJobId(null);
+
+          clearHistoryCache();
 
           if (!status.result) {
             setError(t("common.error"));

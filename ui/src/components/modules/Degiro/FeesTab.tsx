@@ -5,21 +5,27 @@ import { LoadingCard } from '../../LoadingCard';
 import type { Fee } from '../../../api';
 import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from './helpers';
 import { YearSummary } from './YearSummary';
+import { historyCache } from './historyCache';
 
 export function FeesTab() {
   const { t } = useTranslation();
   const [feesLoading, setFeesLoading] = useState<boolean>(false);
-  const [feesResult, setFeesResult] = useState<Fee[] | null>(null);
+  const [feesResult, setFeesResult] = useState<Fee[] | null>(historyCache.fees);
   const [error, setError] = useState<string>('');
   const [expandedFeeKey, setExpandedFeeKey] = useState<string | null>(null);
 
   const loadFees = async () => {
+    if (historyCache.fees) {
+      setFeesResult(historyCache.fees);
+      return;
+    }
+
     setFeesLoading(true);
     setError('');
-    setFeesResult(null);
 
     try {
       const result = await getDegiroFees();
+      historyCache.fees = result;
       setFeesResult(result);
     } catch (err) {
       setError(getErrorMessage(err, t));
