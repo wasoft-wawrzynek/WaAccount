@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
@@ -21,16 +19,20 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 
 		var product = await productRepository.GetByIsinAsync(row.Isin, cancellationToken) ?? await productRepository.AddAsync(row.Isin, row.ProductName, cancellationToken);
 		var rateReferenceDate = row.TransactionDateTime;
+		var currencyCode = row.ChangeCurrency ?? "EUR";
 
-		var (quantity, pricePerUnit) = ParseBuySellDetails(row.Description);
+		var tradeDetails = TradeDetailsParser.Parse(row.Description, currencyCode);
 
-		if (!quantity.HasValue || !pricePerUnit.HasValue)
+		if (tradeDetails == null)
 		{
 			result.Warnings.Add($"Row {row.RowIndex}: Could not parse buy details: {row.Description}");
 			return;
 		}
 
-		var currencyCode = row.ChangeCurrency ?? "EUR";
+		var normalizedPricePerUnit = TradeDetailsParser.NormalizePricePerUnitForTransactionCurrency(
+			tradeDetails.PricePerUnit,
+			tradeDetails.PriceCurrencyCode,
+			currencyCode);
 
 		int? exchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
@@ -53,8 +55,8 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 			TransactionDate = row.TransactionDateTime,
 			ExecutionDate = row.ExecutionDate,
 			Amount = row.ChangeAmount ?? 0,
-			Price = pricePerUnit.Value,
-			Quantity = quantity.Value,
+			Price = normalizedPricePerUnit,
+			Quantity = tradeDetails.Quantity,
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
@@ -81,9 +83,9 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 			UserId = userId,
 			ProductId = product.Id,
 			TransactionId = transaction.Id,
-			QuantityPurchased = quantity.Value,
-			QuantityRemaining = quantity.Value,
-			PricePerUnit = pricePerUnit.Value,
+			QuantityPurchased = tradeDetails.Quantity,
+			QuantityRemaining = tradeDetails.Quantity,
+			PricePerUnit = normalizedPricePerUnit,
 			CurrencyCode = currencyCode,
 			PurchaseDate = rateReferenceDate,
 			ExchangeRateId = lotExchangeRateId
@@ -91,7 +93,7 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 
 		await lotRepository.AddAsync(lot, cancellationToken);
 
-		await UpdatePositionAsync(userId, product.Id, quantity.Value, pricePerUnit.Value, currencyCode, cancellationToken);
+		await UpdatePositionAsync(userId, product.Id, tradeDetails.Quantity, normalizedPricePerUnit, currencyCode, cancellationToken);
 
 		result.TransactionsImported++;
 		result.PurchaseLotsCreated++;
@@ -132,22 +134,4 @@ public class BuyTransactionProcessor(IFinancialProductRepository productReposito
 		}
 	}
 
-	private static (decimal? quantity, decimal? pricePerUnit) ParseBuySellDetails(string description)
-	{
-		var match = Regex.Match(description, @"(\d+)\s+.*?@([\d,\.]+)", RegexOptions.IgnoreCase);
-
-		if (match.Success)
-		{
-			var quantityStr = match.Groups[1].Value;
-			var priceStr = match.Groups[2].Value.Replace(",", ".");
-
-			if (decimal.TryParse(quantityStr, out var quantity) &&
-				decimal.TryParse(priceStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var price))
-			{
-				return (quantity, price);
-			}
-		}
-
-		return (null, null);
-	}
 }

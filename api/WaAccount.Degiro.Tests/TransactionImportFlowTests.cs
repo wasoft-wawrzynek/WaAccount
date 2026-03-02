@@ -134,4 +134,97 @@ public class TransactionImportFlowTests
         var transactions = await harness.DbContext.Transactions.AsNoTracking().Where(transaction => transaction.UserId == "user-2").ToListAsync();
         transactions.Should().HaveCount(3);
     }
+
+    [Fact]
+    public async Task Handle_GbxPrices_AreNormalizedToGbpForStoredBuyAndSalePrices()
+    {
+        await using var harness = new ImportTestHarness();
+
+        using var csvStream = new CsvImportBuilder()
+            .AddRow(TestDates.UtcDate(2026, 9, 1, 10, 0), TestDates.UtcDate(2026, 9, 2), "London Stock", "GB0000000001", "10 shares purchase @1 298 GBX", 1m, "GBP", -129.80m, "GBP", 5000m, "ORD-GBX-BUY-1")
+            .AddRow(TestDates.UtcDate(2026, 9, 5, 12, 0), TestDates.UtcDate(2026, 9, 6), "London Stock", "GB0000000001", "10 shares sale @1 400 GBX", 1m, "GBP", 140m, "GBP", 5140m, "ORD-GBX-SELL-1")
+            .BuildStream();
+
+        var command = new ImportFromCsvCommand("user-gbx", "user-gbx@wa.local", "aad", csvStream);
+
+        var result = await harness.Handler.Handle(command, CancellationToken.None);
+
+        result.Errors.Should().BeEmpty();
+        result.Warnings.Should().BeEmpty();
+
+        var buyTransaction = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .SingleAsync(transaction => transaction.UserId == "user-gbx" && transaction.Type == TransactionType.Purchase);
+
+        var saleTransaction = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .SingleAsync(transaction => transaction.UserId == "user-gbx" && transaction.Type == TransactionType.Sale);
+
+        buyTransaction.CurrencyCode.Should().Be("GBP");
+        saleTransaction.CurrencyCode.Should().Be("GBP");
+        buyTransaction.Price.Should().Be(12.98m);
+        saleTransaction.Price.Should().Be(14.00m);
+
+        var purchaseLot = await harness.DbContext.PurchaseLots
+            .AsNoTracking()
+            .SingleAsync(lot => lot.UserId == "user-gbx");
+
+        purchaseLot.PricePerUnit.Should().Be(12.98m);
+    }
+
+    [Fact]
+    public async Task Handle_SaleDescriptionWithLeadingText_StillImportsSale()
+    {
+        await using var harness = new ImportTestHarness();
+
+        using var csvStream = new CsvImportBuilder()
+            .AddRow(TestDates.UtcDate(2026, 10, 1, 10, 0), TestDates.UtcDate(2026, 10, 2), "Acme Corp", "US0000000001", "Purchase 10 shares @100.00", 1m, "USD", -1000m, "USD", 9000m, "ORD-TEXT-BUY-1")
+            .AddRow(TestDates.UtcDate(2026, 10, 5, 11, 0), TestDates.UtcDate(2026, 10, 6), "Acme Corp", "US0000000001", "Sale 5 shares @120.00", 1m, "USD", 600m, "USD", 9600m, "ORD-TEXT-SELL-1")
+            .BuildStream();
+
+        var command = new ImportFromCsvCommand("user-text-sale", "user-text-sale@wa.local", "aad", csvStream);
+
+        var result = await harness.Handler.Handle(command, CancellationToken.None);
+
+        result.Errors.Should().BeEmpty();
+        result.Warnings.Should().BeEmpty();
+        result.TransactionsImported.Should().Be(2);
+        result.LotAllocationsCreated.Should().Be(1);
+
+        var salesCount = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .CountAsync(transaction => transaction.UserId == "user-text-sale" && transaction.Type == TransactionType.Sale);
+
+        salesCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Handle_CommaThreeDecimalsInPrice_ParsesAsDecimalNotThousands()
+    {
+        await using var harness = new ImportTestHarness();
+
+        using var csvStream = new CsvImportBuilder()
+            .AddRow(TestDates.UtcDate(2026, 10, 1, 10, 0), TestDates.UtcDate(2026, 10, 2), "Comms ETF", "IE00BDDRF478", "Kupno 10 ISH SP500 COMMS@9,330 USD (IE00BDDRF478)", 1m, "USD", -93.30m, "USD", 1000m, "ORD-DEC-BUY-1")
+            .AddRow(TestDates.UtcDate(2026, 10, 5, 11, 0), TestDates.UtcDate(2026, 10, 6), "Comms ETF", "IE00BDDRF478", "Sprzedaż 1 ISH SP500 COMMS@8,816 USD (IE00BDDRF478)", 1m, "USD", 8.82m, "USD", 1008.82m, "ORD-DEC-SELL-1")
+            .BuildStream();
+
+        var command = new ImportFromCsvCommand("user-decimal", "user-decimal@wa.local", "aad", csvStream);
+
+        var result = await harness.Handler.Handle(command, CancellationToken.None);
+
+        result.Errors.Should().BeEmpty();
+        result.Warnings.Should().BeEmpty();
+        result.TransactionsImported.Should().Be(2);
+
+        var buy = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .SingleAsync(transaction => transaction.UserId == "user-decimal" && transaction.Type == TransactionType.Purchase);
+
+        var sale = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .SingleAsync(transaction => transaction.UserId == "user-decimal" && transaction.Type == TransactionType.Sale);
+
+        buy.Price.Should().Be(9.33m);
+        sale.Price.Should().Be(8.816m);
+    }
 }

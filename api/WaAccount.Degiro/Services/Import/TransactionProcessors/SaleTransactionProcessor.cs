@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
@@ -24,21 +22,25 @@ public class SaleTransactionProcessor(
 
 		var product = await productRepository.GetByIsinAsync(row.Isin, cancellationToken);
 		var rateReferenceDate = row.TransactionDateTime;
+		var currencyCode = row.ChangeCurrency ?? "EUR";
 		if (product == null)
 		{
 			result.Errors.Add($"Row {row.RowIndex}: Product not found for sell transaction: {row.Isin}");
 			return;
 		}
 
-		var (quantity, pricePerUnit) = ParseBuySellDetails(row.Description);
+		var tradeDetails = TradeDetailsParser.Parse(row.Description, currencyCode);
 
-		if (!quantity.HasValue || !pricePerUnit.HasValue)
+		if (tradeDetails == null)
 		{
 			result.Warnings.Add($"Row {row.RowIndex}: Could not parse sell details: {row.Description}");
 			return;
 		}
 
-		var currencyCode = row.ChangeCurrency ?? "EUR";
+		var normalizedPricePerUnit = TradeDetailsParser.NormalizePricePerUnitForTransactionCurrency(
+			tradeDetails.PricePerUnit,
+			tradeDetails.PriceCurrencyCode,
+			currencyCode);
 
 		int? saleExchangeRateId = null;
 		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
@@ -61,8 +63,8 @@ public class SaleTransactionProcessor(
 			TransactionDate = row.TransactionDateTime,
 			ExecutionDate = row.ExecutionDate,
 			Amount = row.ChangeAmount ?? 0,
-			Price = pricePerUnit.Value,
-			Quantity = quantity.Value,
+			Price = normalizedPricePerUnit,
+			Quantity = tradeDetails.Quantity,
 			BalanceAfter = row.BalanceAmount,
 			Description = row.Description,
 			ExternalId = row.OrderId,
@@ -72,9 +74,9 @@ public class SaleTransactionProcessor(
 
 		transaction = await transactionRepository.AddAsync(transaction, cancellationToken);
 
-		await AllocateFromLotsAsync(userId, product.Id, transaction.Id, quantity.Value, pricePerUnit.Value, currencyCode, rateReferenceDate, result, cancellationToken);
+		await AllocateFromLotsAsync(userId, product.Id, transaction.Id, tradeDetails.Quantity, normalizedPricePerUnit, currencyCode, rateReferenceDate, result, cancellationToken);
 
-		await UpdatePositionAsync(userId, product.Id, -quantity.Value, pricePerUnit.Value, currencyCode, cancellationToken);
+		await UpdatePositionAsync(userId, product.Id, -tradeDetails.Quantity, normalizedPricePerUnit, currencyCode, cancellationToken);
 
 		result.TransactionsImported++;
 	}
@@ -177,22 +179,4 @@ public class SaleTransactionProcessor(
 		}
 	}
 
-	private static (decimal? quantity, decimal? pricePerUnit) ParseBuySellDetails(string description)
-	{
-		var match = Regex.Match(description, @"(\d+)\s+.*?@([\d,\.]+)", RegexOptions.IgnoreCase);
-
-		if (match.Success)
-		{
-			var quantityStr = match.Groups[1].Value;
-			var priceStr = match.Groups[2].Value.Replace(",", ".");
-
-			if (decimal.TryParse(quantityStr, out var quantity) &&
-				decimal.TryParse(priceStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var price))
-			{
-				return (quantity, price);
-			}
-		}
-
-		return (null, null);
-	}
 }
