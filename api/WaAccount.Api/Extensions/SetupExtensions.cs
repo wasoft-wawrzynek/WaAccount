@@ -8,10 +8,8 @@ namespace WaAccount.Api.Extensions;
 
 internal static class SetupExtensions
 {
-    public static IFunctionsWorkerApplicationBuilder AddAuthentication(this IFunctionsWorkerApplicationBuilder builder)
+    public static IFunctionsWorkerApplicationBuilder AddAuthentication(this IFunctionsWorkerApplicationBuilder builder, IConfiguration configuration)
     {
-        using var serviceProvider = builder.Services.BuildServiceProvider();
-        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
         var disableAuthentication = configuration.GetValue<bool>("DisableAuthentication");
         
         if (disableAuthentication)

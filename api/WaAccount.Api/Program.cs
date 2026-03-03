@@ -14,7 +14,7 @@ builder.ConfigureFunctionsWebApplication();
 //     .AddApplicationInsightsTelemetryWorkerService()
 //     .ConfigureFunctionsApplicationInsights();
 
-builder.AddAuthentication();
+builder.AddAuthentication(builder.Configuration);
 
 builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddDegiro(builder.Configuration);
