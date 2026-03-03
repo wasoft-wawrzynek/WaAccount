@@ -384,14 +384,16 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		{
 			new List<object>
 			{
-				"Produkt", string.Empty, string.Empty, "Sprzedaż", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+				"Produkt", string.Empty, string.Empty,
 				"Zakup", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+				"Sprzedaż", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
 				"Wynik", string.Empty, string.Empty, string.Empty
 			},
 			new List<object>
 			{
-				"Data sprzedaży", "Produkt", "ISIN", "Waluta", "Ilość sprzedana", "Cena/jedn.", "Kwota sprzedaży", "Kurs FX", "Data kursu FX", "Data publikacji FX",
-				"Data zakupu lota", "Ilość sprzedana z lota", "Ilość zakupiona", "Cena zakupu/jedn.", "Kurs zakupu FX", "Data kursu zakupu FX", "Data publikacji zakupu FX",
+				"Data sprzedaży", "Produkt", "ISIN",
+				"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu PLN",
+				"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży PLN",
 				"Wynik/jedn.", "Wynik/jedn. PLN", "Wynik całkowity", "Wynik całkowity PLN"
 			}
 		};
@@ -407,9 +409,9 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			{
 				rows.Add(new List<object>
 				{
-					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty, sale.CurrencyCode,
-					saleQuantity, sale.Price ?? 0m, sale.Amount, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.RateDate), FormatDate(sale.ExchangeRate?.PublishDate),
+					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty,
 					string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty,
+					saleQuantity, sale.Price ?? 0m, sale.CurrencyCode, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.PublishDate), sale.Amount, ConvertAmountToPln(sale.Amount, sale.CurrencyCode, sale.ExchangeRate?.Rate),
 					string.Empty, string.Empty, sale.TotalResult, sale.TotalResultPln
 				});
 				currentRow++;
@@ -421,10 +423,10 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			{
 				rows.Add(new List<object>
 				{
-					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty, sale.CurrencyCode,
-					saleQuantity, sale.Price ?? 0m, sale.Amount, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.RateDate), FormatDate(sale.ExchangeRate?.PublishDate),
-					allocation.PurchaseDate.ToString("yyyy-MM-dd"), allocation.QuantitySold, allocation.QuantityPurchased, allocation.PurchasePricePerUnit,
-					allocation.PurchaseExchangeRate?.Rate ?? 0m, FormatDate(allocation.PurchaseExchangeRate?.RateDate), FormatDate(allocation.PurchaseExchangeRate?.PublishDate),
+					sale.TransactionDate.ToString("yyyy-MM-dd"), sale.ProductName ?? string.Empty, sale.ProductIsin ?? string.Empty,
+					allocation.PurchaseDate.ToString("yyyy-MM-dd"), allocation.QuantitySold, allocation.PurchasePricePerUnit, allocation.PurchaseExchangeRate?.CurrencyCode ?? sale.CurrencyCode,
+					allocation.PurchaseExchangeRate?.Rate ?? 0m, FormatDate(allocation.PurchaseExchangeRate?.PublishDate), ConvertAmountToPln(allocation.QuantitySold * allocation.PurchasePricePerUnit, allocation.PurchaseExchangeRate?.CurrencyCode ?? sale.CurrencyCode, allocation.PurchaseExchangeRate?.Rate),
+					saleQuantity, sale.Price ?? 0m, sale.CurrencyCode, sale.ExchangeRate?.Rate ?? 0m, FormatDate(sale.ExchangeRate?.PublishDate), sale.Amount, ConvertAmountToPln(sale.Amount, sale.CurrencyCode, sale.ExchangeRate?.Rate),
 					allocation.ResultPerUnit, allocation.ResultPerUnitPln, allocation.TotalResult, allocation.TotalResultPln
 				});
 				currentRow++;
@@ -432,7 +434,12 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 
 			if (sale.Allocations.Count > 1)
 			{
-				for (var col = 0; col < 10; col++)
+				for (var col = 0; col < 3; col++)
+				{
+					mergeRanges.Add(new GridRange { SheetId = sheetId, StartRowIndex = startRow, EndRowIndex = currentRow, StartColumnIndex = col, EndColumnIndex = col + 1 });
+				}
+
+				for (var col = 10; col < 17; col++)
 				{
 					mergeRanges.Add(new GridRange { SheetId = sheetId, StartRowIndex = startRow, EndRowIndex = currentRow, StartColumnIndex = col, EndColumnIndex = col + 1 });
 				}

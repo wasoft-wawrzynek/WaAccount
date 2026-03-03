@@ -53,8 +53,8 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 	private static void WriteSalesWorksheet(IXLWorksheet worksheet, IReadOnlyCollection<SaleDetails> sales)
 	{
 		worksheet.Cell(1, 1).Value = "Produkt";
-		worksheet.Cell(1, 4).Value = "Sprzedaż";
-		worksheet.Cell(1, 11).Value = "Zakup";
+		worksheet.Cell(1, 4).Value = "Zakup";
+		worksheet.Cell(1, 11).Value = "Sprzedaż";
 		worksheet.Cell(1, 18).Value = "Wynik";
 
 		worksheet.Range(1, 1, 1, 3).Merge();
@@ -64,8 +64,9 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 
 		var headers = new[]
 		{
-			"Data sprzedaży", "Produkt", "ISIN", "Waluta", "Ilość sprzedana", "Cena/jedn.", "Kwota sprzedaży", "Kurs FX", "Data kursu FX", "Data publikacji FX",
-			"Data zakupu lota", "Ilość sprzedana z lota", "Ilość zakupiona", "Cena zakupu/jedn.", "Kurs zakupu FX", "Data kursu zakupu FX", "Data publikacji zakupu FX",
+			"Data sprzedaży", "Produkt", "ISIN",
+			"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu PLN",
+			"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży PLN",
 			"Wynik/jedn.", "Wynik/jedn. PLN", "Wynik całkowity", "Wynik całkowity PLN"
 		};
 
@@ -84,13 +85,13 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 				worksheet.Cell(currentRow, 1).Value = sale.TransactionDate.ToString("yyyy-MM-dd");
 				worksheet.Cell(currentRow, 2).Value = sale.ProductName ?? string.Empty;
 				worksheet.Cell(currentRow, 3).Value = sale.ProductIsin ?? string.Empty;
-				worksheet.Cell(currentRow, 4).Value = sale.CurrencyCode;
-				worksheet.Cell(currentRow, 5).Value = saleQuantity;
-				worksheet.Cell(currentRow, 6).Value = sale.Price ?? 0m;
-				worksheet.Cell(currentRow, 7).Value = sale.Amount;
-				worksheet.Cell(currentRow, 8).Value = sale.ExchangeRate?.Rate ?? 0m;
-				worksheet.Cell(currentRow, 9).Value = FormatDate(sale.ExchangeRate?.RateDate);
-				worksheet.Cell(currentRow, 10).Value = FormatDate(sale.ExchangeRate?.PublishDate);
+				worksheet.Cell(currentRow, 11).Value = saleQuantity;
+				worksheet.Cell(currentRow, 12).Value = sale.Price ?? 0m;
+				worksheet.Cell(currentRow, 13).Value = sale.CurrencyCode;
+				worksheet.Cell(currentRow, 14).Value = sale.ExchangeRate?.Rate ?? 0m;
+				worksheet.Cell(currentRow, 15).Value = FormatDate(sale.ExchangeRate?.PublishDate);
+				worksheet.Cell(currentRow, 16).Value = sale.Amount;
+				worksheet.Cell(currentRow, 17).Value = ConvertAmountToPln(sale.Amount, sale.CurrencyCode, sale.ExchangeRate?.Rate);
 				worksheet.Cell(currentRow, 20).Value = sale.TotalResult;
 				worksheet.Cell(currentRow, 21).Value = sale.TotalResultPln;
 
@@ -104,21 +105,22 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 				worksheet.Cell(currentRow, 1).Value = sale.TransactionDate.ToString("yyyy-MM-dd");
 				worksheet.Cell(currentRow, 2).Value = sale.ProductName ?? string.Empty;
 				worksheet.Cell(currentRow, 3).Value = sale.ProductIsin ?? string.Empty;
-				worksheet.Cell(currentRow, 4).Value = sale.CurrencyCode;
-				worksheet.Cell(currentRow, 5).Value = saleQuantity;
-				worksheet.Cell(currentRow, 6).Value = sale.Price ?? 0m;
-				worksheet.Cell(currentRow, 7).Value = sale.Amount;
-				worksheet.Cell(currentRow, 8).Value = sale.ExchangeRate?.Rate ?? 0m;
-				worksheet.Cell(currentRow, 9).Value = FormatDate(sale.ExchangeRate?.RateDate);
-				worksheet.Cell(currentRow, 10).Value = FormatDate(sale.ExchangeRate?.PublishDate);
 
-				worksheet.Cell(currentRow, 11).Value = allocation.PurchaseDate.ToString("yyyy-MM-dd");
-				worksheet.Cell(currentRow, 12).Value = allocation.QuantitySold;
-				worksheet.Cell(currentRow, 13).Value = allocation.QuantityPurchased;
-				worksheet.Cell(currentRow, 14).Value = allocation.PurchasePricePerUnit;
-				worksheet.Cell(currentRow, 15).Value = allocation.PurchaseExchangeRate?.Rate ?? 0m;
-				worksheet.Cell(currentRow, 16).Value = FormatDate(allocation.PurchaseExchangeRate?.RateDate);
-				worksheet.Cell(currentRow, 17).Value = FormatDate(allocation.PurchaseExchangeRate?.PublishDate);
+				worksheet.Cell(currentRow, 4).Value = allocation.PurchaseDate.ToString("yyyy-MM-dd");
+				worksheet.Cell(currentRow, 5).Value = allocation.QuantitySold;
+				worksheet.Cell(currentRow, 6).Value = allocation.PurchasePricePerUnit;
+				worksheet.Cell(currentRow, 7).Value = allocation.PurchaseExchangeRate?.CurrencyCode ?? sale.CurrencyCode;
+				worksheet.Cell(currentRow, 8).Value = allocation.PurchaseExchangeRate?.Rate ?? 0m;
+				worksheet.Cell(currentRow, 9).Value = FormatDate(allocation.PurchaseExchangeRate?.PublishDate);
+				worksheet.Cell(currentRow, 10).Value = ConvertAmountToPln(allocation.QuantitySold * allocation.PurchasePricePerUnit, allocation.PurchaseExchangeRate?.CurrencyCode ?? sale.CurrencyCode, allocation.PurchaseExchangeRate?.Rate);
+
+				worksheet.Cell(currentRow, 11).Value = saleQuantity;
+				worksheet.Cell(currentRow, 12).Value = sale.Price ?? 0m;
+				worksheet.Cell(currentRow, 13).Value = sale.CurrencyCode;
+				worksheet.Cell(currentRow, 14).Value = sale.ExchangeRate?.Rate ?? 0m;
+				worksheet.Cell(currentRow, 15).Value = FormatDate(sale.ExchangeRate?.PublishDate);
+				worksheet.Cell(currentRow, 16).Value = sale.Amount;
+				worksheet.Cell(currentRow, 17).Value = ConvertAmountToPln(sale.Amount, sale.CurrencyCode, sale.ExchangeRate?.Rate);
 
 				worksheet.Cell(currentRow, 18).Value = allocation.ResultPerUnit;
 				worksheet.Cell(currentRow, 19).Value = allocation.ResultPerUnitPln;
@@ -130,7 +132,12 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 
 			if (sale.Allocations.Count > 1)
 			{
-				for (var col = 1; col <= 10; col++)
+				for (var col = 1; col <= 3; col++)
+				{
+					worksheet.Range(startRow, col, currentRow - 1, col).Merge();
+				}
+
+				for (var col = 11; col <= 17; col++)
 				{
 					worksheet.Range(startRow, col, currentRow - 1, col).Merge();
 				}
@@ -141,6 +148,8 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 		worksheet.Cell(sumRow, 21).FormulaA1 = $"SUM(U3:U{sumRow - 1})";
 
 		ApplyBaseStyles(worksheet, sumRow, 21, 2);
+		worksheet.Range(3, 10, sumRow, 10).Style.NumberFormat.Format = "0.00";
+		worksheet.Range(3, 16, sumRow, 17).Style.NumberFormat.Format = "0.00";
 		worksheet.Range(3, 18, sumRow, 21).Style.NumberFormat.Format = "0.00";
 		worksheet.Columns(1, 21).AdjustToContents();
 	}
