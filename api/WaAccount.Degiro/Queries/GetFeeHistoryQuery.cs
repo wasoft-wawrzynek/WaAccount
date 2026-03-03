@@ -24,6 +24,6 @@ public class GetFeeHistoryQueryHandler(ITransactionRepository transactionReposit
         TransactionDate = transaction.TransactionDate,
         Amount = transaction.Amount,
         Description = transaction.Description,
-        ExchangeRate = transaction.ExchangeRate.ToDetails()
+        ExchangeRate = transaction.ExchangeRate.ToDetailsOrPlnFallback(transaction.CurrencyCode, transaction.TransactionDate)
     };
 }

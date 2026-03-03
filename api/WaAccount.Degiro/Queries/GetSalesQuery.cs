@@ -27,7 +27,7 @@ public class GetSalesQueryHandler(ILotAllocationRepository lotAllocationReposito
 				Amount = transaction.Amount,
 				Price = transaction.Price,
 				Quantity = transaction.Quantity,
-				ExchangeRate = transaction.ExchangeRate.ToDetails(),
+				ExchangeRate = transaction.ExchangeRate.ToDetailsOrPlnFallback(transaction.CurrencyCode, transaction.TransactionDate),
 				Allocations = saleGroup.Select(MapAllocation).ToList()
 			};
 
@@ -44,8 +44,8 @@ public class GetSalesQueryHandler(ILotAllocationRepository lotAllocationReposito
 		var purchaseLot = allocation.PurchaseLot;
 		var resultPerUnit = allocation.SalePrice - purchaseLot.PricePerUnit;
 		var totalResult = resultPerUnit * allocation.QuantitySold;
-		var saleRate = allocation.SaleExchangeRate?.Rate ?? 0m;
-		var purchaseRate = allocation.PurchaseExchangeRate?.Rate ?? 0m;
+		var saleRate = ResolveRateForPln(allocation.SaleExchangeRate?.Rate, allocation.CurrencyCode);
+		var purchaseRate = ResolveRateForPln(allocation.PurchaseExchangeRate?.Rate, purchaseLot.CurrencyCode);
 		var resultPerUnitPln = (allocation.SalePrice * saleRate) - (purchaseLot.PricePerUnit * purchaseRate);
 		var totalResultPln = resultPerUnitPln * allocation.QuantitySold;
 
@@ -55,11 +55,21 @@ public class GetSalesQueryHandler(ILotAllocationRepository lotAllocationReposito
 			PurchasePricePerUnit = purchaseLot.PricePerUnit,
 			PurchaseDate = purchaseLot.PurchaseDate,
 			QuantityPurchased = purchaseLot.QuantityPurchased,
-			PurchaseExchangeRate = purchaseLot.ExchangeRate.ToDetails(),
+			PurchaseExchangeRate = purchaseLot.ExchangeRate.ToDetailsOrPlnFallback(purchaseLot.CurrencyCode, purchaseLot.PurchaseDate),
 			ResultPerUnit = resultPerUnit,
 			ResultPerUnitPln = resultPerUnitPln,
 			TotalResult = totalResult,
 			TotalResultPln = totalResultPln
 		};
+	}
+
+	private static decimal ResolveRateForPln(decimal? rate, string currencyCode)
+	{
+		if (rate.HasValue)
+		{
+			return rate.Value;
+		}
+
+		return string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase) ? 1m : 0m;
 	}
 }

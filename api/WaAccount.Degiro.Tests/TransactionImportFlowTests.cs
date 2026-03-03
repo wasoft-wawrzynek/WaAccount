@@ -2,6 +2,8 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using WaAccount.Degiro.Commands;
 using WaAccount.Degiro.Database.Models;
+using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Tests.TestSupport;
 
 namespace WaAccount.Degiro.Tests;
@@ -226,5 +228,44 @@ public class TransactionImportFlowTests
 
         buy.Price.Should().Be(9.33m);
         sale.Price.Should().Be(8.816m);
+    }
+
+    [Fact]
+    public async Task Handle_BuyAndSellInPln_ComputesPlnResultsWithoutExchangeRateRecords()
+    {
+        await using var harness = new ImportTestHarness();
+
+        using var csvStream = new CsvImportBuilder()
+            .AddRow(TestDates.UtcDate(2026, 11, 1, 10, 0), TestDates.UtcDate(2026, 11, 2), "Polski ETF", "PL0000000001", "10 shares purchase @100.00", 1m, "PLN", -1000m, "PLN", 4000m, "ORD-PLN-BUY-1")
+            .AddRow(TestDates.UtcDate(2026, 11, 10, 10, 0), TestDates.UtcDate(2026, 11, 11), "Polski ETF", "PL0000000001", "10 shares sale @120.00", 1m, "PLN", 1200m, "PLN", 5200m, "ORD-PLN-SELL-1")
+            .BuildStream();
+
+        var importCommand = new ImportFromCsvCommand("user-pln", "user-pln@wa.local", "aad", csvStream);
+        var importResult = await harness.Handler.Handle(importCommand, CancellationToken.None);
+
+        importResult.Errors.Should().BeEmpty();
+        importResult.Warnings.Should().BeEmpty();
+
+        var saleQueryHandler = new GetSalesQueryHandler(new LotAllocationRepository(harness.DbContext));
+        var sales = await saleQueryHandler.Handle(new GetSalesQuery("user-pln"), CancellationToken.None);
+
+        sales.Should().ContainSingle();
+        var sale = sales.Single();
+
+        sale.TotalResult.Should().Be(200m);
+        sale.TotalResultPln.Should().Be(200m);
+        sale.ExchangeRate.Should().NotBeNull();
+        sale.ExchangeRate!.CurrencyCode.Should().Be("PLN");
+        sale.ExchangeRate.Rate.Should().Be(1m);
+
+        sale.Allocations.Should().ContainSingle();
+        var allocation = sale.Allocations.Single();
+        allocation.ResultPerUnit.Should().Be(20m);
+        allocation.ResultPerUnitPln.Should().Be(20m);
+        allocation.TotalResult.Should().Be(200m);
+        allocation.TotalResultPln.Should().Be(200m);
+        allocation.PurchaseExchangeRate.Should().NotBeNull();
+        allocation.PurchaseExchangeRate!.CurrencyCode.Should().Be("PLN");
+        allocation.PurchaseExchangeRate.Rate.Should().Be(1m);
     }
 }

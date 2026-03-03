@@ -62,7 +62,7 @@ export const toPln = (
     return null;
   }
 
-  if (currencyCode === 'PLN') {
+  if (currencyCode.trim().toUpperCase() === 'PLN') {
     return value;
   }
 

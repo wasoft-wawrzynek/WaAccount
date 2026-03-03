@@ -20,4 +20,27 @@ public static class ExchangeRateMapper
 			Rate = exchangeRate.Rate
 		};
 	}
+
+	public static ExchangeRateDetails? ToDetailsOrPlnFallback(this ExchangeRate? exchangeRate, string currencyCode, DateTime referenceDate)
+	{
+		if (exchangeRate != null)
+		{
+			return exchangeRate.ToDetails();
+		}
+
+		if (!string.Equals(currencyCode, "PLN", StringComparison.OrdinalIgnoreCase))
+		{
+			return null;
+		}
+
+		var normalizedReferenceDate = new DateTime(referenceDate.Year, referenceDate.Month, referenceDate.Day, 0, 0, 0, DateTimeKind.Utc);
+
+		return new ExchangeRateDetails
+		{
+			CurrencyCode = "PLN",
+			RateDate = normalizedReferenceDate,
+			PublishDate = normalizedReferenceDate,
+			Rate = 1m
+		};
+	}
 }
