@@ -122,14 +122,14 @@ public class ExchangeRateLogicTests
         var targetRateDate = TestDates.UtcDate(2026, 7, 14);
         var publishDate = TestDates.UtcDate(2026, 7, 12);
 
-        nbpClient.SetResponse("USD", targetRateDate.AddDays(-2), new NbpExchangeRateResult("USD", 3.88m, publishDate));
+        nbpClient.SetResponse("USD", targetRateDate, new NbpExchangeRateResult("USD", 3.88m, publishDate));
 
         var result = await service.GetTransactionExchangeRateAsync("USD", TestDates.UtcDate(2026, 7, 15));
 
         result.Should().NotBeNull();
         result!.RateDate.Should().Be(targetRateDate);
         result.PublishDate.Should().Be(publishDate);
-        nbpClient.Requests.Should().HaveCount(3);
+        nbpClient.Requests.Should().HaveCount(1);
     }
 
     [Fact]

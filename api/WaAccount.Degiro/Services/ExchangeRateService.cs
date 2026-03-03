@@ -10,7 +10,6 @@ public interface IExchangeRateService
 
 public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRateRepository exchangeRateRepository) : IExchangeRateService
 {
-    private const int MaxLookbackDays = 5;
     private const int TransactionDateOffsetDays = -1;
 
     public async Task<ExchangeRate?> GetTransactionExchangeRateAsync(string currency, DateTime transactionDate, CancellationToken cancellationToken = default)
@@ -40,10 +39,10 @@ public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRate
             return dbRate;
         }
 
-        var nbpRate = await GetNbpExchangeRate(code, targetDate, cancellationToken);
+        var nbpRate = await nbpClient.GetRateToPlnAsync(code, targetDate, cancellationToken);
         if (nbpRate == null)
         {
-            throw new InvalidOperationException($"No NBP rate available for {code} on or before {targetDate:yyyy-MM-dd} (checked {MaxLookbackDays} days back).");
+            throw new InvalidOperationException($"No NBP rate available for {code} on or before {targetDate:yyyy-MM-dd}.");
         }
 
         await SaveRates(code, targetDate, dbRate?.RateDate, nbpRate.EffectiveDate, nbpRate.Rate, cancellationToken);
@@ -51,20 +50,6 @@ public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRate
         // Return the newly saved rate
         var savedRate = await exchangeRateRepository.GetLastBeforeDateAsync(code, targetDate, cancellationToken);
         return savedRate;
-    }
-
-    private async Task<NbpExchangeRateResult?> GetNbpExchangeRate(string code, DateTime targetDate, CancellationToken cancellationToken)
-    {
-        for (var i = 0; i <= MaxLookbackDays; i++)
-        {
-            var fetchedRate = await nbpClient.GetRateToPlnAsync(code, targetDate.AddDays(-i), cancellationToken);
-            if (fetchedRate != null)
-            {
-                return fetchedRate;
-            }
-        }
-
-        return null;
     }
 
     private async Task SaveRates(string currencyCode, DateTime targetRate, DateTime? lastDbDate, DateTime publishDate, decimal rate, CancellationToken cancellationToken)
