@@ -23,6 +23,25 @@ export const formatDate = (value?: string | null): string => {
   return parsedDate.toLocaleDateString();
 };
 
+export const formatDateTime = (value?: string | null): string => {
+  if (!value) {
+    return '—';
+  }
+
+  const parsedDate = new Date(value);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return value;
+  }
+
+  const formattedDate = parsedDate.toLocaleDateString();
+  const formattedTime = parsedDate.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return `${formattedDate} ${formattedTime}`;
+};
+
 export const formatCurrency = (value: number | null | undefined, currencyCode: string): string => {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return '—';

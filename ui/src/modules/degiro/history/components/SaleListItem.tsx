@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { SaleDetails } from '../../../../api';
-import { formatCurrency, formatDate, toPln } from '../../shared/helpers';
+import { formatCurrency, formatDate, formatDateTime, toPln } from '../../shared/helpers';
 
 type SaleListItemProps = {
   sale: SaleDetails;
@@ -41,7 +41,7 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
         </div>
         <div className="text-right w-fit flex flex-col items-end gap-1">
           <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.sales.soldOn')}</p>
-          <p className="text-base font-bold text-dark-900 dark:text-white">{formatDate(sale.transactionDate)}</p>
+          <p className="text-base font-bold text-dark-900 dark:text-white">{formatDateTime(sale.transactionDate)}</p>
         </div>
         <div className="text-right w-fit flex flex-col items-end gap-1">
           <div className={`px-2.5 py-1 rounded-lg border ${gainLossIndicatorClass}`}>
@@ -131,7 +131,7 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.purchasedOn')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{formatDate(allocation.purchaseDate)}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{formatDateTime(allocation.purchaseDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.allocatedQuantity')}</p>

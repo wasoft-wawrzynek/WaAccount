@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getDegiroFees } from '../../../../api';
 import { LoadingCard } from '../../../../components/LoadingCard';
 import type { Fee } from '../../../../api';
-import { formatCurrency, formatDate, getErrorMessage, groupByYear, toPln } from '../../shared/helpers';
+import { formatCurrency, formatDate, formatDateTime, getErrorMessage, groupByYear, toPln } from '../../shared/helpers';
 import { YearSummary } from '../components/YearSummary';
 import { historyCache } from '../historyCache';
 
@@ -103,7 +103,7 @@ export function FeesTab() {
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
                     <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.fees.chargedOn')}</p>
-                    <p className="text-base font-bold text-dark-900 dark:text-white">{formatDate(fee.transactionDate)}</p>
+                    <p className="text-base font-bold text-dark-900 dark:text-white">{formatDateTime(fee.transactionDate)}</p>
                   </div>
                   <div className="text-right w-fit flex flex-col items-end gap-1">
                     <div className="px-2.5 py-1 rounded-lg border border-primary-600/30 dark:border-primary-500/30 bg-white/30 dark:bg-dark-900/40">
