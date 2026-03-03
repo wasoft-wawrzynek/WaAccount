@@ -1,0 +1,26 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "Invoices__PurchaseNumber": "6430 0000 0822",
+    "Invoices__RecipientEmail": "your-email@example.com",
+    "Invoices__RecipientName": "Your Name",
+    "Invoices__BaseFolderId": "<google-drive-base-folder-id>",
+    "Invoices__SpreadsheetId": "<google-sheet-spreadsheet-id>",
+    "Invoices__SendGrid__ApiKey": "<secret>",
+    "Invoices__SendGrid__FromEmail": "your-sendgrid-from@example.com",
+    "Invoices__SendGrid__FromName": "WaAccount Invoices",
+    "Invoices__SendGrid__InvoiceTemplateId": "<sendgrid-invoice-template-id>",
+    "Invoices__SendGrid__ReminderTemplateId": "<sendgrid-reminder-template-id>",
+    "Degiro__ConnectionString": "<secret>",
+    "Degiro__BaseFolderId": "<google-drive-base-folder-id>",
+    "GoogleApi__ApplicationName": "WaAccount",
+    "GoogleApi__ClientId": "<secret>",
+    "GoogleApi__ClientSecret": "<secret>",
+    "GoogleApi__RefreshToken": "<secret>"
+  },
+  "Host": {
+    "CORS": "*"
+  }
+}

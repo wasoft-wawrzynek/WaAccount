@@ -5,6 +5,7 @@
 
 # Custom
 local.settings*.json
+!**/local.settings.example.json
 */secrets/*.json
 
 # User-specific files

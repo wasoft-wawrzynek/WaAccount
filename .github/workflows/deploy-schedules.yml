@@ -47,17 +47,17 @@ jobs:
           app-settings-json: |
             [
               {
-                "name": "Invoices__Default__PurchaseNumber",
+                "name": "Invoices__PurchaseNumber",
                 "value": "${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__Default__RecipientEmail",
+                "name": "Invoices__RecipientEmail",
                 "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__Default__RecipientName",
+                "name": "Invoices__RecipientName",
                 "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}",
                 "slotSetting": false
               },
@@ -87,32 +87,32 @@ jobs:
                 "slotSetting": false
               },
               {
-                "name": "Invoices__GoogleApi__ApplicationName",
+                "name": "Invoices__BaseFolderId",
+                "value": "${{ vars.INVOICES_BASE_FOLDER_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__SpreadsheetId",
+                "value": "${{ vars.INVOICES_SPREADSHEET_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "GoogleApi__ApplicationName",
                 "value": "WaAccount",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__GoogleApi__Drive__BaseFolderId",
-                "value": "${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__Sheet__SpreadsheetId",
-                "value": "${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}",
-                "slotSetting": false
-              },
-              {
-                "name": "Invoices__GoogleApi__OAuth__ClientId",
+                "name": "GoogleApi__ClientId",
                 "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__GoogleApi__OAuth__ClientSecret",
+                "name": "GoogleApi__ClientSecret",
                 "value": "${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}",
                 "slotSetting": false
               },
               {
-                "name": "Invoices__GoogleApi__OAuth__RefreshToken",
+                "name": "GoogleApi__RefreshToken",
                 "value": "${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}",
                 "slotSetting": false
               }
