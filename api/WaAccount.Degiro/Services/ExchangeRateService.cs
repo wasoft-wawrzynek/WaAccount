@@ -11,6 +11,7 @@ public interface IExchangeRateService
 public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRateRepository exchangeRateRepository) : IExchangeRateService
 {
     private const int TransactionDateOffsetDays = -1;
+    private readonly Dictionary<(string CurrencyCode, DateTime TargetDate), ExchangeRate?> _rateCache = new();
 
     public async Task<ExchangeRate?> GetTransactionExchangeRateAsync(string currency, DateTime transactionDate, CancellationToken cancellationToken = default)
     {
@@ -20,22 +21,27 @@ public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRate
         }
 
         var code = currency.Trim().ToUpperInvariant();
+        if (string.Equals(code, "GBX", StringComparison.OrdinalIgnoreCase))
+        {
+            code = "GBP";
+        }
 
         if (string.Equals(code, "PLN", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        if (string.Equals(code, "GBX", StringComparison.OrdinalIgnoreCase))
-        {
-            return await GetTransactionExchangeRateAsync("GBP", transactionDate, cancellationToken);
-        }
-
         var targetDate = new DateTime(transactionDate.Year, transactionDate.Month, transactionDate.Day, 0, 0, 0, DateTimeKind.Utc).AddDays(TransactionDateOffsetDays);
+        var cacheKey = (code, targetDate);
+        if (_rateCache.TryGetValue(cacheKey, out var cachedRate))
+        {
+            return cachedRate;
+        }
 
         var dbRate = await exchangeRateRepository.GetLastBeforeDateAsync(code, targetDate, cancellationToken);
         if (dbRate?.RateDate == targetDate)
         {
+            _rateCache[cacheKey] = dbRate;
             return dbRate;
         }
 
@@ -49,6 +55,7 @@ public class ExchangeRateService(INbpExchangeRateClient nbpClient, IExchangeRate
         
         // Return the newly saved rate
         var savedRate = await exchangeRateRepository.GetLastBeforeDateAsync(code, targetDate, cancellationToken);
+        _rateCache[cacheKey] = savedRate;
         return savedRate;
     }
 
