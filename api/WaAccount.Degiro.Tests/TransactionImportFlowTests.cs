@@ -11,6 +11,50 @@ namespace WaAccount.Degiro.Tests;
 public class TransactionImportFlowTests
 {
     [Fact]
+    public async Task Handle_WhenSameSaleIsImportedFromDifferentCsvFormats_SkipsDuplicate()
+    {
+        await using var harness = new ImportTestHarness();
+
+        const string header = "Data,Czas,Data,Produkt,ISIN,Opis,Kurs,Zmiana,,Saldo,,Identyfikator zlecenia";
+        const string oldFormatPurchaseRow = "27-07-2023,09:00,27-07-2023,ALLEGRO.EU SA,LU2237380790,Kupno 125 ALLEGRO.EU SA@30 PLN (LU2237380790),,PLN,-3750.00,PLN,1000.00,38f21223-64dc-4a63-8cdd-f793e8e429aa";
+        const string oldFormatRow = "27-07-2023,14:09,27-07-2023,ALLEGRO.EU SA,LU2237380790,Sprzedaż 125 ALLEGRO.EU SA@34,5 PLN (LU2237380790),,PLN,4312.50,PLN,4312.50,38f21223-64dc-4a63-8cdd-f793e8e429bc";
+        const string newFormatPurchaseRow = "27-07-2023,09:00,27-07-2023,ALLEGRO.EU SA,LU2237380790,\"Kupno 125 ALLEGRO.EU SA@30 PLN (LU2237380790)\",,PLN,\"-3750,00\",PLN,\"1000,00\",38f21223-64dc-4a63-8cdd-f793e8e429aa";
+        const string newFormatRow = "27-07-2023,14:09,27-07-2023,ALLEGRO.EU SA,LU2237380790,\"Sprzedaż 125 ALLEGRO.EU SA@34,5 PLN (LU2237380790)\",,PLN,\"4312,50\",PLN,\"4312,50\",38f21223-64dc-4a63-8cdd-f793e8e429bc";
+
+        using var firstImportStream = BuildCsvStream(header, oldFormatPurchaseRow, oldFormatRow);
+        using var secondImportStream = BuildCsvStream(header, newFormatPurchaseRow, newFormatRow);
+
+        var firstResult = await harness.Handler.Handle(
+            new ImportFromCsvCommand("user-csv-format", "user-csv-format@wa.local", "aad", firstImportStream),
+            CancellationToken.None);
+
+        var secondResult = await harness.Handler.Handle(
+            new ImportFromCsvCommand("user-csv-format", "user-csv-format@wa.local", "aad", secondImportStream),
+            CancellationToken.None);
+
+        firstResult.Errors.Should().BeEmpty();
+        secondResult.Errors.Should().BeEmpty();
+        firstResult.TransactionsImported.Should().Be(2);
+        secondResult.TransactionsImported.Should().Be(0);
+        secondResult.DuplicatesSkipped.Should().Be(2);
+
+        var transactions = await harness.DbContext.Transactions
+            .AsNoTracking()
+            .Where(transaction => transaction.UserId == "user-csv-format")
+            .ToListAsync();
+
+        transactions.Should().HaveCount(2);
+        transactions.Should().ContainSingle(transaction => transaction.Type == TransactionType.Sale);
+        transactions.Should().ContainSingle(transaction => transaction.Type == TransactionType.Purchase);
+    }
+
+    private static Stream BuildCsvStream(string header, params string[] rows)
+    {
+        var csv = string.Join(Environment.NewLine, [header, .. rows]) + Environment.NewLine;
+        return new MemoryStream(System.Text.Encoding.UTF8.GetBytes(csv));
+    }
+
+    [Fact]
     public async Task Handle_ImportsAllKnownTransactionTypes_AndBuildsExpectedRelations()
     {
         await using var harness = new ImportTestHarness();

@@ -180,7 +180,7 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 				continue;
 			}
 
-			var values = ParseCsvLine(line);
+			var values = NormalizeCsvColumns(ParseCsvLine(line));
 			if (values.Length < 12)
 			{
 				rowIndex++;
@@ -222,7 +222,15 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 
 			if (c == '"')
 			{
-				inQuotes = !inQuotes;
+				if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+				{
+					current.Append('"');
+					i++;
+				}
+				else
+				{
+					inQuotes = !inQuotes;
+				}
 			}
 			else if (c == ',' && !inQuotes)
 			{
@@ -237,6 +245,25 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 
 		values.Add(current.ToString());
 		return values.ToArray();
+	}
+
+	private static string[] NormalizeCsvColumns(string[] values)
+	{
+		if (values.Length == 12)
+		{
+			return values;
+		}
+
+		if (values.Length < 12)
+		{
+			return values;
+		}
+
+		var prefix = values.Take(5).ToArray();
+		var suffix = values.Skip(values.Length - 6).ToArray();
+		var description = string.Join(",", values.Skip(5).Take(values.Length - 11));
+
+		return [.. prefix, description, .. suffix];
 	}
 
 	private static DateTime ParseDateTime(string dateStr, string timeStr)
@@ -262,26 +289,34 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 
 	private static string BuildImportKey(TransactionType transactionType, DegiroCsvRow row)
 	{
-		var normalizedDescription = NormalizeText(row.Description);
-		var normalizedIsin = NormalizeText(row.Isin);
-		var normalizedProductName = NormalizeText(row.ProductName);
 		var normalizedOrderId = NormalizeText(row.OrderId);
-		var normalizedChangeCurrency = NormalizeText(row.ChangeCurrency);
-		var normalizedBalanceCurrency = NormalizeText(row.BalanceCurrency);
+		var transactionTimestamp = row.TransactionDateTime
+			.ToUniversalTime()
+			.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
 
-		var rawKey = string.Join("|",
-			transactionType,
-			row.TransactionDateTime.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
-			row.ExecutionDate.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
-			normalizedIsin,
-			normalizedProductName,
-			normalizedDescription,
-			normalizedOrderId,
-			normalizedChangeCurrency,
-			FormatDecimal(row.ChangeAmount),
-			normalizedBalanceCurrency,
-			FormatDecimal(row.BalanceAmount),
-			FormatDecimal(row.ExchangeRate));
+		string rawKey;
+		if ((transactionType == TransactionType.Purchase || transactionType == TransactionType.Sale) && !string.IsNullOrEmpty(normalizedOrderId))
+		{
+			rawKey = string.Join("|",
+				transactionType,
+				normalizedOrderId,
+				transactionTimestamp,
+				NormalizeText(row.ChangeCurrency),
+				FormatDecimal(row.ChangeAmount));
+		}
+		else
+		{
+			var normalizedDescription = NormalizeDescriptionForImportKey(row.Description);
+			var normalizedIsin = NormalizeText(row.Isin);
+
+			rawKey = string.Join("|",
+				transactionType,
+				transactionTimestamp,
+				normalizedIsin,
+				normalizedDescription,
+				NormalizeText(row.ChangeCurrency),
+				FormatDecimal(row.ChangeAmount));
+		}
 
 		var bytes = Encoding.UTF8.GetBytes(rawKey);
 		var hash = SHA256.HashData(bytes);
@@ -290,7 +325,23 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 
 	private static string NormalizeText(string? value)
 	{
-		return string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim().ToUpperInvariant();
+		if (string.IsNullOrWhiteSpace(value))
+		{
+			return string.Empty;
+		}
+
+		return string.Concat(value
+			.Replace('\u00A0', ' ')
+			.Trim()
+			.ToUpperInvariant()
+			.Where(c => !char.IsWhiteSpace(c)));
+	}
+
+	private static string NormalizeDescriptionForImportKey(string? value)
+	{
+		var normalized = NormalizeText(value);
+		return normalized
+			.Replace("FLATEXDEGIROBANK", "FLATEXBANK", StringComparison.Ordinal);
 	}
 
 	private static string FormatDecimal(decimal? value)
@@ -305,7 +356,10 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 			return null;
 		}
 
-		value = value.Replace(" ", string.Empty).Replace(",", ".");
+		value = value
+			.Replace(" ", string.Empty)
+			.Replace("\u00A0", string.Empty)
+			.Replace(",", ".");
 
 		if (decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
 		{
