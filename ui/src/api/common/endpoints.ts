@@ -1,6 +1,6 @@
 /**
- * Investments API Endpoints
- * Functions for investment-related operations
+ * Common API Endpoints
+ * Functions for shared API operations
  */
 
 import { apiClient } from '../client';
