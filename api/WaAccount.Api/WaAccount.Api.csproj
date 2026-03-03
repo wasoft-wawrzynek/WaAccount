@@ -14,18 +14,25 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.2.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.0.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\WaAccount.Degiro\WaAccount.Degiro.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices\WaAccount.Invoices.csproj" />
-    <ProjectReference Include="..\WaAccount.Investments.Contract\WaAccount.Investments.Contract.csproj" />
-    <ProjectReference Include="..\WaAccount.Investments\WaAccount.Investments.csproj" />
-    <ProjectReference Include="..\WaAccount.Investments.Import.Degiro\WaAccount.Investments.Import.Degiro.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="local.settings.example.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </None>
     <None Update="local.settings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

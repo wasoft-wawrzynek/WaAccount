@@ -5,11 +5,13 @@
 
 // Common types
 export type { ApiError, ApiResponse } from './common/models';
+export * from './common/endpoints';
 
 // Invoices module
 export * from './invoices/models';
 export * from './invoices/endpoints';
 
-// Investments module
-export * from './investments/models';
-export * from './investments/endpoints';
+// Degiro module
+export * from './degiro/models';
+export * from './degiro/endpoints';
+

@@ -77,6 +77,21 @@ func start --port 7071
 ### Azure Deployment
 Each feature may require specific Azure resources and configuration. Refer to individual feature documentation for deployment requirements.
 
+### Database migrations
+- Degiro database migrations are executed in the CI/CD release workflow (`.github/workflows/deploy-swa.yml`).
+- Runtime startup migration is controlled by the `RunMigrations` flag (read from configuration values, e.g. `local.settings.json` -> `Values`).
+- `RunMigrations=true` -> migrations run on app startup (`RunDegiro`).
+- `RunMigrations=false` or missing key -> migrations are skipped on startup (recommended for cloud runtime).
+
+Example (`local.settings.json`):
+```json
+{
+   "Values": {
+      "RunMigrations": "true"
+   }
+}
+```
+
 ## Documentation Links
 
 - [Invoices Feature Documentation](../WaAccount.Invoices/README.md)

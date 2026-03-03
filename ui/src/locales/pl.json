@@ -1,21 +1,148 @@
 {
-  "monthLabel": "Miesiąc",
-  "yearLabel": "Rok",
-  "processButton": "Przetwórz Fakturę",
-  "resultTitle": "Wynik",
-  "error": "Wystąpił błąd",
-  "processing": "Przetwarzanie...",
-  "monthPlaceholder": "1-12",
-  "yearPlaceholder": "np. 2025",
-  "loginSubtitle": "Zaloguj się, aby kontynuować",
-  "signInWithGithub": "Zaloguj się przez GitHub",
-  "signInWithGoogle": "Zaloguj się przez Google",
-  "signingIn": "Logowanie...",
-  "loginFooter": "Bezpieczne uwierzytelnianie obsługiwane przez GitHub i Google",
-  "logout": "Wyloguj się",
-  "checkApiStatus": "Sprawdź status API",
-  "checking": "Sprawdzanie...",
-  "apiAlive": "API działa!",
-  "apiDown": "API nie działa",
-  "poweredBy": "Napędzane przez WaSoft"
+  "common": {
+    "error": "Wystąpił błąd",
+    "processing": "Przetwarzanie...",
+    "logout": "Wyloguj się"
+  },
+  "app": {
+    "poweredBy": "Napędzane przez WaSoft",
+    "modules": {
+      "invoices": "Faktury",
+      "degiro": "Degiro"
+    }
+  },
+  "auth": {
+    "login": {
+      "subtitle": "Zaloguj się, aby kontynuować",
+      "signInWithGithub": "Zaloguj się przez GitHub",
+      "signInWithGoogle": "Zaloguj się przez Google",
+      "signingIn": "Logowanie...",
+      "footer": "Bezpieczne uwierzytelnianie obsługiwane przez GitHub i Google"
+    }
+  },
+  "invoices": {
+    "form": {
+      "monthLabel": "Miesiąc",
+      "monthPlaceholder": "1-12",
+      "yearLabel": "Rok",
+      "yearPlaceholder": "np. 2025",
+      "processButton": "Przetwórz Fakturę"
+    },
+    "result": {
+      "title": "Wynik"
+    }
+  },
+  "degiro": {
+    "views": {
+      "history": "Historia",
+      "import": "Import",
+      "reports": "Raporty"
+    },
+    "tabs": {
+      "sales": "Sprzedaże",
+      "dividends": "Dywidendy",
+      "fees": "Opłaty"
+    },
+    "import": {
+      "title": "Import CSV z Degiro",
+      "hint": "Prześlij plik CSV z Degiro wyeksportowany z portalu z sekcji \"przegląd rachunku\".",
+      "openModal": "Importuj",
+      "closeModal": "Zamknij",
+      "button": "Importuj",
+      "processingNotice": "Trwa import. Proszę czekać...",
+      "progress": "Przetworzono {{processedRows}} / {{totalRows}} wierszy",
+      "progressPreparing": "Przygotowywanie wierszy do przetworzenia...",
+      "fileRequired": "Najpierw wybierz plik CSV",
+      "summary": "Zaimportowano: {{transactionsImported}} transakcji, {{purchaseLotsCreated}} lotów zakupu, {{lotAllocationsCreated}} alokacji, zignorowano duplikaty: {{duplicatesSkipped}}",
+      "goToHistory": "Przejdź do Historii"
+    },
+    "common": {
+      "description": "Opis",
+      "noDescription": "Brak opisu",
+      "unknownProduct": "Nieznany instrument",
+      "exchangeRate": "Kurs waluty",
+      "rateDate": "Data kursu",
+      "backToHistory": "Wróć do Historii"
+    },
+    "summary": {
+      "count": "Pozycje",
+      "totalPln": "Suma roku (PLN)",
+      "averagePln": "Średnia (PLN)",
+      "totalResultPln": "Łączny wynik (PLN)"
+    },
+    "sales": {
+      "title": "Sprzedaże Degiro",
+      "loading": "Ładowanie sprzedaży...",
+      "empty": "Brak sprzedaży w danych już zapisanych w systemie.",
+      "soldOn": "Data sprzedaży",
+      "soldQuantity": "Sprzedana ilość",
+      "sellPricePerUnit": "Cena sprzedaży za szt.",
+      "saleTotalAmount": "Kwota sprzedaży",
+      "totalGainLoss": "Łączny zysk / strata",
+      "purchaseLots": {
+        "title": "Loty zakupu użyte do tej sprzedaży",
+        "empty": "Brak szczegółów lotów zakupu",
+        "purchasedOn": "Data zakupu",
+        "allocatedQuantity": "Przypisana ilość",
+        "purchasePricePerUnit": "Cena zakupu za szt.",
+        "lotGainLoss": "Zysk / strata lotu"
+      }
+    },
+    "dividends": {
+      "loading": "Ładowanie dywidend...",
+      "empty": "Brak dywidend w danych już zapisanych w systemie.",
+      "paidOn": "Data wypłaty",
+      "amount": "Kwota dywidendy"
+    },
+    "fees": {
+      "loading": "Ładowanie opłat...",
+      "empty": "Brak opłat w danych już zapisanych w systemie.",
+      "chargedOn": "Data naliczenia",
+      "amount": "Kwota opłaty"
+    },
+    "reports": {
+      "title": "Raporty Degiro",
+      "hint": "Wybierz rok podatkowy, sprawdź wartości PIT, a następnie wygeneruj raport.",
+      "taxValuesTitle": "Wartości do PIT",
+      "taxValuesHint": "Poniższe kwoty są wyliczone dla wybranego roku i gotowe do przeniesienia do deklaracji.",
+      "typeLabel": "Typ raportu",
+      "yearLabel": "Rok podatkowy",
+      "generateButton": "Generuj raport",
+      "generating": "Generowanie...",
+      "loadingTaxValues": "Ładowanie wartości PIT...",
+      "noTaxData": "Brak danych do wyliczenia wartości PIT dla wybranego roku.",
+      "noYearsAvailable": "Brak lat z dostępnymi transakcjami.",
+      "processingNotice": "Trwa generowanie raportu. Pozostaw ten widok otwarty.",
+      "navigationBlocked": "Generowanie raportu nadal trwa. Poczekaj, aż się zakończy.",
+      "invalidYear": "Podaj poprawny rok z zakresu 1900–3000.",
+      "googleSuccess": "Raport Google Sheet został wygenerowany.",
+      "excelSuccess": "Pobrano raport Excel: {{fileName}}",
+      "openGoogleSheet": "Otwórz Google Sheet",
+      "breakdownTitle": "Rachunek wyliczenia",
+      "components": {
+        "salesRevenue": "Przychód ze sprzedaży",
+        "salesCost": "Koszt sprzedaży",
+        "transactionFees": "Opłaty transakcyjne",
+        "dividendsTotal": "Suma dywidend"
+      },
+      "formulas": {
+        "taxDeductibleCosts": "Koszt uzyskania przychodów = {{salesCost}} + {{fees}} = {{total}}",
+        "dividendTax": "Podatek od dywidend = 19% × {{dividends}} = {{tax}}"
+      },
+      "pitFields": {
+        "revenueTitle": "Przychód ze sprzedaży",
+        "revenueField": "Sekcja C.2, pole 22 (przychód)",
+        "costsTitle": "Koszt uzyskania przychodów",
+        "costsField": "Sekcja C.2, pole 23 (koszty)",
+        "dividendTaxTitle": "Podatek od dywidend",
+        "dividendTaxField": "Sekcja G, pole 45"
+      },
+      "types": {
+        "google": "Google Sheet",
+        "googleDescription": "Utwórz sformatowany arkusz w Google Drive.",
+        "excel": "Excel (.xlsx)",
+        "excelDescription": "Wygeneruj i pobierz plik Excel od razu."
+      }
+    }
+  }
 }

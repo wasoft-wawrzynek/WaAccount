@@ -1,0 +1,10 @@
+namespace WaAccount.Degiro.Dto;
+
+public class YearExportResult
+{
+	public int Year { get; set; }
+	public string SpreadsheetUrl { get; set; } = string.Empty;
+	public int SalesCount { get; set; }
+	public int DividendsCount { get; set; }
+	public int FeesCount { get; set; }
+}

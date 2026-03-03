@@ -23,6 +23,25 @@ jobs:
         with:
           submodules: true
           lfs: false
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Apply Degiro database migrations
+        env:
+          Degiro__ConnectionString: ${{ secrets.DEGIRO_CONNECTION_STRING }}
+        run: |
+          dotnet tool install --global dotnet-ef
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef database update \
+            --project ./api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
           
       - name: Set up front-end production configuration
         run: |
@@ -51,17 +70,19 @@ jobs:
               --name waaccount-ui \
               --resource-group rg-waaccount \
               --setting-names \
-                "Invoices__Default__PurchaseNumber=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" \
-                "Invoices__Default__RecipientEmail=${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}" \
-                "Invoices__Default__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \
+                "Invoices__PurchaseNumber=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" \
+                "Invoices__RecipientEmail=${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}" \
+                "Invoices__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \
+                "Invoices__BaseFolderId=${{ vars.INVOICES_BASE_FOLDER_ID }}" \
+                "Invoices__SpreadsheetId=${{ vars.INVOICES_SPREADSHEET_ID }}" \
                 "Invoices__SendGrid__ApiKey=${{ secrets.SENDGRID_API_KEY }}" \
-                "Invoices__SendGrid__InvoiceTemplateId=${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}" \
-                "Invoices__SendGrid__ReminderTemplateId=${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}" \
                 "Invoices__SendGrid__FromEmail=${{ vars.SENDGRID_FROM_EMAIL }}" \
                 "Invoices__SendGrid__FromName=WaAccount Invoices" \
-                "Invoices__GoogleApi__ApplicationName=WaAccount" \
-                "Invoices__GoogleApi__Drive__BaseFolderId=${{ vars.GOOGLE_DRIVE_BASE_FOLDER_ID }}" \
-                "Invoices__GoogleApi__Sheet__SpreadsheetId=${{ vars.GOOGLE_SHEET_SPREADSHEET_ID }}" \
-                "Invoices__GoogleApi__OAuth__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
-                "Invoices__GoogleApi__OAuth__ClientSecret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
-                "Invoices__GoogleApi__OAuth__RefreshToken=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}"
+                "Invoices__SendGrid__InvoiceTemplateId=${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}" \
+                "Invoices__SendGrid__ReminderTemplateId=${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}" \
+                "Degiro__ConnectionString=${{ secrets.DEGIRO_CONNECTION_STRING }}" \
+                "Degiro__BaseFolderId=${{ vars.DEGIRO_BASE_FOLDER_ID }}" \
+                "GoogleApi__ApplicationName=WaAccount" \
+                "GoogleApi__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
+                "GoogleApi__ClientSecret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
+                "GoogleApi__RefreshToken=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}"

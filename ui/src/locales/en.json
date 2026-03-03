@@ -1,21 +1,148 @@
 {
-  "monthLabel": "Month",
-  "yearLabel": "Year",
-  "processButton": "Process Invoice",
-  "resultTitle": "Result",
-  "error": "Error occurred",
-  "processing": "Processing...",
-  "monthPlaceholder": "1-12",
-  "yearPlaceholder": "e.g., 2025",
-  "loginSubtitle": "Please sign in to continue",
-  "signInWithGithub": "Sign In with GitHub",
-  "signInWithGoogle": "Sign In with Google",
-  "signingIn": "Signing in...",
-  "loginFooter": "Secure authentication powered by GitHub and Google",
-  "logout": "Logout",
-  "checkApiStatus": "Check API Status",
-  "checking": "Checking...",
-  "apiAlive": "API is Alive!",
-  "apiDown": "API is Down",
-  "poweredBy": "Powered by WaSoft"
+  "common": {
+    "error": "Error occurred",
+    "processing": "Processing...",
+    "logout": "Logout"
+  },
+  "app": {
+    "poweredBy": "Powered by WaSoft",
+    "modules": {
+      "invoices": "Invoices",
+      "degiro": "Degiro"
+    }
+  },
+  "auth": {
+    "login": {
+      "subtitle": "Please sign in to continue",
+      "signInWithGithub": "Sign In with GitHub",
+      "signInWithGoogle": "Sign In with Google",
+      "signingIn": "Signing in...",
+      "footer": "Secure authentication powered by GitHub and Google"
+    }
+  },
+  "invoices": {
+    "form": {
+      "monthLabel": "Month",
+      "monthPlaceholder": "1-12",
+      "yearLabel": "Year",
+      "yearPlaceholder": "e.g., 2025",
+      "processButton": "Process Invoice"
+    },
+    "result": {
+      "title": "Result"
+    }
+  },
+  "degiro": {
+    "views": {
+      "history": "History",
+      "import": "Import",
+      "reports": "Reports"
+    },
+    "tabs": {
+      "sales": "Sales",
+      "dividends": "Dividends",
+      "fees": "Fees"
+    },
+    "import": {
+      "title": "Import Degiro CSV",
+      "hint": "Upload a Degiro CSV file exported from the portal section \"przegląd rachunku\".",
+      "openModal": "Import",
+      "closeModal": "Close",
+      "button": "Import",
+      "processingNotice": "Import in progress. Please wait...",
+      "progress": "Processed {{processedRows}} / {{totalRows}} rows",
+      "progressPreparing": "Preparing rows for processing...",
+      "fileRequired": "Please select a CSV file first",
+      "summary": "Imported: {{transactionsImported}} transactions, {{purchaseLotsCreated}} purchase lots, {{lotAllocationsCreated}} allocations, duplicates skipped: {{duplicatesSkipped}}",
+      "goToHistory": "Go to History"
+    },
+    "common": {
+      "description": "Description",
+      "noDescription": "No description",
+      "unknownProduct": "Unknown product",
+      "exchangeRate": "Exchange rate",
+      "rateDate": "Rate date",
+      "backToHistory": "Back to History"
+    },
+    "summary": {
+      "count": "Items",
+      "totalPln": "Year total (PLN)",
+      "averagePln": "Average (PLN)",
+      "totalResultPln": "Total result (PLN)"
+    },
+    "sales": {
+      "title": "Degiro Sales",
+      "loading": "Loading sales...",
+      "empty": "No sales found in existing system data.",
+      "soldOn": "Sold on",
+      "soldQuantity": "Quantity sold",
+      "sellPricePerUnit": "Sell price per unit",
+      "saleTotalAmount": "Sale amount",
+      "totalGainLoss": "Total gain / loss",
+      "purchaseLots": {
+        "title": "Purchase lots used for this sale",
+        "empty": "No purchase lot details available",
+        "purchasedOn": "Purchased on",
+        "allocatedQuantity": "Allocated quantity",
+        "purchasePricePerUnit": "Purchase price per unit",
+        "lotGainLoss": "Lot gain / loss"
+      }
+    },
+    "dividends": {
+      "loading": "Loading dividends...",
+      "empty": "No dividends found in existing system data.",
+      "paidOn": "Paid on",
+      "amount": "Dividend amount"
+    },
+    "fees": {
+      "loading": "Loading fees...",
+      "empty": "No fees found in existing system data.",
+      "chargedOn": "Charged on",
+      "amount": "Fee amount"
+    },
+    "reports": {
+      "title": "Degiro Reports",
+      "hint": "Choose tax year, review PIT values, then generate your report.",
+      "taxValuesTitle": "PIT Values",
+      "taxValuesHint": "The amounts below are calculated for the selected year and ready to copy to your tax return.",
+      "typeLabel": "Report type",
+      "yearLabel": "Tax year",
+      "generateButton": "Generate report",
+      "generating": "Generating...",
+      "loadingTaxValues": "Loading PIT values...",
+      "noTaxData": "No data available to calculate PIT values for the selected year.",
+      "noYearsAvailable": "No years with available transactions.",
+      "processingNotice": "Report generation is in progress. Please keep this view open.",
+      "navigationBlocked": "Report generation is still running. Please wait until it finishes.",
+      "invalidYear": "Please provide a valid year between 1900 and 3000.",
+      "googleSuccess": "Google Sheet report generated successfully.",
+      "excelSuccess": "Excel report downloaded: {{fileName}}",
+      "openGoogleSheet": "Open Google Sheet",
+      "breakdownTitle": "Calculation Breakdown",
+      "components": {
+        "salesRevenue": "Sales revenue",
+        "salesCost": "Sales cost",
+        "transactionFees": "Transaction fees",
+        "dividendsTotal": "Total dividends"
+      },
+      "formulas": {
+        "taxDeductibleCosts": "Tax deductible costs = {{salesCost}} + {{fees}} = {{total}}",
+        "dividendTax": "Dividend tax = 19% × {{dividends}} = {{tax}}"
+      },
+      "pitFields": {
+        "revenueTitle": "Sales Revenue",
+        "revenueField": "Section C.2, field 22 (revenue)",
+        "costsTitle": "Tax Deductible Costs",
+        "costsField": "Section C.2, field 23 (costs)",
+        "dividendTaxTitle": "Dividend Tax",
+        "dividendTaxField": "Section G, field 45"
+      },
+      "types": {
+        "google": "Google Sheet",
+        "googleDescription": "Create a formatted spreadsheet in Google Drive.",
+        "excel": "Excel (.xlsx)",
+        "excelDescription": "Generate and download an Excel file instantly."
+      }
+    }
+  }
 }
