@@ -7,7 +7,7 @@ using WaAccount.Invoices.Configuration;
 
 namespace WaAccount.Invoices.Services.Google;
 
-public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions<InvoicesOptions> options, IGoogleCredentialFactory credentialFactory) : IGoogleServiceFactory
+public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions<GoogleApiOptions> options, IGoogleCredentialFactory credentialFactory) : IGoogleServiceFactory
 {
     public DriveService CreateDriveService()
     {
@@ -18,7 +18,7 @@ public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions
             var service = new DriveService(new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = options.Value.GoogleApi.ApplicationName,
+                ApplicationName = options.Value.ApplicationName,
             });
 
             return service;
@@ -39,7 +39,7 @@ public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions
             var service = new SheetsService(new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = options.Value.GoogleApi.ApplicationName,
+                ApplicationName = options.Value.ApplicationName,
             });
 
             return service;

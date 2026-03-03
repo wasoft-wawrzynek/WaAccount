@@ -49,7 +49,7 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
 
     public async Task<ProcessInvoiceResult> ProcessInvoiceAsync(ProcessInvoiceRequest request)
     {
-        var baseFolderId = request.BaseFolderId ?? options.Value.GoogleApi.Drive.BaseFolderId;
+        var baseFolderId = request.BaseFolderId ?? options.Value.BaseFolderId;
 
         var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(request.Year, request.Month, baseFolderId);
         if (invoiceExists)
@@ -60,8 +60,8 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
 
         var recipient = new EmailRecipient
         {
-            Email = request.RecipientEmail ?? options.Value.Default.RecipientEmail,
-            Name = request.RecipientName ?? options.Value.Default.RecipientName
+            Email = request.RecipientEmail ?? options.Value.RecipientEmail,
+            Name = request.RecipientName ?? options.Value.RecipientName
         };
 
         if (request.Invoice == null)
@@ -77,7 +77,7 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
                     : new ProcessInvoiceResult.ReminderFailed("Failed to send reminder email");
             }
 
-            var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(request.Year, request.Month, options.Value.Default.PurchaseNumber);
+            var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(request.Year, request.Month, options.Value.PurchaseNumber);
             return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
         }
 
@@ -87,8 +87,8 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
     public async Task<ProcessInvoiceResult> ProcessInvoiceAsync()
     {
         var now = DateTime.UtcNow;
-        var baseFolderId = options.Value.GoogleApi.Drive.BaseFolderId;
-        var recipient = new EmailRecipient { Email = options.Value.Default.RecipientEmail, Name = options.Value.Default.RecipientName };
+        var baseFolderId = options.Value.BaseFolderId;
+        var recipient = new EmailRecipient { Email = options.Value.RecipientEmail, Name = options.Value.RecipientName };
 
         var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(now.Year, now.Month, baseFolderId);
         if (invoiceExists)
@@ -108,7 +108,7 @@ public class InvoiceService(ILogger<InvoiceService> logger, IFileGenerator fileG
                 : new ProcessInvoiceResult.ReminderFailed("Failed to send reminder email");
         }
 
-        var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(now.Year, now.Month, options.Value.Default.PurchaseNumber);
+        var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(now.Year, now.Month, options.Value.PurchaseNumber);
         return await ProcessInvoiceAsync(invoiceData, recipient, baseFolderId);
     }
 

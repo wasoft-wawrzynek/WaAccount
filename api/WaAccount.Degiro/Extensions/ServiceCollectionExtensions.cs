@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDegiro(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<DegiroOptions>(configuration.GetSection(DegiroOptions.SectionName));
+        services.Configure<GoogleApiOptions>(configuration.GetSection(GoogleApiOptions.SectionName));
         services.AddDegiroDatabase(configuration);
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetSalesQuery>());
 

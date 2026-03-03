@@ -17,7 +17,7 @@ namespace WaAccount.Degiro.Commands;
 
 public record ExportYearSummaryCommand(string UserId, int Year) : IRequest<YearExportResult>;
 
-public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHandler> logger, ISender sender, IOptions<DegiroOptions> options) : IRequestHandler<ExportYearSummaryCommand, YearExportResult>
+public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHandler> logger, ISender sender, IOptions<DegiroOptions> degiroOptions, IOptions<GoogleApiOptions> googleApiOptions) : IRequestHandler<ExportYearSummaryCommand, YearExportResult>
 {
 	private const string SpreadsheetFontFamily = "Comfortaa";
 
@@ -33,8 +33,9 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			throw new ArgumentOutOfRangeException(nameof(request.Year), "Year must be between 1900 and 3000.");
 		}
 
-		var googleApi = options.Value.GoogleApi;
-		ValidateGoogleSettings(googleApi);
+		var moduleOptions = degiroOptions.Value;
+		var googleApi = googleApiOptions.Value;
+		ValidateGoogleSettings(moduleOptions, googleApi);
 
 		logger.LogInformation("Starting Degiro year export for user {UserId}, year {Year}", request.UserId, request.Year);
 
@@ -42,15 +43,15 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		var dividends = (await sender.Send(new GetDividendHistoryQuery(request.UserId), cancellationToken)).Where(dividend => dividend.TransactionDate.Year == request.Year).OrderBy(dividend => dividend.TransactionDate).ToList();
 		var fees = (await sender.Send(new GetFeeHistoryQuery(request.UserId), cancellationToken)).Where(fee => fee.TransactionDate.Year == request.Year).OrderBy(fee => fee.TransactionDate).ToList();
 
-		var credential = CreateCredential(googleApi.OAuth, [DriveService.Scope.Drive, SheetsService.Scope.Spreadsheets]);
+		var credential = CreateCredential(googleApi, [DriveService.Scope.Drive, SheetsService.Scope.Spreadsheets]);
 		using var driveService = new DriveService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
 		using var sheetsService = new SheetsService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
 
 		var yearFolderName = request.Year.ToString();
-		var yearFolderId = await FindFolderAsync(driveService, googleApi.Drive.BaseFolderId, yearFolderName, cancellationToken);
+		var yearFolderId = await FindFolderAsync(driveService, moduleOptions.BaseFolderId, yearFolderName, cancellationToken);
 		if (string.IsNullOrWhiteSpace(yearFolderId))
 		{
-			yearFolderId = await CreateFolderAsync(driveService, googleApi.Drive.BaseFolderId, yearFolderName, cancellationToken);
+			yearFolderId = await CreateFolderAsync(driveService, moduleOptions.BaseFolderId, yearFolderName, cancellationToken);
 		}
 
 		if (string.IsNullOrWhiteSpace(yearFolderId))
@@ -79,7 +80,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		};
 	}
 
-	private static UserCredential CreateCredential(OAuthSettings settings, string[] scopes)
+	private static UserCredential CreateCredential(GoogleApiOptions settings, string[] scopes)
 	{
 		var clientSecrets = new ClientSecrets { ClientId = settings.ClientId, ClientSecret = settings.ClientSecret };
 		var tokenResponse = new TokenResponse { RefreshToken = settings.RefreshToken };
@@ -87,14 +88,14 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		return new UserCredential(flow, "user", tokenResponse);
 	}
 
-	private static void ValidateGoogleSettings(GoogleApiSettings settings)
+	private static void ValidateGoogleSettings(DegiroOptions moduleOptions, GoogleApiOptions googleApiOptions)
 	{
-		if (string.IsNullOrWhiteSpace(settings.Drive.BaseFolderId))
+		if (string.IsNullOrWhiteSpace(moduleOptions.BaseFolderId))
 		{
 			throw new InvalidOperationException("Degiro Google Drive base folder id is missing.");
 		}
 
-		if (string.IsNullOrWhiteSpace(settings.OAuth.ClientId) || string.IsNullOrWhiteSpace(settings.OAuth.ClientSecret) || string.IsNullOrWhiteSpace(settings.OAuth.RefreshToken))
+		if (string.IsNullOrWhiteSpace(googleApiOptions.ClientId) || string.IsNullOrWhiteSpace(googleApiOptions.ClientSecret) || string.IsNullOrWhiteSpace(googleApiOptions.RefreshToken))
 		{
 			throw new InvalidOperationException("Degiro Google OAuth credentials are missing.");
 		}

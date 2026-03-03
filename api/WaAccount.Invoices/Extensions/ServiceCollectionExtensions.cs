@@ -18,10 +18,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInvoices(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<InvoicesOptions>(configuration.GetSection(InvoicesOptions.SectionName));
+        services.Configure<GoogleApiOptions>(configuration.GetSection(GoogleApiOptions.SectionName));
+
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
+        var googleApiOptions = configuration.GetSection(GoogleApiOptions.SectionName).Get<GoogleApiOptions>();
 
         services.AddSendGrid(invoicesOptions);
-        services.AddGoogleApi(invoicesOptions);
+        services.AddGoogleApi(googleApiOptions);
         services.AddQuestPdf();
 
         services.AddScoped<IFileGenerator, FileGenerator>();
@@ -46,37 +49,25 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static IServiceCollection AddGoogleApi(this IServiceCollection services, InvoicesOptions? options)
+    private static IServiceCollection AddGoogleApi(this IServiceCollection services, GoogleApiOptions? options)
     {
-        var googleApiConfig = options?.GoogleApi;
+        var googleApiConfig = options;
 
         services.AddScoped<IGoogleCredentialFactory>(provider =>
         {
             var loggerFactory = provider.GetRequiredService<ILoggerFactory>();
 
-            if (googleApiConfig?.OAuth != null)
+            if (googleApiConfig != null &&
+                !string.IsNullOrWhiteSpace(googleApiConfig.ClientId) &&
+                !string.IsNullOrWhiteSpace(googleApiConfig.ClientSecret) &&
+                !string.IsNullOrWhiteSpace(googleApiConfig.RefreshToken))
             {
                 var logger = loggerFactory.CreateLogger<OAuthCredentialFactory>();
-                return new OAuthCredentialFactory(logger, googleApiConfig.OAuth);
-            }
-
-            if (googleApiConfig?.ServiceAccountJson != null)
-            {
-                var logger = loggerFactory.CreateLogger<ServiceAccountJsonCredentialFactory>();
-                return new ServiceAccountJsonCredentialFactory(logger, googleApiConfig.ServiceAccountJson);
-            }
-
-            if (googleApiConfig?.ServiceAccountFile != null)
-            {
-                var logger = loggerFactory.CreateLogger<ServiceAccountFileCredentialFactory>();
-                return new ServiceAccountFileCredentialFactory(logger, googleApiConfig.ServiceAccountFile);
+                return new OAuthCredentialFactory(logger, googleApiConfig);
             }
 
             throw new InvalidOperationException(
-                "No valid Google Api authentication configured. Please configure one of: " +
-                "OAuth (ClientId, ClientSecret, RefreshToken), " +
-                "ServiceAccountJson (KeyJson), or " +
-                "ServiceAccountFile (KeyPath).");
+                "Google Api authentication configuration is missing. Please configure GoogleApi with ClientId, ClientSecret and RefreshToken.");
         });
 
         services.AddScoped<IGoogleServiceFactory, GoogleServiceFactory>();

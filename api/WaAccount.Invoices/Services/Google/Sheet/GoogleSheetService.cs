@@ -8,16 +8,16 @@ namespace WaAccount.Invoices.Services.Google.Sheet;
 public class GoogleSheetService : IGoogleSheetService, IDisposable
 {
     private readonly ILogger<GoogleSheetService> _logger;
-    private readonly GoogleSheetSettings _settings;
+    private readonly string _spreadsheetId;
     private readonly Lazy<SheetsService> _sheetsService;
 
     public GoogleSheetService(ILogger<GoogleSheetService> logger, IGoogleServiceFactory googleServiceFactory, IOptions<InvoicesOptions> options)
     {
-        _settings = options.Value.GoogleApi.Sheet;
+        _spreadsheetId = options.Value.SpreadsheetId;
         _logger = logger;
         _sheetsService = new Lazy<SheetsService>(googleServiceFactory.CreateSheetsService);
 
-        if (string.IsNullOrEmpty(_settings.SpreadsheetId))
+        if (string.IsNullOrEmpty(_spreadsheetId))
         {
             throw new InvalidOperationException("SpreadsheetId is required in GoogleSheet configuration.");
         }
@@ -56,9 +56,9 @@ public class GoogleSheetService : IGoogleSheetService, IDisposable
         try
         {
             _logger.LogInformation("Fetching range values from spreadsheet {SpreadsheetId}, range: {Range}", 
-                _settings.SpreadsheetId, fullRange);
+                _spreadsheetId, fullRange);
 
-            var request = _sheetsService.Value.Spreadsheets.Values.Get(_settings.SpreadsheetId, fullRange);
+            var request = _sheetsService.Value.Spreadsheets.Values.Get(_spreadsheetId, fullRange);
             var response = await request.ExecuteAsync();
 
             if (response?.Values == null || response.Values.Count == 0)
@@ -75,7 +75,7 @@ public class GoogleSheetService : IGoogleSheetService, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching range values from spreadsheet {SpreadsheetId}, range: {Range}", 
-                _settings.SpreadsheetId, fullRange);
+                _spreadsheetId, fullRange);
             throw;
         }
     }
@@ -90,9 +90,9 @@ public class GoogleSheetService : IGoogleSheetService, IDisposable
         try
         {
             _logger.LogInformation("Fetching cell value from spreadsheet {SpreadsheetId}, cell: {Cell}", 
-                _settings.SpreadsheetId, a1Notation);
+                _spreadsheetId, a1Notation);
 
-            var request = _sheetsService.Value.Spreadsheets.Values.Get(_settings.SpreadsheetId, a1Notation);
+            var request = _sheetsService.Value.Spreadsheets.Values.Get(_spreadsheetId, a1Notation);
             var response = await request.ExecuteAsync();
 
             if (response?.Values == null || response.Values.Count == 0)
@@ -116,7 +116,7 @@ public class GoogleSheetService : IGoogleSheetService, IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching cell value from spreadsheet {SpreadsheetId}, cell: {Cell}", 
-                _settings.SpreadsheetId, a1Notation);
+                _spreadsheetId, a1Notation);
             throw;
         }
     }
