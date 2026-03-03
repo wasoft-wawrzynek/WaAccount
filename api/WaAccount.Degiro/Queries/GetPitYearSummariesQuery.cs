@@ -25,7 +25,7 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
             var aggregation = GetOrCreate(yearlyValues, year);
 
             var saleRate = ResolveRate(allocation.CurrencyCode, allocation.SaleExchangeRate?.Rate ?? allocation.SaleTransaction.ExchangeRate?.Rate);
-            var purchaseRate = ResolveRate(allocation.CurrencyCode, allocation.PurchaseExchangeRate?.Rate ?? allocation.PurchaseLot.ExchangeRate?.Rate);
+            var purchaseRate = ResolveRate(allocation.PurchaseLot.CurrencyCode, allocation.PurchaseExchangeRate?.Rate ?? allocation.PurchaseLot.ExchangeRate?.Rate);
 
             var saleValuePln = allocation.SalePrice * saleRate * allocation.QuantitySold;
             var soldUnitsCostPln = allocation.PurchaseLot.PricePerUnit * purchaseRate * allocation.QuantitySold;
