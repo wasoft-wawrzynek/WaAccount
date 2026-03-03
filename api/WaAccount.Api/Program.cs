@@ -19,4 +19,6 @@ builder.AddAuthentication(builder.Configuration);
 builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddDegiro(builder.Configuration);
 
-builder.Build().Run();
+var host = builder.Build();
+host.Services.RunDegiro();
+host.Run();

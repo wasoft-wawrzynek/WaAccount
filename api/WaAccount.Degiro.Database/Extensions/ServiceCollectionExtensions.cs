@@ -10,12 +10,24 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDegiroDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetSection("Degiro")["ConnectionString"];
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException("Configuration value 'Degiro:ConnectionString' is missing or empty.");
+        }
 
         services.AddDbContext<InvestmentsDbContext>(options => options.UseNpgsql(connectionString));
-        services.Migrate();
         services.AddRepositories();
 
         return services;
+    }
+
+    public static IServiceProvider MigrateDegiroDatabase(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<InvestmentsDbContext>();
+        dbContext.Database.Migrate();
+
+        return serviceProvider;
     }
 
     private static IServiceCollection AddRepositories(this IServiceCollection services)
@@ -27,16 +39,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPurchaseLotRepository, PurchaseLotRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
-        return services;
-    }
-
-    private static IServiceCollection Migrate(this IServiceCollection services)
-    {
-        using var provider = services.BuildServiceProvider();
-        using var scope = provider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<InvestmentsDbContext>();
-        dbContext.Database.Migrate();
-
         return services;
     }
 }

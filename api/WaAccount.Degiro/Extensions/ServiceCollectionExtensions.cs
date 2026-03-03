@@ -2,8 +2,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Degiro.Configuration;
-using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Database.Extensions;
+using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Services;
 using WaAccount.Degiro.Services.TransactionProcessors;
 using WaAccount.Degiro.Services.Import;
@@ -26,6 +26,12 @@ public static class ServiceCollectionExtensions
         services.AddCsvProcessors();
 
         return services;
+    }
+
+    public static IServiceProvider RunDegiro(this IServiceProvider serviceProvider)
+    {
+        serviceProvider.MigrateDegiroDatabase();
+        return serviceProvider;
     }
 
     private static IServiceCollection AddCsvProcessors(this IServiceCollection services)
