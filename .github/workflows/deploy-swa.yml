@@ -28,6 +28,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Apply Degiro database migrations
+        env:
+          Degiro__ConnectionString: ${{ secrets.DEGIRO_CONNECTION_STRING }}
+        run: |
+          dotnet tool install --global dotnet-ef
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef database update \
+            --project ./api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
           
       - name: Set up front-end production configuration
         run: |

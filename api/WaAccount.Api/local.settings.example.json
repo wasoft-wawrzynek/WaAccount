@@ -3,6 +3,7 @@
   "Values": {
     "AzureWebJobsStorage": "",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "RunMigrations": "false",
     "Invoices__PurchaseNumber": "6430 0000 0822",
     "Invoices__RecipientEmail": "your-email@example.com",
     "Invoices__RecipientName": "Your Name",

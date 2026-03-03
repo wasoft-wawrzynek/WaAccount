@@ -30,6 +30,13 @@ public static class ServiceCollectionExtensions
 
     public static IServiceProvider RunDegiro(this IServiceProvider serviceProvider)
     {
+        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+        var shouldMigrate = configuration.GetValue<bool?>("RunMigrations") ?? false;
+        if (!shouldMigrate)
+        {
+            return serviceProvider;
+        }
+
         serviceProvider.MigrateDegiroDatabase();
         return serviceProvider;
     }

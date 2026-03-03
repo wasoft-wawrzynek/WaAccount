@@ -8,7 +8,13 @@ public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<Investmen
     public InvestmentsDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<InvestmentsDbContext>();
-        optionsBuilder.UseNpgsql("Host=localhost;Database=WaAccount.Degiro;Username=postgres;Password=postgres");
+        var connectionString = Environment.GetEnvironmentVariable("Degiro__ConnectionString");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString = "Host=localhost;Database=WaAccount.Degiro;Username=postgres;Password=postgres";
+        }
+
+        optionsBuilder.UseNpgsql(connectionString);
 
         return new InvestmentsDbContext(optionsBuilder.Options);
     }
