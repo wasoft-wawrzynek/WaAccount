@@ -13,7 +13,7 @@ public sealed record NbpExchangeRateResult(string CurrencyCode, decimal Rate, Da
 
 public sealed class NbpExchangeRateClient : INbpExchangeRateClient
 {
-    private const string BaseUrl = "http://api.nbp.pl/api/exchangerates/rates/a/";
+    private const string BaseUrl = "https://api.nbp.pl/api/exchangerates/rates/a/";
     private const int MaxLookbackDays = 10;
 
     private readonly HttpClient _httpClient;
