@@ -14,9 +14,11 @@ export function MainTopBar() {
   const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const activeModule: 'invoices' | 'degiro' = location.pathname.startsWith('/invoices')
+  const activeModule: 'invoices' | 'degiro' | 'mortgage' = location.pathname.startsWith('/invoices')
     ? 'invoices'
-    : 'degiro';
+    : location.pathname.startsWith('/mortgage')
+      ? 'mortgage'
+      : 'degiro';
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
@@ -40,11 +42,20 @@ export function MainTopBar() {
     setModuleMenuOpen(false);
   }, [location.pathname]);
 
-  const moduleLabel = t(activeModule === 'invoices' ? 'app.modules.invoices' : 'app.modules.degiro');
+  const moduleLabel = activeModule === 'invoices'
+    ? t('app.modules.invoices')
+    : activeModule === 'mortgage'
+      ? t('app.modules.mortgage')
+      : t('app.modules.degiro');
 
-  const handleModuleChange = (module: 'invoices' | 'degiro') => {
+  const handleModuleChange = (module: 'invoices' | 'degiro' | 'mortgage') => {
     if (module === 'invoices') {
       navigate('/invoices');
+      return;
+    }
+
+    if (module === 'mortgage') {
+      navigate('/mortgage');
       return;
     }
 
@@ -103,6 +114,17 @@ export function MainTopBar() {
                     }`}
                   >
                     {t('app.modules.degiro')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleModuleChange('mortgage')}
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+                      activeModule === 'mortgage'
+                        ? 'bg-primary-500 text-black'
+                        : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/70'
+                    }`}
+                  >
+                    {t('app.modules.mortgage')}
                   </button>
                 </div>
               )}

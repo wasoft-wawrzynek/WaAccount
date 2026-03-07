@@ -8,7 +8,8 @@
     "poweredBy": "Powered by WaSoft",
     "modules": {
       "invoices": "Invoices",
-      "degiro": "Degiro"
+      "degiro": "Degiro",
+      "mortgage": "Mortgage"
     }
   },
   "auth": {
@@ -143,6 +144,61 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Generate and download an Excel file instantly."
       }
+    }
+  },
+  "mortgage": {
+    "list": {
+      "title": "Mortgages",
+      "createButton": "New Mortgage",
+      "createFirst": "Create your first mortgage",
+      "empty": "No mortgages found. Create your first one.",
+      "installments": "{{count}} installments"
+    },
+    "create": {
+      "title": "Create Mortgage",
+      "nameLabel": "Mortgage Name",
+      "namePlaceholder": "e.g. Home Loan 2024",
+      "totalInstallmentsLabel": "Total Installments",
+      "installmentDayLabel": "Installment Day of Month",
+      "bankMarginLabel": "Bank Margin",
+      "initialWiborRateLabel": "Initial WIBOR Rate",
+      "wiborFrequencyLabel": "WIBOR Frequency",
+      "wiborFrequency": {
+        "wibor1m": "WIBOR 1M",
+        "wibor3m": "WIBOR 3M",
+        "wibor6m": "WIBOR 6M"
+      },
+      "tranchesTitle": "Tranches",
+      "addTranche": "Add Tranche",
+      "trancheAmountLabel": "Amount (PLN)",
+      "trancheDateLabel": "Disbursement Date",
+      "submitButton": "Create Mortgage"
+    },
+    "schedule": {
+      "addRateChange": "Add Rate Change",
+      "addOverpayment": "Add Overpayment",
+      "totalLoan": "Total Loan",
+      "outstandingPrincipal": "Outstanding",
+      "totalPaid": "Total Paid",
+      "totalRemaining": "Remaining",
+      "paymentDate": "Payment Date",
+      "outstanding": "Outstanding",
+      "installment": "Installment",
+      "interest": "Interest",
+      "principal": "Principal",
+      "rate": "Rate"
+    },
+    "rateChange": {
+      "title": "Add Rate Change",
+      "newWiborRateLabel": "New WIBOR Rate",
+      "effectiveDateLabel": "Effective Date",
+      "submitButton": "Save Rate Change"
+    },
+    "overpayment": {
+      "title": "Add Overpayment",
+      "amountLabel": "Amount (PLN)",
+      "paymentDateLabel": "Payment Date",
+      "submitButton": "Save Overpayment"
     }
   }
 }

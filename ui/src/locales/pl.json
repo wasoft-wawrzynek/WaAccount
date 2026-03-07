@@ -8,7 +8,8 @@
     "poweredBy": "Napędzane przez WaSoft",
     "modules": {
       "invoices": "Faktury",
-      "degiro": "Degiro"
+      "degiro": "Degiro",
+      "mortgage": "Kredyt"
     }
   },
   "auth": {
@@ -143,6 +144,61 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Wygeneruj i pobierz plik Excel od razu."
       }
+    }
+  },
+  "mortgage": {
+    "list": {
+      "title": "Kredyty hipoteczne",
+      "createButton": "Nowy kredyt",
+      "createFirst": "Utwórz swój pierwszy kredyt",
+      "empty": "Nie znaleziono kredytów. Utwórz pierwszy.",
+      "installments": "{{count}} rat"
+    },
+    "create": {
+      "title": "Utwórz kredyt hipoteczny",
+      "nameLabel": "Nazwa kredytu",
+      "namePlaceholder": "np. Kredyt na mieszkanie 2024",
+      "totalInstallmentsLabel": "Liczba rat",
+      "installmentDayLabel": "Dzień płatności raty",
+      "bankMarginLabel": "Marża banku",
+      "initialWiborRateLabel": "Początkowa stopa WIBOR",
+      "wiborFrequencyLabel": "Częstotliwość WIBOR",
+      "wiborFrequency": {
+        "wibor1m": "WIBOR 1M",
+        "wibor3m": "WIBOR 3M",
+        "wibor6m": "WIBOR 6M"
+      },
+      "tranchesTitle": "Transze",
+      "addTranche": "Dodaj transzę",
+      "trancheAmountLabel": "Kwota (PLN)",
+      "trancheDateLabel": "Data wypłaty",
+      "submitButton": "Utwórz kredyt"
+    },
+    "schedule": {
+      "addRateChange": "Zmień oprocentowanie",
+      "addOverpayment": "Dodaj nadpłatę",
+      "totalLoan": "Kwota kredytu",
+      "outstandingPrincipal": "Pozostało",
+      "totalPaid": "Łącznie zapłacono",
+      "totalRemaining": "Do spłaty",
+      "paymentDate": "Data płatności",
+      "outstanding": "Saldo",
+      "installment": "Rata",
+      "interest": "Odsetki",
+      "principal": "Kapitał",
+      "rate": "Stopa"
+    },
+    "rateChange": {
+      "title": "Zmiana oprocentowania",
+      "newWiborRateLabel": "Nowa stopa WIBOR",
+      "effectiveDateLabel": "Data obowiązywania",
+      "submitButton": "Zapisz zmianę"
+    },
+    "overpayment": {
+      "title": "Nadpłata kredytu",
+      "amountLabel": "Kwota (PLN)",
+      "paymentDateLabel": "Data nadpłaty",
+      "submitButton": "Zapisz nadpłatę"
     }
   }
 }
