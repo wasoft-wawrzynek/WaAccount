@@ -5,6 +5,13 @@ import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 import { WasoftLogo } from './icons/WasoftLogo';
+import { getActiveModule, type AppModule } from '../modules/helpers';
+
+const MODULE_ROUTES: Record<AppModule, string> = {
+  invoices: '/invoices',
+  degiro: '/degiro',
+  mortgage: '/mortgage',
+};
 
 export function MainTopBar() {
   const { t } = useTranslation();
@@ -14,11 +21,7 @@ export function MainTopBar() {
   const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const activeModule: 'invoices' | 'degiro' | 'mortgage' = location.pathname.startsWith('/invoices')
-    ? 'invoices'
-    : location.pathname.startsWith('/mortgage')
-      ? 'mortgage'
-      : 'degiro';
+  const activeModule = getActiveModule(location.pathname);
 
   useEffect(() => {
     const onDocumentClick = (event: MouseEvent) => {
@@ -42,24 +45,10 @@ export function MainTopBar() {
     setModuleMenuOpen(false);
   }, [location.pathname]);
 
-  const moduleLabel = activeModule === 'invoices'
-    ? t('app.modules.invoices')
-    : activeModule === 'mortgage'
-      ? t('app.modules.mortgage')
-      : t('app.modules.degiro');
+  const moduleLabel = t(`app.modules.${activeModule}`);
 
-  const handleModuleChange = (module: 'invoices' | 'degiro' | 'mortgage') => {
-    if (module === 'invoices') {
-      navigate('/invoices');
-      return;
-    }
-
-    if (module === 'mortgage') {
-      navigate('/mortgage');
-      return;
-    }
-
-    navigate('/degiro');
+  const handleModuleChange = (module: AppModule) => {
+    navigate(MODULE_ROUTES[module]);
   };
 
   return (
@@ -93,39 +82,20 @@ export function MainTopBar() {
 
               {moduleMenuOpen && (
                 <div className="absolute left-0 top-full mt-2 min-w-52 p-1.5 rounded-xl bg-white/95 dark:bg-dark-800/95 border border-primary-600/30 dark:border-primary-500/30 shadow-xl backdrop-blur-sm z-20">
-                  <button
-                    type="button"
-                    onClick={() => handleModuleChange('invoices')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
-                      activeModule === 'invoices'
-                        ? 'bg-primary-500 text-black'
-                        : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/70'
-                    }`}
-                  >
-                    {t('app.modules.invoices')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleModuleChange('degiro')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
-                      activeModule === 'degiro'
-                        ? 'bg-primary-500 text-black'
-                        : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/70'
-                    }`}
-                  >
-                    {t('app.modules.degiro')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleModuleChange('mortgage')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
-                      activeModule === 'mortgage'
-                        ? 'bg-primary-500 text-black'
-                        : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/70'
-                    }`}
-                  >
-                    {t('app.modules.mortgage')}
-                  </button>
+                  {(Object.keys(MODULE_ROUTES) as AppModule[]).map((module) => (
+                    <button
+                      key={module}
+                      type="button"
+                      onClick={() => handleModuleChange(module)}
+                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-colors ${
+                        activeModule === module
+                          ? 'bg-primary-500 text-black'
+                          : 'text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/70'
+                      }`}
+                    >
+                      {t(`app.modules.${module}`)}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
