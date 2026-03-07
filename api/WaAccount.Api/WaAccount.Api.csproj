@@ -23,6 +23,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Degiro\WaAccount.Degiro.csproj" />
+    <ProjectReference Include="..\WaAccount.Mortgage\WaAccount.Mortgage.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices\WaAccount.Invoices.csproj" />
   </ItemGroup>
