@@ -13,6 +13,7 @@ public class Mortgage
     public string UserId { get; set; } = null!;
     public string Name { get; set; } = null!;
     public int TotalInstallments { get; set; }
+    public int GracePeriodMonths { get; set; }
     public WiborFrequency WiborFrequency { get; set; }
     public decimal BankMargin { get; set; }
     public int InstallmentDay { get; set; }

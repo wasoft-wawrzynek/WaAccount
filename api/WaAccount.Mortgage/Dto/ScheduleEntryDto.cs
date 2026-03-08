@@ -12,4 +12,5 @@ public class ScheduleEntryDto
     public decimal WiborRate { get; set; }
     public decimal BankMargin { get; set; }
     public decimal TotalRate { get; set; }
+    public bool IsGracePeriod { get; set; }
 }

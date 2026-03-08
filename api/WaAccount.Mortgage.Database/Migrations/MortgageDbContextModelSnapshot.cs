@@ -63,6 +63,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("GracePeriodMonths")
+                        .HasColumnType("integer");
+
                     b.Property<int>("InstallmentDay")
                         .HasColumnType("integer");
 
@@ -170,6 +173,9 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.Property<decimal>("InterestAmount")
                         .HasColumnType("numeric");
+
+                    b.Property<bool>("IsGracePeriod")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("MortgageId")
                         .HasColumnType("integer");

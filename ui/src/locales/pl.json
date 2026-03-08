@@ -159,6 +159,7 @@
       "nameLabel": "Nazwa kredytu",
       "namePlaceholder": "np. Kredyt na mieszkanie 2024",
       "totalInstallmentsLabel": "Liczba rat",
+      "gracePeriodMonthsLabel": "Karencja (miesiące)",
       "installmentDayLabel": "Dzień płatności raty",
       "bankMarginLabel": "Marża banku",
       "initialWiborRateLabel": "Początkowa stopa WIBOR",
@@ -186,7 +187,8 @@
       "installment": "Rata",
       "interest": "Odsetki",
       "principal": "Kapitał",
-      "rate": "Stopa"
+      "rate": "Stopa",
+      "gracePeriod": "Karencja"
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",

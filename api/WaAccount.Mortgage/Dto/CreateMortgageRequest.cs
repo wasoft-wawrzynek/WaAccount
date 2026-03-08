@@ -12,6 +12,7 @@ public class CreateMortgageRequest
 {
     public string Name { get; set; } = null!;
     public int TotalInstallments { get; set; }
+    public int GracePeriodMonths { get; set; }
     public WiborFrequency WiborFrequency { get; set; }
     public decimal BankMargin { get; set; }
     public decimal InitialWiborRate { get; set; }

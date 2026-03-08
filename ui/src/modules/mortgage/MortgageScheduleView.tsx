@@ -129,13 +129,20 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                 <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.interest')}</th>
                 <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.principal')}</th>
                 <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.rate')}</th>
+                <th className="px-4 py-3 text-left font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">
+                  <span className="sr-only">{t('mortgage.schedule.gracePeriod')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               {schedule.entries.map((entry: ScheduleEntryDto, index: number) => (
                 <tr
                   key={entry.installmentNumber}
-                  className={`border-t border-primary-600/10 dark:border-primary-500/10 ${index % 2 === 0 ? '' : 'bg-light-100/30 dark:bg-dark-900/30'}`}
+                  className={`border-t border-primary-600/10 dark:border-primary-500/10 ${
+                    entry.isGracePeriod
+                      ? 'bg-amber-50/60 dark:bg-amber-900/10'
+                      : index % 2 === 0 ? '' : 'bg-light-100/30 dark:bg-dark-900/30'
+                  }`}
                 >
                   <td className="px-4 py-2.5 text-dark-500 dark:text-gray-500 font-medium">{entry.installmentNumber}</td>
                   <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300 whitespace-nowrap">{formatDate(entry.paymentDate)}</td>
@@ -144,6 +151,13 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                   <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400 whitespace-nowrap">{formatCurrency(entry.interestAmount)}</td>
                   <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400 whitespace-nowrap">{formatCurrency(entry.principalAmount)}</td>
                   <td className="px-4 py-2.5 text-right text-dark-500 dark:text-gray-500 whitespace-nowrap text-xs">{formatPercent(entry.totalRate)}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    {entry.isGracePeriod && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 border border-amber-300/50 dark:border-amber-700/50">
+                        {t('mortgage.schedule.gracePeriod')}
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

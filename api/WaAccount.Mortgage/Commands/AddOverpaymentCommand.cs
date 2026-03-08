@@ -86,7 +86,8 @@ public class AddOverpaymentCommandHandler(
             mortgage.TotalInstallments,
             overpaymentDate,
             mortgage.InstallmentDay,
-            mortgage.WiborFrequency);
+            mortgage.WiborFrequency,
+            mortgage.GracePeriodMonths);
 
         var newVersion = new ScheduleVersion
         {

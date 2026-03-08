@@ -23,6 +23,7 @@ public class CreateMortgageCommandHandler(
             UserId = command.UserId,
             Name = request.Name,
             TotalInstallments = request.TotalInstallments,
+            GracePeriodMonths = request.GracePeriodMonths,
             WiborFrequency = request.WiborFrequency,
             BankMargin = request.BankMargin,
             InstallmentDay = request.InstallmentDay,
@@ -49,7 +50,8 @@ public class CreateMortgageCommandHandler(
             request.TotalInstallments,
             firstDisbursementDate,
             request.InstallmentDay,
-            request.WiborFrequency);
+            request.WiborFrequency,
+            request.GracePeriodMonths);
 
         var scheduleVersion = new ScheduleVersion
         {

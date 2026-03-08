@@ -14,6 +14,7 @@ public class ScheduleEntry
     public int DaysInPeriod { get; set; }
     public decimal WiborRate { get; set; }
     public decimal BankMargin { get; set; }
+    public bool IsGracePeriod { get; set; }
 
     public ScheduleVersion ScheduleVersion { get; set; } = null!;
 }

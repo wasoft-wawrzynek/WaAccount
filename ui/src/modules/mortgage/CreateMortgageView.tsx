@@ -16,6 +16,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
   const [name, setName] = useState('');
   const [totalInstallments, setTotalInstallments] = useState('360');
+  const [gracePeriodMonths, setGracePeriodMonths] = useState('0');
   const [wiborFrequency, setWiborFrequency] = useState<WiborFrequency>(3);
   const [bankMargin, setBankMargin] = useState('');
   const [initialWiborRate, setInitialWiborRate] = useState('');
@@ -41,6 +42,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
       const request: CreateMortgageRequest = {
         name,
         totalInstallments: parseInt(totalInstallments, 10),
+        gracePeriodMonths: parseInt(gracePeriodMonths, 10),
         wiborFrequency,
         bankMargin: parseFloat(bankMargin) / 100,
         initialWiborRate: parseFloat(initialWiborRate) / 100,
@@ -102,6 +104,19 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
               max="600"
               value={totalInstallments}
               onChange={(e) => setTotalInstallments(e.target.value)}
+              required
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>{t('mortgage.create.gracePeriodMonthsLabel')}</label>
+            <input
+              type="number"
+              min="0"
+              max="60"
+              value={gracePeriodMonths}
+              onChange={(e) => setGracePeriodMonths(e.target.value)}
               required
               className={inputClass}
             />

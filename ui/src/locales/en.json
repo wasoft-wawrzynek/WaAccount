@@ -159,6 +159,7 @@
       "nameLabel": "Mortgage Name",
       "namePlaceholder": "e.g. Home Loan 2024",
       "totalInstallmentsLabel": "Total Installments",
+      "gracePeriodMonthsLabel": "Grace Period (months)",
       "installmentDayLabel": "Installment Day of Month",
       "bankMarginLabel": "Bank Margin",
       "initialWiborRateLabel": "Initial WIBOR Rate",
@@ -186,7 +187,8 @@
       "installment": "Installment",
       "interest": "Interest",
       "principal": "Principal",
-      "rate": "Rate"
+      "rate": "Rate",
+      "gracePeriod": "Grace"
     },
     "rateChange": {
       "title": "Add Rate Change",

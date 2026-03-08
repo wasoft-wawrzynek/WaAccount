@@ -12,6 +12,7 @@ export interface CreateMortgageTranche {
 export interface CreateMortgageRequest {
   name: string;
   totalInstallments: number;
+  gracePeriodMonths: number;
   wiborFrequency: WiborFrequency;
   bankMargin: number;
   initialWiborRate: number;
@@ -38,6 +39,7 @@ export interface ScheduleEntryDto {
   wiborRate: number;
   bankMargin: number;
   totalRate: number;
+  isGracePeriod: boolean;
 }
 
 export interface InterestRateChangeDto {

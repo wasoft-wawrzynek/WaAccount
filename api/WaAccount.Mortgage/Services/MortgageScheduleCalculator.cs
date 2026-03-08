@@ -32,6 +32,7 @@ public class MortgageScheduleCalculator
     /// <summary>
     /// Generates the full repayment schedule for a mortgage starting from a given point.
     /// Uses Actual/365 day-count convention as used by PKO Bank Polski.
+    /// During the grace period, installments cover interest only — the principal is not reduced.
     /// </summary>
     public static List<ScheduleEntry> GenerateSchedule(
         int mortgageId,
@@ -42,12 +43,18 @@ public class MortgageScheduleCalculator
         int totalInstallments,
         DateTime previousPaymentDate,
         int installmentDay,
-        WiborFrequency wiborFrequency)
+        WiborFrequency wiborFrequency,
+        int gracePeriodMonths = 0)
     {
         var entries = new List<ScheduleEntry>();
-        var remainingInstallments = totalInstallments - startInstallmentNumber + 1;
         var annualRate = bankMargin + wiborRate;
-        var installmentAmount = CalculateAnnuityInstallment(outstandingPrincipal, annualRate, remainingInstallments);
+
+        // Annuity installment is calculated only for amortizing installments (after grace period).
+        var firstAmortizingInstallment = gracePeriodMonths + 1;
+        var amortizingInstallmentsTotal = totalInstallments - gracePeriodMonths;
+        var installmentAmount = amortizingInstallmentsTotal > 0
+            ? CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsTotal)
+            : 0m;
 
         var currentPrincipal = outstandingPrincipal;
         var currentPaymentDate = previousPaymentDate;
@@ -59,14 +66,28 @@ public class MortgageScheduleCalculator
 
             var interest = Math.Round(currentPrincipal * annualRate * daysInPeriod / 365m, 2, MidpointRounding.AwayFromZero);
 
+            bool isGracePeriod = i <= gracePeriodMonths;
             decimal principal;
-            if (i == totalInstallments)
+
+            if (isGracePeriod)
+            {
+                principal = 0m;
+            }
+            else if (i == totalInstallments)
             {
                 principal = currentPrincipal;
                 installmentAmount = interest + principal;
             }
             else
             {
+                // Recalculate the annuity amount when transitioning from the grace period to the
+                // first amortizing installment, in case the schedule generation starts mid-grace-period.
+                if (i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths)
+                {
+                    var remainingAmortizingInstallments = totalInstallments - gracePeriodMonths;
+                    installmentAmount = CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingAmortizingInstallments);
+                }
+
                 principal = installmentAmount - interest;
                 if (principal > currentPrincipal)
                 {
@@ -81,12 +102,13 @@ public class MortgageScheduleCalculator
                 InstallmentNumber = i,
                 PaymentDate = nextPaymentDate,
                 OutstandingPrincipal = currentPrincipal,
-                InstallmentAmount = installmentAmount,
+                InstallmentAmount = isGracePeriod ? interest : installmentAmount,
                 InterestAmount = interest,
                 PrincipalAmount = principal,
                 DaysInPeriod = daysInPeriod,
                 WiborRate = wiborRate,
-                BankMargin = bankMargin
+                BankMargin = bankMargin,
+                IsGracePeriod = isGracePeriod
             });
 
             currentPrincipal -= principal;
