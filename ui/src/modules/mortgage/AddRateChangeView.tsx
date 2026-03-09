@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addInterestRateChange } from '../../api/mortgage/endpoints';
+import type { MortgageScheduleDto } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
   mortgageId: number;
+  schedule: MortgageScheduleDto | null;
   onBack: () => void;
   onSuccess: () => void;
 }
 
-export function AddRateChangeView({ mortgageId, onBack, onSuccess }: Props) {
+const formatPercent = (value: number): string => `${(value * 100).toFixed(3)}%`;
+
+const formatDate = (dateStr: string): string => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
+};
+
+export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [newWiborRate, setNewWiborRate] = useState('');
   const [effectiveDate, setEffectiveDate] = useState('');
@@ -52,6 +61,34 @@ export function AddRateChangeView({ mortgageId, onBack, onSuccess }: Props) {
           {t('mortgage.rateChange.title')}
         </h2>
       </div>
+
+      {schedule && schedule.interestRateChanges.length > 0 && (
+        <div className="bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 bg-primary-600/10 dark:bg-primary-500/10">
+            <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+              {t('mortgage.rateChange.historyTitle')}
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-primary-600/10 dark:border-primary-500/10">
+                  <th className="px-4 py-2.5 text-left font-bold text-dark-700 dark:text-gray-300">{t('mortgage.rateChange.history.effectiveDate')}</th>
+                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.rateChange.history.wiborRate')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {schedule.interestRateChanges.map((change) => (
+                  <tr key={change.id} className="border-t border-primary-600/10 dark:border-primary-500/10">
+                    <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{formatDate(change.effectiveDate)}</td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-dark-900 dark:text-white">{formatPercent(change.newWiborRate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -111,3 +148,4 @@ export function AddRateChangeView({ mortgageId, onBack, onSuccess }: Props) {
     </div>
   );
 }
+

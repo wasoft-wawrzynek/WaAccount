@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMortgageSchedule } from '../../api/mortgage/endpoints';
 import type { MortgageScheduleDto, ScheduleEntryDto } from '../../api/mortgage/models';
@@ -9,6 +9,7 @@ interface Props {
   onBack: () => void;
   onAddRateChange: () => void;
   onAddOverpayment: () => void;
+  onScheduleLoaded?: (schedule: MortgageScheduleDto) => void;
 }
 
 const formatCurrency = (value: number): string =>
@@ -22,23 +23,28 @@ const formatDate = (dateStr: string): string => {
   return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
-export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAddOverpayment }: Props) {
+export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAddOverpayment, onScheduleLoaded }: Props) {
   const { t } = useTranslation();
   const [schedule, setSchedule] = useState<MortgageScheduleDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const tRef = useRef(t);
+  tRef.current = t;
+  const onScheduleLoadedRef = useRef(onScheduleLoaded);
+  onScheduleLoadedRef.current = onScheduleLoaded;
 
   const loadSchedule = useCallback(async () => {
     try {
       setLoading(true);
       const data = await getMortgageSchedule(mortgageId);
       setSchedule(data);
+      onScheduleLoadedRef.current?.(data);
     } catch (err) {
-      setError((err as ApiError).message || t('common.error'));
+      setError((err as ApiError).message || tRef.current('common.error'));
     } finally {
       setLoading(false);
     }
-  }, [mortgageId, t]);
+  }, [mortgageId]);
 
   useEffect(() => {
     loadSchedule();

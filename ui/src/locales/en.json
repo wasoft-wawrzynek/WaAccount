@@ -194,13 +194,25 @@
       "title": "Add Rate Change",
       "newWiborRateLabel": "New WIBOR Rate",
       "effectiveDateLabel": "Effective Date",
-      "submitButton": "Save Rate Change"
+      "submitButton": "Save Rate Change",
+      "historyTitle": "Rate Change History",
+      "history": {
+        "effectiveDate": "Effective Date",
+        "wiborRate": "WIBOR Rate"
+      }
     },
     "overpayment": {
       "title": "Add Overpayment",
       "amountLabel": "Amount (PLN)",
       "paymentDateLabel": "Payment Date",
-      "submitButton": "Save Overpayment"
+      "submitButton": "Save Overpayment",
+      "historyTitle": "Overpayment History",
+      "history": {
+        "paymentDate": "Payment Date",
+        "amount": "Amount",
+        "interest": "Accrued Interest",
+        "principalReduction": "Principal Reduction"
+      }
     }
   }
 }

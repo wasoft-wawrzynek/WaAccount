@@ -3,6 +3,7 @@
  */
 
 import { apiClient } from '../client';
+import { mortgageCache, CACHE_KEYS } from './mortgageCache';
 import type {
   MortgageListItem,
   CreateMortgageRequest,
@@ -12,27 +13,40 @@ import type {
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
-  return apiClient.get<MortgageListItem[]>('/mortgage');
+  const cached = mortgageCache.get<MortgageListItem[]>(CACHE_KEYS.mortgageList);
+  if (cached) return cached;
+  const data = await apiClient.get<MortgageListItem[]>('/mortgage');
+  mortgageCache.set(CACHE_KEYS.mortgageList, data);
+  return data;
 };
 
 export const createMortgage = async (request: CreateMortgageRequest): Promise<{ id: number }> => {
-  return apiClient.post<{ id: number }>('/mortgage', request);
+  const result = await apiClient.post<{ id: number }>('/mortgage', request);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageList);
+  return result;
 };
 
 export const getMortgageSchedule = async (id: number): Promise<MortgageScheduleDto> => {
-  return apiClient.get<MortgageScheduleDto>(`/mortgage/${id}/schedule`);
+  const key = CACHE_KEYS.mortgageSchedule(id);
+  const cached = mortgageCache.get<MortgageScheduleDto>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<MortgageScheduleDto>(`/mortgage/${id}/schedule`);
+  mortgageCache.set(key, data);
+  return data;
 };
 
 export const addInterestRateChange = async (
   id: number,
   request: AddInterestRateChangeRequest
 ): Promise<void> => {
-  return apiClient.post<void>(`/mortgage/${id}/rate-changes`, request);
+  await apiClient.post<void>(`/mortgage/${id}/rate-changes`, request);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
 };
 
 export const addOverpayment = async (
   id: number,
   request: AddOverpaymentRequest
 ): Promise<void> => {
-  return apiClient.post<void>(`/mortgage/${id}/overpayments`, request);
+  await apiClient.post<void>(`/mortgage/${id}/overpayments`, request);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
 };

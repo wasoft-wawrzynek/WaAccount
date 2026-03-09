@@ -194,13 +194,25 @@
       "title": "Zmiana oprocentowania",
       "newWiborRateLabel": "Nowa stopa WIBOR",
       "effectiveDateLabel": "Data obowiązywania",
-      "submitButton": "Zapisz zmianę"
+      "submitButton": "Zapisz zmianę",
+      "historyTitle": "Historia zmian oprocentowania",
+      "history": {
+        "effectiveDate": "Data obowiązywania",
+        "wiborRate": "Stopa WIBOR"
+      }
     },
     "overpayment": {
       "title": "Nadpłata kredytu",
       "amountLabel": "Kwota (PLN)",
       "paymentDateLabel": "Data nadpłaty",
-      "submitButton": "Zapisz nadpłatę"
+      "submitButton": "Zapisz nadpłatę",
+      "historyTitle": "Historia nadpłat",
+      "history": {
+        "paymentDate": "Data nadpłaty",
+        "amount": "Kwota",
+        "interest": "Naliczone odsetki",
+        "principalReduction": "Redukcja kapitału"
+      }
     }
   }
 }

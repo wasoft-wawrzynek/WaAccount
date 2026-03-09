@@ -1,15 +1,25 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addOverpayment } from '../../api/mortgage/endpoints';
+import type { MortgageScheduleDto } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
   mortgageId: number;
+  schedule: MortgageScheduleDto | null;
   onBack: () => void;
   onSuccess: () => void;
 }
 
-export function AddOverpaymentView({ mortgageId, onBack, onSuccess }: Props) {
+const formatCurrency = (value: number): string =>
+  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
+
+const formatDate = (dateStr: string): string => {
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
+};
+
+export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState('');
@@ -52,6 +62,38 @@ export function AddOverpaymentView({ mortgageId, onBack, onSuccess }: Props) {
           {t('mortgage.overpayment.title')}
         </h2>
       </div>
+
+      {schedule && schedule.overpayments.length > 0 && (
+        <div className="bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 bg-primary-600/10 dark:bg-primary-500/10">
+            <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+              {t('mortgage.overpayment.historyTitle')}
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-primary-600/10 dark:border-primary-500/10">
+                  <th className="px-4 py-2.5 text-left font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.paymentDate')}</th>
+                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.amount')}</th>
+                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.interest')}</th>
+                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.principalReduction')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {schedule.overpayments.map((op) => (
+                  <tr key={op.id} className="border-t border-primary-600/10 dark:border-primary-500/10">
+                    <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{formatDate(op.paymentDate)}</td>
+                    <td className="px-4 py-2.5 text-right font-semibold text-dark-900 dark:text-white">{formatCurrency(op.amount)}</td>
+                    <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400">{formatCurrency(op.accruedInterest)}</td>
+                    <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400">{formatCurrency(op.principalReduction)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -107,3 +149,4 @@ export function AddOverpaymentView({ mortgageId, onBack, onSuccess }: Props) {
     </div>
   );
 }
+

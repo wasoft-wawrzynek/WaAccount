@@ -18,15 +18,27 @@ public class GetMortgageScheduleQueryHandler(
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
-        if (latestVersion is null)
+        var allVersions = await scheduleRepository.GetAllVersionsAsync(query.MortgageId, cancellationToken);
+        if (allVersions.Count == 0)
         {
             return null;
         }
 
         var today = DateTime.UtcNow.Date;
         var totalLoanAmount = mortgage.Tranches.Sum(t => t.Amount);
-        var sortedEntries = latestVersion.Entries.OrderBy(e => e.InstallmentNumber).ToList();
+
+        // Build a merged view: for each installment number, keep the entry from the latest
+        // version that contains it. This ensures historical installments (before a rate change
+        // or overpayment) remain visible alongside the recalculated future ones.
+        var mergedByInstallment = new Dictionary<int, Database.Models.ScheduleEntry>();
+        foreach (var version in allVersions)
+        {
+            foreach (var entry in version.Entries)
+            {
+                mergedByInstallment[entry.InstallmentNumber] = entry;
+            }
+        }
+        var sortedEntries = mergedByInstallment.Values.OrderBy(e => e.InstallmentNumber).ToList();
 
         var paidEntries = sortedEntries.Where(e => e.PaymentDate.Date <= today).ToList();
         var totalPaid = paidEntries.Sum(e => e.PrincipalAmount);

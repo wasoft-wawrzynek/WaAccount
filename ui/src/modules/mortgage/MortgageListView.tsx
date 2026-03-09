@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMortgages } from '../../api/mortgage/endpoints';
 import type { MortgageListItem } from '../../api/mortgage/models';
@@ -17,6 +17,8 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
   const [mortgages, setMortgages] = useState<MortgageListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     const load = async () => {
@@ -25,14 +27,14 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
         const data = await getMortgages();
         setMortgages(data);
       } catch (err) {
-        setError((err as ApiError).message || t('common.error'));
+        setError((err as ApiError).message || tRef.current('common.error'));
       } finally {
         setLoading(false);
       }
     };
 
     load();
-  }, [t]);
+  }, []);
 
   if (loading) {
     return (
