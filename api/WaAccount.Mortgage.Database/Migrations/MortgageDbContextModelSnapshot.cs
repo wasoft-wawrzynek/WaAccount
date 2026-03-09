@@ -192,6 +192,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int>("ScheduleVersionId")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("TrancheAmount")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal>("WiborRate")
                         .HasColumnType("numeric");
 

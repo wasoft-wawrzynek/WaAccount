@@ -55,7 +55,8 @@ public class GetMortgageScheduleQueryHandler(
                 WiborRate = e.WiborRate,
                 BankMargin = e.BankMargin,
                 TotalRate = e.WiborRate + e.BankMargin,
-                IsGracePeriod = e.IsGracePeriod
+                IsGracePeriod = e.IsGracePeriod,
+                TrancheAmount = e.TrancheAmount
             }).ToList(),
             InterestRateChanges = mortgage.InterestRateChanges
                 .OrderBy(c => c.EffectiveDate)

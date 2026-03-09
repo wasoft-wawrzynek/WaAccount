@@ -38,12 +38,22 @@ public class CreateMortgageCommandHandler(
 
         var savedMortgage = await mortgageRepository.AddAsync(mortgage, cancellationToken);
 
-        var totalPrincipal = request.Tranches.Sum(t => t.Amount);
-        var firstDisbursementDate = DateTime.SpecifyKind(request.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+        var orderedTranches = request.Tranches
+            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate, DateTimeKind.Utc), Amount: t.Amount))
+            .OrderBy(t => t.DisbursementDate)
+            .ToList();
+
+        var firstDisbursementDate = orderedTranches.First().DisbursementDate;
+        var initialPrincipal = orderedTranches
+            .Where(t => t.DisbursementDate == firstDisbursementDate)
+            .Sum(t => t.Amount);
+        var pendingTranches = orderedTranches
+            .Where(t => t.DisbursementDate > firstDisbursementDate)
+            .ToList();
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             savedMortgage.Id,
-            totalPrincipal,
+            initialPrincipal,
             request.BankMargin,
             request.InitialWiborRate,
             1,
@@ -51,7 +61,8 @@ public class CreateMortgageCommandHandler(
             firstDisbursementDate,
             request.InstallmentDay,
             request.WiborFrequency,
-            request.GracePeriodMonths);
+            request.GracePeriodMonths,
+            pendingTranches);
 
         var scheduleVersion = new ScheduleVersion
         {

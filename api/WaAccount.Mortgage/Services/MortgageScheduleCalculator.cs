@@ -33,6 +33,8 @@ public class MortgageScheduleCalculator
     /// Generates the full repayment schedule for a mortgage starting from a given point.
     /// Uses Actual/365 day-count convention as used by PKO Bank Polski.
     /// During the grace period, installments cover interest only — the principal is not reduced.
+    /// When pending tranches are supplied, they are added to the outstanding balance on their
+    /// disbursement date and the annuity is recalculated for the remaining installments.
     /// </summary>
     public static List<ScheduleEntry> GenerateSchedule(
         int mortgageId,
@@ -44,16 +46,19 @@ public class MortgageScheduleCalculator
         DateTime previousPaymentDate,
         int installmentDay,
         WiborFrequency wiborFrequency,
-        int gracePeriodMonths = 0)
+        int gracePeriodMonths = 0,
+        IReadOnlyList<(DateTime DisbursementDate, decimal Amount)>? pendingTranches = null)
     {
         var entries = new List<ScheduleEntry>();
         var annualRate = bankMargin + wiborRate;
-
-        // Annuity installment is calculated only for amortizing installments (after grace period).
         var firstAmortizingInstallment = gracePeriodMonths + 1;
-        var amortizingInstallmentsTotal = totalInstallments - gracePeriodMonths;
-        var installmentAmount = amortizingInstallmentsTotal > 0
-            ? CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsTotal)
+
+        // Calculate initial annuity over the correct number of remaining amortizing installments.
+        var amortizingInstallmentsFromStart = startInstallmentNumber <= gracePeriodMonths
+            ? totalInstallments - gracePeriodMonths
+            : totalInstallments - startInstallmentNumber + 1;
+        var installmentAmount = amortizingInstallmentsFromStart > 0
+            ? CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
             : 0m;
 
         var currentPrincipal = outstandingPrincipal;
@@ -64,7 +69,20 @@ public class MortgageScheduleCalculator
             var nextPaymentDate = GetNextPaymentDate(currentPaymentDate, installmentDay);
             var daysInPeriod = (int)(nextPaymentDate - currentPaymentDate).TotalDays;
 
-            var interest = Math.Round(currentPrincipal * annualRate * daysInPeriod / 365m, 2, MidpointRounding.AwayFromZero);
+            // Identify tranches disbursed within this installment period.
+            var tranchesInPeriod = pendingTranches?
+                .Where(t => t.DisbursementDate > currentPaymentDate && t.DisbursementDate <= nextPaymentDate)
+                .OrderBy(t => t.DisbursementDate)
+                .ToList() ?? new List<(DateTime, decimal)>();
+
+            var trancheTotal = tranchesInPeriod.Sum(t => t.Amount);
+            var balanceAtPeriodStart = currentPrincipal;
+
+            // Interest is calculated with segmented periods when tranches arrive mid-period.
+            var interest = CalculateSegmentedInterest(currentPrincipal, annualRate, currentPaymentDate, nextPaymentDate, tranchesInPeriod);
+
+            // Apply tranche additions to the running principal.
+            currentPrincipal += trancheTotal;
 
             bool isGracePeriod = i <= gracePeriodMonths;
             decimal principal;
@@ -73,26 +91,29 @@ public class MortgageScheduleCalculator
             {
                 principal = 0m;
             }
-            else if (i == totalInstallments)
-            {
-                principal = currentPrincipal;
-                installmentAmount = interest + principal;
-            }
             else
             {
-                // Recalculate the annuity amount when transitioning from the grace period to the
-                // first amortizing installment, in case the schedule generation starts mid-grace-period.
-                if (i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths)
+                // Recalculate the annuity when transitioning from the grace period to the first
+                // amortizing installment, or when new tranches arrive and raise the balance.
+                if ((i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths) || trancheTotal > 0)
                 {
-                    var remainingAmortizingInstallments = totalInstallments - gracePeriodMonths;
-                    installmentAmount = CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingAmortizingInstallments);
+                    var remainingInstallments = totalInstallments - i + 1;
+                    installmentAmount = CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingInstallments);
                 }
 
-                principal = installmentAmount - interest;
-                if (principal > currentPrincipal)
+                if (i == totalInstallments)
                 {
                     principal = currentPrincipal;
                     installmentAmount = interest + principal;
+                }
+                else
+                {
+                    principal = installmentAmount - interest;
+                    if (principal > currentPrincipal)
+                    {
+                        principal = currentPrincipal;
+                        installmentAmount = interest + principal;
+                    }
                 }
             }
 
@@ -101,7 +122,8 @@ public class MortgageScheduleCalculator
                 MortgageId = mortgageId,
                 InstallmentNumber = i,
                 PaymentDate = nextPaymentDate,
-                OutstandingPrincipal = currentPrincipal,
+                OutstandingPrincipal = balanceAtPeriodStart,
+                TrancheAmount = trancheTotal,
                 InstallmentAmount = isGracePeriod ? interest : installmentAmount,
                 InterestAmount = interest,
                 PrincipalAmount = principal,
@@ -121,6 +143,42 @@ public class MortgageScheduleCalculator
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Calculates interest for a period, splitting at each tranche disbursement date so that
+    /// newly added principal accrues interest only from its disbursement date onwards.
+    /// Uses the Actual/365 day-count convention.
+    /// </summary>
+    private static decimal CalculateSegmentedInterest(
+        decimal initialPrincipal,
+        decimal annualRate,
+        DateTime periodStart,
+        DateTime periodEnd,
+        IReadOnlyList<(DateTime DisbursementDate, decimal Amount)> tranchesInPeriod)
+    {
+        if (tranchesInPeriod.Count == 0)
+        {
+            var days = (int)(periodEnd - periodStart).TotalDays;
+            return Math.Round(initialPrincipal * annualRate * days / 365m, 2, MidpointRounding.AwayFromZero);
+        }
+
+        var interest = 0m;
+        var segmentStart = periodStart;
+        var segmentPrincipal = initialPrincipal;
+
+        foreach (var tranche in tranchesInPeriod)
+        {
+            var segmentDays = (int)(tranche.DisbursementDate - segmentStart).TotalDays;
+            interest += segmentPrincipal * annualRate * segmentDays / 365m;
+            segmentPrincipal += tranche.Amount;
+            segmentStart = tranche.DisbursementDate;
+        }
+
+        var finalDays = (int)(periodEnd - segmentStart).TotalDays;
+        interest += segmentPrincipal * annualRate * finalDays / 365m;
+
+        return Math.Round(interest, 2, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>

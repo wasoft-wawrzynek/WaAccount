@@ -40,6 +40,7 @@ export interface ScheduleEntryDto {
   bankMargin: number;
   totalRate: number;
   isGracePeriod: boolean;
+  trancheAmount: number;
 }
 
 export interface InterestRateChangeDto {

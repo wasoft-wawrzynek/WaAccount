@@ -141,7 +141,9 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                   className={`border-t border-primary-600/10 dark:border-primary-500/10 ${
                     entry.isGracePeriod
                       ? 'bg-amber-50/60 dark:bg-amber-900/10'
-                      : index % 2 === 0 ? '' : 'bg-light-100/30 dark:bg-dark-900/30'
+                      : entry.trancheAmount > 0
+                        ? 'bg-blue-50/60 dark:bg-blue-900/10'
+                        : index % 2 === 0 ? '' : 'bg-light-100/30 dark:bg-dark-900/30'
                   }`}
                 >
                   <td className="px-4 py-2.5 text-dark-500 dark:text-gray-500 font-medium">{entry.installmentNumber}</td>
@@ -151,10 +153,15 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                   <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400 whitespace-nowrap">{formatCurrency(entry.interestAmount)}</td>
                   <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400 whitespace-nowrap">{formatCurrency(entry.principalAmount)}</td>
                   <td className="px-4 py-2.5 text-right text-dark-500 dark:text-gray-500 whitespace-nowrap text-xs">{formatPercent(entry.totalRate)}</td>
-                  <td className="px-4 py-2.5 whitespace-nowrap">
+                  <td className="px-4 py-2.5 whitespace-nowrap flex flex-col gap-0.5">
                     {entry.isGracePeriod && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 border border-amber-300/50 dark:border-amber-700/50">
                         {t('mortgage.schedule.gracePeriod')}
+                      </span>
+                    )}
+                    {entry.trancheAmount > 0 && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 border border-blue-300/50 dark:border-blue-700/50">
+                        +{formatCurrency(entry.trancheAmount)}
                       </span>
                     )}
                   </td>

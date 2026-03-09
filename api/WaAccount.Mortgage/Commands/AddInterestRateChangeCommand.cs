@@ -47,6 +47,15 @@ public class AddInterestRateChangeCommandHandler(
 
         var savedChange = await interestRateChangeRepository.AddAsync(interestRateChange, cancellationToken);
 
+        // OutstandingPrincipal is the balance at the start of the first affected period (before any
+        // tranche disbursed in that period). Pending tranches with DisbursementDate > previousPaymentDate
+        // are re-applied by the calculator mid-period, so the tranche is not double-counted here.
+        var pendingTranches = mortgage.Tranches
+            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate, DateTimeKind.Utc), Amount: t.Amount))
+            .Where(t => t.DisbursementDate > previousPaymentDate)
+            .OrderBy(t => t.DisbursementDate)
+            .ToList();
+
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
             firstAffectedEntry.OutstandingPrincipal,
@@ -57,7 +66,8 @@ public class AddInterestRateChangeCommandHandler(
             previousPaymentDate,
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,
-            mortgage.GracePeriodMonths);
+            mortgage.GracePeriodMonths,
+            pendingTranches);
 
         var newVersion = new ScheduleVersion
         {

@@ -36,7 +36,7 @@ public class AddOverpaymentCommandHandler(
             ?? DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
 
         var outstandingPrincipalBeforeOverpayment = lastPastEntry != null
-            ? lastPastEntry.OutstandingPrincipal - lastPastEntry.PrincipalAmount
+            ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
             : latestVersion.Entries.OrderBy(e => e.InstallmentNumber).First().OutstandingPrincipal;
 
         var firstFutureEntry = latestVersion.Entries
@@ -77,6 +77,12 @@ public class AddOverpaymentCommandHandler(
 
         var savedOverpayment = await overpaymentRepository.AddAsync(overpayment, cancellationToken);
 
+        var pendingTranches = mortgage.Tranches
+            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate, DateTimeKind.Utc), Amount: t.Amount))
+            .Where(t => t.DisbursementDate > overpaymentDate)
+            .OrderBy(t => t.DisbursementDate)
+            .ToList();
+
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
             newOutstandingPrincipal,
@@ -87,7 +93,8 @@ public class AddOverpaymentCommandHandler(
             overpaymentDate,
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,
-            mortgage.GracePeriodMonths);
+            mortgage.GracePeriodMonths,
+            pendingTranches);
 
         var newVersion = new ScheduleVersion
         {
