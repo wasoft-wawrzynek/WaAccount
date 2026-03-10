@@ -172,8 +172,9 @@
       "tranchesTitle": "Transze",
       "addTranche": "Dodaj transzę",
       "trancheAmountLabel": "Kwota (PLN)",
-      "trancheDateLabel": "Data wypłaty",
-      "submitButton": "Utwórz kredyt"
+      "submitButton": "Utwórz kredyt",
+      "loanStartDateLabel": "Data uruchomienia kredytu",
+      "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
     "schedule": {
       "addRateChange": "Zmień oprocentowanie",
@@ -188,18 +189,23 @@
       "interest": "Odsetki",
       "principal": "Kapitał",
       "rate": "Stopa",
-      "gracePeriod": "Karencja"
+      "gracePeriod": "Karencja",
+      "recordTrancheDisbursement": "Zarejestruj wypłatę",
+      "pendingTranchesWarning": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
+      "recordNow": "Zarejestruj teraz",
+      "noEntriesYet": "Harmonogram niedostępny",
+      "noEntriesHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",
       "newWiborRateLabel": "Nowa stopa WIBOR",
-      "effectiveDateLabel": "Data obowiązywania",
       "submitButton": "Zapisz zmianę",
       "historyTitle": "Historia zmian oprocentowania",
       "history": {
         "effectiveDate": "Data obowiązywania",
         "wiborRate": "Stopa WIBOR"
-      }
+      },
+      "autoDateInfo": "Data obowiązywania jest obliczana automatycznie na podstawie daty uruchomienia kredytu i cyklu WIBOR (np. co 6 miesięcy dla WIBOR 6M)."
     },
     "overpayment": {
       "title": "Nadpłata kredytu",
@@ -211,7 +217,28 @@
         "paymentDate": "Data nadpłaty",
         "amount": "Kwota",
         "interest": "Naliczone odsetki",
-        "principalReduction": "Redukcja kapitału"
+        "principalReduction": "Redukcja kapitału",
+        "targetInstallment": "Nowa rata"
+      },
+      "targetInstallmentLabel": "Nowa docelowa rata (PLN)",
+      "targetInstallmentPlaceholder": "Z harmonogramu banku (opcjonalnie)",
+      "targetInstallmentHint": "Podaj kwotę nowej raty widoczną na wyciągu bankowym po tej nadpłacie."
+    },
+    "trancheDisbursement": {
+      "title": "Rejestracja wypłaty transzy",
+      "trancheLabel": "Transza",
+      "tranchePlaceholder": "Wybierz transzę...",
+      "trancheOption": "{{amount}} (oczekująca)",
+      "disbursementDateLabel": "Data wypłaty",
+      "targetInstallmentLabel": "Docelowa rata (PLN)",
+      "targetInstallmentPlaceholder": "Z harmonogramu banku (opcjonalnie)",
+      "targetInstallmentHint": "Podaj kwotę raty widoczną w harmonogramie banku dla tej transzy.",
+      "submitButton": "Zarejestruj wypłatę",
+      "historyTitle": "Wypłacone transze",
+      "noPendingTranches": "Wszystkie transze zostały już zarejestrowane.",
+      "history": {
+        "amount": "Kwota",
+        "disbursementDate": "Data wypłaty"
       }
     }
   }
