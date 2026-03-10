@@ -44,7 +44,7 @@ public class AddOverpaymentCommandHandler(
             .FirstOrDefault(e => e.PaymentDate > overpaymentDate)
             ?? throw new InvalidOperationException("No future installments found after the overpayment date.");
 
-        var currentWibor = lastPastEntry?.WiborRate ?? firstFutureEntry.WiborRate;
+        var currentWibor = firstFutureEntry.WiborRate;
         var annualRate = currentWibor + mortgage.BankMargin;
 
         var accruedInterest = MortgageScheduleCalculator.CalculateAccruedInterest(
@@ -83,13 +83,17 @@ public class AddOverpaymentCommandHandler(
             .OrderBy(t => t.DisbursementDate)
             .ToList();
 
+        var firstDisbursementDate = DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+        var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
+            mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
+
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
             newOutstandingPrincipal,
             mortgage.BankMargin,
             currentWibor,
             firstFutureEntry.InstallmentNumber,
-            mortgage.TotalInstallments,
+            effectiveTotalInstallments,
             overpaymentDate,
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,

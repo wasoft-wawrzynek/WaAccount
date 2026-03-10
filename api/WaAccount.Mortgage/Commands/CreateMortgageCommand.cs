@@ -51,13 +51,16 @@ public class CreateMortgageCommandHandler(
             .Where(t => t.DisbursementDate > firstDisbursementDate)
             .ToList();
 
+        var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
+            request.TotalInstallments, firstDisbursementDate, request.InstallmentDay);
+
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             savedMortgage.Id,
             initialPrincipal,
             request.BankMargin,
             request.InitialWiborRate,
             1,
-            request.TotalInstallments,
+            effectiveTotalInstallments,
             firstDisbursementDate,
             request.InstallmentDay,
             request.WiborFrequency,

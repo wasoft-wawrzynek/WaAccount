@@ -56,13 +56,17 @@ public class AddInterestRateChangeCommandHandler(
             .OrderBy(t => t.DisbursementDate)
             .ToList();
 
+        var firstDisbursementDate = DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+        var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
+            mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
+
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
             firstAffectedEntry.OutstandingPrincipal,
             mortgage.BankMargin,
             command.Request.NewWiborRate,
             firstAffectedEntry.InstallmentNumber,
-            mortgage.TotalInstallments,
+            effectiveTotalInstallments,
             previousPaymentDate,
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,
