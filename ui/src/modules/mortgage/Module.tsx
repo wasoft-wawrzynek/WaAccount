@@ -4,9 +4,10 @@ import { CreateMortgageView } from './CreateMortgageView';
 import { MortgageScheduleView } from './MortgageScheduleView';
 import { AddRateChangeView } from './AddRateChangeView';
 import { AddOverpaymentView } from './AddOverpaymentView';
+import { RecordTrancheDisbursementView } from './RecordTrancheDisbursementView';
 import type { MortgageScheduleDto } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment';
+type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordTrancheDisbursement';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
@@ -25,6 +26,7 @@ export function MortgageModule() {
 
   const handleAddRateChange = () => setActiveView('addRateChange');
   const handleAddOverpayment = () => setActiveView('addOverpayment');
+  const handleRecordTrancheDisbursement = () => setActiveView('recordTrancheDisbursement');
   const handleBackToSchedule = () => setActiveView('schedule');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
@@ -52,6 +54,7 @@ export function MortgageModule() {
           onBack={handleBackToList}
           onAddRateChange={handleAddRateChange}
           onAddOverpayment={handleAddOverpayment}
+          onRecordTrancheDisbursement={handleRecordTrancheDisbursement}
           onScheduleLoaded={setCachedSchedule}
         />
       )}
@@ -65,6 +68,14 @@ export function MortgageModule() {
       )}
       {activeView === 'addOverpayment' && selectedMortgageId !== null && (
         <AddOverpaymentView
+          mortgageId={selectedMortgageId}
+          schedule={cachedSchedule}
+          onBack={handleBackToSchedule}
+          onSuccess={handleBackToSchedule}
+        />
+      )}
+      {activeView === 'recordTrancheDisbursement' && selectedMortgageId !== null && (
+        <RecordTrancheDisbursementView
           mortgageId={selectedMortgageId}
           schedule={cachedSchedule}
           onBack={handleBackToSchedule}

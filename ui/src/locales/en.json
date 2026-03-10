@@ -172,8 +172,9 @@
       "tranchesTitle": "Tranches",
       "addTranche": "Add Tranche",
       "trancheAmountLabel": "Amount (PLN)",
-      "trancheDateLabel": "Disbursement Date",
-      "submitButton": "Create Mortgage"
+      "submitButton": "Create Mortgage",
+      "loanStartDateLabel": "Loan Start Date",
+      "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
     },
     "schedule": {
       "addRateChange": "Add Rate Change",
@@ -188,18 +189,23 @@
       "interest": "Interest",
       "principal": "Principal",
       "rate": "Rate",
-      "gracePeriod": "Grace"
+      "gracePeriod": "Grace",
+      "recordTrancheDisbursement": "Record Disbursement",
+      "pendingTranchesWarning": "{{count}} tranche(s) are pending disbursement recording.",
+      "recordNow": "Record now",
+      "noEntriesYet": "Schedule not available yet",
+      "noEntriesHint": "Record the first tranche disbursement to generate the repayment schedule."
     },
     "rateChange": {
       "title": "Add Rate Change",
       "newWiborRateLabel": "New WIBOR Rate",
-      "effectiveDateLabel": "Effective Date",
       "submitButton": "Save Rate Change",
       "historyTitle": "Rate Change History",
       "history": {
         "effectiveDate": "Effective Date",
         "wiborRate": "WIBOR Rate"
-      }
+      },
+      "autoDateInfo": "The effective date is automatically calculated based on the loan start date and WIBOR cycle (e.g. every 6 months for WIBOR 6M)."
     },
     "overpayment": {
       "title": "Add Overpayment",
@@ -211,7 +217,28 @@
         "paymentDate": "Payment Date",
         "amount": "Amount",
         "interest": "Accrued Interest",
-        "principalReduction": "Principal Reduction"
+        "principalReduction": "Principal Reduction",
+        "targetInstallment": "New Installment"
+      },
+      "targetInstallmentLabel": "New Target Installment (PLN)",
+      "targetInstallmentPlaceholder": "From bank schedule (optional)",
+      "targetInstallmentHint": "Enter the new installment amount shown in the bank statement after this overpayment."
+    },
+    "trancheDisbursement": {
+      "title": "Record Tranche Disbursement",
+      "trancheLabel": "Tranche",
+      "tranchePlaceholder": "Select tranche...",
+      "trancheOption": "{{amount}} (pending)",
+      "disbursementDateLabel": "Disbursement Date",
+      "targetInstallmentLabel": "Target Installment (PLN)",
+      "targetInstallmentPlaceholder": "From bank schedule (optional)",
+      "targetInstallmentHint": "Enter the installment amount shown in the bank schedule for this tranche.",
+      "submitButton": "Record Disbursement",
+      "historyTitle": "Disbursed Tranches",
+      "noPendingTranches": "All tranches have already been recorded.",
+      "history": {
+        "amount": "Amount",
+        "disbursementDate": "Disbursement Date"
       }
     }
   }

@@ -21,7 +21,6 @@ const formatDate = (dateStr: string): string => {
 export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [newWiborRate, setNewWiborRate] = useState('');
-  const [effectiveDate, setEffectiveDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,8 +30,7 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
     setError('');
     try {
       await addInterestRateChange(mortgageId, {
-        newWiborRate: parseFloat(newWiborRate) / 100,
-        effectiveDate: new Date(effectiveDate).toISOString()
+        newWiborRate: parseFloat(newWiborRate) / 100
       });
       onSuccess();
     } catch (err) {
@@ -60,6 +58,15 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t('mortgage.rateChange.title')}
         </h2>
+      </div>
+
+      <div className="p-4 bg-blue-50/60 dark:bg-blue-900/10 border border-blue-300/50 dark:border-blue-700/50 rounded-xl flex gap-3">
+        <svg className="w-5 h-5 text-blue-500 dark:text-blue-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p className="text-sm text-blue-700 dark:text-blue-300">
+          {t('mortgage.rateChange.autoDateInfo')}
+        </p>
       </div>
 
       {schedule && schedule.interestRateChanges.length > 0 && (
@@ -91,33 +98,21 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div>
-            <label className={labelClass}>{t('mortgage.rateChange.newWiborRateLabel')}</label>
-            <div className="relative">
-              <input
-                type="number"
-                step="0.001"
-                min="0"
-                max="100"
-                value={newWiborRate}
-                onChange={(e) => setNewWiborRate(e.target.value)}
-                placeholder="e.g. 5.82"
-                required
-                className={inputClass + " pr-8"}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">%</span>
-            </div>
-          </div>
-          <div>
-            <label className={labelClass}>{t('mortgage.rateChange.effectiveDateLabel')}</label>
+        <div>
+          <label className={labelClass}>{t('mortgage.rateChange.newWiborRateLabel')}</label>
+          <div className="relative">
             <input
-              type="date"
-              value={effectiveDate}
-              onChange={(e) => setEffectiveDate(e.target.value)}
+              type="number"
+              step="0.001"
+              min="0"
+              max="100"
+              value={newWiborRate}
+              onChange={(e) => setNewWiborRate(e.target.value)}
+              placeholder="e.g. 5.82"
               required
-              className={inputClass}
+              className={inputClass + " pr-8"}
             />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">%</span>
           </div>
         </div>
 

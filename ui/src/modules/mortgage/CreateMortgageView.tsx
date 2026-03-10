@@ -21,15 +21,16 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
   const [bankMargin, setBankMargin] = useState('');
   const [initialWiborRate, setInitialWiborRate] = useState('');
   const [installmentDay, setInstallmentDay] = useState('10');
-  const [tranches, setTranches] = useState<Array<{ amount: string; disbursementDate: string }>>([
-    { amount: '', disbursementDate: '' }
+  const [loanStartDate, setLoanStartDate] = useState('');
+  const [tranches, setTranches] = useState<Array<{ amount: string }>>([
+    { amount: '' }
   ]);
 
-  const addTranche = () => setTranches([...tranches, { amount: '', disbursementDate: '' }]);
+  const addTranche = () => setTranches([...tranches, { amount: '' }]);
   const removeTranche = (index: number) => setTranches(tranches.filter((_, i) => i !== index));
-  const updateTranche = (index: number, field: 'amount' | 'disbursementDate', value: string) => {
+  const updateTranche = (index: number, value: string) => {
     const updated = [...tranches];
-    updated[index] = { ...updated[index], [field]: value };
+    updated[index] = { amount: value };
     setTranches(updated);
   };
 
@@ -47,9 +48,9 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         bankMargin: parseFloat(bankMargin) / 100,
         initialWiborRate: parseFloat(initialWiborRate) / 100,
         installmentDay: parseInt(installmentDay, 10),
+        loanStartDate: new Date(loanStartDate).toISOString(),
         tranches: tranches.map((tranche): CreateMortgageTranche => ({
-          amount: parseFloat(tranche.amount),
-          disbursementDate: new Date(tranche.disbursementDate).toISOString()
+          amount: parseFloat(tranche.amount)
         }))
       };
 
@@ -136,6 +137,17 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
           </div>
 
           <div>
+            <label className={labelClass}>{t('mortgage.create.loanStartDateLabel')}</label>
+            <input
+              type="date"
+              value={loanStartDate}
+              onChange={(e) => setLoanStartDate(e.target.value)}
+              required
+              className={inputClass}
+            />
+          </div>
+
+          <div>
             <label className={labelClass}>{t('mortgage.create.bankMarginLabel')}</label>
             <div className="relative">
               <input
@@ -187,9 +199,14 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-dark-900 dark:text-primary-400">
-              {t('mortgage.create.tranchesTitle')}
-            </h3>
+            <div>
+              <h3 className="text-lg font-bold text-dark-900 dark:text-primary-400">
+                {t('mortgage.create.tranchesTitle')}
+              </h3>
+              <p className="text-sm text-light-600 dark:text-gray-400 mt-0.5">
+                {t('mortgage.create.tranchesHint')}
+              </p>
+            </div>
             <button
               type="button"
               onClick={addTranche}
@@ -211,18 +228,8 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
                   min="1"
                   step="0.01"
                   value={tranche.amount}
-                  onChange={(e) => updateTranche(index, 'amount', e.target.value)}
+                  onChange={(e) => updateTranche(index, e.target.value)}
                   placeholder="500000"
-                  required
-                  className={inputClass}
-                />
-              </div>
-              <div className="flex-1">
-                <label className={labelClass}>{t('mortgage.create.trancheDateLabel')}</label>
-                <input
-                  type="date"
-                  value={tranche.disbursementDate}
-                  onChange={(e) => updateTranche(index, 'disbursementDate', e.target.value)}
                   required
                   className={inputClass}
                 />

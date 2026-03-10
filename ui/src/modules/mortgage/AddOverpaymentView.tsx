@@ -23,6 +23,7 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState('');
+  const [targetInstallmentAmount, setTargetInstallmentAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -33,7 +34,8 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
     try {
       await addOverpayment(mortgageId, {
         amount: parseFloat(amount),
-        paymentDate: new Date(paymentDate).toISOString()
+        paymentDate: new Date(paymentDate).toISOString(),
+        targetInstallmentAmount: targetInstallmentAmount ? parseFloat(targetInstallmentAmount) : undefined
       });
       onSuccess();
     } catch (err) {
@@ -78,6 +80,7 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.amount')}</th>
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.interest')}</th>
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.principalReduction')}</th>
+                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.targetInstallment')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,6 +90,9 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
                     <td className="px-4 py-2.5 text-right font-semibold text-dark-900 dark:text-white">{formatCurrency(op.amount)}</td>
                     <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400">{formatCurrency(op.accruedInterest)}</td>
                     <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400">{formatCurrency(op.principalReduction)}</td>
+                    <td className="px-4 py-2.5 text-right text-dark-700 dark:text-gray-300">
+                      {op.targetInstallmentAmount != null ? formatCurrency(op.targetInstallmentAmount) : '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -120,6 +126,21 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
               className={inputClass}
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className={labelClass}>{t('mortgage.overpayment.targetInstallmentLabel')}</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={targetInstallmentAmount}
+              onChange={(e) => setTargetInstallmentAmount(e.target.value)}
+              placeholder={t('mortgage.overpayment.targetInstallmentPlaceholder')}
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-light-600 dark:text-gray-400">
+              {t('mortgage.overpayment.targetInstallmentHint')}
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -149,4 +170,3 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
     </div>
   );
 }
-
