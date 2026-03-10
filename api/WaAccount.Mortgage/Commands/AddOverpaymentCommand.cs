@@ -101,7 +101,6 @@ public class AddOverpaymentCommandHandler(
             effectiveTotalInstallments,
             overpaymentDate,
             mortgage.InstallmentDay,
-            mortgage.WiborFrequency,
             mortgage.GracePeriodMonths,
             pendingTranches,
             targetInstallmentAmount: command.Request.TargetInstallmentAmount);

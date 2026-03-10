@@ -96,7 +96,6 @@ public class RecordTrancheDisbursementCommandHandler(
             effectiveTotalInstallments,
             previousPaymentDate,
             mortgage.InstallmentDay,
-            mortgage.WiborFrequency,
             mortgage.GracePeriodMonths,
             pendingTranches: null,
             targetInstallmentAmount: command.Request.TargetInstallmentAmount);

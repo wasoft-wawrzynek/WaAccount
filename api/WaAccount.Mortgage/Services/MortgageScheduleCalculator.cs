@@ -48,7 +48,6 @@ public class MortgageScheduleCalculator
         int totalInstallments,
         DateTime previousPaymentDate,
         int installmentDay,
-        WiborFrequency wiborFrequency,
         int gracePeriodMonths = 0,
         IReadOnlyList<(DateTime DisbursementDate, decimal Amount)>? pendingTranches = null,
         decimal? targetInstallmentAmount = null)

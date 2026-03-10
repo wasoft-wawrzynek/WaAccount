@@ -68,7 +68,6 @@ public class AddInterestRateChangeCommandHandler(
             effectiveTotalInstallments,
             previousPaymentDate,
             mortgage.InstallmentDay,
-            mortgage.WiborFrequency,
             mortgage.GracePeriodMonths);
 
         var newVersion = new ScheduleVersion
