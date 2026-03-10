@@ -36,5 +36,11 @@ public class MortgageDbContext : DbContext
             .WithMany()
             .HasForeignKey(sv => sv.TriggerOverpaymentId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<ScheduleVersion>()
+            .HasOne(sv => sv.TriggerTrancheDisbursement)
+            .WithMany()
+            .HasForeignKey(sv => sv.TriggerTrancheDisbursementId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

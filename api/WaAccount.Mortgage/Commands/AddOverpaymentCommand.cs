@@ -33,7 +33,9 @@ public class AddOverpaymentCommandHandler(
         var lastPastEntry = pastEntries.LastOrDefault();
 
         var previousPaymentDate = lastPastEntry?.PaymentDate
-            ?? DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+            ?? DateTime.SpecifyKind(
+                mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
+                DateTimeKind.Utc);
 
         var outstandingPrincipalBeforeOverpayment = lastPastEntry != null
             ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
@@ -72,18 +74,21 @@ public class AddOverpaymentCommandHandler(
             PaymentDate = overpaymentDate,
             AccruedInterest = accruedInterest,
             PrincipalReduction = principalReduction,
+            TargetInstallmentAmount = command.Request.TargetInstallmentAmount,
             CreatedAt = DateTime.UtcNow
         };
 
         var savedOverpayment = await overpaymentRepository.AddAsync(overpayment, cancellationToken);
 
         var pendingTranches = mortgage.Tranches
-            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate, DateTimeKind.Utc), Amount: t.Amount))
-            .Where(t => t.DisbursementDate > overpaymentDate)
+            .Where(t => t.DisbursementDate.HasValue && t.DisbursementDate.Value > overpaymentDate)
+            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate!.Value, DateTimeKind.Utc), Amount: t.Amount))
             .OrderBy(t => t.DisbursementDate)
             .ToList();
 
-        var firstDisbursementDate = DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+        var firstDisbursementDate = DateTime.SpecifyKind(
+            mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
+            DateTimeKind.Utc);
         var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
             mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
 
@@ -98,7 +103,8 @@ public class AddOverpaymentCommandHandler(
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,
             mortgage.GracePeriodMonths,
-            pendingTranches);
+            pendingTranches,
+            targetInstallmentAmount: command.Request.TargetInstallmentAmount);
 
         var newVersion = new ScheduleVersion
         {

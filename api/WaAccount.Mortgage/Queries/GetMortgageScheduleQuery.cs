@@ -19,10 +19,6 @@ public class GetMortgageScheduleQueryHandler(
         }
 
         var allVersions = await scheduleRepository.GetAllVersionsAsync(query.MortgageId, cancellationToken);
-        if (allVersions.Count == 0)
-        {
-            return null;
-        }
 
         var today = DateTime.UtcNow.Date;
         var totalLoanAmount = mortgage.Tranches.Sum(t => t.Amount);
@@ -55,6 +51,14 @@ public class GetMortgageScheduleQueryHandler(
             TotalPaid = totalPaid,
             TotalRemaining = totalLoanAmount - totalPaid,
             OutstandingPrincipal = outstandingPrincipal,
+            Tranches = mortgage.Tranches
+                .OrderBy(t => t.Id)
+                .Select(t => new TrancheDto
+                {
+                    Id = t.Id,
+                    Amount = t.Amount,
+                    DisbursementDate = t.DisbursementDate
+                }).ToList(),
             Entries = sortedEntries.Select(e => new ScheduleEntryDto
             {
                 InstallmentNumber = e.InstallmentNumber,
@@ -88,6 +92,7 @@ public class GetMortgageScheduleQueryHandler(
                     PaymentDate = o.PaymentDate,
                     AccruedInterest = o.AccruedInterest,
                     PrincipalReduction = o.PrincipalReduction,
+                    TargetInstallmentAmount = o.TargetInstallmentAmount,
                     CreatedAt = o.CreatedAt
                 }).ToList()
         };

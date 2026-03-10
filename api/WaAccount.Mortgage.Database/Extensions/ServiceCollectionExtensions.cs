@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IScheduleRepository, ScheduleRepository>();
         services.AddScoped<IInterestRateChangeRepository, InterestRateChangeRepository>();
         services.AddScoped<IOverpaymentRepository, OverpaymentRepository>();
+        services.AddScoped<ITrancheRepository, TrancheRepository>();
         return services;
     }
 }

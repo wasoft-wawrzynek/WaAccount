@@ -93,6 +93,40 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
+    [Function("RecordTrancheDisbursement")]
+    public async Task<IActionResult> RecordTrancheDisbursement(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/tranches/disbursements")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RecordTrancheDisbursement));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var body = await request.ReadFromJsonAsync<RecordTrancheDisbursementRequest>();
+            if (body is null)
+            {
+                return new BadRequestObjectResult("Invalid request body.");
+            }
+
+            await sender.Send(new RecordTrancheDisbursementCommand(id, userContext.UserId, body));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error recording tranche disbursement for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
     [Function("AddInterestRateChange")]
     public async Task<IActionResult> AddInterestRateChange(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,

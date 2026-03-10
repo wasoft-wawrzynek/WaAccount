@@ -9,6 +9,7 @@ public class MortgageScheduleDto
     public decimal TotalPaid { get; set; }
     public decimal TotalRemaining { get; set; }
     public decimal OutstandingPrincipal { get; set; }
+    public List<TrancheDto> Tranches { get; set; } = new();
     public List<ScheduleEntryDto> Entries { get; set; } = new();
     public List<InterestRateChangeDto> InterestRateChanges { get; set; } = new();
     public List<OverpaymentDto> Overpayments { get; set; } = new();

@@ -11,5 +11,4 @@ public class InterestRateChangeDto
 public class AddInterestRateChangeRequest
 {
     public decimal NewWiborRate { get; set; }
-    public DateTime EffectiveDate { get; set; }
 }

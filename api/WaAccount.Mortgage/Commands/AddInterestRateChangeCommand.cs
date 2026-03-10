@@ -21,21 +21,26 @@ public class AddInterestRateChangeCommandHandler(
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
 
         var latestVersion = await scheduleRepository.GetLatestVersionAsync(command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}.");
+            ?? throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}. Record a tranche disbursement first.");
 
-        var effectiveDate = DateTime.SpecifyKind(command.Request.EffectiveDate, DateTimeKind.Utc);
+        // Effective date is automatically derived from the WIBOR cycle anchored to the loan start date.
+        // Each new rate change occupies the next cycle slot: LoanStartDate + (n+1) * WiborFrequency months.
+        var wiborFrequencyMonths = (int)mortgage.WiborFrequency;
+        var nextCycleIndex = mortgage.InterestRateChanges.Count + 1;
+        var effectiveDate = mortgage.LoanStartDate.AddMonths(nextCycleIndex * wiborFrequencyMonths);
+        effectiveDate = DateTime.SpecifyKind(effectiveDate, DateTimeKind.Utc);
 
         var firstAffectedEntry = latestVersion.Entries
             .OrderBy(e => e.InstallmentNumber)
             .FirstOrDefault(e => e.PaymentDate > effectiveDate)
-            ?? throw new InvalidOperationException("No future installments found after the effective date.");
+            ?? throw new InvalidOperationException("No future installments found after the computed effective date.");
 
         var previousEntry = latestVersion.Entries
             .OrderBy(e => e.InstallmentNumber)
             .LastOrDefault(e => e.PaymentDate <= effectiveDate);
 
         var previousPaymentDate = previousEntry?.PaymentDate
-            ?? DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+            ?? DateTime.SpecifyKind(mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value), DateTimeKind.Utc);
 
         var interestRateChange = new InterestRateChange
         {
@@ -47,16 +52,10 @@ public class AddInterestRateChangeCommandHandler(
 
         var savedChange = await interestRateChangeRepository.AddAsync(interestRateChange, cancellationToken);
 
-        // OutstandingPrincipal is the balance at the start of the first affected period (before any
-        // tranche disbursed in that period). Pending tranches with DisbursementDate > previousPaymentDate
-        // are re-applied by the calculator mid-period, so the tranche is not double-counted here.
-        var pendingTranches = mortgage.Tranches
-            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate, DateTimeKind.Utc), Amount: t.Amount))
-            .Where(t => t.DisbursementDate > previousPaymentDate)
-            .OrderBy(t => t.DisbursementDate)
-            .ToList();
-
-        var firstDisbursementDate = DateTime.SpecifyKind(mortgage.Tranches.Min(t => t.DisbursementDate), DateTimeKind.Utc);
+        // OutstandingPrincipal is the balance at the start of the first affected period.
+        var firstDisbursementDate = DateTime.SpecifyKind(
+            mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
+            DateTimeKind.Utc);
         var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
             mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
 
@@ -70,8 +69,7 @@ public class AddInterestRateChangeCommandHandler(
             previousPaymentDate,
             mortgage.InstallmentDay,
             mortgage.WiborFrequency,
-            mortgage.GracePeriodMonths,
-            pendingTranches);
+            mortgage.GracePeriodMonths);
 
         var newVersion = new ScheduleVersion
         {
