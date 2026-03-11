@@ -1,7 +1,7 @@
 using FluentAssertions;
 using WaAccount.Mortgage.Services;
 
-namespace WaAccount.Mortgage.Tests;
+namespace WaAccount.Mortgage.UnitTests;
 
 public class ScheduleHelperTests
 {
