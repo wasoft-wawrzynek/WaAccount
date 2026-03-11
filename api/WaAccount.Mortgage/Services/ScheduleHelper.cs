@@ -22,9 +22,18 @@ public static class ScheduleHelper
         if (annualRate == 0)
             return loanBalance / installments;
 
-        var monthlyRate = (double)(annualRate) * DaysInMonth / DaysInYear;
+        var monthlyRate = (double)annualRate * DaysInMonth / DaysInYear;
         var factor = Math.Pow(1 + monthlyRate, installments);
 
         return loanBalance * (decimal)(monthlyRate * factor / (factor - 1));
     }
+
+    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, int days) => Math.Round(outstandingPrincipal * annualRate * days / (decimal)DaysInYear, 2, MidpointRounding.AwayFromZero);
+
+    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, DateTime previousPaymentDate, DateTime overpaymentDate)
+    {
+        var days = (int)(overpaymentDate - previousPaymentDate).TotalDays;
+        return CalculateInterest(outstandingPrincipal, annualRate, days);
+    }
+
 }

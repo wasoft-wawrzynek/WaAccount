@@ -49,7 +49,7 @@ public class AddOverpaymentCommandHandler(
         var currentWibor = firstFutureEntry.WiborRate;
         var annualRate = currentWibor + mortgage.BankMargin;
 
-        var accruedInterest = MortgageScheduleCalculator.CalculateAccruedInterest(
+        var accruedInterest = ScheduleHelper.CalculateInterest(
             outstandingPrincipalBeforeOverpayment,
             annualRate,
             previousPaymentDate,

@@ -130,8 +130,7 @@ public class MortgageScheduleCalculator
     {
         if (tranchesInPeriod.Count == 0)
         {
-            var days = (int)(periodEnd - periodStart).TotalDays;
-            return Math.Round(initialPrincipal * annualRate * days / 365m, 2, MidpointRounding.AwayFromZero);
+            return ScheduleHelper.CalculateInterest(initialPrincipal, annualRate, periodStart, periodEnd);
         }
 
         var interest = 0m;
@@ -140,25 +139,14 @@ public class MortgageScheduleCalculator
 
         foreach (var tranche in tranchesInPeriod)
         {
-            var segmentDays = (int)(tranche.DisbursementDate - segmentStart).TotalDays;
-            interest += segmentPrincipal * annualRate * segmentDays / 365m;
+            interest += ScheduleHelper.CalculateInterest(segmentPrincipal, annualRate, segmentStart, tranche.DisbursementDate);
             segmentPrincipal += tranche.Amount;
             segmentStart = tranche.DisbursementDate;
         }
 
-        var finalDays = (int)(periodEnd - segmentStart).TotalDays;
-        interest += segmentPrincipal * annualRate * finalDays / 365m;
+        interest += ScheduleHelper.CalculateInterest(segmentPrincipal, annualRate, segmentStart, periodEnd);
 
         return Math.Round(interest, 2, MidpointRounding.AwayFromZero);
-    }
-
-    /// <summary>
-    /// Calculates accrued interest for an overpayment using Actual/365 convention.
-    /// </summary>
-    public static decimal CalculateAccruedInterest(decimal outstandingPrincipal, decimal annualRate, DateTime previousPaymentDate, DateTime overpaymentDate)
-    {
-        var days = (int)(overpaymentDate - previousPaymentDate).TotalDays;
-        return Math.Round(outstandingPrincipal * annualRate * days / 365m, 2, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>
