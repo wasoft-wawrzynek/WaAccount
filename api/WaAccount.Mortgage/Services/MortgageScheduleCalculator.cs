@@ -5,31 +5,6 @@ namespace WaAccount.Mortgage.Services;
 public class MortgageScheduleCalculator
 {
     /// <summary>
-    /// Calculates the annuity installment amount.
-    /// Formula: A = P * r / (1 - (1+r)^(-n))
-    /// where r is the monthly rate and n is the number of remaining installments.
-    /// </summary>
-    public static decimal CalculateAnnuityInstallment(decimal principal, decimal annualRate, int remainingInstallments)
-    {
-        if (remainingInstallments == 0)
-        {
-            return 0m;
-        }
-
-        var monthlyRate = annualRate / 12m;
-
-        if (monthlyRate == 0m)
-        {
-            return Math.Round(principal / remainingInstallments, 2, MidpointRounding.AwayFromZero);
-        }
-
-        var power = (double)(1m + monthlyRate);
-        var denominator = 1m - (decimal)Math.Pow(power, -remainingInstallments);
-        var installment = principal * monthlyRate / denominator;
-        return Math.Round(installment, 2, MidpointRounding.AwayFromZero);
-    }
-
-    /// <summary>
     /// Generates the full repayment schedule for a mortgage starting from a given point.
     /// Uses Actual/365 day-count convention as used by PKO Bank Polski.
     /// During the grace period, installments cover interest only — the principal is not reduced.
@@ -65,7 +40,7 @@ public class MortgageScheduleCalculator
         var installmentAmount = useTargetInstallment
             ? targetInstallmentAmount!.Value
             : amortizingInstallmentsFromStart > 0
-                ? CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
+                ? ScheduleHelper.CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
                 : 0m;
 
         var currentPrincipal = outstandingPrincipal;
@@ -107,7 +82,7 @@ public class MortgageScheduleCalculator
                     ((i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths) || trancheTotal > 0))
                 {
                     var remainingInstallments = totalInstallments - i + 1;
-                    installmentAmount = CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingInstallments);
+                    installmentAmount = ScheduleHelper.CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingInstallments);
                 }
 
                 if (i == totalInstallments)
