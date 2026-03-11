@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addOverpayment } from '../../api/mortgage/endpoints';
+import { addOverpayment, removeLastOverpayment } from '../../api/mortgage/endpoints';
 import type { MortgageScheduleDto } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
@@ -23,8 +23,8 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState('');
-  const [targetInstallmentAmount, setTargetInstallmentAmount] = useState('');
   const [loading, setLoading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,14 +34,36 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
     try {
       await addOverpayment(mortgageId, {
         amount: parseFloat(amount),
-        paymentDate: new Date(paymentDate).toISOString(),
-        targetInstallmentAmount: targetInstallmentAmount ? parseFloat(targetInstallmentAmount) : undefined
+        paymentDate: new Date(paymentDate).toISOString()
       });
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRemoveLast = async () => {
+    if (!window.confirm(t('mortgage.overpayment.removeLastConfirm')))
+    {
+      return;
+    }
+
+    setRemoving(true);
+    setError('');
+    try
+    {
+      await removeLastOverpayment(mortgageId);
+      onSuccess();
+    }
+    catch (err)
+    {
+      setError((err as ApiError).message || t('common.error'));
+    }
+    finally
+    {
+      setRemoving(false);
     }
   };
 
@@ -68,9 +90,19 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
       {schedule && schedule.overpayments.length > 0 && (
         <div className="bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl overflow-hidden">
           <div className="px-4 py-3 bg-primary-600/10 dark:bg-primary-500/10">
-            <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
-              {t('mortgage.overpayment.historyTitle')}
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.overpayment.historyTitle')}
+              </h3>
+              <button
+                type="button"
+                onClick={handleRemoveLast}
+                disabled={loading || removing}
+                className="px-3 py-1.5 rounded-lg border border-red-500/40 text-red-700 dark:text-red-300 hover:border-red-500/70 disabled:opacity-50 text-xs font-bold uppercase tracking-wide transition-all"
+              >
+                {t('mortgage.overpayment.removeLastButton')}
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -80,7 +112,6 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.amount')}</th>
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.interest')}</th>
                   <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.principalReduction')}</th>
-                  <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.targetInstallment')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -90,9 +121,6 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
                     <td className="px-4 py-2.5 text-right font-semibold text-dark-900 dark:text-white">{formatCurrency(op.amount)}</td>
                     <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400">{formatCurrency(op.accruedInterest)}</td>
                     <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400">{formatCurrency(op.principalReduction)}</td>
-                    <td className="px-4 py-2.5 text-right text-dark-700 dark:text-gray-300">
-                      {op.targetInstallmentAmount != null ? formatCurrency(op.targetInstallmentAmount) : '—'}
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -126,21 +154,7 @@ export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: 
               className={inputClass}
             />
           </div>
-          <div className="sm:col-span-2">
-            <label className={labelClass}>{t('mortgage.overpayment.targetInstallmentLabel')}</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={targetInstallmentAmount}
-              onChange={(e) => setTargetInstallmentAmount(e.target.value)}
-              placeholder={t('mortgage.overpayment.targetInstallmentPlaceholder')}
-              className={inputClass}
-            />
-            <p className="mt-1 text-xs text-light-600 dark:text-gray-400">
-              {t('mortgage.overpayment.targetInstallmentHint')}
-            </p>
-          </div>
+
         </div>
 
         {error && (

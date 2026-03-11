@@ -62,7 +62,6 @@ export interface OverpaymentDto {
   paymentDate: string;
   accruedInterest: number;
   principalReduction: number;
-  targetInstallmentAmount: number | null;
   createdAt: string;
 }
 
@@ -87,11 +86,9 @@ export interface AddInterestRateChangeRequest {
 export interface AddOverpaymentRequest {
   amount: number;
   paymentDate: string;
-  targetInstallmentAmount?: number;
 }
 
 export interface RecordTrancheDisbursementRequest {
   trancheId: number;
   disbursementDate: string;
-  targetInstallmentAmount?: number;
 }

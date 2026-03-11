@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addInterestRateChange } from '../../api/mortgage/endpoints';
+import { addInterestRateChange, removeLastInterestRateChange } from '../../api/mortgage/endpoints';
 import type { MortgageScheduleDto } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
@@ -22,6 +22,7 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
   const { t } = useTranslation();
   const [newWiborRate, setNewWiborRate] = useState('');
   const [loading, setLoading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,6 +38,29 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
       setError((err as ApiError).message || t('common.error'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRemoveLast = async () => {
+    if (!window.confirm(t('mortgage.rateChange.removeLastConfirm')))
+    {
+      return;
+    }
+
+    setRemoving(true);
+    setError('');
+    try
+    {
+      await removeLastInterestRateChange(mortgageId);
+      onSuccess();
+    }
+    catch (err)
+    {
+      setError((err as ApiError).message || t('common.error'));
+    }
+    finally
+    {
+      setRemoving(false);
     }
   };
 
@@ -72,9 +96,19 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
       {schedule && schedule.interestRateChanges.length > 0 && (
         <div className="bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl overflow-hidden">
           <div className="px-4 py-3 bg-primary-600/10 dark:bg-primary-500/10">
-            <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
-              {t('mortgage.rateChange.historyTitle')}
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.rateChange.historyTitle')}
+              </h3>
+              <button
+                type="button"
+                onClick={handleRemoveLast}
+                disabled={loading || removing}
+                className="px-3 py-1.5 rounded-lg border border-red-500/40 text-red-700 dark:text-red-300 hover:border-red-500/70 disabled:opacity-50 text-xs font-bold uppercase tracking-wide transition-all"
+              >
+                {t('mortgage.rateChange.removeLastButton')}
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

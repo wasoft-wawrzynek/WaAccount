@@ -161,6 +161,34 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
+    [Function("RemoveLastInterestRateChange")]
+    public async Task<IActionResult> RemoveLastInterestRateChange(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "mortgage/{id:int}/rate-changes/last")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RemoveLastInterestRateChange));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            await sender.Send(new RemoveLastInterestRateChangeCommand(id, userContext.UserId));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error removing last interest rate change from mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
     [Function("AddOverpayment")]
     public async Task<IActionResult> AddOverpayment(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/overpayments")] HttpRequest request,
@@ -191,6 +219,34 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         catch (Exception ex)
         {
             logger.LogError(ex, "Error adding overpayment to mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("RemoveLastOverpayment")]
+    public async Task<IActionResult> RemoveLastOverpayment(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "mortgage/{id:int}/overpayments/last")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RemoveLastOverpayment));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            await sender.Send(new RemoveLastOverpaymentCommand(id, userContext.UserId));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error removing last overpayment from mortgage {MortgageId}", id);
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }

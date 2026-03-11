@@ -52,10 +52,20 @@ export const addInterestRateChange = async (
   mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
 };
 
+export const removeLastInterestRateChange = async (id: number): Promise<void> => {
+  await apiClient.delete<void>(`/mortgage/${id}/rate-changes/last`);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+};
+
 export const addOverpayment = async (
   id: number,
   request: AddOverpaymentRequest
 ): Promise<void> => {
   await apiClient.post<void>(`/mortgage/${id}/overpayments`, request);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+};
+
+export const removeLastOverpayment = async (id: number): Promise<void> => {
+  await apiClient.delete<void>(`/mortgage/${id}/overpayments/last`);
   mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
 };

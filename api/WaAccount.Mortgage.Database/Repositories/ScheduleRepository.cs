@@ -19,6 +19,11 @@ public interface IScheduleRepository
     /// Saves a new schedule version and its associated entries.
     /// </summary>
     Task<ScheduleVersion> AddVersionAsync(ScheduleVersion version, List<ScheduleEntry> entries, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a schedule version and all its entries.
+    /// </summary>
+    Task<bool> DeleteVersionAsync(int versionId, CancellationToken cancellationToken = default);
 }
 
 public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleRepository
@@ -59,5 +64,26 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
 
         version.Entries = entries;
         return version;
+    }
+
+    public async Task<bool> DeleteVersionAsync(int versionId, CancellationToken cancellationToken = default)
+    {
+        var version = await dbContext.ScheduleVersions
+            .Include(item => item.Entries)
+            .FirstOrDefaultAsync(item => item.Id == versionId, cancellationToken);
+
+        if (version is null)
+        {
+            return false;
+        }
+
+        if (version.Entries.Count > 0)
+        {
+            dbContext.ScheduleEntries.RemoveRange(version.Entries);
+        }
+
+        dbContext.ScheduleVersions.Remove(version);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

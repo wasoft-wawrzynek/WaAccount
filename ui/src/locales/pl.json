@@ -200,6 +200,8 @@
       "title": "Zmiana oprocentowania",
       "newWiborRateLabel": "Nowa stopa WIBOR",
       "submitButton": "Zapisz zmianę",
+      "removeLastButton": "Usuń ostatnią zmianę",
+      "removeLastConfirm": "Czy na pewno chcesz usunąć ostatnią zmianę WIBOR? Powiązany harmonogram zostanie również usunięty.",
       "historyTitle": "Historia zmian oprocentowania",
       "history": {
         "effectiveDate": "Data obowiązywania",
@@ -212,6 +214,8 @@
       "amountLabel": "Kwota (PLN)",
       "paymentDateLabel": "Data nadpłaty",
       "submitButton": "Zapisz nadpłatę",
+      "removeLastButton": "Usuń ostatnią nadpłatę",
+      "removeLastConfirm": "Czy na pewno chcesz usunąć ostatnią nadpłatę? Powiązany harmonogram zostanie również usunięty.",
       "historyTitle": "Historia nadpłat",
       "history": {
         "paymentDate": "Data nadpłaty",

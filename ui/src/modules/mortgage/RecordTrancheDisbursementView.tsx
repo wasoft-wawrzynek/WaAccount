@@ -23,7 +23,6 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
   const { t } = useTranslation();
   const [trancheId, setTrancheId] = useState('');
   const [disbursementDate, setDisbursementDate] = useState('');
-  const [targetInstallmentAmount, setTargetInstallmentAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -37,8 +36,7 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
     try {
       await recordTrancheDisbursement(mortgageId, {
         trancheId: parseInt(trancheId, 10),
-        disbursementDate: new Date(disbursementDate).toISOString(),
-        targetInstallmentAmount: targetInstallmentAmount ? parseFloat(targetInstallmentAmount) : undefined
+        disbursementDate: new Date(disbursementDate).toISOString()
       });
       onSuccess();
     } catch (err) {
@@ -122,7 +120,7 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
               </select>
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className={labelClass}>{t('mortgage.trancheDisbursement.disbursementDateLabel')}</label>
               <input
                 type="date"
@@ -131,22 +129,6 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
                 required
                 className={inputClass}
               />
-            </div>
-
-            <div>
-              <label className={labelClass}>{t('mortgage.trancheDisbursement.targetInstallmentLabel')}</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={targetInstallmentAmount}
-                onChange={(e) => setTargetInstallmentAmount(e.target.value)}
-                placeholder={t('mortgage.trancheDisbursement.targetInstallmentPlaceholder')}
-                className={inputClass}
-              />
-              <p className="mt-1 text-xs text-light-600 dark:text-gray-400">
-                {t('mortgage.trancheDisbursement.targetInstallmentHint')}
-              </p>
             </div>
           </div>
 

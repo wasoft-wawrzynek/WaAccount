@@ -92,7 +92,6 @@ public class GetMortgageScheduleQueryHandler(
                     PaymentDate = o.PaymentDate,
                     AccruedInterest = o.AccruedInterest,
                     PrincipalReduction = o.PrincipalReduction,
-                    TargetInstallmentAmount = o.TargetInstallmentAmount,
                     CreatedAt = o.CreatedAt
                 }).ToList()
         };

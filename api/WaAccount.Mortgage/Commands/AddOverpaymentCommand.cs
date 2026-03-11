@@ -74,7 +74,6 @@ public class AddOverpaymentCommandHandler(
             PaymentDate = overpaymentDate,
             AccruedInterest = accruedInterest,
             PrincipalReduction = principalReduction,
-            TargetInstallmentAmount = command.Request.TargetInstallmentAmount,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -102,8 +101,7 @@ public class AddOverpaymentCommandHandler(
             overpaymentDate,
             mortgage.InstallmentDay,
             mortgage.GracePeriodMonths,
-            pendingTranches,
-            targetInstallmentAmount: command.Request.TargetInstallmentAmount);
+            pendingTranches);
 
         var newVersion = new ScheduleVersion
         {

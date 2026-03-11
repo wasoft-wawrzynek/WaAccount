@@ -147,9 +147,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<decimal>("PrincipalReduction")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal?>("TargetInstallmentAmount")
-                        .HasColumnType("numeric");
-
                     b.HasKey("Id");
 
                     b.HasIndex("MortgageId");

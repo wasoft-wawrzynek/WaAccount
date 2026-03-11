@@ -200,6 +200,8 @@
       "title": "Add Rate Change",
       "newWiborRateLabel": "New WIBOR Rate",
       "submitButton": "Save Rate Change",
+      "removeLastButton": "Remove Last Change",
+      "removeLastConfirm": "Are you sure you want to remove the last WIBOR change? The related schedule will also be removed.",
       "historyTitle": "Rate Change History",
       "history": {
         "effectiveDate": "Effective Date",
@@ -212,6 +214,8 @@
       "amountLabel": "Amount (PLN)",
       "paymentDateLabel": "Payment Date",
       "submitButton": "Save Overpayment",
+      "removeLastButton": "Remove Last Overpayment",
+      "removeLastConfirm": "Are you sure you want to remove the last overpayment? The related schedule will also be removed.",
       "historyTitle": "Overpayment History",
       "history": {
         "paymentDate": "Payment Date",

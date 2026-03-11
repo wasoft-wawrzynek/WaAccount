@@ -10,9 +10,6 @@ public class MortgageScheduleCalculator
     /// During the grace period, installments cover interest only — the principal is not reduced.
     /// When pending tranches are supplied, they are added to the outstanding balance on their
     /// disbursement date and the annuity is recalculated for the remaining installments.
-    /// When <paramref name="targetInstallmentAmount"/> is provided, it is used as the fixed
-    /// installment amount instead of computing it via the PMT formula, allowing the app to
-    /// reproduce the exact values shown in the bank's schedule.
     /// </summary>
     public static List<ScheduleEntry> GenerateSchedule(
         int mortgageId,
@@ -24,24 +21,18 @@ public class MortgageScheduleCalculator
         DateTime previousPaymentDate,
         int installmentDay,
         int gracePeriodMonths = 0,
-        IReadOnlyList<(DateTime DisbursementDate, decimal Amount)>? pendingTranches = null,
-        decimal? targetInstallmentAmount = null)
+        IReadOnlyList<(DateTime DisbursementDate, decimal Amount)>? pendingTranches = null)
     {
         var entries = new List<ScheduleEntry>();
         var annualRate = bankMargin + wiborRate;
         var firstAmortizingInstallment = gracePeriodMonths + 1;
 
-        // When the caller provides a bank-sourced installment amount, use it directly.
-        // Otherwise compute the initial annuity from the PMT formula.
-        var useTargetInstallment = targetInstallmentAmount.HasValue && targetInstallmentAmount.Value > 0m;
         var amortizingInstallmentsFromStart = startInstallmentNumber <= gracePeriodMonths
             ? totalInstallments - gracePeriodMonths
             : totalInstallments - startInstallmentNumber + 1;
-        var installmentAmount = useTargetInstallment
-            ? targetInstallmentAmount!.Value
-            : amortizingInstallmentsFromStart > 0
-                ? ScheduleHelper.CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
-                : 0m;
+        var installmentAmount = amortizingInstallmentsFromStart > 0
+            ? ScheduleHelper.CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
+            : 0m;
 
         var currentPrincipal = outstandingPrincipal;
         var currentPaymentDate = previousPaymentDate;
@@ -75,11 +66,7 @@ public class MortgageScheduleCalculator
             }
             else
             {
-                // When using bank-provided target installment, keep it fixed throughout.
-                // When using the PMT formula, recalculate at the first amortizing installment
-                // and whenever new tranches arrive and raise the balance.
-                if (!useTargetInstallment &&
-                    ((i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths) || trancheTotal > 0))
+                if ((i == firstAmortizingInstallment && startInstallmentNumber <= gracePeriodMonths) || trancheTotal > 0)
                 {
                     var remainingInstallments = totalInstallments - i + 1;
                     installmentAmount = ScheduleHelper.CalculateAnnuityInstallment(currentPrincipal, annualRate, remainingInstallments);

@@ -104,8 +104,7 @@ public class RecordTrancheDisbursementCommandHandler(
             previousPaymentDate,
             mortgage.InstallmentDay,
             mortgage.GracePeriodMonths,
-            pendingTranches,
-            targetInstallmentAmount: command.Request.TargetInstallmentAmount);
+            pendingTranches);
 
         var newVersion = new ScheduleVersion
         {
@@ -118,7 +117,7 @@ public class RecordTrancheDisbursementCommandHandler(
         await scheduleRepository.AddVersionAsync(newVersion, entries, cancellationToken);
 
         logger.LogInformation(
-            "Recorded tranche {TrancheId} disbursement of {Amount} for mortgage {MortgageId} on {Date}, target installment: {TargetInstallment}",
-            tranche.Id, tranche.Amount, command.MortgageId, disbursementDate, command.Request.TargetInstallmentAmount);
+            "Recorded tranche {TrancheId} disbursement of {Amount} for mortgage {MortgageId} on {Date}",
+            tranche.Id, tranche.Amount, command.MortgageId, disbursementDate);
     }
 }
