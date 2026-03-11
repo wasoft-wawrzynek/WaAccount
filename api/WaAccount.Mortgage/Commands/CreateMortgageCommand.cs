@@ -27,6 +27,15 @@ public class CreateMortgageCommandHandler(
             InstallmentDay = request.InstallmentDay,
             LoanStartDate = DateTime.SpecifyKind(request.LoanStartDate, DateTimeKind.Utc),
             CreatedAt = DateTime.UtcNow,
+            InterestRateChanges =
+            [
+                new InterestRateChange
+                {
+                    NewWiborRate = request.InitialWiborRate,
+                    EffectiveDate = DateTime.SpecifyKind(request.LoanStartDate, DateTimeKind.Utc),
+                    CreatedAt = DateTime.UtcNow
+                }
+            ],
             Tranches = request.Tranches.Select(t => new MortgageTranche
             {
                 Amount = t.Amount,

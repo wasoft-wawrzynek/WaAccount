@@ -23,11 +23,15 @@ public class AddInterestRateChangeCommandHandler(
         var latestVersion = await scheduleRepository.GetLatestVersionAsync(command.MortgageId, cancellationToken)
             ?? throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}. Record a tranche disbursement first.");
 
-        // Effective date is automatically derived from the WIBOR cycle anchored to the loan start date.
-        // Each new rate change occupies the next cycle slot: LoanStartDate + (n+1) * WiborFrequency months.
+        // Effective date is automatically derived from the WIBOR cycle.
+        // Each new rate change occupies the next cycle slot after the latest recorded one.
         var wiborFrequencyMonths = (int)mortgage.WiborFrequency;
-        var nextCycleIndex = mortgage.InterestRateChanges.Count + 1;
-        var effectiveDate = mortgage.LoanStartDate.AddMonths(nextCycleIndex * wiborFrequencyMonths);
+        var latestEffectiveDate = mortgage.InterestRateChanges
+            .OrderByDescending(r => r.EffectiveDate)
+            .Select(r => (DateTime?)r.EffectiveDate)
+            .FirstOrDefault()
+            ?? mortgage.LoanStartDate;
+        var effectiveDate = latestEffectiveDate.AddMonths(wiborFrequencyMonths);
         effectiveDate = DateTime.SpecifyKind(effectiveDate, DateTimeKind.Utc);
 
         var firstAffectedEntry = latestVersion.Entries

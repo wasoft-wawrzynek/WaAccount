@@ -37,6 +37,7 @@ public class RecordTrancheDisbursementCommandHandler(
         decimal outstandingPrincipal;
         int startInstallmentNumber;
         DateTime previousPaymentDate;
+        List<(DateTime DisbursementDate, decimal Amount)>? pendingTranches;
 
         if (latestVersion is null)
         {
@@ -44,11 +45,12 @@ public class RecordTrancheDisbursementCommandHandler(
             outstandingPrincipal = tranche.Amount;
             startInstallmentNumber = 1;
             previousPaymentDate = disbursementDate;
+            pendingTranches = null;
         }
         else
         {
             // Find the last paid entry (PaymentDate <= disbursement date) to determine the
-            // current outstanding balance, then add the new tranche.
+            // current outstanding balance.
             var lastPastEntry = latestVersion.Entries
                 .OrderBy(e => e.InstallmentNumber)
                 .LastOrDefault(e => e.PaymentDate <= disbursementDate);
@@ -57,7 +59,7 @@ public class RecordTrancheDisbursementCommandHandler(
                 ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
                 : latestVersion.Entries.OrderBy(e => e.InstallmentNumber).First().OutstandingPrincipal;
 
-            outstandingPrincipal = balanceBeforeTranche + tranche.Amount;
+            outstandingPrincipal = balanceBeforeTranche;
 
             var firstFutureEntry = latestVersion.Entries
                 .OrderBy(e => e.InstallmentNumber)
@@ -65,7 +67,12 @@ public class RecordTrancheDisbursementCommandHandler(
                 ?? throw new InvalidOperationException("No future installments remain after the disbursement date.");
 
             startInstallmentNumber = firstFutureEntry.InstallmentNumber;
-            previousPaymentDate = disbursementDate;
+            previousPaymentDate = lastPastEntry?.PaymentDate ?? firstFutureEntry.PaymentDate.AddMonths(-1);
+
+            pendingTranches =
+            [
+                (disbursementDate, tranche.Amount)
+            ];
         }
 
         // Determine the current WIBOR rate.
@@ -80,9 +87,9 @@ public class RecordTrancheDisbursementCommandHandler(
 
         var firstDisbursementDate = mortgage.Tranches
             .Where(t => t.DisbursementDate.HasValue)
-            .OrderBy(t => t.DisbursementDate)
-            .Select(t => t.DisbursementDate!.Value)
-            .First();
+            .Select(t => DateTime.SpecifyKind(t.DisbursementDate!.Value, DateTimeKind.Utc))
+            .Append(disbursementDate)
+            .Min();
 
         var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
             mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
@@ -97,7 +104,7 @@ public class RecordTrancheDisbursementCommandHandler(
             previousPaymentDate,
             mortgage.InstallmentDay,
             mortgage.GracePeriodMonths,
-            pendingTranches: null,
+            pendingTranches,
             targetInstallmentAmount: command.Request.TargetInstallmentAmount);
 
         var newVersion = new ScheduleVersion
