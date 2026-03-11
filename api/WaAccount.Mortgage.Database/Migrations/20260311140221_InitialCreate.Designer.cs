@@ -12,8 +12,8 @@ using WaAccount.Mortgage.Database;
 namespace WaAccount.Mortgage.Database.Migrations
 {
     [DbContext(typeof(MortgageDbContext))]
-    [Migration("20260309133157_AddTrancheAmount")]
-    partial class AddTrancheAmount
+    [Migration("20260311140221_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -72,6 +72,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int>("InstallmentDay")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("LoanStartDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -108,7 +111,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DisbursementDate")
+                    b.Property<DateTime?>("DisbursementDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("MortgageId")
@@ -231,6 +234,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int?>("TriggerOverpaymentId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("TriggerTrancheDisbursementId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MortgageId");
@@ -238,6 +244,8 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("TriggerInterestRateChangeId");
 
                     b.HasIndex("TriggerOverpaymentId");
+
+                    b.HasIndex("TriggerTrancheDisbursementId");
 
                     b.ToTable("ScheduleVersions");
                 });
@@ -304,11 +312,18 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .HasForeignKey("TriggerOverpaymentId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("WaAccount.Mortgage.Database.Models.MortgageTranche", "TriggerTrancheDisbursement")
+                        .WithMany()
+                        .HasForeignKey("TriggerTrancheDisbursementId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Mortgage");
 
                     b.Navigation("TriggerInterestRateChange");
 
                     b.Navigation("TriggerOverpayment");
+
+                    b.Navigation("TriggerTrancheDisbursement");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>

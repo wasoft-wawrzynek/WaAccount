@@ -1,12 +1,11 @@
-﻿using MediatR;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Degiro.Configuration;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Services;
-using WaAccount.Degiro.Services.TransactionProcessors;
 using WaAccount.Degiro.Services.Import;
+using WaAccount.Degiro.Services.TransactionProcessors;
 
 namespace WaAccount.Degiro.Extensions;
 

@@ -21,9 +21,11 @@ namespace WaAccount.Mortgage.Database.Migrations
                     UserId = table.Column<string>(type: "text", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false),
                     TotalInstallments = table.Column<int>(type: "integer", nullable: false),
+                    GracePeriodMonths = table.Column<int>(type: "integer", nullable: false),
                     WiborFrequency = table.Column<int>(type: "integer", nullable: false),
                     BankMargin = table.Column<decimal>(type: "numeric", nullable: false),
                     InstallmentDay = table.Column<int>(type: "integer", nullable: false),
+                    LoanStartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -61,7 +63,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     MortgageId = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    DisbursementDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    DisbursementDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -109,6 +111,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     Trigger = table.Column<int>(type: "integer", nullable: false),
                     TriggerInterestRateChangeId = table.Column<int>(type: "integer", nullable: true),
                     TriggerOverpaymentId = table.Column<int>(type: "integer", nullable: true),
+                    TriggerTrancheDisbursementId = table.Column<int>(type: "integer", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -118,6 +121,12 @@ namespace WaAccount.Mortgage.Database.Migrations
                         name: "FK_ScheduleVersions_InterestRateChanges_TriggerInterestRateCha~",
                         column: x => x.TriggerInterestRateChangeId,
                         principalTable: "InterestRateChanges",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
+                    table.ForeignKey(
+                        name: "FK_ScheduleVersions_MortgageTranches_TriggerTrancheDisbursemen~",
+                        column: x => x.TriggerTrancheDisbursementId,
+                        principalTable: "MortgageTranches",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
@@ -150,7 +159,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     PrincipalAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     DaysInPeriod = table.Column<int>(type: "integer", nullable: false),
                     WiborRate = table.Column<decimal>(type: "numeric", nullable: false),
-                    BankMargin = table.Column<decimal>(type: "numeric", nullable: false)
+                    BankMargin = table.Column<decimal>(type: "numeric", nullable: false),
+                    IsGracePeriod = table.Column<bool>(type: "boolean", nullable: false),
+                    TrancheAmount = table.Column<decimal>(type: "numeric", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -202,14 +213,16 @@ namespace WaAccount.Mortgage.Database.Migrations
                 name: "IX_ScheduleVersions_TriggerOverpaymentId",
                 table: "ScheduleVersions",
                 column: "TriggerOverpaymentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ScheduleVersions_TriggerTrancheDisbursementId",
+                table: "ScheduleVersions",
+                column: "TriggerTrancheDisbursementId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "MortgageTranches");
-
             migrationBuilder.DropTable(
                 name: "ScheduleEntries");
 
@@ -218,6 +231,9 @@ namespace WaAccount.Mortgage.Database.Migrations
 
             migrationBuilder.DropTable(
                 name: "InterestRateChanges");
+
+            migrationBuilder.DropTable(
+                name: "MortgageTranches");
 
             migrationBuilder.DropTable(
                 name: "Overpayments");
