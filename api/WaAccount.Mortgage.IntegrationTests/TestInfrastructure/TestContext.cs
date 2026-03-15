@@ -17,7 +17,7 @@ internal sealed class TestContext : IAsyncDisposable
         _serviceProvider = serviceProvider;
         _scope = scope;
 
-        var sender = _scope.ServiceProvider.GetRequiredService<ISender>();
+        Sender = _scope.ServiceProvider.GetRequiredService<ISender>();
         var userContext = new UserContext();
         userContext.SetPrincipal(new ClientPrincipal
         {
@@ -28,9 +28,10 @@ internal sealed class TestContext : IAsyncDisposable
             Claims = []
         });
 
-        MortgageFunctions = new MortgageFunctions(NullLogger<MortgageFunctions>.Instance, userContext, sender);
+        MortgageFunctions = new MortgageFunctions(NullLogger<MortgageFunctions>.Instance, userContext, Sender);
     }
 
+    public ISender Sender { get; }
     public MortgageFunctions MortgageFunctions { get; }
 
     public static TestContext Create(string? databaseName = null)

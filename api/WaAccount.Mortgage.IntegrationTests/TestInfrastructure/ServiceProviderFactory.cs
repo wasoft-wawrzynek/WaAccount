@@ -13,6 +13,8 @@ internal static class ServiceProviderFactory
     {
         var services = new ServiceCollection();
 
+        services.AddLogging();
+
         services.AddDbContext<MortgageDbContext>(options =>
             options.UseInMemoryDatabase(databaseName ?? $"mortgage-it-{Guid.NewGuid():N}"));
 
