@@ -19,6 +19,10 @@ public class GetMortgageScheduleQueryHandler(
         }
 
         var allVersions = await scheduleRepository.GetAllVersionsAsync(query.MortgageId, cancellationToken);
+        var orderedVersions = allVersions
+            .OrderBy(v => v.CreatedAt)
+            .ThenBy(v => v.Id)
+            .ToList();
 
         var today = DateTime.UtcNow.Date;
         var totalLoanAmount = mortgage.Tranches.Sum(t => t.Amount);
@@ -27,9 +31,9 @@ public class GetMortgageScheduleQueryHandler(
         // version that contains it. This ensures historical installments (before a rate change
         // or overpayment) remain visible alongside the recalculated future ones.
         var mergedByInstallment = new Dictionary<int, Database.Models.ScheduleEntry>();
-        foreach (var version in allVersions)
+        foreach (var version in orderedVersions)
         {
-            foreach (var entry in version.Entries)
+            foreach (var entry in version.Entries.OrderBy(e => e.InstallmentNumber))
             {
                 mergedByInstallment[entry.InstallmentNumber] = entry;
             }

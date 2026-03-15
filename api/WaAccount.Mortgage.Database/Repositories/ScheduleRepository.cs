@@ -35,6 +35,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             .Include(sv => sv.Entries)
             .Where(sv => sv.MortgageId == mortgageId)
             .OrderByDescending(sv => sv.CreatedAt)
+            .ThenByDescending(sv => sv.Id)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -45,6 +46,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             .Include(sv => sv.Entries)
             .Where(sv => sv.MortgageId == mortgageId)
             .OrderBy(sv => sv.CreatedAt)
+            .ThenBy(sv => sv.Id)
             .ToListAsync(cancellationToken);
     }
 

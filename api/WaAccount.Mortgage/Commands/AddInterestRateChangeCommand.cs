@@ -20,8 +20,20 @@ public class AddInterestRateChangeCommandHandler(
         var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}. Record a tranche disbursement first.");
+        var allVersions = await scheduleRepository.GetAllVersionsAsync(command.MortgageId, cancellationToken);
+        var mergedEntries = allVersions
+            .OrderBy(v => v.CreatedAt)
+            .ThenBy(v => v.Id)
+            .SelectMany(v => v.Entries)
+            .GroupBy(e => e.InstallmentNumber)
+            .Select(g => g.Last())
+            .OrderBy(e => e.InstallmentNumber)
+            .ToList();
+
+        if (mergedEntries.Count == 0)
+        {
+            throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}. Record a tranche disbursement first.");
+        }
 
         // Effective date is automatically derived from the WIBOR cycle.
         // Each new rate change occupies the next cycle slot after the latest recorded one.
@@ -34,13 +46,11 @@ public class AddInterestRateChangeCommandHandler(
         var effectiveDate = latestEffectiveDate.AddMonths(wiborFrequencyMonths);
         effectiveDate = DateTime.SpecifyKind(effectiveDate, DateTimeKind.Utc);
 
-        var firstAffectedEntry = latestVersion.Entries
-            .OrderBy(e => e.InstallmentNumber)
+        var firstAffectedEntry = mergedEntries
             .FirstOrDefault(e => e.PaymentDate > effectiveDate)
             ?? throw new InvalidOperationException("No future installments found after the computed effective date.");
 
-        var previousEntry = latestVersion.Entries
-            .OrderBy(e => e.InstallmentNumber)
+        var previousEntry = mergedEntries
             .LastOrDefault(e => e.PaymentDate <= effectiveDate);
 
         var previousPaymentDate = previousEntry?.PaymentDate

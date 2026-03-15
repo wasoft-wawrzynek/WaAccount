@@ -20,14 +20,25 @@ public class AddOverpaymentCommandHandler(
         var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}.");
+        var allVersions = await scheduleRepository.GetAllVersionsAsync(command.MortgageId, cancellationToken);
+        var mergedEntries = allVersions
+            .OrderBy(v => v.CreatedAt)
+            .ThenBy(v => v.Id)
+            .SelectMany(v => v.Entries)
+            .GroupBy(e => e.InstallmentNumber)
+            .Select(g => g.Last())
+            .OrderBy(e => e.InstallmentNumber)
+            .ToList();
+
+        if (mergedEntries.Count == 0)
+        {
+            throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}.");
+        }
 
         var overpaymentDate = DateTime.SpecifyKind(command.Request.PaymentDate, DateTimeKind.Utc);
 
-        var pastEntries = latestVersion.Entries
+        var pastEntries = mergedEntries
             .Where(e => e.PaymentDate <= overpaymentDate)
-            .OrderBy(e => e.InstallmentNumber)
             .ToList();
 
         var lastPastEntry = pastEntries.LastOrDefault();
@@ -39,10 +50,9 @@ public class AddOverpaymentCommandHandler(
 
         var outstandingPrincipalBeforeOverpayment = lastPastEntry != null
             ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-            : latestVersion.Entries.OrderBy(e => e.InstallmentNumber).First().OutstandingPrincipal;
+            : mergedEntries.First().OutstandingPrincipal;
 
-        var firstFutureEntry = latestVersion.Entries
-            .OrderBy(e => e.InstallmentNumber)
+        var firstFutureEntry = mergedEntries
             .FirstOrDefault(e => e.PaymentDate > overpaymentDate)
             ?? throw new InvalidOperationException("No future installments found after the overpayment date.");
 

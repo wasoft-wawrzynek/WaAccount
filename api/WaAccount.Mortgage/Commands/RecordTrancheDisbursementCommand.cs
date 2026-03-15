@@ -32,14 +32,22 @@ public class RecordTrancheDisbursementCommandHandler(
         tranche.DisbursementDate = disbursementDate;
         await trancheRepository.UpdateAsync(tranche, cancellationToken);
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(command.MortgageId, cancellationToken);
+        var allVersions = await scheduleRepository.GetAllVersionsAsync(command.MortgageId, cancellationToken);
+        var mergedEntries = allVersions
+            .OrderBy(v => v.CreatedAt)
+            .ThenBy(v => v.Id)
+            .SelectMany(v => v.Entries)
+            .GroupBy(e => e.InstallmentNumber)
+            .Select(g => g.Last())
+            .OrderBy(e => e.InstallmentNumber)
+            .ToList();
 
         decimal outstandingPrincipal;
         int startInstallmentNumber;
         DateTime previousPaymentDate;
         List<(DateTime DisbursementDate, decimal Amount)>? pendingTranches;
 
-        if (latestVersion is null)
+        if (mergedEntries.Count == 0)
         {
             // This is the first tranche being recorded — generate the initial schedule.
             outstandingPrincipal = tranche.Amount;
@@ -51,18 +59,16 @@ public class RecordTrancheDisbursementCommandHandler(
         {
             // Find the last paid entry (PaymentDate <= disbursement date) to determine the
             // current outstanding balance.
-            var lastPastEntry = latestVersion.Entries
-                .OrderBy(e => e.InstallmentNumber)
+            var lastPastEntry = mergedEntries
                 .LastOrDefault(e => e.PaymentDate <= disbursementDate);
 
             var balanceBeforeTranche = lastPastEntry != null
                 ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-                : latestVersion.Entries.OrderBy(e => e.InstallmentNumber).First().OutstandingPrincipal;
+                : mergedEntries.First().OutstandingPrincipal;
 
             outstandingPrincipal = balanceBeforeTranche;
 
-            var firstFutureEntry = latestVersion.Entries
-                .OrderBy(e => e.InstallmentNumber)
+            var firstFutureEntry = mergedEntries
                 .FirstOrDefault(e => e.PaymentDate > disbursementDate)
                 ?? throw new InvalidOperationException("No future installments remain after the disbursement date.");
 
@@ -76,8 +82,7 @@ public class RecordTrancheDisbursementCommandHandler(
         }
 
         // Determine the current WIBOR rate.
-        var currentWibor = latestVersion?.Entries
-            .OrderBy(e => e.InstallmentNumber)
+        var currentWibor = mergedEntries
             .FirstOrDefault(e => e.PaymentDate > disbursementDate)?.WiborRate
             ?? mortgage.InterestRateChanges
                 .OrderByDescending(r => r.EffectiveDate)
