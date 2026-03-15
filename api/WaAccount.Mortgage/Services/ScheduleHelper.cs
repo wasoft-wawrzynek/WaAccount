@@ -30,9 +30,9 @@ public static class ScheduleHelper
 
     public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, int days) => Math.Round(outstandingPrincipal * annualRate * days / (decimal)DaysInYear, 2, MidpointRounding.AwayFromZero);
 
-    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, DateTime previousPaymentDate, DateTime overpaymentDate)
+    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, DateTime previousPayment, DateTime currentPayment)
     {
-        var days = (int)(overpaymentDate - previousPaymentDate).TotalDays;
+        var days = (int)(currentPayment - previousPayment).TotalDays;
         return CalculateInterest(outstandingPrincipal, annualRate, days);
     }
 
