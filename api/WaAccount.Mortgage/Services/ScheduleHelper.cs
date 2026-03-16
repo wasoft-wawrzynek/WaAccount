@@ -25,10 +25,11 @@ public static class ScheduleHelper
         var monthlyRate = (double)annualRate * DaysInMonth / DaysInYear;
         var factor = Math.Pow(1 + monthlyRate, installments);
 
-        return loanBalance * (decimal)(monthlyRate * factor / (factor - 1));
+        var installment = loanBalance * (decimal)(monthlyRate * factor / (factor - 1));
+        return Math.Round(installment, 2);
     }
 
-    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, int days) => Math.Round(outstandingPrincipal * annualRate * days / (decimal)DaysInYear, 2, MidpointRounding.AwayFromZero);
+    public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, int days) => Math.Round(outstandingPrincipal * annualRate * days / (decimal)DaysInYear, 2);
 
     public static decimal CalculateInterest(decimal outstandingPrincipal, decimal annualRate, DateTime previousPayment, DateTime currentPayment)
     {
