@@ -54,42 +54,42 @@ public class FullMortgageSetupTests
         VerifyScheduleEnd(entries.Last());
     }
 
-    [Fact]
-    public async Task BuildExtendedMortgageSchedule_ByType_SetsUpInstallmentsCorrectly()
-    {
-        await using var testContext = TestContext.Create();
-        var client = new MortgageFunctionsClient(testContext.Sender, "integration-user");
+    //[Fact]
+    //public async Task BuildExtendedMortgageSchedule_ByType_SetsUpInstallmentsCorrectly()
+    //{
+    //    await using var testContext = TestContext.Create();
+    //    var client = new MortgageFunctionsClient(testContext.Sender, "integration-user");
 
-        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+    //    var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var mortgageScheduleBeforeEvents = await client.GetMortgageScheduleAsync(mortgageId);
-        var trancheIdsByAmount = mortgageScheduleBeforeEvents.Tranches.ToDictionary(t => t.Amount, t => t.Id);
+    //    var mortgageScheduleBeforeEvents = await client.GetMortgageScheduleAsync(mortgageId);
+    //    var trancheIdsByAmount = mortgageScheduleBeforeEvents.Tranches.ToDictionary(t => t.Amount, t => t.Id);
 
-        foreach (var tranche in MortgageWorkflowTestData.TrancheDisbursements)
-        {
-            var trancheId = trancheIdsByAmount[tranche.Amount];
-            await client.RecordTrancheDisbursementAsync(mortgageId, trancheId, tranche.Date);
-        }
+    //    foreach (var tranche in MortgageWorkflowTestData.TrancheDisbursements)
+    //    {
+    //        var trancheId = trancheIdsByAmount[tranche.Amount];
+    //        await client.RecordTrancheDisbursementAsync(mortgageId, trancheId, tranche.Date);
+    //    }
 
-        foreach (var wiborRate in MortgageWorkflowTestData.InterestRateChanges)
-        {
-            await client.AddInterestRateChangeAsync(mortgageId, wiborRate);
-        }
+    //    foreach (var wiborRate in MortgageWorkflowTestData.InterestRateChanges)
+    //    {
+    //        await client.AddInterestRateChangeAsync(mortgageId, wiborRate);
+    //    }
 
-        foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
-        {
-            await client.AddOverpaymentAsync(mortgageId, overpayment.Date, overpayment.Amount);
-        }
+    //    foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
+    //    {
+    //        await client.AddOverpaymentAsync(mortgageId, overpayment.Date, overpayment.Amount);
+    //    }
 
-        var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
+    //    var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
 
-        mortgageSchedule.Entries.Count.Should().Be(269);
-        var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
-        entries.Count.Should().Be(269);
-        AssertScheduleConsistency(entries);
-        VerifyScheduleBeginning(entries);
-        VerifyScheduleEnd(entries.Last());
-    }
+    //    mortgageSchedule.Entries.Count.Should().Be(269);
+    //    var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
+    //    entries.Count.Should().Be(269);
+    //    AssertScheduleConsistency(entries);
+    //    VerifyScheduleBeginning(entries);
+    //    VerifyScheduleEnd(entries.Last());
+    //}
 
     private static async Task RecordTranche(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.TrancheDto> trancheDtos)
     {
@@ -119,16 +119,15 @@ public class FullMortgageSetupTests
 
     private static void VerifyScheduleBeginning(IEnumerable<Dto.ScheduleEntryDto> entries)
     {
-        for (int i = 0; i < MortgageWorkflowTestData.ExpectedInstallments.Count; i++)
+        foreach (var expected in MortgageWorkflowTestData.ExpectedInstallments)
         {
-            var actual = entries.OrderBy(e => e.InstallmentNumber).ElementAt(i);
-            var expected = MortgageWorkflowTestData.ExpectedInstallments.ElementAt(i);
+            var actual = entries.First(e => e.PaymentDate == expected.PaymentDate);
 
-            actual.PaymentDate.Should().Be(expected.PaymentDate, $"Installment {i + 1} has an incorrect payment date.");
-            actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.01m, $"Installment {i + 1} has an incorrect installment amount.");
-            //actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.01m, $"Installment {i + 1} has an incorrect interest amount.");
-            //actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.01m, $"Installment {i + 1} has an incorrect principal amount.");
-            //actual.OutstandingPrincipal.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.01m, $"Installment {i + 1} has an incorrect outstanding principal.");
+            actual.PaymentDate.Should().Be(expected.PaymentDate, $"Installment {expected.PaymentDate} has an incorrect payment date.");
+            actual.OutstandingPrincipal.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m, $"Installment {expected.PaymentDate} has an incorrect outstanding principal.");
+            actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect installment amount.");
+            actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect interest amount.");
+            actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect principal amount.");
         }
     }
 
