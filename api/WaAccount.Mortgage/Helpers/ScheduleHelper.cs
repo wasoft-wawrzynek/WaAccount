@@ -37,6 +37,14 @@ public static class ScheduleHelper
         return CalculateInterest(outstandingPrincipal, annualRate, days);
     }
 
+    public static DateTime GetNextPaymentDate(DateTime previousDate, int installmentDay)
+    {
+        var nextMonth = previousDate.AddMonths(1);
+        var daysInMonth = DateTime.DaysInMonth(nextMonth.Year, nextMonth.Month);
+        var day = Math.Min(installmentDay, daysInMonth);
+        return new DateTime(nextMonth.Year, nextMonth.Month, day, 0, 0, 0, DateTimeKind.Utc);
+    }
+
     public static int GetEffectiveInstallmentCount(int totalInstallments, DateTime firstDisbursementDate, int installmentDay) =>
         firstDisbursementDate.Day < installmentDay
             ? totalInstallments - 1
