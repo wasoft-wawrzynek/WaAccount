@@ -13,7 +13,7 @@ public class ScheduleGenerator
     {
         var timelineResult = BuildEventTimeline(context);
         RunSimulation(timelineResult.Timeline, timelineResult.InitialState);
-        return timelineResult.InitialState.Entries;
+        return timelineResult.InitialState.Entries.OrderBy(e => e.InstallmentNumber).ToList();
     }
 
     public (ScheduleSimulationState InitialState, IReadOnlyList<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
@@ -43,7 +43,7 @@ public class ScheduleGenerator
         return (state, timeline);
     }
 
-    public void RunSimulation(IReadOnlyList<LoanEvent> timeline, ScheduleSimulationState state)
+    private void RunSimulation(IReadOnlyList<LoanEvent> timeline, ScheduleSimulationState state)
     {
         foreach (var loanEvent in timeline)
         {

@@ -13,43 +13,15 @@ public class FullMortgageSetupTests
         var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
         var tranches = (await client.GetMortgageScheduleAsync(mortgageId)).Tranches;
 
-        // 2023
-        await RecordTranche(client, mortgageId, 0, tranches);
-        await AddInterestRateChange(client, mortgageId, 1);
-        await RecordTranche(client, mortgageId, 1, tranches);
-        // 2024
-        await AddOverpayment(client, mortgageId, 0);
-        await AddOverpayment(client, mortgageId, 1);
-        await AddInterestRateChange(client, mortgageId, 2);
-        await AddOverpayment(client, mortgageId, 2);
-        await AddOverpayment(client, mortgageId, 3);
-        await AddOverpayment(client, mortgageId, 4);
-        await AddOverpayment(client, mortgageId, 5);
-        await AddOverpayment(client, mortgageId, 6);
-        await AddInterestRateChange(client, mortgageId, 3);
-        await AddOverpayment(client, mortgageId, 7);
-        await AddOverpayment(client, mortgageId, 8);
-        // 2025
-        await AddOverpayment(client, mortgageId, 9);
-        await AddOverpayment(client, mortgageId, 10);
-        await AddOverpayment(client, mortgageId, 11);
-        await AddInterestRateChange(client, mortgageId, 4);
-        await AddOverpayment(client, mortgageId, 12);
-        await AddOverpayment(client, mortgageId, 13);
-        await AddOverpayment(client, mortgageId, 14);
-        await AddOverpayment(client, mortgageId, 15);
-        await AddOverpayment(client, mortgageId, 16);
-        await AddInterestRateChange(client, mortgageId, 5);
-        await AddOverpayment(client, mortgageId, 17);
-        await AddOverpayment(client, mortgageId, 18);
-        // 2026
-        await AddOverpayment(client, mortgageId, 19);
-        await AddOverpayment(client, mortgageId, 20);
+        foreach (var action in MortgageWorkflowTestData.ChronologicalActions)
+        {
+            await ApplyAction(client, mortgageId, tranches, action);
+        }
 
         var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
         var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
         entries.Count.Should().Be(269);
-        AssertScheduleConsistency(entries);
+        VerifyScheduleConsistency(entries);
         VerifyScheduleBeginning(entries);
         VerifyScheduleEnd(entries.Last());
     }
@@ -108,7 +80,25 @@ public class FullMortgageSetupTests
         await client.AddInterestRateChangeAsync(mortgageId, MortgageWorkflowTestData.InterestRateChanges[index]);
     }
 
-    private static void AssertScheduleConsistency(IEnumerable<Dto.ScheduleEntryDto> entries)
+    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.TrancheDto> trancheDtos, MortgageWorkflowAction action)
+    {
+        switch (action.Type)
+        {
+            case MortgageWorkflowActionType.TrancheDisbursement:
+                await RecordTranche(client, mortgageId, action.Index, trancheDtos);
+                break;
+            case MortgageWorkflowActionType.InterestRateChange:
+                await AddInterestRateChange(client, mortgageId, action.Index);
+                break;
+            case MortgageWorkflowActionType.Overpayment:
+                await AddOverpayment(client, mortgageId, action.Index);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action.Type), action.Type, null);
+        }
+    }
+
+    private static void VerifyScheduleConsistency(IEnumerable<Dto.ScheduleEntryDto> entries)
     {
         var list = entries.ToList();
 

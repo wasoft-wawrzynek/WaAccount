@@ -65,6 +65,42 @@ internal static class MortgageWorkflowTestData
         new(new DateTime(2026, 2, 23), 2960m)
     ];
 
+    public static IReadOnlyList<MortgageWorkflowAction> ChronologicalActions { get; } =
+    [
+        // 2023
+        new(MortgageWorkflowActionType.TrancheDisbursement, 0),
+        new(MortgageWorkflowActionType.InterestRateChange, 1),
+        new(MortgageWorkflowActionType.TrancheDisbursement, 1),
+        // 2024
+        new(MortgageWorkflowActionType.Overpayment, 0),
+        new(MortgageWorkflowActionType.Overpayment, 1),
+        new(MortgageWorkflowActionType.InterestRateChange, 2),
+        new(MortgageWorkflowActionType.Overpayment, 2),
+        new(MortgageWorkflowActionType.Overpayment, 3),
+        new(MortgageWorkflowActionType.Overpayment, 4),
+        new(MortgageWorkflowActionType.Overpayment, 5),
+        new(MortgageWorkflowActionType.Overpayment, 6),
+        new(MortgageWorkflowActionType.InterestRateChange, 3),
+        new(MortgageWorkflowActionType.Overpayment, 7),
+        new(MortgageWorkflowActionType.Overpayment, 8),
+        // 2025
+        new(MortgageWorkflowActionType.Overpayment, 9),
+        new(MortgageWorkflowActionType.Overpayment, 10),
+        new(MortgageWorkflowActionType.Overpayment, 11),
+        new(MortgageWorkflowActionType.InterestRateChange, 4),
+        new(MortgageWorkflowActionType.Overpayment, 12),
+        new(MortgageWorkflowActionType.Overpayment, 13),
+        new(MortgageWorkflowActionType.Overpayment, 14),
+        new(MortgageWorkflowActionType.Overpayment, 15),
+        new(MortgageWorkflowActionType.Overpayment, 16),
+        new(MortgageWorkflowActionType.InterestRateChange, 5),
+        new(MortgageWorkflowActionType.Overpayment, 17),
+        new(MortgageWorkflowActionType.Overpayment, 18),
+        // 2026
+        new(MortgageWorkflowActionType.Overpayment, 19),
+        new(MortgageWorkflowActionType.Overpayment, 20)
+    ];
+
     public static IReadOnlyList<ExpectedInstallmentData> ExpectedInstallments { get; } =
     [
         new(new DateTime(2023, 5, 22), 4477.44m, 4477.44m, 0.00m, 583000.00m),
@@ -113,3 +149,11 @@ internal static class MortgageWorkflowTestData
 internal sealed record TrancheDisbursementData(decimal Amount, DateTime Date);
 internal sealed record OverpaymentData(DateTime Date, decimal Amount);
 internal sealed record ExpectedInstallmentData(DateTime PaymentDate, decimal InstallmentAmount, decimal InterestAmount, decimal PrincipalAmount, decimal BalanceBeforeInstallment);
+internal sealed record MortgageWorkflowAction(MortgageWorkflowActionType Type, int Index);
+
+internal enum MortgageWorkflowActionType
+{
+    TrancheDisbursement,
+    InterestRateChange,
+    Overpayment
+}
