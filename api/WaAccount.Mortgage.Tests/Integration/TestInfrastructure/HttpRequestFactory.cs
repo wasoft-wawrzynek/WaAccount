@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using System.Text;
 using System.Text.Json;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 internal static class HttpRequestFactory
 {

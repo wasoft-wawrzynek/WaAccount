@@ -1,10 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <AssemblyName>WaAccount.Mortgage.Tests</AssemblyName>
+    <RootNamespace>WaAccount.Mortgage.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

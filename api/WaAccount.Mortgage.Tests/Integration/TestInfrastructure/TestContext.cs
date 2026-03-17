@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using WaAccount.Api.Auth;
 using WaAccount.Api.Functions;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 internal sealed class TestContext : IAsyncDisposable
 {

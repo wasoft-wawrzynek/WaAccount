@@ -5,7 +5,7 @@ using WaAccount.Mortgage.Database;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Queries;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 internal static class ServiceProviderFactory
 {

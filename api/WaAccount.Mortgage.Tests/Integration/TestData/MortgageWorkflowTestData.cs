@@ -1,7 +1,7 @@
 using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Dto;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 internal static class MortgageWorkflowTestData
 {

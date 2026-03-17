@@ -1,6 +1,6 @@
 using FluentAssertions;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 public class FullMortgageSetupTests
 {

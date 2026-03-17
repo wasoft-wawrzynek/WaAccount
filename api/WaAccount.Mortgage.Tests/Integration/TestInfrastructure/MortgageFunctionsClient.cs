@@ -3,7 +3,7 @@ using WaAccount.Mortgage.Commands;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Queries;
 
-namespace WaAccount.Mortgage.IntegrationTests;
+namespace WaAccount.Mortgage.Tests.Integration;
 
 internal sealed class MortgageFunctionsClient(ISender sender, string userId)
 {
