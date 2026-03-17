@@ -11,9 +11,9 @@ public class ScheduleBuilder
     private int wiborFrequencyMonths;
     private decimal bankMargin;
 
-    private readonly List<ScheduleDisbursement> disbursements = [];
-    private readonly List<ScheduleInterestRateChange> interestRateChanges = [];
-    private readonly List<ScheduleOverpayment> overpayments = [];
+    private readonly List<Disbursement> disbursements = [];
+    private readonly List<InterestRateChange> interestRateChanges = [];
+    private readonly List<Overpayment> overpayments = [];
 
     public ScheduleBuilder WithLoanStartDate(DateTime value)
     {
@@ -48,22 +48,14 @@ public class ScheduleBuilder
             throw new InvalidOperationException("Loan start date must be set before initial WIBOR rate.");
         }
 
-        interestRateChanges.Add(new ScheduleInterestRateChange
-        {
-            EffectiveDate = loanStartDate,
-            NewWiborRate = wiborRate
-        });
+        interestRateChanges.Add(new InterestRateChange(loanStartDate, wiborRate));
 
         return this;
     }
 
     public ScheduleBuilder AddInterestRateChange(DateTime effectiveDate, decimal wiborRate)
     {
-        interestRateChanges.Add(new ScheduleInterestRateChange
-        {
-            EffectiveDate = ScheduleContext.NormalizeUtcDate(effectiveDate),
-            NewWiborRate = wiborRate
-        });
+        interestRateChanges.Add(new InterestRateChange(ScheduleContext.NormalizeUtcDate(effectiveDate), wiborRate));
 
         return this;
     }
@@ -91,22 +83,14 @@ public class ScheduleBuilder
 
     public ScheduleBuilder AddDisbursement(DateTime date, decimal amount)
     {
-        disbursements.Add(new ScheduleDisbursement
-        {
-            Date = ScheduleContext.NormalizeUtcDate(date),
-            Amount = amount
-        });
+        disbursements.Add(new Disbursement(ScheduleContext.NormalizeUtcDate(date), amount));
 
         return this;
     }
 
     public ScheduleBuilder AddOverpayment(DateTime date, decimal amount)
     {
-        overpayments.Add(new ScheduleOverpayment
-        {
-            Date = ScheduleContext.NormalizeUtcDate(date),
-            Amount = amount
-        });
+        overpayments.Add(new Overpayment(ScheduleContext.NormalizeUtcDate(date), amount));
 
         return this;
     }

@@ -24,29 +24,17 @@ public class ScheduleGenerator
         }
 
         var disbursements = context.Disbursements
-            .Select(disbursement => new ScheduleDisbursement
-            {
-                Date = ScheduleContext.NormalizeUtcDate(disbursement.Date),
-                Amount = disbursement.Amount
-            })
+            .Select(disbursement => new Disbursement(ScheduleContext.NormalizeUtcDate(disbursement.Date), disbursement.Amount))
             .OrderBy(disbursement => disbursement.Date)
             .ToList();
 
         var overpayments = context.Overpayments
-            .Select(overpayment => new ScheduleOverpayment
-            {
-                Date = ScheduleContext.NormalizeUtcDate(overpayment.Date),
-                Amount = overpayment.Amount
-            })
+            .Select(overpayment => new Overpayment(ScheduleContext.NormalizeUtcDate(overpayment.Date), overpayment.Amount))
             .OrderBy(overpayment => overpayment.Date)
             .ToList();
 
         var rateChanges = context.InterestRateChanges
-            .Select(change => new ScheduleInterestRateChange
-            {
-                EffectiveDate = ScheduleContext.NormalizeUtcDate(change.EffectiveDate),
-                NewWiborRate = change.NewWiborRate
-            })
+            .Select(change => new InterestRateChange(ScheduleContext.NormalizeUtcDate(change.EffectiveDate), change.NewWiborRate))
             .OrderBy(change => change.EffectiveDate)
             .ToList();
 

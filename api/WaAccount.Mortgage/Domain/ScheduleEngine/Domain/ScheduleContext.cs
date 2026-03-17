@@ -8,9 +8,9 @@ public class ScheduleContext
     public int InstallmentDay { get; set; }
     public int WiborFrequencyMonths { get; set; }
     public decimal BankMargin { get; set; }
-    public IReadOnlyList<ScheduleDisbursement> Disbursements { get; set; } = [];
-    public IReadOnlyList<ScheduleInterestRateChange> InterestRateChanges { get; set; } = [];
-    public IReadOnlyList<ScheduleOverpayment> Overpayments { get; set; } = [];
+    public IReadOnlyList<Disbursement> Disbursements { get; set; } = [];
+    public IReadOnlyList<InterestRateChange> InterestRateChanges { get; set; } = [];
+    public IReadOnlyList<Overpayment> Overpayments { get; set; } = [];
 
     public decimal GetWiborRateForDate(DateTime asOfDate)
     {
@@ -26,22 +26,4 @@ public class ScheduleContext
     }
 
     public static DateTime NormalizeUtcDate(DateTime value) => DateTime.SpecifyKind(value.Date, DateTimeKind.Utc);
-}
-
-public class ScheduleDisbursement
-{
-    public DateTime Date { get; set; }
-    public decimal Amount { get; set; }
-}
-
-public class ScheduleInterestRateChange
-{
-    public DateTime EffectiveDate { get; set; }
-    public decimal NewWiborRate { get; set; }
-}
-
-public class ScheduleOverpayment
-{
-    public DateTime Date { get; set; }
-    public decimal Amount { get; set; }
 }
