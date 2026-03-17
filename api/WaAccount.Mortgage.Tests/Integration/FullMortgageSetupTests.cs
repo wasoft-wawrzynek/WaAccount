@@ -21,6 +21,7 @@ public class FullMortgageSetupTests
         var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
         var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
         entries.Count.Should().Be(269);
+
         VerifyScheduleConsistency(entries);
         VerifyScheduleBeginning(entries);
         VerifyScheduleEnd(entries.Last());

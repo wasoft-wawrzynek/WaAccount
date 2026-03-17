@@ -16,7 +16,7 @@ public class ScheduleGenerator
         return timelineResult.InitialState.Entries.OrderBy(e => e.InstallmentNumber).ToList();
     }
 
-    public (ScheduleSimulationState InitialState, IReadOnlyList<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
+    private (ScheduleSimulationState InitialState, IReadOnlyList<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
     {
         if (context.Disbursements.Count == 0)
         {
