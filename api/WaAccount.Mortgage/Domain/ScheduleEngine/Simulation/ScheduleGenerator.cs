@@ -23,44 +23,15 @@ public class ScheduleGenerator
             throw new InvalidOperationException("At least one disbursement is required to generate the schedule.");
         }
 
-        var disbursements = context.Disbursements
-            .Select(disbursement => new Disbursement(ScheduleContext.NormalizeUtcDate(disbursement.Date), disbursement.Amount))
-            .OrderBy(disbursement => disbursement.Date)
-            .ToList();
-
-        var overpayments = context.Overpayments
-            .Select(overpayment => new Overpayment(ScheduleContext.NormalizeUtcDate(overpayment.Date), overpayment.Amount))
-            .OrderBy(overpayment => overpayment.Date)
-            .ToList();
-
-        var rateChanges = context.InterestRateChanges
-            .Select(change => new InterestRateChange(ScheduleContext.NormalizeUtcDate(change.EffectiveDate), change.AnnualInterestRate))
-            .OrderBy(change => change.EffectiveDate)
-            .ToList();
-
-        var normalizedContext = new ScheduleContext
-        {
-            LoanStartDate = ScheduleContext.NormalizeUtcDate(context.LoanStartDate),
-            TotalInstallments = context.TotalInstallments,
-            GracePeriodMonths = context.GracePeriodMonths,
-            InstallmentDay = context.InstallmentDay,
-            Disbursements = disbursements,
-            Overpayments = overpayments,
-            InterestRateChanges = rateChanges
-        };
-
-        var firstDisbursement = disbursements.OrderBy(d => d.Date).First();
+        var firstDisbursement = context.Disbursements.OrderBy(d => d.Date).First();
         var firstDisbursementDate = firstDisbursement.Date;
-        var initialAnnualRate = normalizedContext.GetAnnualRateForDate(firstDisbursementDate);
+        var initialAnnualRate = context.GetAnnualRateForDate(firstDisbursementDate);
 
-        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
-            normalizedContext.TotalInstallments,
-            firstDisbursementDate,
-            normalizedContext.InstallmentDay);
+        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(context.TotalInstallments, firstDisbursementDate, context.InstallmentDay);
 
         var state = new ScheduleSimulationState
         {
-            GracePeriodMonths = normalizedContext.GracePeriodMonths,
+            GracePeriodMonths = context.GracePeriodMonths,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
             LastEventDate = firstDisbursementDate,
@@ -68,7 +39,7 @@ public class ScheduleGenerator
             PeriodStartPrincipal = firstDisbursement.Amount
         };
 
-        var timeline = BuildEvents(normalizedContext, firstDisbursementDate, effectiveTotalInstallments);
+        var timeline = BuildEvents(context, firstDisbursementDate, effectiveTotalInstallments);
         return (state, timeline);
     }
 
@@ -100,11 +71,7 @@ public class ScheduleGenerator
 
         if (state.CurrentPrincipal > 0)
         {
-            var segmentInterest = ScheduleHelper.CalculateInterest(
-                state.CurrentPrincipal,
-                state.AnnualRate,
-                state.LastEventDate,
-                targetDate);
+            var segmentInterest = ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastEventDate, targetDate);
 
             state.AccruedInterest = Math.Round(state.AccruedInterest + segmentInterest, 2, MidpointRounding.AwayFromZero);
         }
@@ -116,11 +83,9 @@ public class ScheduleGenerator
     {
         var events = new List<LoanEvent>();
 
-        events.AddRange(context.Disbursements.Select(disbursement =>
-            new DisbursementEvent(disbursement.Date, disbursement.Amount)));
+        events.AddRange(context.Disbursements.Select(disbursement => new DisbursementEvent(disbursement.Date, disbursement.Amount)));
 
-        events.AddRange(context.Overpayments.Select(overpayment =>
-            new OverpaymentEvent(overpayment.Date, overpayment.Amount)));
+        events.AddRange(context.Overpayments.Select(overpayment => new OverpaymentEvent(overpayment.Date, overpayment.Amount)));
 
         events.AddRange(context.InterestRateChanges
             .Where(change => change.EffectiveDate > firstDisbursementDate)

@@ -1,4 +1,5 @@
 using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
+using WaAccount.Mortgage.Extensions;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
@@ -17,16 +18,12 @@ public class ScheduleContext
     /// </summary>
     public decimal GetAnnualRateForDate(DateTime asOfDate)
     {
-        var normalizedDate = NormalizeUtcDate(asOfDate);
-
         var effectiveRate = InterestRateChanges
-            .Where(change => change.EffectiveDate <= normalizedDate)
+            .Where(change => change.EffectiveDate <= asOfDate.Normalize())
             .OrderBy(change => change.EffectiveDate)
             .LastOrDefault();
 
         return effectiveRate?.AnnualInterestRate
-            ?? throw new InvalidOperationException($"No interest rate found for date {normalizedDate:yyyy-MM-dd}.");
+            ?? throw new InvalidOperationException($"No interest rate found for date {asOfDate.Normalize():yyyy-MM-dd}.");
     }
-
-    public static DateTime NormalizeUtcDate(DateTime value) => DateTime.SpecifyKind(value.Date, DateTimeKind.Utc);
 }

@@ -1,4 +1,5 @@
 using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
+using WaAccount.Mortgage.Extensions;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
@@ -17,7 +18,7 @@ public class ScheduleBuilder
 
     public ScheduleBuilder WithLoanStartDate(DateTime value)
     {
-        loanStartDate = ScheduleContext.NormalizeUtcDate(value);
+        loanStartDate = value.Normalize();
         return this;
     }
 
@@ -55,7 +56,7 @@ public class ScheduleBuilder
 
     public ScheduleBuilder AddInterestRateChange(DateTime effectiveDate, decimal wiborRate)
     {
-        wiborRateChanges.Add((ScheduleContext.NormalizeUtcDate(effectiveDate), wiborRate));
+        wiborRateChanges.Add((effectiveDate.Normalize(), wiborRate));
 
         return this;
     }
@@ -83,14 +84,14 @@ public class ScheduleBuilder
 
     public ScheduleBuilder AddDisbursement(DateTime date, decimal amount)
     {
-        disbursements.Add(new Disbursement(ScheduleContext.NormalizeUtcDate(date), amount));
+        disbursements.Add(new Disbursement(date.Normalize(), amount));
 
         return this;
     }
 
     public ScheduleBuilder AddOverpayment(DateTime date, decimal amount)
     {
-        overpayments.Add(new Overpayment(ScheduleContext.NormalizeUtcDate(date), amount));
+        overpayments.Add(new Overpayment(date.Normalize(), amount));
 
         return this;
     }
