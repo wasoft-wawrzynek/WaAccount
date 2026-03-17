@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
+using WaAccount.Mortgage.Helpers;
 using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Commands;
@@ -98,7 +99,7 @@ public class AddOverpaymentCommandHandler(
         var firstDisbursementDate = DateTime.SpecifyKind(
             mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
             DateTimeKind.Utc);
-        var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
+        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
             mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(

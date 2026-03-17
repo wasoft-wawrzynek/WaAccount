@@ -1,4 +1,5 @@
 using WaAccount.Mortgage.Database.Models;
+using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Services;
 
@@ -149,19 +150,7 @@ public class MortgageScheduleCalculator
         return Math.Round(interest, 2, MidpointRounding.AwayFromZero);
     }
 
-    /// <summary>
-    /// Returns the effective total number of installments used for schedule calculations.
-    /// When the first disbursement date falls before the installment day within the same month,
-    /// a phantom short-period installment is created and merged into the actual first installment,
-    /// resulting in the bank generating one fewer visible installment than the contracted total.
-    /// </summary>
-    public static int GetEffectiveTotalInstallments(int totalInstallments, DateTime firstDisbursementDate, int installmentDay)
-    {
-        return firstDisbursementDate.Day < installmentDay
-            ? totalInstallments - 1
-            : totalInstallments;
-    }
-
+    
     private static DateTime GetNextPaymentDate(DateTime previousDate, int installmentDay)
     {
         var nextMonth = previousDate.AddMonths(1);

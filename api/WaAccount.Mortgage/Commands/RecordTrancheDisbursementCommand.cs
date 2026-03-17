@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
+using WaAccount.Mortgage.Helpers;
 using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Commands;
@@ -96,7 +97,7 @@ public class RecordTrancheDisbursementCommandHandler(
             .Append(disbursementDate)
             .Min();
 
-        var effectiveTotalInstallments = MortgageScheduleCalculator.GetEffectiveTotalInstallments(
+        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
             mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(

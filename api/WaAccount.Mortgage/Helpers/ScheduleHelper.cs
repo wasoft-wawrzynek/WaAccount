@@ -1,4 +1,4 @@
-namespace WaAccount.Mortgage.Services;
+namespace WaAccount.Mortgage.Helpers;
 
 public static class ScheduleHelper
 {
@@ -37,4 +37,8 @@ public static class ScheduleHelper
         return CalculateInterest(outstandingPrincipal, annualRate, days);
     }
 
+    public static int GetEffectiveInstallmentCount(int totalInstallments, DateTime firstDisbursementDate, int installmentDay) =>
+        firstDisbursementDate.Day < installmentDay
+            ? totalInstallments - 1
+            : totalInstallments;
 }
