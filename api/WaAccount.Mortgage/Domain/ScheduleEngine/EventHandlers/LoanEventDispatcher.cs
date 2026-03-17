@@ -6,7 +6,7 @@ namespace WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
 public class LoanEventDispatcher
 {
     private readonly DisbursementHandler disbursementHandler = new();
-    private readonly InstallmentHandler installmentHandler = new();
+    private readonly InstallmentDueHandler installmentHandler = new();
     private readonly OverpaymentHandler overpaymentHandler = new();
     private readonly RateChangeHandler rateChangeHandler = new();
 

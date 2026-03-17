@@ -4,7 +4,7 @@ using WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
 
-public class InstallmentHandler : ILoanEventHandler<InstallmentDueEvent>
+public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
 {
     public void Handle(InstallmentDueEvent loanEvent, ScheduleSimulationState state)
     {

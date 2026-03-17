@@ -37,12 +37,6 @@ public class ScheduleSimulationState
             ? EffectiveTotalInstallments - GracePeriodMonths
             : RemainingInstallments;
 
-        if (amortizingInstallments <= 0)
-        {
-            CurrentInstallmentAmount = 0m;
-            return;
-        }
-
         CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(CurrentPrincipal, AnnualRate, amortizingInstallments);
     }
 }

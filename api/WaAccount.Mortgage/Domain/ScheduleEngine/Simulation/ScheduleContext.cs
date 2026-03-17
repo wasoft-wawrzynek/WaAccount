@@ -5,7 +5,6 @@ namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
 public class ScheduleContext
 {
-    public DateTime LoanStartDate { get; set; }
     public int TotalInstallments { get; set; }
     public int GracePeriodMonths { get; set; }
     public int InstallmentDay { get; set; }
