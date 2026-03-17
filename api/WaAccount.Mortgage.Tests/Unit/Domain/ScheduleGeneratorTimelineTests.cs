@@ -10,15 +10,12 @@ public class ScheduleGeneratorTimelineTests
     public void BuildEventTimeline_InitializesStateAndRespectsEventPriority()
     {
         var context = new ScheduleBuilder()
-            .WithLoanStartDate(new DateTime(2023, 1, 10))
             .WithLoanTerms(12, 0, 15)
-            .WithBankMargin(0.02m)
-            .WithWiborFrequencyMonths(3)
-            .WithInitialWiborRate(0.05m)
+            .AddInterestRateChange(new DateTime(2023, 1, 10), 0.07m)
             .AddDisbursement(new DateTime(2023, 1, 10), 100000m)
             .AddDisbursement(new DateTime(2023, 2, 15), 10000m)
             .AddOverpayment(new DateTime(2023, 2, 15), 1500m)
-            .AddInterestRateChange(new DateTime(2023, 2, 15), 0.045m)
+            .AddInterestRateChange(new DateTime(2023, 2, 15), 0.065m)
             .Build();
 
         var generator = new ScheduleGenerator();
@@ -26,7 +23,7 @@ public class ScheduleGeneratorTimelineTests
 
         initialState.EffectiveTotalInstallments.Should().Be(11);
         initialState.CurrentPrincipal.Should().Be(0m);
-        initialState.CurrentAnnualRate.Should().Be(0.07m); // 0.05 WIBOR + 0.02 margin
+        initialState.CurrentAnnualRate.Should().Be(0.07m);
         initialState.PeriodStartDate.Should().Be(new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc));
 
         var sameDayEvents = timeline

@@ -10,22 +10,21 @@ public class ScheduleGeneratorSimulationTests
     public void Generate_ForComplexMortgageWorkflow_ReproducesExpectedInstallments()
     {
         var input = MortgageWorkflowTestData.CreateMortgageRequest;
+        var wiborFrequencyMonths = (int)input.WiborFrequency;
 
         var builder = new ScheduleBuilder()
-            .WithLoanStartDate(input.LoanStartDate)
-            .WithLoanTerms(input.TotalInstallments, input.GracePeriodMonths, input.InstallmentDay)
-            .WithBankMargin(input.BankMargin)
-            .WithWiborFrequencyMonths((int)input.WiborFrequency)
-            .WithInitialWiborRate(MortgageWorkflowTestData.InterestRateChanges[0]);
+            .WithLoanTerms(input.TotalInstallments, input.GracePeriodMonths, input.InstallmentDay);
+
+        for (var index = 0; index < MortgageWorkflowTestData.InterestRateChanges.Count; index++)
+        {
+            var effectiveDate = input.LoanStartDate.AddMonths(index * wiborFrequencyMonths);
+            var annualRate = MortgageWorkflowTestData.InterestRateChanges[index] + input.BankMargin;
+            builder.AddInterestRateChange(effectiveDate, annualRate);
+        }
 
         foreach (var tranche in MortgageWorkflowTestData.TrancheDisbursements)
         {
             builder.AddDisbursement(tranche.Date, tranche.Amount);
-        }
-
-        foreach (var wiborRate in MortgageWorkflowTestData.InterestRateChanges.Skip(1))
-        {
-            builder.AddNextInterestRateChange(wiborRate);
         }
 
         foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
