@@ -1,11 +1,7 @@
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.Events;
 
-public sealed class DisbursementEvent : LoanEvent
+public sealed class DisbursementEvent(DateTime date, decimal amount) : LoanEvent(date)
 {
-    public DisbursementEvent(DateTime date, decimal amount) : base(date, priority: 0)
-    {
-        Amount = amount;
-    }
-
-    public decimal Amount { get; }
+    public override LoanEventType Priority => LoanEventType.Disbursement;
+    public decimal Amount { get; } = amount;
 }

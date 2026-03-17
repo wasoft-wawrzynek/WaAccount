@@ -2,12 +2,11 @@ namespace WaAccount.Mortgage.Domain.ScheduleEngine.Events;
 
 public abstract class LoanEvent
 {
-    protected LoanEvent(DateTime date, int priority)
+    protected LoanEvent(DateTime date)
     {
         Date = date;
-        Priority = priority;
     }
 
     public DateTime Date { get; }
-    public int Priority { get; }
+    public abstract LoanEventType Priority { get; }
 }

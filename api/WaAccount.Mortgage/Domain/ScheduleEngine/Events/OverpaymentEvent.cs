@@ -1,11 +1,7 @@
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.Events;
 
-public sealed class OverpaymentEvent : LoanEvent
+public sealed class OverpaymentEvent(DateTime date, decimal amount) : LoanEvent(date)
 {
-    public OverpaymentEvent(DateTime date, decimal amount) : base(date, priority: 2)
-    {
-        Amount = amount;
-    }
-
-    public decimal Amount { get; }
+    public override LoanEventType Priority => LoanEventType.Overpayment;
+    public decimal Amount { get; } = amount;
 }
