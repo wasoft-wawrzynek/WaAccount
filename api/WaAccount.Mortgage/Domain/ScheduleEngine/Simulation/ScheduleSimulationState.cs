@@ -5,9 +5,9 @@ namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
 public class ScheduleSimulationState
 {
-    public ScheduleContext Context { get; set; } = new();
     public List<ScheduleEntry> Entries { get; } = [];
 
+    public int GracePeriodMonths { get; set; }
     public int EffectiveTotalInstallments { get; set; }
     public int NextInstallmentNumber { get; set; } = 1;
 
@@ -33,8 +33,8 @@ public class ScheduleSimulationState
             return;
         }
 
-        var amortizingInstallments = NextInstallmentNumber <= Context.GracePeriodMonths
-            ? EffectiveTotalInstallments - Context.GracePeriodMonths
+        var amortizingInstallments = NextInstallmentNumber <= GracePeriodMonths
+            ? EffectiveTotalInstallments - GracePeriodMonths
             : RemainingInstallments;
 
         if (amortizingInstallments <= 0)

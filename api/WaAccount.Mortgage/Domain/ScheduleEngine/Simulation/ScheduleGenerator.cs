@@ -60,7 +60,7 @@ public class ScheduleGenerator
 
         var state = new ScheduleSimulationState
         {
-            Context = normalizedContext,
+            GracePeriodMonths = normalizedContext.GracePeriodMonths,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
             LastEventDate = firstDisbursementDate,

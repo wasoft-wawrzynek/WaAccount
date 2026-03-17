@@ -1,4 +1,3 @@
-using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
 using WaAccount.Mortgage.Domain.ScheduleEngine.Events;
 using WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
@@ -28,7 +27,7 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         state.PeriodTrancheAmount = 0m;
         state.RecalculateInstallmentAmount();
 
-        if (state.NextInstallmentNumber <= state.Context.GracePeriodMonths)
+        if (state.NextInstallmentNumber <= state.GracePeriodMonths)
         {
             state.CurrentInstallmentAmount = 0m;
         }

@@ -13,7 +13,7 @@ public class InstallmentHandler : ILoanEventHandler<InstallmentDueEvent>
             return;
         }
 
-        var isGracePeriod = loanEvent.InstallmentNumber <= state.Context.GracePeriodMonths;
+        var isGracePeriod = loanEvent.InstallmentNumber <= state.GracePeriodMonths;
         var interestAmount = Math.Round(state.AccruedInterest, 2, MidpointRounding.AwayFromZero);
         decimal principalAmount;
         decimal installmentAmount;
@@ -75,7 +75,7 @@ public class InstallmentHandler : ILoanEventHandler<InstallmentDueEvent>
         state.PeriodStartPrincipal = state.CurrentPrincipal;
         state.PeriodTrancheAmount = 0m;
 
-        if (state.NextInstallmentNumber == state.Context.GracePeriodMonths + 1)
+        if (state.NextInstallmentNumber == state.GracePeriodMonths + 1)
         {
             state.RecalculateInstallmentAmount();
         }
