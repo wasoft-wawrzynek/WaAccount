@@ -23,7 +23,7 @@ public class LoanEventDispatcher
             case OverpaymentEvent overpaymentEvent:
                 overpaymentHandler.Handle(overpaymentEvent, state);
                 break;
-            case InterestRateChangeEvent rateChangeEvent:
+            case RateChangeEvent rateChangeEvent:
                 rateChangeHandler.Handle(rateChangeEvent, state);
                 break;
             default:

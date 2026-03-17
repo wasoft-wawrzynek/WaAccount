@@ -34,7 +34,7 @@ public class ScheduleGenerator
             .ToList();
 
         var rateChanges = context.InterestRateChanges
-            .Select(change => new InterestRateChange(ScheduleContext.NormalizeUtcDate(change.EffectiveDate), change.NewWiborRate))
+            .Select(change => new InterestRateChange(ScheduleContext.NormalizeUtcDate(change.EffectiveDate), change.AnnualInterestRate))
             .OrderBy(change => change.EffectiveDate)
             .ToList();
 
@@ -44,8 +44,6 @@ public class ScheduleGenerator
             TotalInstallments = context.TotalInstallments,
             GracePeriodMonths = context.GracePeriodMonths,
             InstallmentDay = context.InstallmentDay,
-            WiborFrequencyMonths = context.WiborFrequencyMonths,
-            BankMargin = context.BankMargin,
             Disbursements = disbursements,
             Overpayments = overpayments,
             InterestRateChanges = rateChanges
@@ -53,7 +51,7 @@ public class ScheduleGenerator
 
         var firstDisbursement = disbursements.OrderBy(d => d.Date).First();
         var firstDisbursementDate = firstDisbursement.Date;
-        var initialWibor = normalizedContext.GetWiborRateForDate(firstDisbursementDate);
+        var initialAnnualRate = normalizedContext.GetAnnualRateForDate(firstDisbursementDate);
 
         var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
             normalizedContext.TotalInstallments,
@@ -64,7 +62,7 @@ public class ScheduleGenerator
         {
             Context = normalizedContext,
             EffectiveTotalInstallments = effectiveTotalInstallments,
-            CurrentWiborRate = initialWibor,
+            CurrentAnnualRate = initialAnnualRate,
             LastEventDate = firstDisbursementDate,
             PeriodStartDate = firstDisbursementDate,
             PeriodStartPrincipal = firstDisbursement.Amount
@@ -126,7 +124,7 @@ public class ScheduleGenerator
 
         events.AddRange(context.InterestRateChanges
             .Where(change => change.EffectiveDate > firstDisbursementDate)
-            .Select(change => new InterestRateChangeEvent(change.EffectiveDate, change.NewWiborRate)));
+            .Select(change => new RateChangeEvent(change.EffectiveDate, change.AnnualInterestRate)));
 
         var previousPaymentDate = firstDisbursementDate;
         for (var installmentNumber = 1; installmentNumber <= effectiveTotalInstallments; installmentNumber++)

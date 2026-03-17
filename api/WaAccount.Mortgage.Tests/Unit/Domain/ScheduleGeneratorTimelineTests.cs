@@ -26,7 +26,7 @@ public class ScheduleGeneratorTimelineTests
 
         initialState.EffectiveTotalInstallments.Should().Be(11);
         initialState.CurrentPrincipal.Should().Be(0m);
-        initialState.CurrentWiborRate.Should().Be(0.05m);
+        initialState.CurrentAnnualRate.Should().Be(0.07m); // 0.05 WIBOR + 0.02 margin
         initialState.PeriodStartDate.Should().Be(new DateTime(2023, 1, 10, 0, 0, 0, DateTimeKind.Utc));
 
         var sameDayEvents = timeline
@@ -37,7 +37,7 @@ public class ScheduleGeneratorTimelineTests
         sameDayEvents[0].Should().BeOfType<DisbursementEvent>();
         sameDayEvents[1].Should().BeOfType<InstallmentDueEvent>();
         sameDayEvents[2].Should().BeOfType<OverpaymentEvent>();
-        sameDayEvents[3].Should().BeOfType<InterestRateChangeEvent>();
+        sameDayEvents[3].Should().BeOfType<RateChangeEvent>();
 
         timeline.OfType<InstallmentDueEvent>().Should().HaveCount(11);
     }

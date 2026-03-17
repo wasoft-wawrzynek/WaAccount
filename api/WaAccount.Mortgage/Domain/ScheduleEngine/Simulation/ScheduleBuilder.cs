@@ -12,7 +12,7 @@ public class ScheduleBuilder
     private decimal bankMargin;
 
     private readonly List<Disbursement> disbursements = [];
-    private readonly List<InterestRateChange> interestRateChanges = [];
+    private readonly List<(DateTime Date, decimal WiborRate)> wiborRateChanges = [];
     private readonly List<Overpayment> overpayments = [];
 
     public ScheduleBuilder WithLoanStartDate(DateTime value)
@@ -48,14 +48,14 @@ public class ScheduleBuilder
             throw new InvalidOperationException("Loan start date must be set before initial WIBOR rate.");
         }
 
-        interestRateChanges.Add(new InterestRateChange(loanStartDate, wiborRate));
+        wiborRateChanges.Add((loanStartDate, wiborRate));
 
         return this;
     }
 
     public ScheduleBuilder AddInterestRateChange(DateTime effectiveDate, decimal wiborRate)
     {
-        interestRateChanges.Add(new InterestRateChange(ScheduleContext.NormalizeUtcDate(effectiveDate), wiborRate));
+        wiborRateChanges.Add((ScheduleContext.NormalizeUtcDate(effectiveDate), wiborRate));
 
         return this;
     }
@@ -67,15 +67,15 @@ public class ScheduleBuilder
             throw new InvalidOperationException("WIBOR frequency must be greater than zero.");
         }
 
-        if (interestRateChanges.Count == 0)
+        if (wiborRateChanges.Count == 0)
         {
             throw new InvalidOperationException("Initial WIBOR rate is required before adding sequential changes.");
         }
 
-        var latestEffectiveDate = interestRateChanges
-            .OrderByDescending(change => change.EffectiveDate)
+        var latestEffectiveDate = wiborRateChanges
+            .OrderByDescending(change => change.Date)
             .First()
-            .EffectiveDate;
+            .Date;
 
         var nextEffectiveDate = latestEffectiveDate.AddMonths(wiborFrequencyMonths);
         return AddInterestRateChange(nextEffectiveDate, wiborRate);
@@ -107,10 +107,15 @@ public class ScheduleBuilder
             throw new InvalidOperationException("Installment day must be between 1 and 31.");
         }
 
-        if (interestRateChanges.Count == 0)
+        if (wiborRateChanges.Count == 0)
         {
-            throw new InvalidOperationException("At least one WIBOR rate change is required.");
+            throw new InvalidOperationException("At least one interest rate change is required.");
         }
+
+        var annualInterestRates = wiborRateChanges
+            .OrderBy(change => change.Date)
+            .Select(change => new InterestRateChange(change.Date, change.WiborRate + bankMargin))
+            .ToList();
 
         return new ScheduleContext
         {
@@ -118,10 +123,8 @@ public class ScheduleBuilder
             TotalInstallments = totalInstallments,
             GracePeriodMonths = gracePeriodMonths,
             InstallmentDay = installmentDay,
-            WiborFrequencyMonths = wiborFrequencyMonths,
-            BankMargin = bankMargin,
             Disbursements = disbursements.OrderBy(disbursement => disbursement.Date).ToList(),
-            InterestRateChanges = interestRateChanges.OrderBy(change => change.EffectiveDate).ToList(),
+            InterestRateChanges = annualInterestRates,
             Overpayments = overpayments.OrderBy(overpayment => overpayment.Date).ToList()
         };
     }

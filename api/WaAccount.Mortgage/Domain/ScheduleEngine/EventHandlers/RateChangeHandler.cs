@@ -3,11 +3,11 @@ using WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
 
-public class RateChangeHandler : ILoanEventHandler<InterestRateChangeEvent>
+public class RateChangeHandler : ILoanEventHandler<RateChangeEvent>
 {
-    public void Handle(InterestRateChangeEvent loanEvent, ScheduleSimulationState state)
+    public void Handle(RateChangeEvent loanEvent, ScheduleSimulationState state)
     {
-        state.CurrentWiborRate = loanEvent.NewWiborRate;
+        state.CurrentAnnualRate = loanEvent.NewAnnualRate;
         state.RecalculateInstallmentAmount();
     }
 }

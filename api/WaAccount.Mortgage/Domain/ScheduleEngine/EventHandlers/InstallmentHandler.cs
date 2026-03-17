@@ -62,8 +62,7 @@ public class InstallmentHandler : ILoanEventHandler<InstallmentDueEvent>
             InterestAmount = interestAmount,
             PrincipalAmount = principalAmount,
             DaysInPeriod = daysInPeriod,
-            WiborRate = state.CurrentWiborRate,
-            BankMargin = state.Context.BankMargin,
+            AnnualInterestRate = state.CurrentAnnualRate,
             IsGracePeriod = isGracePeriod
         });
 

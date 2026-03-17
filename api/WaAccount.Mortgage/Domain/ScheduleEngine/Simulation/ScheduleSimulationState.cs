@@ -12,7 +12,7 @@ public class ScheduleSimulationState
     public int NextInstallmentNumber { get; set; } = 1;
 
     public decimal CurrentPrincipal { get; set; }
-    public decimal CurrentWiborRate { get; set; }
+    public decimal CurrentAnnualRate { get; set; }
     public decimal CurrentInstallmentAmount { get; set; }
 
     public DateTime LastEventDate { get; set; }
@@ -21,7 +21,7 @@ public class ScheduleSimulationState
     public decimal PeriodTrancheAmount { get; set; }
     public decimal AccruedInterest { get; set; }
 
-    public decimal AnnualRate => Context.BankMargin + CurrentWiborRate;
+    public decimal AnnualRate => CurrentAnnualRate;
     public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
     public int RemainingInstallments => Math.Max(0, EffectiveTotalInstallments - NextInstallmentNumber + 1);
 

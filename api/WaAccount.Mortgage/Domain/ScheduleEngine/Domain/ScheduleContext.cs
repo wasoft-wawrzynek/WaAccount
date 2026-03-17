@@ -6,13 +6,14 @@ public class ScheduleContext
     public int TotalInstallments { get; set; }
     public int GracePeriodMonths { get; set; }
     public int InstallmentDay { get; set; }
-    public int WiborFrequencyMonths { get; set; }
-    public decimal BankMargin { get; set; }
     public IReadOnlyList<Disbursement> Disbursements { get; set; } = [];
     public IReadOnlyList<InterestRateChange> InterestRateChanges { get; set; } = [];
     public IReadOnlyList<Overpayment> Overpayments { get; set; } = [];
 
-    public decimal GetWiborRateForDate(DateTime asOfDate)
+    /// <summary>
+    /// Gets the annual interest rate effective for the specified date.
+    /// </summary>
+    public decimal GetAnnualRateForDate(DateTime asOfDate)
     {
         var normalizedDate = NormalizeUtcDate(asOfDate);
 
@@ -21,8 +22,8 @@ public class ScheduleContext
             .OrderBy(change => change.EffectiveDate)
             .LastOrDefault();
 
-        return effectiveRate?.NewWiborRate
-            ?? throw new InvalidOperationException($"No WIBOR rate found for date {normalizedDate:yyyy-MM-dd}.");
+        return effectiveRate?.AnnualInterestRate
+            ?? throw new InvalidOperationException($"No interest rate found for date {normalizedDate:yyyy-MM-dd}.");
     }
 
     public static DateTime NormalizeUtcDate(DateTime value) => DateTime.SpecifyKind(value.Date, DateTimeKind.Utc);

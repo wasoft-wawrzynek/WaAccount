@@ -10,7 +10,6 @@ public class ScheduleEntry
     public decimal InterestAmount { get; set; }
     public decimal PrincipalAmount { get; set; }
     public int DaysInPeriod { get; set; }
-    public decimal WiborRate { get; set; }
-    public decimal BankMargin { get; set; }
+    public decimal AnnualInterestRate { get; set; }
     public bool IsGracePeriod { get; set; }
 }

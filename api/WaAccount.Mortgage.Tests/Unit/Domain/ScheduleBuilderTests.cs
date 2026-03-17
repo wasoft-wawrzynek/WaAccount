@@ -24,13 +24,14 @@ public class ScheduleBuilderTests
         context.TotalInstallments.Should().Be(270);
         context.GracePeriodMonths.Should().Be(6);
         context.InstallmentDay.Should().Be(22);
-        context.BankMargin.Should().Be(0.0181m);
-        context.WiborFrequencyMonths.Should().Be(6);
 
         context.InterestRateChanges.Should().HaveCount(3);
         context.InterestRateChanges[0].EffectiveDate.Should().Be(new DateTime(2023, 3, 22));
+        context.InterestRateChanges[0].AnnualInterestRate.Should().Be(0.0876m); // 0.0695 + 0.0181
         context.InterestRateChanges[1].EffectiveDate.Should().Be(new DateTime(2023, 9, 22));
+        context.InterestRateChanges[1].AnnualInterestRate.Should().Be(0.0747m); // 0.0566 + 0.0181
         context.InterestRateChanges[2].EffectiveDate.Should().Be(new DateTime(2024, 3, 22));
+        context.InterestRateChanges[2].AnnualInterestRate.Should().Be(0.0767m); // 0.0586 + 0.0181
 
         context.Disbursements.Should().HaveCount(2);
         context.Disbursements[0].Date.Should().Be(new DateTime(2023, 4, 20));
