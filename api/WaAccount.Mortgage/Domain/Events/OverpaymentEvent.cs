@@ -1,4 +1,4 @@
-namespace WaAccount.Mortgage.Domain.Schedule.Events;
+namespace WaAccount.Mortgage.Domain.Events;
 
 public sealed class OverpaymentEvent(DateTime date, decimal amount) : LoanEvent(date)
 {

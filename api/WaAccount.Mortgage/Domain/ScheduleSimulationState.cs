@@ -1,6 +1,6 @@
-using WaAccount.Mortgage.Domain;
+using WaAccount.Mortgage.Domain.Models;
 
-namespace WaAccount.Mortgage.Domain.Schedule;
+namespace WaAccount.Mortgage.Domain;
 
 public class ScheduleSimulationState
 {

@@ -1,5 +1,5 @@
 using FluentAssertions;
-using WaAccount.Mortgage.Domain.Schedule;
+using WaAccount.Mortgage.Domain;
 
 namespace WaAccount.Mortgage.Tests.Unit.Domain;
 

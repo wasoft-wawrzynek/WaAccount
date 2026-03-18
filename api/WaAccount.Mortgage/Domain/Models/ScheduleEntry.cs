@@ -1,4 +1,4 @@
-namespace WaAccount.Mortgage.Domain;
+namespace WaAccount.Mortgage.Domain.Models;
 
 public record ScheduleEntry(
     int InstallmentNumber,
