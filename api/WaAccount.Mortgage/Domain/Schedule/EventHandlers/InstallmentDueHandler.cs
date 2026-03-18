@@ -1,9 +1,9 @@
-using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
-using WaAccount.Mortgage.Domain.ScheduleEngine.Events;
-using WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
+using WaAccount.Mortgage.Domain;
+using WaAccount.Mortgage.Domain.Schedule;
+using WaAccount.Mortgage.Domain.Schedule.Events;
 using WaAccount.Mortgage.Helpers;
 
-namespace WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
+namespace WaAccount.Mortgage.Domain.Schedule.EventHandlers;
 
 public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
 {

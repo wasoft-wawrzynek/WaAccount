@@ -1,4 +1,4 @@
-namespace WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
+namespace WaAccount.Mortgage.Domain;
 
 public class ScheduleEntry
 {

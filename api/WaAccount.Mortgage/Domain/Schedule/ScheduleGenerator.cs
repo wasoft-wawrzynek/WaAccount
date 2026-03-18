@@ -1,9 +1,8 @@
-using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
-using WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
-using WaAccount.Mortgage.Domain.ScheduleEngine.Events;
+using WaAccount.Mortgage.Domain.Schedule.EventHandlers;
+using WaAccount.Mortgage.Domain.Schedule.Events;
 using WaAccount.Mortgage.Helpers;
 
-namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
+namespace WaAccount.Mortgage.Domain.Schedule;
 
 public class ScheduleGenerator
 {

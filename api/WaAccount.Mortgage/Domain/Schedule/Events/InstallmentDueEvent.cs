@@ -1,4 +1,4 @@
-namespace WaAccount.Mortgage.Domain.ScheduleEngine.Events;
+namespace WaAccount.Mortgage.Domain.Schedule.Events;
 
 public sealed class InstallmentDueEvent(DateTime date, int installmentNumber, bool isGracePeriod, bool endsGracePeriod) : LoanEvent(date)
 {

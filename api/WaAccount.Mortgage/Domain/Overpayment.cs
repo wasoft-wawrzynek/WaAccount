@@ -1,3 +1,3 @@
-namespace WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
+namespace WaAccount.Mortgage.Domain;
 
 public record Overpayment(DateTime Date, decimal Amount);
