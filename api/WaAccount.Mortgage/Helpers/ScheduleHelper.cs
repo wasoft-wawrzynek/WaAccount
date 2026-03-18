@@ -1,3 +1,5 @@
+using System.Security.Principal;
+
 namespace WaAccount.Mortgage.Helpers;
 
 public static class ScheduleHelper
@@ -19,6 +21,11 @@ public static class ScheduleHelper
     /// </remarks>
     public static decimal CalculateAnnuityInstallment(decimal loanBalance, decimal annualRate, int installments)
     {
+        if (loanBalance <= 0m || installments <= 0)
+        {
+            return 0m;
+        }
+
         if (annualRate == 0)
             return loanBalance / installments;
 

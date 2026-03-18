@@ -1,5 +1,4 @@
 using WaAccount.Mortgage.Domain.ScheduleEngine.Domain;
-using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
 
@@ -7,7 +6,7 @@ public class ScheduleSimulationState
 {
     public List<ScheduleEntry> Entries { get; } = [];
 
-    public int GracePeriodMonths { get; set; }
+    public bool IsInGracePeriod { get; set; }
     public int EffectiveTotalInstallments { get; set; }
     public int NextInstallmentNumber { get; set; } = 1;
 
@@ -24,19 +23,4 @@ public class ScheduleSimulationState
     public decimal AnnualRate => CurrentAnnualRate;
     public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
     public int RemainingInstallments => Math.Max(0, EffectiveTotalInstallments - NextInstallmentNumber + 1);
-
-    public void RecalculateInstallmentAmount()
-    {
-        if (!HasInstallmentsRemaining || CurrentPrincipal <= 0)
-        {
-            CurrentInstallmentAmount = 0m;
-            return;
-        }
-
-        var amortizingInstallments = NextInstallmentNumber <= GracePeriodMonths
-            ? EffectiveTotalInstallments - GracePeriodMonths
-            : RemainingInstallments;
-
-        CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(CurrentPrincipal, AnnualRate, amortizingInstallments);
-    }
 }

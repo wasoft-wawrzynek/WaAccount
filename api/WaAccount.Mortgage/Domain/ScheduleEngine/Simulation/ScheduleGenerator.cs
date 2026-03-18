@@ -9,14 +9,17 @@ public class ScheduleGenerator
 {
     private readonly LoanEventDispatcher dispatcher = new();
 
-    public IReadOnlyList<ScheduleEntry> Generate(ScheduleContext context)
+    public List<ScheduleEntry> Generate(ScheduleContext context)
     {
         var timelineResult = BuildEventTimeline(context);
         RunSimulation(timelineResult.Timeline, timelineResult.InitialState);
-        return timelineResult.InitialState.Entries.OrderBy(e => e.InstallmentNumber).ToList();
+        return timelineResult.InitialState
+            .Entries
+            .OrderBy(e => e.InstallmentNumber)
+            .ToList();
     }
 
-    private (ScheduleSimulationState InitialState, IReadOnlyList<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
+    private (ScheduleSimulationState InitialState, IEnumerable<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
     {
         if (context.Disbursements.Count == 0)
         {
@@ -31,7 +34,7 @@ public class ScheduleGenerator
 
         var state = new ScheduleSimulationState
         {
-            GracePeriodMonths = context.GracePeriodMonths,
+            IsInGracePeriod = context.GracePeriodMonths > 0,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
             LastEventDate = firstDisbursementDate,
@@ -43,7 +46,7 @@ public class ScheduleGenerator
         return (state, timeline);
     }
 
-    private void RunSimulation(IReadOnlyList<LoanEvent> timeline, ScheduleSimulationState state)
+    private void RunSimulation(IEnumerable<LoanEvent> timeline, ScheduleSimulationState state)
     {
         foreach (var loanEvent in timeline)
         {
@@ -79,7 +82,7 @@ public class ScheduleGenerator
         state.LastEventDate = targetDate;
     }
 
-    private static IReadOnlyList<LoanEvent> BuildEvents(ScheduleContext context, DateTime firstDisbursementDate, int effectiveTotalInstallments)
+    private static IEnumerable<LoanEvent> BuildEvents(ScheduleContext context, DateTime firstDisbursementDate, int effectiveTotalInstallments)
     {
         var events = new List<LoanEvent>();
 
@@ -95,13 +98,15 @@ public class ScheduleGenerator
         for (var installmentNumber = 1; installmentNumber <= effectiveTotalInstallments; installmentNumber++)
         {
             var paymentDate = ScheduleHelper.GetNextPaymentDate(previousPaymentDate, context.InstallmentDay);
-            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber));
+            var isGracePeriod = installmentNumber <= context.GracePeriodMonths;
+            var endsGracePeriod = context.GracePeriodMonths > 0 && installmentNumber == context.GracePeriodMonths;
+
+            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber, isGracePeriod, endsGracePeriod));
             previousPaymentDate = paymentDate;
         }
 
         return events
             .OrderBy(loanEvent => loanEvent.Date)
-            .ThenBy(loanEvent => loanEvent.Priority)
-            .ToList();
+            .ThenBy(loanEvent => loanEvent.Priority);
     }
 }

@@ -1,5 +1,6 @@
 using WaAccount.Mortgage.Domain.ScheduleEngine.Events;
 using WaAccount.Mortgage.Domain.ScheduleEngine.Simulation;
+using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain.ScheduleEngine.EventHandlers;
 
@@ -25,11 +26,9 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         state.PeriodStartDate = loanEvent.Date;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
         state.PeriodTrancheAmount = 0m;
-        state.RecalculateInstallmentAmount();
 
-        if (state.NextInstallmentNumber <= state.GracePeriodMonths)
-        {
-            state.CurrentInstallmentAmount = 0m;
-        }
+        state.CurrentInstallmentAmount = !state.IsInGracePeriod
+            ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments)
+            : 0m;
     }
 }
