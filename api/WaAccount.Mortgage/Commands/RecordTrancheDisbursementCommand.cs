@@ -43,7 +43,7 @@ public class RecordTrancheDisbursementCommandHandler(
             .OrderBy(e => e.InstallmentNumber)
             .ToList();
 
-        decimal outstandingPrincipal;
+        decimal balanceBefore;
         int startInstallmentNumber;
         DateTime previousPaymentDate;
         List<(DateTime DisbursementDate, decimal Amount)>? pendingTranches;
@@ -51,7 +51,7 @@ public class RecordTrancheDisbursementCommandHandler(
         if (mergedEntries.Count == 0)
         {
             // This is the first tranche being recorded — generate the initial schedule.
-            outstandingPrincipal = tranche.Amount;
+            balanceBefore = tranche.Amount;
             startInstallmentNumber = 1;
             previousPaymentDate = disbursementDate;
             pendingTranches = null;
@@ -59,15 +59,15 @@ public class RecordTrancheDisbursementCommandHandler(
         else
         {
             // Find the last paid entry (PaymentDate <= disbursement date) to determine the
-            // current outstanding balance.
+            // current balance before the next installment.
             var lastPastEntry = mergedEntries
                 .LastOrDefault(e => e.PaymentDate <= disbursementDate);
 
             var balanceBeforeTranche = lastPastEntry != null
-                ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-                : mergedEntries.First().OutstandingPrincipal;
+                ? lastPastEntry.BalanceBefore + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
+                : mergedEntries.First().BalanceBefore;
 
-            outstandingPrincipal = balanceBeforeTranche;
+            balanceBefore = balanceBeforeTranche;
 
             var firstFutureEntry = mergedEntries
                 .FirstOrDefault(e => e.PaymentDate > disbursementDate)
@@ -102,7 +102,7 @@ public class RecordTrancheDisbursementCommandHandler(
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
-            outstandingPrincipal,
+            balanceBefore,
             mortgage.BankMargin,
             currentWibor,
             startInstallmentNumber,

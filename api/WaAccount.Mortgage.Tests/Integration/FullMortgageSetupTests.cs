@@ -115,7 +115,7 @@ public class FullMortgageSetupTests
             var actual = entries.First(e => e.PaymentDate == expected.PaymentDate);
 
             actual.PaymentDate.Should().Be(expected.PaymentDate, $"Installment {expected.PaymentDate} has an incorrect payment date.");
-            actual.OutstandingPrincipal.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m, $"Installment {expected.PaymentDate} has an incorrect outstanding principal.");
+            actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m, $"Installment {expected.PaymentDate} has an incorrect balance before the installment.");
             actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect installment amount.");
             actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect interest amount.");
             actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect principal amount.");

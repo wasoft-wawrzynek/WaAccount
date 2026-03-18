@@ -68,14 +68,14 @@ public class AddInterestRateChangeCommandHandler(
 
         var savedChange = await interestRateChangeRepository.AddAsync(interestRateChange, cancellationToken);
 
-        var recalculatedOutstandingPrincipal = RecalculateOutstandingPrincipalAtBoundary(
+        var recalculatedBalanceBefore = RecalculateBalanceBeforeAtBoundary(
             mergedEntries,
             mortgage,
             savedChange,
             previousPaymentDate,
-            firstAffectedEntry.OutstandingPrincipal);
+            firstAffectedEntry.BalanceBefore);
 
-        // OutstandingPrincipal is the balance at the start of the first affected period.
+        // BalanceBefore is the balance at the start of the first affected period.
         var firstDisbursementDate = DateTime.SpecifyKind(
             mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
             DateTimeKind.Utc);
@@ -83,7 +83,7 @@ public class AddInterestRateChangeCommandHandler(
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
-            recalculatedOutstandingPrincipal,
+            recalculatedBalanceBefore,
             mortgage.BankMargin,
             command.Request.NewWiborRate,
             firstAffectedEntry.InstallmentNumber,
@@ -106,12 +106,12 @@ public class AddInterestRateChangeCommandHandler(
             command.MortgageId, command.Request.NewWiborRate, effectiveDate);
     }
 
-    private static decimal RecalculateOutstandingPrincipalAtBoundary(
+    private static decimal RecalculateBalanceBeforeAtBoundary(
         List<ScheduleEntry> mergedEntries,
         WaAccount.Mortgage.Database.Models.Mortgage mortgage,
         InterestRateChange newRateChange,
         DateTime boundaryDate,
-        decimal fallbackOutstandingPrincipal)
+        decimal fallbackBalanceBefore)
     {
         var anchorEntry = mergedEntries
             .Where(entry => entry.PaymentDate <= boundaryDate)
@@ -121,10 +121,10 @@ public class AddInterestRateChangeCommandHandler(
 
         if (anchorEntry is null)
         {
-            return Math.Round(fallbackOutstandingPrincipal, 2, MidpointRounding.AwayFromZero);
+            return Math.Round(fallbackBalanceBefore, 2, MidpointRounding.AwayFromZero);
         }
 
-        var balance = anchorEntry.OutstandingPrincipal + anchorEntry.TrancheAmount - anchorEntry.PrincipalAmount;
+        var balance = anchorEntry.BalanceBefore + anchorEntry.TrancheAmount - anchorEntry.PrincipalAmount;
         balance = Math.Round(balance, 2, MidpointRounding.AwayFromZero);
         var accrualStart = DateTime.SpecifyKind(anchorEntry.PaymentDate, DateTimeKind.Utc);
 
@@ -147,7 +147,7 @@ public class AddInterestRateChangeCommandHandler(
 
         if (overpaymentsToReplay.Count == 0)
         {
-            return Math.Round(fallbackOutstandingPrincipal, 2, MidpointRounding.AwayFromZero);
+            return Math.Round(fallbackBalanceBefore, 2, MidpointRounding.AwayFromZero);
         }
 
         foreach (var overpayment in overpaymentsToReplay)

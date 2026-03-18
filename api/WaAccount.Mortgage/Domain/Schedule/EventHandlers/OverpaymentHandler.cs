@@ -25,7 +25,6 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         state.LastEventDate = loanEvent.Date;
         state.PeriodStartDate = loanEvent.Date;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
-        state.PeriodTrancheAmount = 0m;
 
         state.CurrentInstallmentAmount = !state.IsInGracePeriod
             ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments)

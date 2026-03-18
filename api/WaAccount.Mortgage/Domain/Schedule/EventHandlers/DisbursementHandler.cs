@@ -1,4 +1,3 @@
-using WaAccount.Mortgage.Domain.Schedule;
 using WaAccount.Mortgage.Domain.Schedule.Events;
 using WaAccount.Mortgage.Helpers;
 
@@ -9,7 +8,6 @@ public class DisbursementHandler : ILoanEventHandler<DisbursementEvent>
     public void Handle(DisbursementEvent loanEvent, ScheduleSimulationState state)
     {
         state.CurrentPrincipal = Math.Round(state.CurrentPrincipal + loanEvent.Amount, 2, MidpointRounding.AwayFromZero);
-        state.PeriodTrancheAmount = Math.Round(state.PeriodTrancheAmount + loanEvent.Amount, 2, MidpointRounding.AwayFromZero);
 
         if (state.IsInGracePeriod)
         {

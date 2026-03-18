@@ -23,8 +23,7 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         {
             InstallmentNumber = loanEvent.InstallmentNumber,
             PaymentDate = loanEvent.Date,
-            OutstandingPrincipal = state.PeriodStartPrincipal,
-            TrancheAmount = state.PeriodTrancheAmount,
+            BalanceBefore = state.PeriodStartPrincipal,
             InstallmentAmount = InstallmentAmount,
             InterestAmount = interestAmount,
             PrincipalAmount = PrincipalAmount,
@@ -40,7 +39,6 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         state.NextInstallmentNumber++;
         state.PeriodStartDate = loanEvent.Date;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
-        state.PeriodTrancheAmount = 0m;
 
         if (loanEvent.EndsGracePeriod)
         {

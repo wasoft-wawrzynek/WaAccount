@@ -27,8 +27,7 @@ public class ScheduleGeneratorSimulationTests
         var secondInstallment = schedule.Single(entry => entry.InstallmentNumber == 2);
 
         // Disbursement must be processed before installment due on the same day.
-        firstInstallment.TrancheAmount.Should().Be(110000m);
-        firstInstallment.OutstandingPrincipal.Should().Be(100000m);
+        firstInstallment.BalanceBefore.Should().Be(100000m);
 
         // Rate change is applied after the installment event on the same day.
         firstInstallment.AnnualInterestRate.Should().Be(0.07m);
@@ -37,8 +36,8 @@ public class ScheduleGeneratorSimulationTests
         // Overpayment is applied after installment due on the same day.
         var sameDayDisbursement = 10000m;
         var sameDayOverpayment = 1500m;
-        var balanceAfterFirstInstallment = firstInstallment.OutstandingPrincipal + sameDayDisbursement - firstInstallment.PrincipalAmount;
-        secondInstallment.OutstandingPrincipal.Should().Be(balanceAfterFirstInstallment - sameDayOverpayment);
+        var balanceAfterFirstInstallment = firstInstallment.BalanceBefore + sameDayDisbursement - firstInstallment.PrincipalAmount;
+        secondInstallment.BalanceBefore.Should().Be(balanceAfterFirstInstallment - sameDayOverpayment);
 
         firstInstallment.PaymentDate.Should().Be(new DateTime(2023, 2, 15, 0, 0, 0, DateTimeKind.Utc));
         secondInstallment.PaymentDate.Should().Be(new DateTime(2023, 3, 15, 0, 0, 0, DateTimeKind.Utc));
@@ -80,7 +79,7 @@ public class ScheduleGeneratorSimulationTests
         {
             var actual = schedule.First(entry => entry.PaymentDate == expected.PaymentDate);
 
-            actual.OutstandingPrincipal.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
+            actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
             actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
             actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
             actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);
@@ -133,7 +132,7 @@ public class ScheduleGeneratorSimulationTests
         {
             var actual = entries.First(entry => entry.PaymentDate == expected.PaymentDate);
 
-            actual.OutstandingPrincipal.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
+            actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
             actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
             actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
             actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);

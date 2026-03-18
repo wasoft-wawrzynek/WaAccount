@@ -179,12 +179,8 @@
     "schedule": {
       "addRateChange": "Zmień oprocentowanie",
       "addOverpayment": "Dodaj nadpłatę",
-      "totalLoan": "Kwota kredytu",
-      "outstandingPrincipal": "Pozostało",
-      "totalPaid": "Łącznie zapłacono",
-      "totalRemaining": "Do spłaty",
+      "balanceBefore": "Saldo przed ratą",
       "paymentDate": "Data płatności",
-      "outstanding": "Saldo",
       "installment": "Rata",
       "interest": "Odsetki",
       "principal": "Kapitał",

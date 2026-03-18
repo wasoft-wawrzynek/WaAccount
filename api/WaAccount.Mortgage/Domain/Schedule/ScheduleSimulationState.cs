@@ -17,7 +17,6 @@ public class ScheduleSimulationState
     public DateTime LastEventDate { get; set; }
     public DateTime PeriodStartDate { get; set; }
     public decimal PeriodStartPrincipal { get; set; }
-    public decimal PeriodTrancheAmount { get; set; }
     public decimal AccruedInterest { get; set; }
 
     public decimal AnnualRate => CurrentAnnualRate;

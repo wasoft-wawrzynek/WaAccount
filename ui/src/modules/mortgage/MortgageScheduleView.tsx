@@ -147,20 +147,6 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: t('mortgage.schedule.totalLoan'), value: formatCurrency(schedule.totalLoanAmount) },
-          { label: t('mortgage.schedule.outstandingPrincipal'), value: formatCurrency(schedule.outstandingPrincipal) },
-          { label: t('mortgage.schedule.totalPaid'), value: formatCurrency(schedule.totalPaid) },
-          { label: t('mortgage.schedule.totalRemaining'), value: formatCurrency(schedule.totalRemaining) },
-        ].map((stat) => (
-          <div key={stat.label} className="p-4 bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border border-primary-600/20 dark:border-primary-500/20 rounded-xl">
-            <p className="text-xs font-bold text-light-600 dark:text-gray-400 uppercase tracking-wide mb-1">{stat.label}</p>
-            <p className="text-lg font-black text-dark-900 dark:text-primary-400">{stat.value}</p>
-          </div>
-        ))}
-      </div>
-
       {schedule.entries.length === 0 ? (
         <div className="p-8 bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl text-center">
           <svg className="w-12 h-12 mx-auto mb-3 text-light-400 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,7 +163,7 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                 <tr>
                   <th className="px-4 py-3 text-left font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">#</th>
                   <th className="px-4 py-3 text-left font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.paymentDate')}</th>
-                  <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.outstanding')}</th>
+                  <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.balanceBefore')}</th>
                   <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.installment')}</th>
                   <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.interest')}</th>
                   <th className="px-4 py-3 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.schedule.principal')}</th>
@@ -201,7 +187,7 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                   >
                     <td className="px-4 py-2.5 text-dark-500 dark:text-gray-500 font-medium">{entry.installmentNumber}</td>
                     <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300 whitespace-nowrap">{formatDate(entry.paymentDate)}</td>
-                    <td className="px-4 py-2.5 text-right text-dark-700 dark:text-gray-300 whitespace-nowrap font-medium">{formatCurrency(entry.outstandingPrincipal)}</td>
+                    <td className="px-4 py-2.5 text-right text-dark-700 dark:text-gray-300 whitespace-nowrap font-medium">{formatCurrency(entry.balanceBefore)}</td>
                     <td className="px-4 py-2.5 text-right text-dark-900 dark:text-white whitespace-nowrap font-bold">{formatCurrency(entry.installmentAmount)}</td>
                     <td className="px-4 py-2.5 text-right text-red-600 dark:text-red-400 whitespace-nowrap">{formatCurrency(entry.interestAmount)}</td>
                     <td className="px-4 py-2.5 text-right text-green-600 dark:text-green-400 whitespace-nowrap">{formatCurrency(entry.principalAmount)}</td>

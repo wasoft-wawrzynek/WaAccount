@@ -179,12 +179,8 @@
     "schedule": {
       "addRateChange": "Add Rate Change",
       "addOverpayment": "Add Overpayment",
-      "totalLoan": "Total Loan",
-      "outstandingPrincipal": "Outstanding",
-      "totalPaid": "Total Paid",
-      "totalRemaining": "Remaining",
+      "balanceBefore": "Balance Before",
       "paymentDate": "Payment Date",
-      "outstanding": "Outstanding",
       "installment": "Installment",
       "interest": "Interest",
       "principal": "Principal",

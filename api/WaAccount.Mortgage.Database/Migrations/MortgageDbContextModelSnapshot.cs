@@ -162,6 +162,9 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BalanceBefore")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal>("BankMargin")
                         .HasColumnType("numeric");
 
@@ -182,9 +185,6 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.Property<int>("MortgageId")
                         .HasColumnType("integer");
-
-                    b.Property<decimal>("OutstandingPrincipal")
-                        .HasColumnType("numeric");
 
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("timestamp with time zone");
