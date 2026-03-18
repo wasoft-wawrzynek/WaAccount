@@ -49,9 +49,9 @@ public class AddOverpaymentCommandHandler(
                 mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
                 DateTimeKind.Utc);
 
-        var outstandingPrincipalBeforeOverpayment = lastPastEntry != null
-            ? lastPastEntry.OutstandingPrincipal + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-            : mergedEntries.First().OutstandingPrincipal;
+        var balanceBeforeOverpayment = lastPastEntry != null
+            ? lastPastEntry.BalanceBefore + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
+            : mergedEntries.First().BalanceBefore;
 
         var firstFutureEntry = mergedEntries
             .FirstOrDefault(e => e.PaymentDate > overpaymentDate)
@@ -61,7 +61,7 @@ public class AddOverpaymentCommandHandler(
         var annualRate = currentWibor + mortgage.BankMargin;
 
         var accruedInterest = ScheduleHelper.CalculateInterest(
-            outstandingPrincipalBeforeOverpayment,
+            balanceBeforeOverpayment,
             annualRate,
             previousPaymentDate,
             overpaymentDate);
@@ -72,8 +72,8 @@ public class AddOverpaymentCommandHandler(
             throw new InvalidOperationException("Overpayment amount must exceed the accrued interest.");
         }
 
-        var newOutstandingPrincipal = outstandingPrincipalBeforeOverpayment - principalReduction;
-        if (newOutstandingPrincipal <= 0)
+        var newBalanceBefore = balanceBeforeOverpayment - principalReduction;
+        if (newBalanceBefore <= 0)
         {
             throw new InvalidOperationException("Overpayment exceeds the remaining principal.");
         }
@@ -104,7 +104,7 @@ public class AddOverpaymentCommandHandler(
 
         var entries = MortgageScheduleCalculator.GenerateSchedule(
             command.MortgageId,
-            newOutstandingPrincipal,
+            newBalanceBefore,
             mortgage.BankMargin,
             currentWibor,
             firstFutureEntry.InstallmentNumber,

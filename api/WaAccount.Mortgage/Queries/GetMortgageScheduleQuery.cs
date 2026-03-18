@@ -24,9 +24,6 @@ public class GetMortgageScheduleQueryHandler(
             .ThenBy(v => v.Id)
             .ToList();
 
-        var today = DateTime.UtcNow.Date;
-        var totalLoanAmount = mortgage.Tranches.Sum(t => t.Amount);
-
         // Build a merged view: for each installment number, keep the entry from the latest
         // version that contains it. This ensures historical installments (before a rate change
         // or overpayment) remain visible alongside the recalculated future ones.
@@ -40,21 +37,11 @@ public class GetMortgageScheduleQueryHandler(
         }
         var sortedEntries = mergedByInstallment.Values.OrderBy(e => e.InstallmentNumber).ToList();
 
-        var paidEntries = sortedEntries.Where(e => e.PaymentDate.Date <= today).ToList();
-        var totalPaid = paidEntries.Sum(e => e.PrincipalAmount);
-
-        var firstFutureEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today);
-        var outstandingPrincipal = firstFutureEntry?.OutstandingPrincipal ?? 0m;
-
         return new MortgageScheduleDto
         {
             MortgageId = mortgage.Id,
             Name = mortgage.Name,
             TotalInstallments = mortgage.TotalInstallments,
-            TotalLoanAmount = totalLoanAmount,
-            TotalPaid = totalPaid,
-            TotalRemaining = totalLoanAmount - totalPaid,
-            OutstandingPrincipal = outstandingPrincipal,
             Tranches = mortgage.Tranches
                 .OrderBy(t => t.Id)
                 .Select(t => new TrancheDto
@@ -67,7 +54,7 @@ public class GetMortgageScheduleQueryHandler(
             {
                 InstallmentNumber = e.InstallmentNumber,
                 PaymentDate = e.PaymentDate,
-                OutstandingPrincipal = e.OutstandingPrincipal,
+                BalanceBefore = e.BalanceBefore,
                 InstallmentAmount = e.InstallmentAmount,
                 InterestAmount = e.InterestAmount,
                 PrincipalAmount = e.PrincipalAmount,

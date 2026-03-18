@@ -1,0 +1,40 @@
+using FluentAssertions;
+using WaAccount.Mortgage.Domain;
+
+namespace WaAccount.Mortgage.Tests.Unit.Domain;
+
+public class ScheduleBuilderTests
+{
+    [Fact]
+    public void Build_WithFluentApi_CreatesExpectedContext()
+    {
+        var context = new ScheduleBuilder()
+            .WithLoanTerms(270, 6, 22)
+            .AddInterestRateChange(new DateTime(2023, 3, 22), 0.0876m)
+            .AddInterestRateChange(new DateTime(2023, 9, 22), 0.0747m)
+            .AddInterestRateChange(new DateTime(2024, 3, 22), 0.0767m)
+            .AddDisbursement(new DateTime(2023, 4, 20), 583000m)
+            .AddDisbursement(new DateTime(2023, 10, 11), 200000m)
+            .AddOverpayment(new DateTime(2024, 1, 24), 57000m)
+            .Build();
+
+        context.TotalInstallments.Should().Be(270);
+        context.GracePeriodMonths.Should().Be(6);
+        context.InstallmentDay.Should().Be(22);
+
+        context.InterestRateChanges.Should().HaveCount(3);
+        context.InterestRateChanges[0].EffectiveDate.Should().Be(new DateTime(2023, 3, 22));
+        context.InterestRateChanges[0].AnnualInterestRate.Should().Be(0.0876m);
+        context.InterestRateChanges[1].EffectiveDate.Should().Be(new DateTime(2023, 9, 22));
+        context.InterestRateChanges[1].AnnualInterestRate.Should().Be(0.0747m);
+        context.InterestRateChanges[2].EffectiveDate.Should().Be(new DateTime(2024, 3, 22));
+        context.InterestRateChanges[2].AnnualInterestRate.Should().Be(0.0767m);
+
+        context.Disbursements.Should().HaveCount(2);
+        context.Disbursements[0].Date.Should().Be(new DateTime(2023, 4, 20));
+        context.Disbursements[1].Date.Should().Be(new DateTime(2023, 10, 11));
+
+        context.Overpayments.Should().ContainSingle();
+        context.Overpayments[0].Date.Should().Be(new DateTime(2024, 1, 24));
+    }
+}

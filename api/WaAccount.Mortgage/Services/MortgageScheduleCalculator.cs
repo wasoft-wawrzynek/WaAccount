@@ -9,12 +9,12 @@ public class MortgageScheduleCalculator
     /// Generates the full repayment schedule for a mortgage starting from a given point.
     /// Uses Actual/365 day-count convention as used by PKO Bank Polski.
     /// During the grace period, installments cover interest only — the principal is not reduced.
-    /// When pending tranches are supplied, they are added to the outstanding balance on their
+    /// When pending tranches are supplied, they are added to the running balance on their
     /// disbursement date and the annuity is recalculated for the remaining installments.
     /// </summary>
     public static List<ScheduleEntry> GenerateSchedule(
         int mortgageId,
-        decimal outstandingPrincipal,
+        decimal balanceBefore,
         decimal bankMargin,
         decimal wiborRate,
         int startInstallmentNumber,
@@ -32,10 +32,10 @@ public class MortgageScheduleCalculator
             ? totalInstallments - gracePeriodMonths
             : totalInstallments - startInstallmentNumber + 1;
         var installmentAmount = amortizingInstallmentsFromStart > 0
-            ? ScheduleHelper.CalculateAnnuityInstallment(outstandingPrincipal, annualRate, amortizingInstallmentsFromStart)
+            ? ScheduleHelper.CalculateAnnuityInstallment(balanceBefore, annualRate, amortizingInstallmentsFromStart)
             : 0m;
 
-        var currentPrincipal = outstandingPrincipal;
+        var currentPrincipal = balanceBefore;
         var currentPaymentDate = previousPaymentDate;
 
         for (var i = startInstallmentNumber; i <= totalInstallments; i++)
@@ -94,7 +94,7 @@ public class MortgageScheduleCalculator
                 MortgageId = mortgageId,
                 InstallmentNumber = i,
                 PaymentDate = nextPaymentDate,
-                OutstandingPrincipal = balanceAtPeriodStart,
+                BalanceBefore = balanceAtPeriodStart,
                 TrancheAmount = trancheTotal,
                 InstallmentAmount = isGracePeriod ? interest : installmentAmount,
                 InterestAmount = interest,

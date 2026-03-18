@@ -19,6 +19,11 @@ public static class ScheduleHelper
     /// </remarks>
     public static decimal CalculateAnnuityInstallment(decimal loanBalance, decimal annualRate, int installments)
     {
+        if (loanBalance <= 0m || installments <= 0)
+        {
+            return 0m;
+        }
+
         if (annualRate == 0)
             return loanBalance / installments;
 
@@ -35,6 +40,14 @@ public static class ScheduleHelper
     {
         var days = (int)(currentPayment - previousPayment).TotalDays;
         return CalculateInterest(outstandingPrincipal, annualRate, days);
+    }
+
+    public static DateTime GetNextPaymentDate(DateTime previousDate, int installmentDay)
+    {
+        var nextMonth = previousDate.AddMonths(1);
+        var daysInMonth = DateTime.DaysInMonth(nextMonth.Year, nextMonth.Month);
+        var day = Math.Min(installmentDay, daysInMonth);
+        return new DateTime(nextMonth.Year, nextMonth.Month, day, 0, 0, 0, DateTimeKind.Utc);
     }
 
     public static int GetEffectiveInstallmentCount(int totalInstallments, DateTime firstDisbursementDate, int installmentDay) =>

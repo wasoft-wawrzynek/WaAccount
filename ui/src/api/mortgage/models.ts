@@ -37,7 +37,7 @@ export interface TrancheDto {
 export interface ScheduleEntryDto {
   installmentNumber: number;
   paymentDate: string;
-  outstandingPrincipal: number;
+  balanceBefore: number;
   installmentAmount: number;
   interestAmount: number;
   principalAmount: number;
@@ -69,10 +69,6 @@ export interface MortgageScheduleDto {
   mortgageId: number;
   name: string;
   totalInstallments: number;
-  totalLoanAmount: number;
-  totalPaid: number;
-  totalRemaining: number;
-  outstandingPrincipal: number;
   tranches: TrancheDto[];
   entries: ScheduleEntryDto[];
   interestRateChanges: InterestRateChangeDto[];

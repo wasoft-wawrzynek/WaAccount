@@ -153,7 +153,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     MortgageId = table.Column<int>(type: "integer", nullable: false),
                     InstallmentNumber = table.Column<int>(type: "integer", nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    OutstandingPrincipal = table.Column<decimal>(type: "numeric", nullable: false),
+                    BalanceBefore = table.Column<decimal>(type: "numeric", nullable: false),
                     InstallmentAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     InterestAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     PrincipalAmount = table.Column<decimal>(type: "numeric", nullable: false),
