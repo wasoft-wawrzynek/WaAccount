@@ -1,5 +1,3 @@
-using WaAccount.Mortgage.Domain;
-using WaAccount.Mortgage.Domain.Schedule;
 using WaAccount.Mortgage.Domain.Schedule.Events;
 using WaAccount.Mortgage.Helpers;
 
@@ -14,25 +12,19 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
             return;
         }
 
-        var interestAmount = Math.Round(state.AccruedInterest, 2, MidpointRounding.AwayFromZero);
-        var (PrincipalAmount, InstallmentAmount) = CalculatePaymentAmounts(loanEvent, state, interestAmount);
+        var payment = CalculatePaymentAmounts(loanEvent, state);
 
-        var daysInPeriod = (int)(loanEvent.Date - state.PeriodStartDate).TotalDays;
+        var entry = new ScheduleEntry(
+            InstallmentNumber: loanEvent.InstallmentNumber,
+            PaymentDate: loanEvent.Date,
+            BalanceBefore: state.PeriodStartPrincipal,
+            Payment: payment,
+            DaysInPeriod: (int)(loanEvent.Date - state.PeriodStartDate).TotalDays,
+            AnnualInterestRate: state.CurrentAnnualRate,
+            IsGracePeriod: loanEvent.IsGracePeriod);
+        state.Entries.Add(entry);
 
-        state.Entries.Add(new ScheduleEntry
-        {
-            InstallmentNumber = loanEvent.InstallmentNumber,
-            PaymentDate = loanEvent.Date,
-            BalanceBefore = state.PeriodStartPrincipal,
-            InstallmentAmount = InstallmentAmount,
-            InterestAmount = interestAmount,
-            PrincipalAmount = PrincipalAmount,
-            DaysInPeriod = daysInPeriod,
-            AnnualInterestRate = state.CurrentAnnualRate,
-            IsGracePeriod = loanEvent.IsGracePeriod
-        });
-
-        state.CurrentPrincipal = Math.Round(state.CurrentPrincipal - PrincipalAmount, 2, MidpointRounding.AwayFromZero);
+        state.CurrentPrincipal = Math.Round(state.CurrentPrincipal - payment.PrincipalAmount, 2, MidpointRounding.AwayFromZero);
         state.AccruedInterest = 0m;
         state.LastEventDate = loanEvent.Date;
 
@@ -52,11 +44,12 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         }
     }
 
-    private static (decimal PrincipalAmount, decimal InstallmentAmount) CalculatePaymentAmounts(InstallmentDueEvent loanEvent, ScheduleSimulationState state, decimal interestAmount)
+    private static Payment CalculatePaymentAmounts(InstallmentDueEvent loanEvent, ScheduleSimulationState state)
     {
+        var interestAmount = Math.Round(state.AccruedInterest, 2, MidpointRounding.AwayFromZero);
         if (loanEvent.IsGracePeriod)
         {
-            return (0m, interestAmount);
+            return new Payment(interestAmount, interestAmount, 0m);
         }
 
         if (state.CurrentInstallmentAmount == 0m)
@@ -66,15 +59,15 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
 
         if (loanEvent.InstallmentNumber == state.EffectiveTotalInstallments)
         {
-            return (state.CurrentPrincipal, interestAmount + state.CurrentPrincipal);
+            return new Payment(interestAmount + state.CurrentPrincipal, interestAmount, state.CurrentPrincipal);
         }
 
         var principalAmount = state.CurrentInstallmentAmount - interestAmount;
         if (principalAmount > state.CurrentPrincipal)
         {
-            return (state.CurrentPrincipal, interestAmount + state.CurrentPrincipal);
+            return new Payment(interestAmount + state.CurrentPrincipal, interestAmount, state.CurrentPrincipal);
         }
 
-        return (principalAmount, state.CurrentInstallmentAmount);
+        return new Payment(state.CurrentInstallmentAmount, interestAmount, principalAmount);
     }
 }

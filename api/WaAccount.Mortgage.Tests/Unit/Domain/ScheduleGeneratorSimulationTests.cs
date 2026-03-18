@@ -36,7 +36,7 @@ public class ScheduleGeneratorSimulationTests
         // Overpayment is applied after installment due on the same day.
         var sameDayDisbursement = 10000m;
         var sameDayOverpayment = 1500m;
-        var balanceAfterFirstInstallment = firstInstallment.BalanceBefore + sameDayDisbursement - firstInstallment.PrincipalAmount;
+        var balanceAfterFirstInstallment = firstInstallment.BalanceBefore + sameDayDisbursement - firstInstallment.Payment.PrincipalAmount;
         secondInstallment.BalanceBefore.Should().Be(balanceAfterFirstInstallment - sameDayOverpayment);
 
         firstInstallment.PaymentDate.Should().Be(new DateTime(2023, 2, 15, 0, 0, 0, DateTimeKind.Utc));
@@ -80,14 +80,14 @@ public class ScheduleGeneratorSimulationTests
             var actual = schedule.First(entry => entry.PaymentDate == expected.PaymentDate);
 
             actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
-            actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
-            actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
-            actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);
+            actual.Payment.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
+            actual.Payment.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
+            actual.Payment.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);
         }
 
         var lastInstallment = schedule.Last();
         lastInstallment.PaymentDate.Should().Be(MortgageWorkflowTestData.LastInstallment.PaymentDate);
-        lastInstallment.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);
+        lastInstallment.Payment.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);
     }
 
     [Fact]
@@ -133,13 +133,13 @@ public class ScheduleGeneratorSimulationTests
             var actual = entries.First(entry => entry.PaymentDate == expected.PaymentDate);
 
             actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m);
-            actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
-            actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
-            actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);
+            actual.Payment.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m);
+            actual.Payment.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m);
+            actual.Payment.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m);
         }
 
         var lastInstallment = entries.Last();
         lastInstallment.PaymentDate.Should().Be(MortgageWorkflowTestData.LastInstallment.PaymentDate);
-        lastInstallment.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);
+        lastInstallment.Payment.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);
     }
 }

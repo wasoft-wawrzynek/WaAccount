@@ -1,14 +1,10 @@
 namespace WaAccount.Mortgage.Domain;
 
-public class ScheduleEntry
-{
-    public int InstallmentNumber { get; set; }
-    public DateTime PaymentDate { get; set; }
-    public decimal BalanceBefore { get; set; }
-    public decimal InstallmentAmount { get; set; }
-    public decimal InterestAmount { get; set; }
-    public decimal PrincipalAmount { get; set; }
-    public int DaysInPeriod { get; set; }
-    public decimal AnnualInterestRate { get; set; }
-    public bool IsGracePeriod { get; set; }
-}
+public record ScheduleEntry(
+    int InstallmentNumber,
+    DateTime PaymentDate,
+    decimal BalanceBefore,
+    Payment Payment,
+    int DaysInPeriod,
+    decimal AnnualInterestRate,
+    bool IsGracePeriod);
