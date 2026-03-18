@@ -1,5 +1,3 @@
-using System.Security.Principal;
-
 namespace WaAccount.Mortgage.Helpers;
 
 public static class ScheduleHelper
