@@ -1,6 +1,6 @@
 namespace WaAccount.Mortgage.Dto;
 
-public class OverpaymentDto
+public class Overpayment
 {
     public int Id { get; set; }
     public decimal Amount { get; set; }
@@ -8,10 +8,4 @@ public class OverpaymentDto
     public decimal AccruedInterest { get; set; }
     public decimal PrincipalReduction { get; set; }
     public DateTime CreatedAt { get; set; }
-}
-
-public class AddOverpaymentRequest
-{
-    public decimal Amount { get; set; }
-    public DateTime PaymentDate { get; set; }
 }

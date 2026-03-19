@@ -28,13 +28,13 @@ export interface MortgageListItem {
   createdAt: string;
 }
 
-export interface TrancheDto {
+export interface Tranche {
   id: number;
   amount: number;
   disbursementDate: string | null;
 }
 
-export interface ScheduleEntryDto {
+export interface ScheduleEntry {
   installmentNumber: number;
   paymentDate: string;
   balanceBefore: number;
@@ -48,14 +48,14 @@ export interface ScheduleEntryDto {
   isGracePeriod: boolean;
 }
 
-export interface InterestRateChangeDto {
+export interface InterestRateChange {
   id: number;
   newWiborRate: number;
   effectiveDate: string;
   createdAt: string;
 }
 
-export interface OverpaymentDto {
+export interface Overpayment {
   id: number;
   amount: number;
   paymentDate: string;
@@ -64,14 +64,14 @@ export interface OverpaymentDto {
   createdAt: string;
 }
 
-export interface MortgageScheduleDto {
+export interface MortgageSchedule {
   mortgageId: number;
   name: string;
   totalInstallments: number;
-  tranches: TrancheDto[];
-  entries: ScheduleEntryDto[];
-  interestRateChanges: InterestRateChangeDto[];
-  overpayments: OverpaymentDto[];
+  tranches: Tranche[];
+  entries: ScheduleEntry[];
+  interestRateChanges: InterestRateChange[];
+  overpayments: Overpayment[];
 }
 
 export interface AddInterestRateChangeRequest {

@@ -1,6 +1,6 @@
 namespace WaAccount.Mortgage.Dto;
 
-public class ScheduleEntryDto
+public class ScheduleEntry
 {
     public int InstallmentNumber { get; set; }
     public DateTime PaymentDate { get; set; }

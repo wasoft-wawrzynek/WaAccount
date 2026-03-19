@@ -5,11 +5,11 @@ using WaAccount.Mortgage.Mappers;
 
 namespace WaAccount.Mortgage.Queries;
 
-public record GetMortgageScheduleQuery(int MortgageId, string UserId) : IRequest<MortgageScheduleDto?>;
+public record GetMortgageScheduleQuery(int MortgageId, string UserId) : IRequest<MortgageSchedule?>;
 
-public class GetMortgageScheduleQueryHandler(IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageScheduleQuery, MortgageScheduleDto?>
+public class GetMortgageScheduleQueryHandler(IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageScheduleQuery, MortgageSchedule?>
 {
-    public async Task<MortgageScheduleDto?> Handle(GetMortgageScheduleQuery query, CancellationToken cancellationToken)
+    public async Task<MortgageSchedule?> Handle(GetMortgageScheduleQuery query, CancellationToken cancellationToken)
     {
         var mortgage = await mortgageRepository.GetByIdAsync(query.MortgageId, query.UserId, cancellationToken);
         if (mortgage is null)
@@ -22,7 +22,7 @@ public class GetMortgageScheduleQueryHandler(IMortgageRepository mortgageReposit
             .OrderBy(entry => entry.InstallmentNumber)
             .ToList() ?? [];
 
-        return new MortgageScheduleDto
+        return new MortgageSchedule
         {
             MortgageId = mortgage.Id,
             Name = mortgage.Name,

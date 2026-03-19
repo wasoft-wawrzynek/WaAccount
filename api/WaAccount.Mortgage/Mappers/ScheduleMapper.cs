@@ -39,7 +39,7 @@ public static class ScheduleMapper
             IsGracePeriod = entry.IsGracePeriod
         };
 
-    public static TrancheDto ToDto(this DbModels.MortgageTranche tranche)
+    public static Tranche ToDto(this DbModels.MortgageTranche tranche)
         => new()
         {
             Id = tranche.Id,
@@ -47,7 +47,7 @@ public static class ScheduleMapper
             DisbursementDate = tranche.DisbursementDate
         };
 
-    public static ScheduleEntryDto ToDto(this DbModels.ScheduleEntry entry)
+    public static ScheduleEntry ToDto(this DbModels.ScheduleEntry entry)
         => new()
         {
             InstallmentNumber = entry.InstallmentNumber,
@@ -63,7 +63,7 @@ public static class ScheduleMapper
             IsGracePeriod = entry.IsGracePeriod
         };
 
-    public static InterestRateChangeDto ToDto(this DbModels.InterestRateChange change)
+    public static InterestRateChange ToDto(this DbModels.InterestRateChange change)
         => new()
         {
             Id = change.Id,
@@ -72,7 +72,7 @@ public static class ScheduleMapper
             CreatedAt = change.CreatedAt
         };
 
-    public static OverpaymentDto ToDto(this DbModels.Overpayment overpayment)
+    public static Overpayment ToDto(this DbModels.Overpayment overpayment)
         => new()
         {
             Id = overpayment.Id,

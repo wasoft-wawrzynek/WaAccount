@@ -12,7 +12,7 @@ internal sealed class MortgageFunctionsClient(ISender sender, string userId)
         return sender.Send(new CreateMortgageCommand(userId, request));
     }
 
-    public async Task<MortgageScheduleDto> GetMortgageScheduleAsync(int mortgageId)
+    public async Task<MortgageSchedule> GetMortgageScheduleAsync(int mortgageId)
     {
         return await sender.Send(new GetMortgageScheduleQuery(mortgageId, userId))
             ?? throw new InvalidOperationException($"Mortgage schedule for {mortgageId} was not found.");

@@ -27,7 +27,7 @@ public class AddOverpaymentCommandHandler(
 
         var overpaymentDate = DateTime.SpecifyKind(command.Request.PaymentDate, DateTimeKind.Utc);
 
-        var overpayment = new Overpayment
+        var overpayment = new Database.Models.Overpayment
         {
             MortgageId = command.MortgageId,
             Amount = command.Request.Amount,

@@ -64,7 +64,7 @@ public class FullMortgageSetupTests
     //    VerifyScheduleEnd(entries.Last());
     //}
 
-    private static async Task RecordTranche(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.TrancheDto> trancheDtos)
+    private static async Task RecordTranche(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.Tranche> trancheDtos)
     {
         var tranche = MortgageWorkflowTestData.TrancheDisbursements[index];
         var trancheId = trancheDtos.Single(t => t.Amount == tranche.Amount).Id;
@@ -81,7 +81,7 @@ public class FullMortgageSetupTests
         await client.AddInterestRateChangeAsync(mortgageId, MortgageWorkflowTestData.InterestRateChanges[index]);
     }
 
-    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.TrancheDto> trancheDtos, MortgageWorkflowAction action)
+    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Tranche> trancheDtos, MortgageWorkflowAction action)
     {
         switch (action.Type)
         {
@@ -99,7 +99,7 @@ public class FullMortgageSetupTests
         }
     }
 
-    private static void VerifyScheduleConsistency(IEnumerable<Dto.ScheduleEntryDto> entries)
+    private static void VerifyScheduleConsistency(IEnumerable<Dto.ScheduleEntry> entries)
     {
         var list = entries.ToList();
 
@@ -108,7 +108,7 @@ public class FullMortgageSetupTests
         list.Select(e => (e.PaymentDate.Year, e.PaymentDate.Month)).Should().OnlyHaveUniqueItems();
     }
 
-    private static void VerifyScheduleBeginning(IEnumerable<Dto.ScheduleEntryDto> entries)
+    private static void VerifyScheduleBeginning(IEnumerable<Dto.ScheduleEntry> entries)
     {
         foreach (var expected in MortgageWorkflowTestData.ExpectedInstallments)
         {
@@ -122,7 +122,7 @@ public class FullMortgageSetupTests
         }
     }
 
-    private static void VerifyScheduleEnd(Dto.ScheduleEntryDto lastEntry)
+    private static void VerifyScheduleEnd(Dto.ScheduleEntry lastEntry)
     {
         lastEntry.PaymentDate.Should().Be(MortgageWorkflowTestData.LastInstallment.PaymentDate);
         lastEntry.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);

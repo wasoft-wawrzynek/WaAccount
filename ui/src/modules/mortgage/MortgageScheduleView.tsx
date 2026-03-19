@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMortgageSchedule } from '../../api/mortgage/endpoints';
-import type { MortgageScheduleDto, ScheduleEntryDto } from '../../api/mortgage/models';
+import type { MortgageSchedule, ScheduleEntry } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
   onAddRateChange: () => void;
   onAddOverpayment: () => void;
   onRecordTrancheDisbursement: () => void;
-  onScheduleLoaded?: (schedule: MortgageScheduleDto) => void;
+  onScheduleLoaded?: (schedule: MortgageSchedule) => void;
 }
 
 const formatCurrency = (value: number): string =>
@@ -26,7 +26,7 @@ const formatDate = (dateStr: string): string => {
 
 export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAddOverpayment, onRecordTrancheDisbursement, onScheduleLoaded }: Props) {
   const { t } = useTranslation();
-  const [schedule, setSchedule] = useState<MortgageScheduleDto | null>(null);
+  const [schedule, setSchedule] = useState<MortgageSchedule | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const tRef = useRef(t);
@@ -174,7 +174,7 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
                 </tr>
               </thead>
               <tbody>
-                {schedule.entries.map((entry: ScheduleEntryDto, index: number) => (
+                {schedule.entries.map((entry: ScheduleEntry, index: number) => (
                   <tr
                     key={entry.installmentNumber}
                     className={`border-t border-primary-600/10 dark:border-primary-500/10 ${

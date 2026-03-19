@@ -5,14 +5,14 @@ import { MortgageScheduleView } from './MortgageScheduleView';
 import { AddRateChangeView } from './AddRateChangeView';
 import { AddOverpaymentView } from './AddOverpaymentView';
 import { RecordTrancheDisbursementView } from './RecordTrancheDisbursementView';
-import type { MortgageScheduleDto } from '../../api/mortgage/models';
+import type { MortgageSchedule } from '../../api/mortgage/models';
 
 type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordTrancheDisbursement';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
-  const [cachedSchedule, setCachedSchedule] = useState<MortgageScheduleDto | null>(null);
+  const [cachedSchedule, setCachedSchedule] = useState<MortgageSchedule | null>(null);
 
   const handleSelectMortgage = (id: number) => {
     setSelectedMortgageId(id);

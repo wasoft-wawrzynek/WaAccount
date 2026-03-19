@@ -31,7 +31,7 @@ public class AddInterestRateChangeCommandHandler(
         var effectiveDate = latestEffectiveDate.AddMonths(wiborFrequencyMonths);
         effectiveDate = DateTime.SpecifyKind(effectiveDate, DateTimeKind.Utc);
 
-        var interestRateChange = new InterestRateChange
+        var interestRateChange = new Database.Models.InterestRateChange
         {
             MortgageId = command.MortgageId,
             NewWiborRate = command.Request.NewWiborRate,

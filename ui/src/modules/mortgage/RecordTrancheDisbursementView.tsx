@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { recordTrancheDisbursement } from '../../api/mortgage/endpoints';
-import type { MortgageScheduleDto } from '../../api/mortgage/models';
+import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
   mortgageId: number;
-  schedule: MortgageScheduleDto | null;
+  schedule: MortgageSchedule | null;
   onBack: () => void;
   onSuccess: () => void;
 }

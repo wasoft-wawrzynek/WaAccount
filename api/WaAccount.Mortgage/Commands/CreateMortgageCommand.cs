@@ -29,7 +29,7 @@ public class CreateMortgageCommandHandler(
             CreatedAt = DateTime.UtcNow,
             InterestRateChanges =
             [
-                new InterestRateChange
+                new Database.Models.InterestRateChange
                 {
                     NewWiborRate = request.InitialWiborRate,
                     EffectiveDate = DateTime.SpecifyKind(request.LoanStartDate, DateTimeKind.Utc),

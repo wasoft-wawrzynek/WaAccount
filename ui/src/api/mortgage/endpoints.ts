@@ -7,7 +7,7 @@ import { mortgageCache, CACHE_KEYS } from './mortgageCache';
 import type {
   MortgageListItem,
   CreateMortgageRequest,
-  MortgageScheduleDto,
+  MortgageSchedule,
   AddInterestRateChangeRequest,
   AddOverpaymentRequest,
   RecordTrancheDisbursementRequest,
@@ -27,11 +27,11 @@ export const createMortgage = async (request: CreateMortgageRequest): Promise<{ 
   return result;
 };
 
-export const getMortgageSchedule = async (id: number): Promise<MortgageScheduleDto> => {
+export const getMortgageSchedule = async (id: number): Promise<MortgageSchedule> => {
   const key = CACHE_KEYS.mortgageSchedule(id);
-  const cached = mortgageCache.get<MortgageScheduleDto>(key);
+  const cached = mortgageCache.get<MortgageSchedule>(key);
   if (cached) return cached;
-  const data = await apiClient.get<MortgageScheduleDto>(`/mortgage/${id}/schedule`);
+  const data = await apiClient.get<MortgageSchedule>(`/mortgage/${id}/schedule`);
   mortgageCache.set(key, data);
   return data;
 };
