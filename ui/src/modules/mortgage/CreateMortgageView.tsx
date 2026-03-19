@@ -19,9 +19,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
   const [gracePeriodMonths, setGracePeriodMonths] = useState('0');
   const [wiborFrequency, setWiborFrequency] = useState<WiborFrequency>(3);
   const [bankMargin, setBankMargin] = useState('');
-  const [initialWiborRate, setInitialWiborRate] = useState('');
   const [installmentDay, setInstallmentDay] = useState('10');
-  const [loanStartDate, setLoanStartDate] = useState('');
   const [disbursements, setDisbursements] = useState<Array<{ amount: string }>>([
     { amount: '' }
   ]);
@@ -46,9 +44,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         gracePeriodMonths: parseInt(gracePeriodMonths, 10),
         wiborFrequency,
         bankMargin: parseFloat(bankMargin) / 100,
-        initialWiborRate: parseFloat(initialWiborRate) / 100,
         installmentDay: parseInt(installmentDay, 10),
-        loanStartDate: new Date(loanStartDate).toISOString(),
         disbursements: disbursements.map((disbursement): CreateMortgageDisbursement => ({
           amount: parseFloat(disbursement.amount)
         }))
@@ -137,17 +133,6 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
           </div>
 
           <div>
-            <label className={labelClass}>{t('mortgage.create.loanStartDateLabel')}</label>
-            <input
-              type="date"
-              value={loanStartDate}
-              onChange={(e) => setLoanStartDate(e.target.value)}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div>
             <label className={labelClass}>{t('mortgage.create.bankMarginLabel')}</label>
             <div className="relative">
               <input
@@ -158,24 +143,6 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
                 value={bankMargin}
                 onChange={(e) => setBankMargin(e.target.value)}
                 placeholder="e.g. 2.1"
-                required
-                className={inputClass + " pr-8"}
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">%</span>
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClass}>{t('mortgage.create.initialWiborRateLabel')}</label>
-            <div className="relative">
-              <input
-                type="number"
-                step="0.001"
-                min="0"
-                max="100"
-                value={initialWiborRate}
-                onChange={(e) => setInitialWiborRate(e.target.value)}
-                placeholder="e.g. 5.82"
                 required
                 className={inputClass + " pr-8"}
               />

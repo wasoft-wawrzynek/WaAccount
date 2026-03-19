@@ -13,8 +13,6 @@ internal static class MortgageWorkflowTestData
         GracePeriodMonths = 6,
         WiborFrequency = WiborFrequency.Wibor6M,
         InstallmentDay = 22,
-        LoanStartDate = new DateTime(2023, 3, 22),
-        InitialWiborRate = 0.0695m,
         Disbursements =
         [
             new CreateMortgageDisbursement { Amount = 583000m },
@@ -28,8 +26,8 @@ internal static class MortgageWorkflowTestData
         new(200000m, new DateTime(2023, 10, 11))
     ];
 
-    // The first value (6.95) matches InitialWiborRate and is still sent as an explicit update
-    // to exercise one API call per value from the provided CSV sequence.
+    public static readonly DateTime InitialRateDate = new(2023, 3, 22);
+
     public static IReadOnlyList<decimal> InterestRateChanges { get; } =
     [
         0.0695m,
@@ -68,6 +66,7 @@ internal static class MortgageWorkflowTestData
     public static IReadOnlyList<MortgageWorkflowAction> ChronologicalActions { get; } =
     [
         // 2023
+        new(MortgageWorkflowActionType.InterestRateChange, 0),
         new(MortgageWorkflowActionType.Disbursement, 0),
         new(MortgageWorkflowActionType.InterestRateChange, 1),
         new(MortgageWorkflowActionType.Disbursement, 1),

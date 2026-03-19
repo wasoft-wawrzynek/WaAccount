@@ -162,7 +162,6 @@
       "gracePeriodMonthsLabel": "Grace Period (months)",
       "installmentDayLabel": "Installment Day of Month",
       "bankMarginLabel": "Bank Margin",
-      "initialWiborRateLabel": "Initial WIBOR Rate",
       "wiborFrequencyLabel": "WIBOR Frequency",
       "wiborFrequency": {
         "wibor1m": "WIBOR 1M",
@@ -173,7 +172,6 @@
       "addTranche": "Add Tranche",
       "trancheAmountLabel": "Amount (PLN)",
       "submitButton": "Create Mortgage",
-      "loanStartDateLabel": "Loan Start Date",
       "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
     },
     "schedule": {
@@ -194,6 +192,8 @@
     },
     "rateChange": {
       "title": "Add Rate Change",
+      "firstRateDateLabel": "First Rate Effective Date",
+      "firstRateDateRequired": "First rate effective date is required before adding the first WIBOR value.",
       "newWiborRateLabel": "New WIBOR Rate",
       "submitButton": "Save Rate Change",
       "removeLastButton": "Remove Last Change",

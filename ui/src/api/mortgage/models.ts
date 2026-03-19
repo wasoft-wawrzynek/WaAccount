@@ -14,9 +14,7 @@ export interface CreateMortgageRequest {
   gracePeriodMonths: number;
   wiborFrequency: WiborFrequency;
   bankMargin: number;
-  initialWiborRate: number;
   installmentDay: number;
-  loanStartDate: string;
   disbursements: CreateMortgageDisbursement[];
 }
 
@@ -74,8 +72,9 @@ export interface MortgageSchedule {
   overpayments: Overpayment[];
 }
 
-export interface AddInterestRateChangeRequest {
-  newWiborRate: number;
+export interface SetInterestRatesRequest {
+  firstRateDate?: string;
+  rates: number[];
 }
 
 export interface AddOverpaymentRequest {

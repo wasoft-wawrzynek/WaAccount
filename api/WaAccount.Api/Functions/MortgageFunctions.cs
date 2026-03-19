@@ -127,12 +127,12 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("AddInterestRateChange")]
-    public async Task<IActionResult> AddInterestRateChange(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,
+    [Function("SetInterestRates")]
+    public async Task<IActionResult> SetInterestRates(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,
         int id)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(AddInterestRateChange));
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(SetInterestRates));
 
         try
         {
@@ -141,13 +141,13 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
                 return new UnauthorizedResult();
             }
 
-            var body = await request.ReadFromJsonAsync<AddInterestRateChangeRequest>();
+            var body = await request.ReadFromJsonAsync<SetInterestRatesRequest>();
             if (body is null)
             {
                 return new BadRequestObjectResult("Invalid request body.");
             }
 
-            await sender.Send(new AddInterestRateChangeCommand(id, userContext.UserId, body));
+            await sender.Send(new SetInterestRatesCommand(id, userContext.UserId, body));
             return new StatusCodeResult(StatusCodes.Status204NoContent);
         }
         catch (InvalidOperationException ex)
@@ -156,35 +156,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error adding interest rate change to mortgage {MortgageId}", id);
-            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
-        }
-    }
-
-    [Function("RemoveLastInterestRateChange")]
-    public async Task<IActionResult> RemoveLastInterestRateChange(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "mortgage/{id:int}/rate-changes/last")] HttpRequest request,
-        int id)
-    {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RemoveLastInterestRateChange));
-
-        try
-        {
-            if (string.IsNullOrWhiteSpace(userContext.UserId))
-            {
-                return new UnauthorizedResult();
-            }
-
-            await sender.Send(new RemoveLastInterestRateChangeCommand(id, userContext.UserId));
-            return new StatusCodeResult(StatusCodes.Status204NoContent);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return new BadRequestObjectResult(ex.Message);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error removing last interest rate change from mortgage {MortgageId}", id);
+            logger.LogError(ex, "Error setting interest rates for mortgage {MortgageId}", id);
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }

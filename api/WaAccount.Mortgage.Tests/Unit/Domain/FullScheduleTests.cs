@@ -49,12 +49,13 @@ public class FullScheduleTests
         var input = MortgageWorkflowTestData.CreateMortgageRequest;
         var wiborFrequencyMonths = (int)input.WiborFrequency;
 
+        var loanStartDate = new DateTime(2023, 3, 22);
         var builder = ScheduleContextBuilder.Manually()
             .WithLoanTerms(input.TotalInstallments, input.GracePeriodMonths, input.InstallmentDay);
 
         for (var index = 0; index < MortgageWorkflowTestData.InterestRateChanges.Count; index++)
         {
-            var effectiveDate = input.LoanStartDate.AddMonths(index * wiborFrequencyMonths);
+            var effectiveDate = loanStartDate.AddMonths(index * wiborFrequencyMonths);
             var annualRate = MortgageWorkflowTestData.InterestRateChanges[index] + input.BankMargin;
             builder.AddInterestRateChange(effectiveDate, annualRate);
         }

@@ -29,14 +29,15 @@ internal sealed class MortgageFunctionsClient(ISender sender, string userId)
         return sender.Send(new RecordDisbursementCommand(mortgageId, userId, request));
     }
 
-    public Task AddInterestRateChangeAsync(int mortgageId, decimal newWiborRate)
+    public Task SetInterestRatesAsync(int mortgageId, DateTime? firstRateDate, IReadOnlyList<decimal> rates)
     {
-        var request = new AddInterestRateChangeRequest
+        var request = new SetInterestRatesRequest
         {
-            NewWiborRate = newWiborRate
+            FirstRateDate = firstRateDate,
+            Rates = rates.ToList()
         };
 
-        return sender.Send(new AddInterestRateChangeCommand(mortgageId, userId, request));
+        return sender.Send(new SetInterestRatesCommand(mortgageId, userId, request));
     }
 
     public Task AddOverpaymentAsync(int mortgageId, DateTime paymentDate, decimal amount)

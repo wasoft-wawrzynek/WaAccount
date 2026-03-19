@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { addInterestRateChange, removeLastInterestRateChange } from '../../api/mortgage/endpoints';
+import { setInterestRates } from '../../api/mortgage/endpoints';
 import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
@@ -21,18 +21,39 @@ const formatDate = (dateStr: string): string => {
 export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [newWiborRate, setNewWiborRate] = useState('');
+  const [firstRateDate, setFirstRateDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
+
+  const existingRates = schedule?.interestRateChanges
+    .slice()
+    .sort((a, b) => new Date(a.effectiveDate).getTime() - new Date(b.effectiveDate).getTime())
+    .map((change) => change.newWiborRate) ?? [];
+
+  const existingFirstRateDate = schedule?.interestRateChanges
+    .slice()
+    .sort((a, b) => new Date(a.effectiveDate).getTime() - new Date(b.effectiveDate).getTime())[0]
+    ?.effectiveDate;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     try {
-      await addInterestRateChange(mortgageId, {
-        newWiborRate: parseFloat(newWiborRate) / 100
+      const nextRate = parseFloat(newWiborRate) / 100;
+      const rates = [...existingRates, nextRate];
+
+      if (!existingFirstRateDate && !firstRateDate) {
+        setError(t('mortgage.rateChange.firstRateDateRequired'));
+        return;
+      }
+
+      await setInterestRates(mortgageId, {
+        firstRateDate: existingFirstRateDate ?? new Date(firstRateDate).toISOString(),
+        rates
       });
+      setNewWiborRate('');
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
@@ -51,7 +72,10 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
     setError('');
     try
     {
-      await removeLastInterestRateChange(mortgageId);
+      await setInterestRates(mortgageId, {
+        firstRateDate: existingFirstRateDate,
+        rates: existingRates.slice(0, -1)
+      });
       onSuccess();
     }
     catch (err)
@@ -132,6 +156,19 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {!existingFirstRateDate && (
+          <div>
+            <label className={labelClass}>{t('mortgage.rateChange.firstRateDateLabel')}</label>
+            <input
+              type="date"
+              value={firstRateDate}
+              onChange={(e) => setFirstRateDate(e.target.value)}
+              required
+              className={inputClass}
+            />
+          </div>
+        )}
+
         <div>
           <label className={labelClass}>{t('mortgage.rateChange.newWiborRateLabel')}</label>
           <div className="relative">
@@ -158,7 +195,7 @@ export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: P
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || removing}
           className="w-full bg-gradient-to-r from-primary-500 to-primary-400 text-black font-black py-4 rounded-xl shadow-lg hover:from-primary-400 hover:to-primary-500 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {loading ? (

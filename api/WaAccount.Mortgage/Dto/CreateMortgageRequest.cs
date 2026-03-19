@@ -14,8 +14,6 @@ public class CreateMortgageRequest
     public int GracePeriodMonths { get; set; }
     public WiborFrequency WiborFrequency { get; set; }
     public decimal BankMargin { get; set; }
-    public decimal InitialWiborRate { get; set; }
     public int InstallmentDay { get; set; }
-    public DateTime LoanStartDate { get; set; }
     public List<CreateMortgageDisbursement> Disbursements { get; set; } = new();
 }

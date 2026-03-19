@@ -12,7 +12,7 @@ using WaAccount.Mortgage.Database;
 namespace WaAccount.Mortgage.Database.Migrations
 {
     [DbContext(typeof(MortgageDbContext))]
-    [Migration("20260319084656_InitialCreate")]
+    [Migration("20260319180056_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -71,9 +71,6 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.Property<int>("InstallmentDay")
                         .HasColumnType("integer");
-
-                    b.Property<DateTime>("LoanStartDate")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()

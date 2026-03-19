@@ -69,9 +69,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int>("InstallmentDay")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("LoanStartDate")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");

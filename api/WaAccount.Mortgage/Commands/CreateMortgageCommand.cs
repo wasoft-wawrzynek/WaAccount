@@ -25,17 +25,7 @@ public class CreateMortgageCommandHandler(
             WiborFrequency = request.WiborFrequency,
             BankMargin = request.BankMargin,
             InstallmentDay = request.InstallmentDay,
-            LoanStartDate = DateTime.SpecifyKind(request.LoanStartDate, DateTimeKind.Utc),
             CreatedAt = DateTime.UtcNow,
-            InterestRateChanges =
-            [
-                new Database.Models.InterestRateChange
-                {
-                    NewWiborRate = request.InitialWiborRate,
-                    EffectiveDate = DateTime.SpecifyKind(request.LoanStartDate, DateTimeKind.Utc),
-                    CreatedAt = DateTime.UtcNow
-                }
-            ],
             Tranches = request.Disbursements.Select(t => new MortgageTranche
             {
                 Amount = t.Amount,

@@ -30,7 +30,7 @@ public class ScheduleRebuildService(IMortgageRepository mortgageRepository, ISch
             .FromDatabase(mortgage)
             .Build();
 
-        if (context.Disbursements.Count == 0)
+        if (context.Disbursements.Count == 0 || context.InterestRateChanges.Count == 0)
             return [];
 
         var generatedEntries = scheduleGenerator.Generate(context)

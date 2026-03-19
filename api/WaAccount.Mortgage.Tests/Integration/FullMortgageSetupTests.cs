@@ -44,10 +44,7 @@ public class FullMortgageSetupTests
     //        await client.RecordTrancheDisbursementAsync(mortgageId, trancheId, tranche.Date);
     //    }
 
-    //    foreach (var wiborRate in MortgageWorkflowTestData.InterestRateChanges)
-    //    {
-    //        await client.AddInterestRateChangeAsync(mortgageId, wiborRate);
-    //    }
+    //    await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
 
     //    foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
     //    {
@@ -78,7 +75,8 @@ public class FullMortgageSetupTests
 
     private static async Task AddInterestRateChange(MortgageFunctionsClient client, int mortgageId, int index)
     {
-        await client.AddInterestRateChangeAsync(mortgageId, MortgageWorkflowTestData.InterestRateChanges[index]);
+        var rates = MortgageWorkflowTestData.InterestRateChanges.Take(index + 1).ToList();
+        await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, rates);
     }
 
     private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Disbursement> disbursementDtos, MortgageWorkflowAction action)

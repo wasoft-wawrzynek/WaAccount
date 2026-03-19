@@ -17,7 +17,6 @@ public class Mortgage
     public WiborFrequency WiborFrequency { get; set; }
     public decimal BankMargin { get; set; }
     public int InstallmentDay { get; set; }
-    public DateTime LoanStartDate { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<MortgageTranche> Tranches { get; set; } = new List<MortgageTranche>();

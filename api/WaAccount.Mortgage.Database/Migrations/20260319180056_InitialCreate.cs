@@ -25,7 +25,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     WiborFrequency = table.Column<int>(type: "integer", nullable: false),
                     BankMargin = table.Column<decimal>(type: "numeric", nullable: false),
                     InstallmentDay = table.Column<int>(type: "integer", nullable: false),
-                    LoanStartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>

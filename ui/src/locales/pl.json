@@ -162,7 +162,6 @@
       "gracePeriodMonthsLabel": "Karencja (miesiące)",
       "installmentDayLabel": "Dzień płatności raty",
       "bankMarginLabel": "Marża banku",
-      "initialWiborRateLabel": "Początkowa stopa WIBOR",
       "wiborFrequencyLabel": "Częstotliwość WIBOR",
       "wiborFrequency": {
         "wibor1m": "WIBOR 1M",
@@ -173,7 +172,6 @@
       "addTranche": "Dodaj transzę",
       "trancheAmountLabel": "Kwota (PLN)",
       "submitButton": "Utwórz kredyt",
-      "loanStartDateLabel": "Data uruchomienia kredytu",
       "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
     "schedule": {
@@ -194,6 +192,8 @@
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",
+      "firstRateDateLabel": "Data pierwszej stopy WIBOR",
+      "firstRateDateRequired": "Data pierwszej stopy jest wymagana przed dodaniem pierwszej wartości WIBOR.",
       "newWiborRateLabel": "Nowa stopa WIBOR",
       "submitButton": "Zapisz zmianę",
       "removeLastButton": "Usuń ostatnią zmianę",
