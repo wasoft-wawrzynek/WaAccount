@@ -1,9 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
-using WaAccount.Mortgage.Helpers;
 using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Commands;
@@ -11,16 +9,12 @@ namespace WaAccount.Mortgage.Commands;
 public record RecordTrancheDisbursementCommand(int MortgageId, string UserId, RecordTrancheDisbursementRequest Request) : IRequest;
 
 public class RecordTrancheDisbursementCommandHandler(
-    IMortgageRepository mortgageRepository,
     ITrancheRepository trancheRepository,
-    IScheduleRepository scheduleRepository,
+    IScheduleRebuildService mortgageScheduleRebuildService,
     ILogger<RecordTrancheDisbursementCommandHandler> logger) : IRequestHandler<RecordTrancheDisbursementCommand>
 {
     public async Task Handle(RecordTrancheDisbursementCommand command, CancellationToken cancellationToken)
     {
-        var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
-
         var tranche = await trancheRepository.GetByIdAsync(command.Request.TrancheId, command.MortgageId, cancellationToken)
             ?? throw new InvalidOperationException($"Tranche {command.Request.TrancheId} not found for mortgage {command.MortgageId}.");
 
@@ -32,95 +26,7 @@ public class RecordTrancheDisbursementCommandHandler(
         var disbursementDate = DateTime.SpecifyKind(command.Request.DisbursementDate, DateTimeKind.Utc);
         tranche.DisbursementDate = disbursementDate;
         await trancheRepository.UpdateAsync(tranche, cancellationToken);
-
-        var allVersions = await scheduleRepository.GetAllVersionsAsync(command.MortgageId, cancellationToken);
-        var mergedEntries = allVersions
-            .OrderBy(v => v.CreatedAt)
-            .ThenBy(v => v.Id)
-            .SelectMany(v => v.Entries)
-            .GroupBy(e => e.InstallmentNumber)
-            .Select(g => g.Last())
-            .OrderBy(e => e.InstallmentNumber)
-            .ToList();
-
-        decimal balanceBefore;
-        int startInstallmentNumber;
-        DateTime previousPaymentDate;
-        List<(DateTime DisbursementDate, decimal Amount)>? pendingTranches;
-
-        if (mergedEntries.Count == 0)
-        {
-            // This is the first tranche being recorded — generate the initial schedule.
-            balanceBefore = tranche.Amount;
-            startInstallmentNumber = 1;
-            previousPaymentDate = disbursementDate;
-            pendingTranches = null;
-        }
-        else
-        {
-            // Find the last paid entry (PaymentDate <= disbursement date) to determine the
-            // current balance before the next installment.
-            var lastPastEntry = mergedEntries
-                .LastOrDefault(e => e.PaymentDate <= disbursementDate);
-
-            var balanceBeforeTranche = lastPastEntry != null
-                ? lastPastEntry.BalanceBefore + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-                : mergedEntries.First().BalanceBefore;
-
-            balanceBefore = balanceBeforeTranche;
-
-            var firstFutureEntry = mergedEntries
-                .FirstOrDefault(e => e.PaymentDate > disbursementDate)
-                ?? throw new InvalidOperationException("No future installments remain after the disbursement date.");
-
-            startInstallmentNumber = firstFutureEntry.InstallmentNumber;
-            previousPaymentDate = lastPastEntry?.PaymentDate ?? firstFutureEntry.PaymentDate.AddMonths(-1);
-
-            pendingTranches =
-            [
-                (disbursementDate, tranche.Amount)
-            ];
-        }
-
-        // Determine the current WIBOR rate.
-        var currentWibor = mergedEntries
-            .FirstOrDefault(e => e.PaymentDate > disbursementDate)?.WiborRate
-            ?? mortgage.InterestRateChanges
-                .OrderByDescending(r => r.EffectiveDate)
-                .Select(r => (decimal?)r.NewWiborRate)
-                .FirstOrDefault()
-            ?? throw new InvalidOperationException("Cannot determine the current WIBOR rate. Ensure an interest rate change has been recorded before disbursing this tranche.");
-
-        var firstDisbursementDate = mortgage.Tranches
-            .Where(t => t.DisbursementDate.HasValue)
-            .Select(t => DateTime.SpecifyKind(t.DisbursementDate!.Value, DateTimeKind.Utc))
-            .Append(disbursementDate)
-            .Min();
-
-        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
-            mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
-
-        var entries = MortgageScheduleCalculator.GenerateSchedule(
-            command.MortgageId,
-            balanceBefore,
-            mortgage.BankMargin,
-            currentWibor,
-            startInstallmentNumber,
-            effectiveTotalInstallments,
-            previousPaymentDate,
-            mortgage.InstallmentDay,
-            mortgage.GracePeriodMonths,
-            pendingTranches);
-
-        var newVersion = new ScheduleVersion
-        {
-            MortgageId = command.MortgageId,
-            Trigger = ScheduleVersionTrigger.TrancheDisbursement,
-            TriggerTrancheDisbursementId = tranche.Id,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await scheduleRepository.AddVersionAsync(newVersion, entries, cancellationToken);
+        await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
 
         logger.LogInformation(
             "Recorded tranche {TrancheId} disbursement of {Amount} for mortgage {MortgageId} on {Date}",

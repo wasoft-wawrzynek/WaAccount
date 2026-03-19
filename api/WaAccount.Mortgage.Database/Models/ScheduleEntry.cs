@@ -16,13 +16,5 @@ public class ScheduleEntry
     public decimal BankMargin { get; set; }
     public bool IsGracePeriod { get; set; }
 
-    /// <summary>
-    /// Amount of a new loan tranche disbursed during this installment period.
-    /// The <see cref="BalanceBefore"/> field records the balance at the <em>start</em> of the
-    /// period (before the tranche is added), so the effective balance after this installment is
-    /// <c>BalanceBefore + TrancheAmount - PrincipalAmount</c>.
-    /// </summary>
-    public decimal TrancheAmount { get; set; }
-
     public ScheduleVersion ScheduleVersion { get; set; } = null!;
 }

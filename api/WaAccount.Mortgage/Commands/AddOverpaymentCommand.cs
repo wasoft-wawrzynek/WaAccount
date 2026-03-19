@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
-using WaAccount.Mortgage.Helpers;
 using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Commands;
@@ -12,8 +11,8 @@ public record AddOverpaymentCommand(int MortgageId, string UserId, AddOverpaymen
 
 public class AddOverpaymentCommandHandler(
     IMortgageRepository mortgageRepository,
-    IScheduleRepository scheduleRepository,
     IOverpaymentRepository overpaymentRepository,
+    IScheduleRebuildService mortgageScheduleRebuildService,
     ILogger<AddOverpaymentCommandHandler> logger) : IRequestHandler<AddOverpaymentCommand>
 {
     public async Task Handle(AddOverpaymentCommand command, CancellationToken cancellationToken)
@@ -21,110 +20,28 @@ public class AddOverpaymentCommandHandler(
         var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
 
-        var allVersions = await scheduleRepository.GetAllVersionsAsync(command.MortgageId, cancellationToken);
-        var mergedEntries = allVersions
-            .OrderBy(v => v.CreatedAt)
-            .ThenBy(v => v.Id)
-            .SelectMany(v => v.Entries)
-            .GroupBy(e => e.InstallmentNumber)
-            .Select(g => g.Last())
-            .OrderBy(e => e.InstallmentNumber)
-            .ToList();
-
-        if (mergedEntries.Count == 0)
+        if (command.Request.Amount <= 0)
         {
-            throw new InvalidOperationException($"No schedule found for mortgage {command.MortgageId}.");
+            throw new InvalidOperationException("Overpayment amount must be positive.");
         }
 
         var overpaymentDate = DateTime.SpecifyKind(command.Request.PaymentDate, DateTimeKind.Utc);
-
-        var pastEntries = mergedEntries
-            .Where(e => e.PaymentDate <= overpaymentDate)
-            .ToList();
-
-        var lastPastEntry = pastEntries.LastOrDefault();
-
-        var previousPaymentDate = lastPastEntry?.PaymentDate
-            ?? DateTime.SpecifyKind(
-                mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
-                DateTimeKind.Utc);
-
-        var balanceBeforeOverpayment = lastPastEntry != null
-            ? lastPastEntry.BalanceBefore + lastPastEntry.TrancheAmount - lastPastEntry.PrincipalAmount
-            : mergedEntries.First().BalanceBefore;
-
-        var firstFutureEntry = mergedEntries
-            .FirstOrDefault(e => e.PaymentDate > overpaymentDate)
-            ?? throw new InvalidOperationException("No future installments found after the overpayment date.");
-
-        var currentWibor = firstFutureEntry.WiborRate;
-        var annualRate = currentWibor + mortgage.BankMargin;
-
-        var accruedInterest = ScheduleHelper.CalculateInterest(
-            balanceBeforeOverpayment,
-            annualRate,
-            previousPaymentDate,
-            overpaymentDate);
-
-        var principalReduction = command.Request.Amount - accruedInterest;
-        if (principalReduction <= 0)
-        {
-            throw new InvalidOperationException("Overpayment amount must exceed the accrued interest.");
-        }
-
-        var newBalanceBefore = balanceBeforeOverpayment - principalReduction;
-        if (newBalanceBefore <= 0)
-        {
-            throw new InvalidOperationException("Overpayment exceeds the remaining principal.");
-        }
 
         var overpayment = new Overpayment
         {
             MortgageId = command.MortgageId,
             Amount = command.Request.Amount,
             PaymentDate = overpaymentDate,
-            AccruedInterest = accruedInterest,
-            PrincipalReduction = principalReduction,
+            // TODO: ScheduleGenerator does not currently expose this information, so we set it to 0. In the future, we may want to calculate the actual interest accrued up to the payment date and the resulting principal reduction.
+            AccruedInterest = 0m,
+            PrincipalReduction = 0m,
             CreatedAt = DateTime.UtcNow
         };
 
-        var savedOverpayment = await overpaymentRepository.AddAsync(overpayment, cancellationToken);
+        await overpaymentRepository.AddAsync(overpayment, cancellationToken);
+        await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
 
-        var pendingTranches = mortgage.Tranches
-            .Where(t => t.DisbursementDate.HasValue && t.DisbursementDate.Value > overpaymentDate)
-            .Select(t => (DisbursementDate: DateTime.SpecifyKind(t.DisbursementDate!.Value, DateTimeKind.Utc), Amount: t.Amount))
-            .OrderBy(t => t.DisbursementDate)
-            .ToList();
-
-        var firstDisbursementDate = DateTime.SpecifyKind(
-            mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).Min(t => t.DisbursementDate!.Value),
-            DateTimeKind.Utc);
-        var effectiveTotalInstallments = ScheduleHelper.GetEffectiveInstallmentCount(
-            mortgage.TotalInstallments, firstDisbursementDate, mortgage.InstallmentDay);
-
-        var entries = MortgageScheduleCalculator.GenerateSchedule(
-            command.MortgageId,
-            newBalanceBefore,
-            mortgage.BankMargin,
-            currentWibor,
-            firstFutureEntry.InstallmentNumber,
-            effectiveTotalInstallments,
-            overpaymentDate,
-            mortgage.InstallmentDay,
-            mortgage.GracePeriodMonths,
-            pendingTranches);
-
-        var newVersion = new ScheduleVersion
-        {
-            MortgageId = command.MortgageId,
-            Trigger = ScheduleVersionTrigger.Overpayment,
-            TriggerOverpaymentId = savedOverpayment.Id,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await scheduleRepository.AddVersionAsync(newVersion, entries, cancellationToken);
-
-        logger.LogInformation("Added overpayment of {Amount} to mortgage {MortgageId}, principal reduction: {PrincipalReduction}",
-            command.Request.Amount, command.MortgageId, principalReduction);
+        logger.LogInformation("Added overpayment of {Amount} to mortgage {MortgageId}",
+            command.Request.Amount, command.MortgageId);
     }
 }

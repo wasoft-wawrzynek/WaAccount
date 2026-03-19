@@ -9,7 +9,7 @@ public class FullScheduleTests
     [Fact]
     public void RespectsSameDayEventPriority()
     {
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(12, 0, 15)
             .AddInterestRateChange(new DateTime(2023, 1, 10), 0.07m)
             .AddDisbursement(new DateTime(2023, 1, 10), 100000m)
@@ -49,7 +49,7 @@ public class FullScheduleTests
         var input = MortgageWorkflowTestData.CreateMortgageRequest;
         var wiborFrequencyMonths = (int)input.WiborFrequency;
 
-        var builder = new ScheduleBuilder()
+        var builder = ScheduleContextBuilder.Manually()
             .WithLoanTerms(input.TotalInstallments, input.GracePeriodMonths, input.InstallmentDay);
 
         for (var index = 0; index < MortgageWorkflowTestData.InterestRateChanges.Count; index++)

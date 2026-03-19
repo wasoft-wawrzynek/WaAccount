@@ -24,23 +24,5 @@ public class MortgageDbContext : DbContext
         modelBuilder.Entity<Models.Mortgage>()
             .HasIndex(m => m.UserId)
             .HasDatabaseName("IX_Mortgages_UserId");
-
-        modelBuilder.Entity<ScheduleVersion>()
-            .HasOne(sv => sv.TriggerInterestRateChange)
-            .WithMany()
-            .HasForeignKey(sv => sv.TriggerInterestRateChangeId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        modelBuilder.Entity<ScheduleVersion>()
-            .HasOne(sv => sv.TriggerOverpayment)
-            .WithMany()
-            .HasForeignKey(sv => sv.TriggerOverpaymentId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        modelBuilder.Entity<ScheduleVersion>()
-            .HasOne(sv => sv.TriggerTrancheDisbursement)
-            .WithMany()
-            .HasForeignKey(sv => sv.TriggerTrancheDisbursementId)
-            .OnDelete(DeleteBehavior.SetNull);
     }
 }

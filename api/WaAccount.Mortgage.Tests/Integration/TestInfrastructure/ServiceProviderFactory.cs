@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Mortgage.Database;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Queries;
+using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
@@ -23,6 +24,7 @@ internal static class ServiceProviderFactory
         services.AddScoped<IInterestRateChangeRepository, InterestRateChangeRepository>();
         services.AddScoped<IOverpaymentRepository, OverpaymentRepository>();
         services.AddScoped<ITrancheRepository, TrancheRepository>();
+        services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());
 
         return services.BuildServiceProvider();

@@ -3,7 +3,30 @@ using WaAccount.Mortgage.Extensions;
 
 namespace WaAccount.Mortgage.Domain;
 
-public class ScheduleBuilder
+public interface IManualScheduleContextBuilder : IScheduleContextBuilder
+{
+    /// <summary>
+    /// Sets the loan terms used to build the schedule context.
+    /// </summary>
+    IManualScheduleContextBuilder WithLoanTerms(int installments, int graceMonths, int paymentDay);
+
+    /// <summary>
+    /// Adds an interest rate change to the schedule context.
+    /// </summary>
+    IManualScheduleContextBuilder AddInterestRateChange(DateTime effectiveDate, decimal annualInterestRate);
+
+    /// <summary>
+    /// Adds a disbursement to the schedule context.
+    /// </summary>
+    IManualScheduleContextBuilder AddDisbursement(DateTime date, decimal amount);
+
+    /// <summary>
+    /// Adds an overpayment to the schedule context.
+    /// </summary>
+    IManualScheduleContextBuilder AddOverpayment(DateTime date, decimal amount);
+}
+
+internal sealed class ManualScheduleContextBuilder : IManualScheduleContextBuilder
 {
     private int _totalInstallments;
     private int _gracePeriodMonths;
@@ -13,7 +36,7 @@ public class ScheduleBuilder
     private readonly List<InterestRateChange> _interestRateChanges = [];
     private readonly List<Overpayment> _overpayments = [];
 
-    public ScheduleBuilder WithLoanTerms(int installments, int graceMonths, int paymentDay)
+    public IManualScheduleContextBuilder WithLoanTerms(int installments, int graceMonths, int paymentDay)
     {
         _totalInstallments = installments;
         _gracePeriodMonths = graceMonths;
@@ -21,20 +44,20 @@ public class ScheduleBuilder
         return this;
     }
 
-    public ScheduleBuilder AddInterestRateChange(DateTime effectiveDate, decimal annualInterestRate)
+    public IManualScheduleContextBuilder AddInterestRateChange(DateTime effectiveDate, decimal annualInterestRate)
     {
         _interestRateChanges.Add(new InterestRateChange(effectiveDate.Normalize(), annualInterestRate));
         return this;
     }
 
-    public ScheduleBuilder AddDisbursement(DateTime date, decimal amount)
+    public IManualScheduleContextBuilder AddDisbursement(DateTime date, decimal amount)
     {
         _disbursements.Add(new Disbursement(date.Normalize(), amount));
 
         return this;
     }
 
-    public ScheduleBuilder AddOverpayment(DateTime date, decimal amount)
+    public IManualScheduleContextBuilder AddOverpayment(DateTime date, decimal amount)
     {
         _overpayments.Add(new Overpayment(date.Normalize(), amount));
 

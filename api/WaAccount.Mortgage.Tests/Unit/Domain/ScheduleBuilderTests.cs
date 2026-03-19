@@ -8,7 +8,7 @@ public class ScheduleBuilderTests
     [Fact]
     public void Build_WithFluentApi_CreatesExpectedContext()
     {
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(270, 6, 22)
             .AddInterestRateChange(new DateTime(2023, 3, 22), 0.0876m)
             .AddInterestRateChange(new DateTime(2023, 9, 22), 0.0747m)

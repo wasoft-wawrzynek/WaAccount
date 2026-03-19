@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Mortgage.Database.Extensions;
 using WaAccount.Mortgage.Queries;
+using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Extensions;
 
@@ -10,6 +11,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddMortgage(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddMortgageDatabase(configuration);
+        services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());
 
         return services;

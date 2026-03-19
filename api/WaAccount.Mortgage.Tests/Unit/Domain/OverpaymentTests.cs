@@ -13,7 +13,7 @@ public class OverpaymentTests
         var disbursementDate = new DateTime(2023, 1, 15, 0, 0, 0, DateTimeKind.Utc);
         var firstPaymentDate = new DateTime(2023, 2, 15, 0, 0, 0, DateTimeKind.Utc);
 
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(6, 0, 15)
             .AddInterestRateChange(disbursementDate, annualRate)
             .AddDisbursement(disbursementDate, 100000m)
@@ -47,7 +47,7 @@ public class OverpaymentTests
         var overpaymentDate = new DateTime(2023, 3, 1, 0, 0, 0, DateTimeKind.Utc);
         var secondPaymentDate = new DateTime(2023, 3, 15, 0, 0, 0, DateTimeKind.Utc);
 
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(6, 0, 15)
             .AddInterestRateChange(disbursementDate, annualRate)
             .AddDisbursement(disbursementDate, 100000m)

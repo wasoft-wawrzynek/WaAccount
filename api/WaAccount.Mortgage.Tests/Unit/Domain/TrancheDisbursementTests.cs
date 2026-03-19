@@ -15,7 +15,7 @@ public class TrancheDisbursementTests
         var firstPaymentDate = new DateTime(2023, 2, 15, 0, 0, 0, DateTimeKind.Utc);
         var secondPaymentDate = new DateTime(2023, 3, 15, 0, 0, 0, DateTimeKind.Utc);
 
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(6, 2, 15)
             .AddInterestRateChange(firstDisbursementDate, annualRate)
             .AddDisbursement(firstDisbursementDate, 100000m)
@@ -59,7 +59,7 @@ public class TrancheDisbursementTests
         var secondDisbursementDate = new DateTime(2023, 3, 1, 0, 0, 0, DateTimeKind.Utc);
         var secondPaymentDate = new DateTime(2023, 3, 15, 0, 0, 0, DateTimeKind.Utc);
 
-        var context = new ScheduleBuilder()
+        var context = ScheduleContextBuilder.Manually()
             .WithLoanTerms(6, 1, 15)
             .AddInterestRateChange(firstDisbursementDate, annualRate)
             .AddDisbursement(firstDisbursementDate, 100000m)

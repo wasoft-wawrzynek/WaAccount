@@ -11,19 +11,10 @@ public interface IScheduleRepository
     Task<ScheduleVersion?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Returns all schedule versions with entries for a mortgage, ordered from oldest to newest.
+    /// Replaces entries in the current schedule version for a mortgage.
+    /// Ensures only a single version remains for the mortgage.
     /// </summary>
-    Task<List<ScheduleVersion>> GetAllVersionsAsync(int mortgageId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Saves a new schedule version and its associated entries.
-    /// </summary>
-    Task<ScheduleVersion> AddVersionAsync(ScheduleVersion version, List<ScheduleEntry> entries, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes a schedule version and all its entries.
-    /// </summary>
-    Task<bool> DeleteVersionAsync(int versionId, CancellationToken cancellationToken = default);
+    Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<ScheduleEntry> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleRepository
@@ -39,53 +30,68 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<List<ScheduleVersion>> GetAllVersionsAsync(int mortgageId, CancellationToken cancellationToken = default)
+    public async Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<ScheduleEntry> entries, CancellationToken cancellationToken = default)
     {
-        return await dbContext.ScheduleVersions
-            .AsNoTracking()
+        var versions = await dbContext.ScheduleVersions
             .Include(sv => sv.Entries)
             .Where(sv => sv.MortgageId == mortgageId)
             .OrderBy(sv => sv.CreatedAt)
             .ThenBy(sv => sv.Id)
             .ToListAsync(cancellationToken);
-    }
 
-    public async Task<ScheduleVersion> AddVersionAsync(ScheduleVersion version, List<ScheduleEntry> entries, CancellationToken cancellationToken = default)
-    {
-        version.Entries = new List<ScheduleEntry>();
-        dbContext.ScheduleVersions.Add(version);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        ScheduleVersion currentVersion;
+
+        if (versions.Count == 0)
+        {
+            currentVersion = new ScheduleVersion
+            {
+                MortgageId = mortgageId,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            dbContext.ScheduleVersions.Add(currentVersion);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        else
+        {
+            currentVersion = versions[^1];
+            var legacyVersions = versions.Take(versions.Count - 1).ToList();
+
+            foreach (var legacyVersion in legacyVersions)
+            {
+                if (legacyVersion.Entries.Count > 0)
+                {
+                    dbContext.ScheduleEntries.RemoveRange(legacyVersion.Entries);
+                }
+            }
+
+            if (legacyVersions.Count > 0)
+            {
+                dbContext.ScheduleVersions.RemoveRange(legacyVersions);
+            }
+        }
+
+        if (currentVersion.Entries.Count > 0)
+        {
+            dbContext.ScheduleEntries.RemoveRange(currentVersion.Entries);
+        }
+
+        currentVersion.CreatedAt = DateTime.UtcNow;
 
         foreach (var entry in entries)
         {
-            entry.ScheduleVersionId = version.Id;
+            entry.MortgageId = mortgageId;
+            entry.ScheduleVersionId = currentVersion.Id;
         }
 
-        dbContext.ScheduleEntries.AddRange(entries);
+        if (entries.Count > 0)
+        {
+            dbContext.ScheduleEntries.AddRange(entries);
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        version.Entries = entries;
-        return version;
-    }
-
-    public async Task<bool> DeleteVersionAsync(int versionId, CancellationToken cancellationToken = default)
-    {
-        var version = await dbContext.ScheduleVersions
-            .Include(item => item.Entries)
-            .FirstOrDefaultAsync(item => item.Id == versionId, cancellationToken);
-
-        if (version is null)
-        {
-            return false;
-        }
-
-        if (version.Entries.Count > 0)
-        {
-            dbContext.ScheduleEntries.RemoveRange(version.Entries);
-        }
-
-        dbContext.ScheduleVersions.Remove(version);
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return true;
+        currentVersion.Entries = entries;
+        return currentVersion;
     }
 }

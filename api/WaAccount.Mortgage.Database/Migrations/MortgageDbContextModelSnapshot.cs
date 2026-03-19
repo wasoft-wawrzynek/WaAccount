@@ -195,9 +195,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int>("ScheduleVersionId")
                         .HasColumnType("integer");
 
-                    b.Property<decimal>("TrancheAmount")
-                        .HasColumnType("numeric");
-
                     b.Property<decimal>("WiborRate")
                         .HasColumnType("numeric");
 
@@ -222,27 +219,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<int>("MortgageId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Trigger")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("TriggerInterestRateChangeId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("TriggerOverpaymentId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("TriggerTrancheDisbursementId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
                     b.HasIndex("MortgageId");
-
-                    b.HasIndex("TriggerInterestRateChangeId");
-
-                    b.HasIndex("TriggerOverpaymentId");
-
-                    b.HasIndex("TriggerTrancheDisbursementId");
 
                     b.ToTable("ScheduleVersions");
                 });
@@ -299,28 +278,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("WaAccount.Mortgage.Database.Models.InterestRateChange", "TriggerInterestRateChange")
-                        .WithMany()
-                        .HasForeignKey("TriggerInterestRateChangeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("WaAccount.Mortgage.Database.Models.Overpayment", "TriggerOverpayment")
-                        .WithMany()
-                        .HasForeignKey("TriggerOverpaymentId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("WaAccount.Mortgage.Database.Models.MortgageTranche", "TriggerTrancheDisbursement")
-                        .WithMany()
-                        .HasForeignKey("TriggerTrancheDisbursementId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.Navigation("Mortgage");
-
-                    b.Navigation("TriggerInterestRateChange");
-
-                    b.Navigation("TriggerOverpayment");
-
-                    b.Navigation("TriggerTrancheDisbursement");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>
