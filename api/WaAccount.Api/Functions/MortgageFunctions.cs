@@ -93,12 +93,12 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("RecordTrancheDisbursement")]
-    public async Task<IActionResult> RecordTrancheDisbursement(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/tranches/disbursements")] HttpRequest request,
+    [Function("RecordDisbursement")]
+    public async Task<IActionResult> RecordDisbursement(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/disbursements")] HttpRequest request,
         int id)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RecordTrancheDisbursement));
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(RecordDisbursement));
 
         try
         {
@@ -107,13 +107,13 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
                 return new UnauthorizedResult();
             }
 
-            var body = await request.ReadFromJsonAsync<RecordTrancheDisbursementRequest>();
+            var body = await request.ReadFromJsonAsync<RecordDisbursementRequest>();
             if (body is null)
             {
                 return new BadRequestObjectResult("Invalid request body.");
             }
 
-            await sender.Send(new RecordTrancheDisbursementCommand(id, userContext.UserId, body));
+            await sender.Send(new RecordDisbursementCommand(id, userContext.UserId, body));
             return new StatusCodeResult(StatusCodes.Status204NoContent);
         }
         catch (InvalidOperationException ex)
@@ -122,7 +122,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error recording tranche disbursement for mortgage {MortgageId}", id);
+            logger.LogError(ex, "Error recording disbursement for mortgage {MortgageId}", id);
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }

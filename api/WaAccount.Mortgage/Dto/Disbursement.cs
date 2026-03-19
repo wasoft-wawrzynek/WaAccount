@@ -1,6 +1,6 @@
 namespace WaAccount.Mortgage.Dto;
 
-public class Tranche
+public class Disbursement
 {
     public int Id { get; set; }
     public decimal Amount { get; set; }

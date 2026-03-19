@@ -1,7 +1,7 @@
 namespace WaAccount.Mortgage.Dto;
 
-public class RecordTrancheDisbursementRequest
+public class RecordDisbursementRequest
 {
-    public int TrancheId { get; set; }
+    public int DisbursementId { get; set; }
     public DateTime DisbursementDate { get; set; }
 }

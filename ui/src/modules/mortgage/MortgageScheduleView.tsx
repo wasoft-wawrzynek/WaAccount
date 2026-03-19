@@ -9,7 +9,7 @@ interface Props {
   onBack: () => void;
   onAddRateChange: () => void;
   onAddOverpayment: () => void;
-  onRecordTrancheDisbursement: () => void;
+  onRecordDisbursement: () => void;
   onScheduleLoaded?: (schedule: MortgageSchedule) => void;
 }
 
@@ -24,7 +24,7 @@ const formatDate = (dateStr: string): string => {
   return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
-export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAddOverpayment, onRecordTrancheDisbursement, onScheduleLoaded }: Props) {
+export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAddOverpayment, onRecordDisbursement, onScheduleLoaded }: Props) {
   const { t } = useTranslation();
   const [schedule, setSchedule] = useState<MortgageSchedule | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,7 +74,7 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
     return null;
   }
 
-  const pendingTranches = schedule.tranches.filter((tr) => tr.disbursementDate === null);
+  const pendingDisbursements = schedule.disbursements.filter((tr) => tr.disbursementDate === null);
 
   return (
     <div className="space-y-6">
@@ -90,19 +90,19 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
         </button>
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{schedule.name}</h2>
         <div className="flex-1" />
-        {schedule.tranches.length > 0 && (
+        {schedule.disbursements.length > 0 && (
           <button
             type="button"
-            onClick={onRecordTrancheDisbursement}
+            onClick={onRecordDisbursement}
             className="flex items-center gap-2 px-3 py-2 text-sm font-bold bg-white/40 dark:bg-dark-800/50 border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 rounded-xl transition-all duration-300 text-dark-700 dark:text-gray-300"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
             </svg>
             {t('mortgage.schedule.recordTrancheDisbursement')}
-            {pendingTranches.length > 0 && (
+            {pendingDisbursements.length > 0 && (
               <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-black rounded-full bg-amber-400 text-black">
-                {pendingTranches.length}
+                {pendingDisbursements.length}
               </span>
             )}
           </button>
@@ -129,17 +129,17 @@ export function MortgageScheduleView({ mortgageId, onBack, onAddRateChange, onAd
         </button>
       </div>
 
-      {pendingTranches.length > 0 && (
+      {pendingDisbursements.length > 0 && (
         <div className="p-4 bg-amber-50/60 dark:bg-amber-900/10 border border-amber-300/50 dark:border-amber-700/50 rounded-xl flex items-center gap-3">
           <svg className="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            {t('mortgage.schedule.pendingTranchesWarning', { count: pendingTranches.length })}
+            {t('mortgage.schedule.pendingTranchesWarning', { count: pendingDisbursements.length })}
           </p>
           <button
             type="button"
-            onClick={onRecordTrancheDisbursement}
+            onClick={onRecordDisbursement}
             className="ml-auto text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 underline underline-offset-2 transition-colors whitespace-nowrap"
           >
             {t('mortgage.schedule.recordNow')}

@@ -10,7 +10,7 @@ import type {
   MortgageSchedule,
   AddInterestRateChangeRequest,
   AddOverpaymentRequest,
-  RecordTrancheDisbursementRequest,
+  RecordDisbursementRequest,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -36,11 +36,11 @@ export const getMortgageSchedule = async (id: number): Promise<MortgageSchedule>
   return data;
 };
 
-export const recordTrancheDisbursement = async (
+export const recordDisbursement = async (
   id: number,
-  request: RecordTrancheDisbursementRequest
+  request: RecordDisbursementRequest
 ): Promise<void> => {
-  await apiClient.post<void>(`/mortgage/${id}/tranches/disbursements`, request);
+  await apiClient.post<void>(`/mortgage/${id}/disbursements`, request);
   mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
 };
 

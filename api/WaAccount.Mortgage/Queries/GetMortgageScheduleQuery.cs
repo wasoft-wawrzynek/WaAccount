@@ -27,7 +27,7 @@ public class GetMortgageScheduleQueryHandler(IMortgageRepository mortgageReposit
             MortgageId = mortgage.Id,
             Name = mortgage.Name,
             TotalInstallments = mortgage.TotalInstallments,
-            Tranches = mortgage.Tranches
+            Disbursements = mortgage.Tranches
                 .OrderBy(t => t.Id)
                 .Select(t => t.ToDto())
                 .ToList(),

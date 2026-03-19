@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createMortgage } from '../../api/mortgage/endpoints';
-import type { CreateMortgageRequest, CreateMortgageTranche, WiborFrequency } from '../../api/mortgage/models';
+import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
@@ -22,16 +22,16 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
   const [initialWiborRate, setInitialWiborRate] = useState('');
   const [installmentDay, setInstallmentDay] = useState('10');
   const [loanStartDate, setLoanStartDate] = useState('');
-  const [tranches, setTranches] = useState<Array<{ amount: string }>>([
+  const [disbursements, setDisbursements] = useState<Array<{ amount: string }>>([
     { amount: '' }
   ]);
 
-  const addTranche = () => setTranches([...tranches, { amount: '' }]);
-  const removeTranche = (index: number) => setTranches(tranches.filter((_, i) => i !== index));
-  const updateTranche = (index: number, value: string) => {
-    const updated = [...tranches];
+  const addDisbursement = () => setDisbursements([...disbursements, { amount: '' }]);
+  const removeDisbursement = (index: number) => setDisbursements(disbursements.filter((_, i) => i !== index));
+  const updateDisbursement = (index: number, value: string) => {
+    const updated = [...disbursements];
     updated[index] = { amount: value };
-    setTranches(updated);
+    setDisbursements(updated);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,8 +49,8 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         initialWiborRate: parseFloat(initialWiborRate) / 100,
         installmentDay: parseInt(installmentDay, 10),
         loanStartDate: new Date(loanStartDate).toISOString(),
-        tranches: tranches.map((tranche): CreateMortgageTranche => ({
-          amount: parseFloat(tranche.amount)
+        disbursements: disbursements.map((disbursement): CreateMortgageDisbursement => ({
+          amount: parseFloat(disbursement.amount)
         }))
       };
 
@@ -209,7 +209,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
             </div>
             <button
               type="button"
-              onClick={addTranche}
+              onClick={addDisbursement}
               className="flex items-center gap-1 text-sm font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -219,7 +219,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
             </button>
           </div>
 
-          {tranches.map((tranche, index) => (
+          {disbursements.map((disbursement, index) => (
             <div key={index} className="flex gap-4 items-end p-4 bg-light-100/50 dark:bg-black/20 rounded-xl border border-light-300/50 dark:border-dark-600/50">
               <div className="flex-1">
                 <label className={labelClass}>{t('mortgage.create.trancheAmountLabel')}</label>
@@ -227,17 +227,17 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
                   type="number"
                   min="1"
                   step="0.01"
-                  value={tranche.amount}
-                  onChange={(e) => updateTranche(index, e.target.value)}
+                  value={disbursement.amount}
+                  onChange={(e) => updateDisbursement(index, e.target.value)}
                   placeholder="500000"
                   required
                   className={inputClass}
                 />
               </div>
-              {tranches.length > 1 && (
+              {disbursements.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => removeTranche(index)}
+                  onClick={() => removeDisbursement(index)}
                   className="h-12 w-10 flex items-center justify-center rounded-xl text-red-500 hover:bg-red-100/50 dark:hover:bg-red-500/10 transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

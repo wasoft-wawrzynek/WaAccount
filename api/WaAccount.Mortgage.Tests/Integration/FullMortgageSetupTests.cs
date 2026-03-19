@@ -11,11 +11,11 @@ public class FullMortgageSetupTests
         var client = new MortgageFunctionsClient(testContext.Sender, "integration-user");
 
         var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
-        var tranches = (await client.GetMortgageScheduleAsync(mortgageId)).Tranches;
+        var disbursements = (await client.GetMortgageScheduleAsync(mortgageId)).Disbursements;
 
         foreach (var action in MortgageWorkflowTestData.ChronologicalActions)
         {
-            await ApplyAction(client, mortgageId, tranches, action);
+            await ApplyAction(client, mortgageId, disbursements, action);
         }
 
         var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
@@ -64,11 +64,11 @@ public class FullMortgageSetupTests
     //    VerifyScheduleEnd(entries.Last());
     //}
 
-    private static async Task RecordTranche(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.Tranche> trancheDtos)
+    private static async Task RecordDisbursement(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.Disbursement> disbursementDtos)
     {
-        var tranche = MortgageWorkflowTestData.TrancheDisbursements[index];
-        var trancheId = trancheDtos.Single(t => t.Amount == tranche.Amount).Id;
-        await client.RecordTrancheDisbursementAsync(mortgageId, trancheId, tranche.Date);
+        var disbursement = MortgageWorkflowTestData.Disbursements[index];
+        var disbursementId = disbursementDtos.Single(t => t.Amount == disbursement.Amount).Id;
+        await client.RecordDisbursementAsync(mortgageId, disbursementId, disbursement.Date);
     }
 
     private static async Task AddOverpayment(MortgageFunctionsClient client, int mortgageId, int index)
@@ -81,12 +81,12 @@ public class FullMortgageSetupTests
         await client.AddInterestRateChangeAsync(mortgageId, MortgageWorkflowTestData.InterestRateChanges[index]);
     }
 
-    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Tranche> trancheDtos, MortgageWorkflowAction action)
+    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Disbursement> disbursementDtos, MortgageWorkflowAction action)
     {
         switch (action.Type)
         {
-            case MortgageWorkflowActionType.TrancheDisbursement:
-                await RecordTranche(client, mortgageId, action.Index, trancheDtos);
+            case MortgageWorkflowActionType.Disbursement:
+                await RecordDisbursement(client, mortgageId, action.Index, disbursementDtos);
                 break;
             case MortgageWorkflowActionType.InterestRateChange:
                 await AddInterestRateChange(client, mortgageId, action.Index);

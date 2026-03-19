@@ -15,14 +15,14 @@ internal static class MortgageWorkflowTestData
         InstallmentDay = 22,
         LoanStartDate = new DateTime(2023, 3, 22),
         InitialWiborRate = 0.0695m,
-        Tranches =
+        Disbursements =
         [
-            new CreateMortgageTranche { Amount = 583000m },
-            new CreateMortgageTranche { Amount = 200000m }
+            new CreateMortgageDisbursement { Amount = 583000m },
+            new CreateMortgageDisbursement { Amount = 200000m }
         ]
     };
 
-    public static IReadOnlyList<TrancheDisbursementData> TrancheDisbursements { get; } =
+    public static IReadOnlyList<DisbursementData> Disbursements { get; } =
     [
         new(583000m, new DateTime(2023, 4, 20)),
         new(200000m, new DateTime(2023, 10, 11))
@@ -68,9 +68,9 @@ internal static class MortgageWorkflowTestData
     public static IReadOnlyList<MortgageWorkflowAction> ChronologicalActions { get; } =
     [
         // 2023
-        new(MortgageWorkflowActionType.TrancheDisbursement, 0),
+        new(MortgageWorkflowActionType.Disbursement, 0),
         new(MortgageWorkflowActionType.InterestRateChange, 1),
-        new(MortgageWorkflowActionType.TrancheDisbursement, 1),
+        new(MortgageWorkflowActionType.Disbursement, 1),
         // 2024
         new(MortgageWorkflowActionType.Overpayment, 0),
         new(MortgageWorkflowActionType.Overpayment, 1),
@@ -146,14 +146,14 @@ internal static class MortgageWorkflowTestData
     public static ExpectedInstallmentData LastInstallment => new(new DateTime(2045, 09, 22), 3274.38m, 0, 0, 0);
 }
 
-internal sealed record TrancheDisbursementData(decimal Amount, DateTime Date);
+internal sealed record DisbursementData(decimal Amount, DateTime Date);
 internal sealed record OverpaymentData(DateTime Date, decimal Amount);
 internal sealed record ExpectedInstallmentData(DateTime PaymentDate, decimal InstallmentAmount, decimal InterestAmount, decimal PrincipalAmount, decimal BalanceBeforeInstallment);
 internal sealed record MortgageWorkflowAction(MortgageWorkflowActionType Type, int Index);
 
 internal enum MortgageWorkflowActionType
 {
-    TrancheDisbursement,
+    Disbursement,
     InterestRateChange,
     Overpayment
 }

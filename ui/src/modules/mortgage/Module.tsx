@@ -4,10 +4,10 @@ import { CreateMortgageView } from './CreateMortgageView';
 import { MortgageScheduleView } from './MortgageScheduleView';
 import { AddRateChangeView } from './AddRateChangeView';
 import { AddOverpaymentView } from './AddOverpaymentView';
-import { RecordTrancheDisbursementView } from './RecordTrancheDisbursementView';
+import { RecordDisbursementView } from './RecordDisbursementView';
 import type { MortgageSchedule } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordTrancheDisbursement';
+type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
@@ -26,7 +26,7 @@ export function MortgageModule() {
 
   const handleAddRateChange = () => setActiveView('addRateChange');
   const handleAddOverpayment = () => setActiveView('addOverpayment');
-  const handleRecordTrancheDisbursement = () => setActiveView('recordTrancheDisbursement');
+  const handleRecordDisbursement = () => setActiveView('recordDisbursement');
   const handleBackToSchedule = () => setActiveView('schedule');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
@@ -54,7 +54,7 @@ export function MortgageModule() {
           onBack={handleBackToList}
           onAddRateChange={handleAddRateChange}
           onAddOverpayment={handleAddOverpayment}
-          onRecordTrancheDisbursement={handleRecordTrancheDisbursement}
+          onRecordDisbursement={handleRecordDisbursement}
           onScheduleLoaded={setCachedSchedule}
         />
       )}
@@ -74,8 +74,8 @@ export function MortgageModule() {
           onSuccess={handleBackToSchedule}
         />
       )}
-      {activeView === 'recordTrancheDisbursement' && selectedMortgageId !== null && (
-        <RecordTrancheDisbursementView
+      {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
+        <RecordDisbursementView
           mortgageId={selectedMortgageId}
           schedule={cachedSchedule}
           onBack={handleBackToSchedule}

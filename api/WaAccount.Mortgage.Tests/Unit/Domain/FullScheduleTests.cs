@@ -59,9 +59,9 @@ public class FullScheduleTests
             builder.AddInterestRateChange(effectiveDate, annualRate);
         }
 
-        foreach (var tranche in MortgageWorkflowTestData.TrancheDisbursements)
+        foreach (var disbursement in MortgageWorkflowTestData.Disbursements)
         {
-            builder.AddDisbursement(tranche.Date, tranche.Amount);
+            builder.AddDisbursement(disbursement.Date, disbursement.Amount);
         }
 
         foreach (var overpayment in MortgageWorkflowTestData.Overpayments)

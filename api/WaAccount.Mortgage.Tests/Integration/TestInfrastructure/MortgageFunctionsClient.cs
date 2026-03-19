@@ -18,15 +18,15 @@ internal sealed class MortgageFunctionsClient(ISender sender, string userId)
             ?? throw new InvalidOperationException($"Mortgage schedule for {mortgageId} was not found.");
     }
 
-    public Task RecordTrancheDisbursementAsync(int mortgageId, int trancheId, DateTime disbursementDate)
+    public Task RecordDisbursementAsync(int mortgageId, int disbursementId, DateTime disbursementDate)
     {
-        var request = new RecordTrancheDisbursementRequest
+        var request = new RecordDisbursementRequest
         {
-            TrancheId = trancheId,
+            DisbursementId = disbursementId,
             DisbursementDate = disbursementDate
         };
 
-        return sender.Send(new RecordTrancheDisbursementCommand(mortgageId, userId, request));
+        return sender.Send(new RecordDisbursementCommand(mortgageId, userId, request));
     }
 
     public Task AddInterestRateChangeAsync(int mortgageId, decimal newWiborRate)

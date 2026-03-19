@@ -36,7 +36,7 @@ public class CreateMortgageCommandHandler(
                     CreatedAt = DateTime.UtcNow
                 }
             ],
-            Tranches = request.Tranches.Select(t => new MortgageTranche
+            Tranches = request.Disbursements.Select(t => new MortgageTranche
             {
                 Amount = t.Amount,
                 CreatedAt = DateTime.UtcNow
@@ -45,7 +45,7 @@ public class CreateMortgageCommandHandler(
 
         var savedMortgage = await mortgageRepository.AddAsync(mortgage, cancellationToken);
 
-        logger.LogInformation("Created mortgage {MortgageId} with {TrancheCount} pending tranches for user {UserId}",
+        logger.LogInformation("Created mortgage {MortgageId} with {DisbursementCount} pending disbursements for user {UserId}",
             savedMortgage.Id, savedMortgage.Tranches.Count, command.UserId);
 
         return savedMortgage.Id;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { recordTrancheDisbursement } from '../../api/mortgage/endpoints';
+import { recordDisbursement } from '../../api/mortgage/endpoints';
 import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
@@ -19,23 +19,23 @@ const formatDate = (dateStr: string): string => {
   return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
-export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function RecordDisbursementView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
-  const [trancheId, setTrancheId] = useState('');
+  const [disbursementId, setDisbursementId] = useState('');
   const [disbursementDate, setDisbursementDate] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const pendingTranches = schedule?.tranches.filter((tr) => tr.disbursementDate === null) ?? [];
-  const disbursedTranches = schedule?.tranches.filter((tr) => tr.disbursementDate !== null) ?? [];
+  const pendingDisbursements = schedule?.disbursements.filter((tr) => tr.disbursementDate === null) ?? [];
+  const recordedDisbursements = schedule?.disbursements.filter((tr) => tr.disbursementDate !== null) ?? [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     try {
-      await recordTrancheDisbursement(mortgageId, {
-        trancheId: parseInt(trancheId, 10),
+      await recordDisbursement(mortgageId, {
+        disbursementId: parseInt(disbursementId, 10),
         disbursementDate: new Date(disbursementDate).toISOString()
       });
       onSuccess();
@@ -66,7 +66,7 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
         </h2>
       </div>
 
-      {disbursedTranches.length > 0 && (
+      {recordedDisbursements.length > 0 && (
         <div className="bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl overflow-hidden">
           <div className="px-4 py-3 bg-primary-600/10 dark:bg-primary-500/10">
             <h3 className="text-sm font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
@@ -82,7 +82,7 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
                 </tr>
               </thead>
               <tbody>
-                {disbursedTranches.map((tr) => (
+                {recordedDisbursements.map((tr) => (
                   <tr key={tr.id} className="border-t border-primary-600/10 dark:border-primary-500/10">
                     <td className="px-4 py-2.5 font-semibold text-dark-900 dark:text-white">{formatCurrency(tr.amount)}</td>
                     <td className="px-4 py-2.5 text-right text-dark-700 dark:text-gray-300">{formatDate(tr.disbursementDate!)}</td>
@@ -94,7 +94,7 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
         </div>
       )}
 
-      {pendingTranches.length === 0 ? (
+      {pendingDisbursements.length === 0 ? (
         <div className="p-6 bg-amber-50/60 dark:bg-amber-900/10 border-2 border-amber-300/50 dark:border-amber-700/50 rounded-2xl text-center">
           <p className="text-amber-700 dark:text-amber-400 font-semibold">
             {t('mortgage.trancheDisbursement.noPendingTranches')}
@@ -106,13 +106,13 @@ export function RecordTrancheDisbursementView({ mortgageId, schedule, onBack, on
             <div className="sm:col-span-2">
               <label className={labelClass}>{t('mortgage.trancheDisbursement.trancheLabel')}</label>
               <select
-                value={trancheId}
-                onChange={(e) => setTrancheId(e.target.value)}
+                value={disbursementId}
+                onChange={(e) => setDisbursementId(e.target.value)}
                 required
                 className={inputClass}
               >
                 <option value="">{t('mortgage.trancheDisbursement.tranchePlaceholder')}</option>
-                {pendingTranches.map((tr) => (
+                {pendingDisbursements.map((tr) => (
                   <option key={tr.id} value={tr.id}>
                     {t('mortgage.trancheDisbursement.trancheOption', { amount: formatCurrency(tr.amount) })}
                   </option>

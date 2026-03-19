@@ -4,7 +4,7 @@
 
 export type WiborFrequency = 1 | 3 | 6;
 
-export interface CreateMortgageTranche {
+export interface CreateMortgageDisbursement {
   amount: number;
 }
 
@@ -17,7 +17,7 @@ export interface CreateMortgageRequest {
   initialWiborRate: number;
   installmentDay: number;
   loanStartDate: string;
-  tranches: CreateMortgageTranche[];
+  disbursements: CreateMortgageDisbursement[];
 }
 
 export interface MortgageListItem {
@@ -28,7 +28,7 @@ export interface MortgageListItem {
   createdAt: string;
 }
 
-export interface Tranche {
+export interface Disbursement {
   id: number;
   amount: number;
   disbursementDate: string | null;
@@ -68,7 +68,7 @@ export interface MortgageSchedule {
   mortgageId: number;
   name: string;
   totalInstallments: number;
-  tranches: Tranche[];
+  disbursements: Disbursement[];
   entries: ScheduleEntry[];
   interestRateChanges: InterestRateChange[];
   overpayments: Overpayment[];
@@ -83,7 +83,7 @@ export interface AddOverpaymentRequest {
   paymentDate: string;
 }
 
-export interface RecordTrancheDisbursementRequest {
-  trancheId: number;
+export interface RecordDisbursementRequest {
+  disbursementId: number;
   disbursementDate: string;
 }

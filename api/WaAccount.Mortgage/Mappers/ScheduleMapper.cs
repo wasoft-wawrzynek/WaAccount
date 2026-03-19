@@ -10,7 +10,7 @@ public static class ScheduleMapper
     public static DomainModels.Disbursement ToDomain(this DbModels.MortgageTranche tranche)
     {
         if (!tranche.DisbursementDate.HasValue)
-            throw new InvalidOperationException($"Tranche {tranche.Id} has no disbursement date.");
+            throw new InvalidOperationException($"Disbursement {tranche.Id} has no disbursement date.");
 
         return new DomainModels.Disbursement(
             DateTime.SpecifyKind(tranche.DisbursementDate.Value, DateTimeKind.Utc).Normalize(),
@@ -39,7 +39,7 @@ public static class ScheduleMapper
             IsGracePeriod = entry.IsGracePeriod
         };
 
-    public static Tranche ToDto(this DbModels.MortgageTranche tranche)
+    public static Disbursement ToDto(this DbModels.MortgageTranche tranche)
         => new()
         {
             Id = tranche.Id,
