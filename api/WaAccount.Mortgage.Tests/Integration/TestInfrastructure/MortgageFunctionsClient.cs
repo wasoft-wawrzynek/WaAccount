@@ -1,88 +1,58 @@
-using MediatR;
-using WaAccount.Mortgage.Commands;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using WaAccount.Api.Functions;
 using WaAccount.Mortgage.Dto;
-using WaAccount.Mortgage.Queries;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
-internal sealed class MortgageFunctionsClient(ISender sender, string userId)
+internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
 {
-    public Task<int> CreateMortgageAsync(CreateMortgageRequest request)
+    public async Task<int> CreateMortgageAsync(CreateMortgageRequest request)
     {
-        return sender.Send(new CreateMortgageCommand(userId, request));
+        var result = (ObjectResult)await functions.CreateMortgage(HttpRequestFactory.CreateJson(request));
+        var element = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(result.Value));
+        return element.GetProperty("id").GetInt32();
+    }
+
+    public async Task<List<MortgageListItem>> GetMortgagesAsync()
+    {
+        var result = (OkObjectResult)await functions.GetMortgages(HttpRequestFactory.Create());
+        return (List<MortgageListItem>)result.Value!;
     }
 
     public async Task<MortgageSchedule> GetMortgageScheduleAsync(int mortgageId)
     {
-        return await sender.Send(new GetMortgageScheduleQuery(mortgageId, userId))
+        var result = await functions.GetMortgageSchedule(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
             ?? throw new InvalidOperationException($"Mortgage schedule for {mortgageId} was not found.");
+        return (MortgageSchedule)result.Value!;
     }
 
-    public Task RecordDisbursementAsync(int mortgageId, int disbursementId, DateTime disbursementDate)
+    public async Task SetDisbursementDateAsync(int mortgageId, int disbursementId, DateTime? disbursementDate)
     {
-        var request = new SetDisbursementDateRequest
-        {
-            DisbursementDate = disbursementDate
-        };
-
-        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
+        var request = new SetDisbursementDateRequest { DisbursementDate = disbursementDate };
+        await functions.SetDisbursementDate(HttpRequestFactory.CreateJson(request), mortgageId, disbursementId);
     }
 
-    public Task SetInterestRatesAsync(int mortgageId, DateTime? firstRateDate, IReadOnlyList<decimal> rates)
+    public async Task SetInterestRatesAsync(int mortgageId, DateTime? firstRateDate, IReadOnlyList<decimal> rates)
     {
-        var request = new SetInterestRatesRequest
-        {
-            FirstRateDate = firstRateDate,
-            Rates = rates.ToList()
-        };
-
-        return sender.Send(new SetInterestRatesCommand(mortgageId, userId, request));
+        var request = new SetInterestRatesRequest { FirstRateDate = firstRateDate, Rates = rates.ToList() };
+        await functions.SetInterestRates(HttpRequestFactory.CreateJson(request), mortgageId);
     }
 
-    public Task AddOverpaymentAsync(int mortgageId, DateTime paymentDate, decimal amount)
+    public async Task AddOverpaymentAsync(int mortgageId, DateTime paymentDate, decimal amount)
     {
-        var request = new AddOverpaymentRequest
-        {
-            PaymentDate = paymentDate,
-            Amount = amount
-        };
-
-        return sender.Send(new AddOverpaymentCommand(mortgageId, userId, request));
+        var request = new AddOverpaymentRequest { Amount = amount, PaymentDate = paymentDate };
+        await functions.AddOverpayment(HttpRequestFactory.CreateJson(request), mortgageId);
     }
 
-    public Task UpdateOverpaymentAsync(int mortgageId, int overpaymentId, DateTime paymentDate, decimal amount)
+    public async Task UpdateOverpaymentAsync(int mortgageId, int overpaymentId, DateTime paymentDate, decimal amount)
     {
-        var request = new UpdateOverpaymentRequest
-        {
-            PaymentDate = paymentDate,
-            Amount = amount
-        };
-
-        return sender.Send(new UpdateOverpaymentCommand(mortgageId, userId, overpaymentId, request));
+        var request = new UpdateOverpaymentRequest { Amount = amount, PaymentDate = paymentDate };
+        await functions.UpdateOverpayment(HttpRequestFactory.CreateJson(request), mortgageId, overpaymentId);
     }
 
-    public Task DeleteOverpaymentAsync(int mortgageId, int overpaymentId)
+    public async Task DeleteOverpaymentAsync(int mortgageId, int overpaymentId)
     {
-        return sender.Send(new DeleteOverpaymentCommand(mortgageId, userId, overpaymentId));
-    }
-
-    public Task SetDisbursementDateAsync(int mortgageId, int disbursementId, DateTime disbursementDate)
-    {
-        var request = new SetDisbursementDateRequest
-        {
-            DisbursementDate = disbursementDate
-        };
-
-        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
-    }
-
-    public Task ClearDisbursementDateAsync(int mortgageId, int disbursementId)
-    {
-        var request = new SetDisbursementDateRequest
-        {
-            DisbursementDate = null
-        };
-
-        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
+        await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId);
     }
 }

@@ -11,6 +11,11 @@ internal static class HttpRequestFactory
         return new DefaultHttpContext().Request;
     }
 
+    public static HttpRequest CreateEmptyJson()
+    {
+        return CreateJson<object?>(null);
+    }
+
     public static HttpRequest CreateJson<TBody>(TBody body)
     {
         var request = new DefaultHttpContext().Request;

@@ -9,29 +9,21 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 internal sealed class TestContext : IAsyncDisposable
 {
+    private const string DefaultUserId = "integration-user";
+
     private readonly ServiceProvider _serviceProvider;
     private readonly IServiceScope _scope;
+    private readonly ISender _sender;
 
     private TestContext(ServiceProvider serviceProvider, IServiceScope scope)
     {
         _serviceProvider = serviceProvider;
         _scope = scope;
 
-        Sender = _scope.ServiceProvider.GetRequiredService<ISender>();
-        var userContext = new UserContext();
-        userContext.SetPrincipal(new ClientPrincipal
-        {
-            UserId = "integration-user",
-            UserDetails = "integration-user@example.com",
-            IdentityProvider = "integration-tests",
-            UserRoles = ["authenticated"],
-            Claims = []
-        });
-
-        MortgageFunctions = new MortgageFunctions(NullLogger<MortgageFunctions>.Instance, userContext, Sender);
+        _sender = _scope.ServiceProvider.GetRequiredService<ISender>();
+        MortgageFunctions = CreateMortgageFunctions(DefaultUserId);
     }
 
-    public ISender Sender { get; }
     public MortgageFunctions MortgageFunctions { get; }
 
     public static TestContext Create(string? databaseName = null)
@@ -44,6 +36,30 @@ internal sealed class TestContext : IAsyncDisposable
     public HttpRequest CreateHttpRequest()
     {
         return new DefaultHttpContext().Request;
+    }
+
+    public MortgageFunctions CreateMortgageFunctions(string? userId)
+    {
+        var userContext = new UserContext();
+
+        if (!string.IsNullOrWhiteSpace(userId))
+        {
+            userContext.SetPrincipal(new ClientPrincipal
+            {
+                UserId = userId,
+                UserDetails = $"{userId}@example.com",
+                IdentityProvider = "integration-tests",
+                UserRoles = ["authenticated"],
+                Claims = []
+            });
+        }
+
+        return new MortgageFunctions(NullLogger<MortgageFunctions>.Instance, userContext, _sender);
+    }
+
+    public MortgageFunctionsClient CreateClient(string userId)
+    {
+        return new MortgageFunctionsClient(CreateMortgageFunctions(userId));
     }
 
     public async ValueTask DisposeAsync()
