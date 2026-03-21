@@ -9,16 +9,12 @@ namespace WaAccount.Mortgage.Commands;
 public record UpdateOverpaymentCommand(int MortgageId, string UserId, int OverpaymentId, UpdateOverpaymentRequest Request) : IRequest;
 
 public class UpdateOverpaymentCommandHandler(
-    IMortgageRepository mortgageRepository,
     IOverpaymentRepository overpaymentRepository,
     IScheduleRebuildService mortgageScheduleRebuildService,
     ILogger<UpdateOverpaymentCommandHandler> logger) : IRequestHandler<UpdateOverpaymentCommand>
 {
     public async Task Handle(UpdateOverpaymentCommand command, CancellationToken cancellationToken)
     {
-        _ = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
-
         if (command.Request.Amount <= 0)
         {
             throw new InvalidOperationException("Overpayment amount must be positive.");

@@ -27,21 +27,7 @@ public class SetInterestRatesCommandHandler(
             return;
         }
 
-        DateTime firstRateDate;
-        if (request.FirstRateDate.HasValue)
-        {
-            firstRateDate = DateTime.SpecifyKind(request.FirstRateDate.Value, DateTimeKind.Utc);
-        }
-        else
-        {
-            var existingFirst = mortgage.InterestRateChanges
-                .OrderBy(r => r.EffectiveDate)
-                .FirstOrDefault()
-                ?? throw new InvalidOperationException("First rate date is required when no rates have been set yet.");
-
-            firstRateDate = existingFirst.EffectiveDate;
-        }
-
+        var firstRateDate = GetFirstRateDate(request, mortgage);
         var wiborFrequencyMonths = (int)mortgage.WiborFrequency;
         var newChanges = request.Rates
             .Select((rate, index) => new Database.Models.InterestRateChange
@@ -57,5 +43,19 @@ public class SetInterestRatesCommandHandler(
         await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
 
         logger.LogInformation("Set {RateCount} interest rate changes for mortgage {MortgageId}, first date: {FirstRateDate}", newChanges.Count, command.MortgageId, firstRateDate);
+    }
+
+    private static DateTime GetFirstRateDate(SetInterestRatesRequest request, Database.Models.Mortgage mortgage)
+    {
+        if (request.FirstRateDate.HasValue)
+        {
+            return DateTime.SpecifyKind(request.FirstRateDate.Value, DateTimeKind.Utc);
+        }
+        var existingFirst = mortgage.InterestRateChanges
+            .OrderBy(r => r.EffectiveDate)
+            .FirstOrDefault()
+            ?? throw new InvalidOperationException("First rate date is required when no rates have been set yet.");
+
+        return existingFirst.EffectiveDate;
     }
 }

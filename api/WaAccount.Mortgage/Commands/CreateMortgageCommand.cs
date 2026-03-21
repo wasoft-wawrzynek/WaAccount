@@ -8,25 +8,21 @@ namespace WaAccount.Mortgage.Commands;
 
 public record CreateMortgageCommand(string UserId, CreateMortgageRequest Request) : IRequest<int>;
 
-public class CreateMortgageCommandHandler(
-    IMortgageRepository mortgageRepository,
-    ILogger<CreateMortgageCommandHandler> logger) : IRequestHandler<CreateMortgageCommand, int>
+public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository, ILogger<CreateMortgageCommandHandler> logger) : IRequestHandler<CreateMortgageCommand, int>
 {
     public async Task<int> Handle(CreateMortgageCommand command, CancellationToken cancellationToken)
     {
-        var request = command.Request;
-
         var mortgage = new Database.Models.Mortgage
         {
             UserId = command.UserId,
-            Name = request.Name,
-            TotalInstallments = request.TotalInstallments,
-            GracePeriodMonths = request.GracePeriodMonths,
-            WiborFrequency = request.WiborFrequency,
-            BankMargin = request.BankMargin,
-            InstallmentDay = request.InstallmentDay,
+            Name = command.Request.Name,
+            TotalInstallments = command.Request.TotalInstallments,
+            GracePeriodMonths = command.Request.GracePeriodMonths,
+            WiborFrequency = command.Request.WiborFrequency,
+            BankMargin = command.Request.BankMargin,
+            InstallmentDay = command.Request.InstallmentDay,
             CreatedAt = DateTime.UtcNow,
-            Tranches = request.Disbursements.Select(t => new MortgageTranche
+            Tranches = command.Request.Disbursements.Select(t => new MortgageTranche
             {
                 Amount = t.Amount,
                 CreatedAt = DateTime.UtcNow

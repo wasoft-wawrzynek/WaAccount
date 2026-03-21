@@ -9,16 +9,12 @@ namespace WaAccount.Mortgage.Commands;
 public record SetDisbursementDateCommand(int MortgageId, string UserId, int DisbursementId, SetDisbursementDateRequest Request) : IRequest;
 
 public class SetDisbursementDateCommandHandler(
-    IMortgageRepository mortgageRepository,
     ITrancheRepository trancheRepository,
     IScheduleRebuildService mortgageScheduleRebuildService,
     ILogger<SetDisbursementDateCommandHandler> logger) : IRequestHandler<SetDisbursementDateCommand>
 {
     public async Task Handle(SetDisbursementDateCommand command, CancellationToken cancellationToken)
     {
-        _ = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
-
         var tranche = await trancheRepository.GetByIdAsync(command.DisbursementId, command.MortgageId, cancellationToken)
             ?? throw new InvalidOperationException($"Disbursement {command.DisbursementId} not found for mortgage {command.MortgageId}.");
 
