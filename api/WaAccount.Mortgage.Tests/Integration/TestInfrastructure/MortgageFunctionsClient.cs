@@ -20,13 +20,12 @@ internal sealed class MortgageFunctionsClient(ISender sender, string userId)
 
     public Task RecordDisbursementAsync(int mortgageId, int disbursementId, DateTime disbursementDate)
     {
-        var request = new RecordDisbursementRequest
+        var request = new SetDisbursementDateRequest
         {
-            DisbursementId = disbursementId,
             DisbursementDate = disbursementDate
         };
 
-        return sender.Send(new RecordDisbursementCommand(mortgageId, userId, request));
+        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
     }
 
     public Task SetInterestRatesAsync(int mortgageId, DateTime? firstRateDate, IReadOnlyList<decimal> rates)
@@ -49,5 +48,41 @@ internal sealed class MortgageFunctionsClient(ISender sender, string userId)
         };
 
         return sender.Send(new AddOverpaymentCommand(mortgageId, userId, request));
+    }
+
+    public Task UpdateOverpaymentAsync(int mortgageId, int overpaymentId, DateTime paymentDate, decimal amount)
+    {
+        var request = new UpdateOverpaymentRequest
+        {
+            PaymentDate = paymentDate,
+            Amount = amount
+        };
+
+        return sender.Send(new UpdateOverpaymentCommand(mortgageId, userId, overpaymentId, request));
+    }
+
+    public Task DeleteOverpaymentAsync(int mortgageId, int overpaymentId)
+    {
+        return sender.Send(new DeleteOverpaymentCommand(mortgageId, userId, overpaymentId));
+    }
+
+    public Task SetDisbursementDateAsync(int mortgageId, int disbursementId, DateTime disbursementDate)
+    {
+        var request = new SetDisbursementDateRequest
+        {
+            DisbursementDate = disbursementDate
+        };
+
+        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
+    }
+
+    public Task ClearDisbursementDateAsync(int mortgageId, int disbursementId)
+    {
+        var request = new SetDisbursementDateRequest
+        {
+            DisbursementDate = null
+        };
+
+        return sender.Send(new SetDisbursementDateCommand(mortgageId, userId, disbursementId, request));
     }
 }

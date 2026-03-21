@@ -82,7 +82,11 @@ export interface AddOverpaymentRequest {
   paymentDate: string;
 }
 
-export interface RecordDisbursementRequest {
-  disbursementId: number;
-  disbursementDate: string;
+export interface UpdateOverpaymentRequest {
+  amount: number;
+  paymentDate: string;
+}
+
+export interface SetDisbursementDateRequest {
+  disbursementDate: string | null;
 }

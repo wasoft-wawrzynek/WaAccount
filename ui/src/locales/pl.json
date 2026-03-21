@@ -150,6 +150,9 @@
     }
   },
   "mortgage": {
+    "shared": {
+      "back": "Wstecz"
+    },
     "list": {
       "title": "Kredyty hipoteczne",
       "createButton": "Nowy kredyt",
@@ -197,7 +200,6 @@
       "title": "Zmiana oprocentowania",
       "addRowButton": "Dodaj wiersz",
       "removeRowButton": "Usuń wiersz",
-      "actions": "Akcje",
       "empty": "Brak zarejestrowanych stawek WIBOR.",
       "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
       "autoDateLabel": "Data automatyczna",
@@ -206,49 +208,34 @@
       "invalidRate": "Każda stawka WIBOR musi być poprawną liczbą większą lub równą 0.",
       "firstRateDateLabel": "Data pierwszej stopy WIBOR",
       "firstRateDateRequired": "Data pierwszej stopy jest wymagana przed dodaniem pierwszej wartości WIBOR.",
-      "newWiborRateLabel": "Nowa stopa WIBOR",
-      "submitButton": "Zapisz zmianę",
-      "removeLastButton": "Usuń ostatnią zmianę",
-      "removeLastConfirm": "Czy na pewno chcesz usunąć ostatnią zmianę WIBOR? Powiązany harmonogram zostanie również usunięty.",
-      "historyTitle": "Historia zmian oprocentowania",
       "history": {
         "effectiveDate": "Data obowiązywania",
         "wiborRate": "Stopa WIBOR",
         "totalRate": "Całkowite oprocentowanie"
-      },
-      "autoDateInfo": "Data obowiązywania jest obliczana automatycznie na podstawie daty uruchomienia kredytu i cyklu WIBOR (np. co 6 miesięcy dla WIBOR 6M)."
+      }
     },
     "overpayment": {
-      "title": "Nadpłata kredytu",
-      "amountLabel": "Kwota (PLN)",
-      "paymentDateLabel": "Data nadpłaty",
-      "submitButton": "Zapisz nadpłatę",
-      "removeLastButton": "Usuń ostatnią nadpłatę",
-      "removeLastConfirm": "Czy na pewno chcesz usunąć ostatnią nadpłatę? Powiązany harmonogram zostanie również usunięty.",
-      "historyTitle": "Historia nadpłat",
+      "title": "Nadpłaty kredytu",
+      "addRowButton": "Dodaj nadpłatę",
+      "removeRowButton": "Usuń nadpłatę",
+      "unsavedChanges": "Niezapisane zmiany",
+      "empty": "Brak nadpłat.",
+      "validation": {
+        "dateRequired": "Każda nadpłata musi mieć datę.",
+        "amountPositive": "Kwota nadpłaty musi być większa od 0."
+      },
       "history": {
         "paymentDate": "Data nadpłaty",
         "amount": "Kwota",
         "interest": "Naliczone odsetki",
-        "principalReduction": "Redukcja kapitału",
-        "targetInstallment": "Nowa rata"
-      },
-      "targetInstallmentLabel": "Nowa docelowa rata (PLN)",
-      "targetInstallmentPlaceholder": "Z harmonogramu banku (opcjonalnie)",
-      "targetInstallmentHint": "Podaj kwotę nowej raty widoczną na wyciągu bankowym po tej nadpłacie."
+        "principalReduction": "Redukcja kapitału"
+      }
     },
     "trancheDisbursement": {
-      "title": "Rejestracja wypłaty transzy",
-      "trancheLabel": "Transza",
-      "tranchePlaceholder": "Wybierz transzę...",
-      "trancheOption": "{{amount}} (oczekująca)",
-      "disbursementDateLabel": "Data wypłaty",
-      "targetInstallmentLabel": "Docelowa rata (PLN)",
-      "targetInstallmentPlaceholder": "Z harmonogramu banku (opcjonalnie)",
-      "targetInstallmentHint": "Podaj kwotę raty widoczną w harmonogramie banku dla tej transzy.",
-      "submitButton": "Zarejestruj wypłatę",
-      "historyTitle": "Wypłacone transze",
-      "noPendingTranches": "Wszystkie transze zostały już zarejestrowane.",
+      "title": "Wypłaty transz",
+      "clearDateButton": "Cofnij wypłatę",
+      "unsavedChanges": "Niezapisane zmiany",
+      "empty": "Brak transz.",
       "history": {
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"

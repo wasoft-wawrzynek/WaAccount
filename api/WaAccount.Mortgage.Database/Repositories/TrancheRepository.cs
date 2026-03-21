@@ -14,6 +14,11 @@ public interface ITrancheRepository
     /// Persists changes to an existing tranche.
     /// </summary>
     Task UpdateAsync(MortgageTranche tranche, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns all tranches for the specified mortgage.
+    /// </summary>
+    Task<List<MortgageTranche>> GetByMortgageIdAsync(int mortgageId, CancellationToken cancellationToken = default);
 }
 
 public class TrancheRepository(MortgageDbContext dbContext) : ITrancheRepository
@@ -28,5 +33,13 @@ public class TrancheRepository(MortgageDbContext dbContext) : ITrancheRepository
     {
         dbContext.MortgageTranches.Update(tranche);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<List<MortgageTranche>> GetByMortgageIdAsync(int mortgageId, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.MortgageTranches
+            .Where(tranche => tranche.MortgageId == mortgageId)
+            .OrderBy(tranche => tranche.Id)
+            .ToListAsync(cancellationToken);
     }
 }

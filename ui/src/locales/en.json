@@ -150,6 +150,9 @@
     }
   },
   "mortgage": {
+    "shared": {
+      "back": "Back"
+    },
     "list": {
       "title": "Mortgages",
       "createButton": "New Mortgage",
@@ -197,7 +200,6 @@
       "title": "Add Rate Change",
       "addRowButton": "Add Row",
       "removeRowButton": "Remove Row",
-      "actions": "Actions",
       "empty": "No WIBOR rates registered yet.",
       "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
       "autoDateLabel": "Auto date",
@@ -206,49 +208,34 @@
       "invalidRate": "Each WIBOR rate must be a valid number greater than or equal to 0.",
       "firstRateDateLabel": "First Rate Effective Date",
       "firstRateDateRequired": "First rate effective date is required before adding the first WIBOR value.",
-      "newWiborRateLabel": "New WIBOR Rate",
-      "submitButton": "Save Rate Change",
-      "removeLastButton": "Remove Last Change",
-      "removeLastConfirm": "Are you sure you want to remove the last WIBOR change? The related schedule will also be removed.",
-      "historyTitle": "Rate Change History",
       "history": {
         "effectiveDate": "Effective Date",
         "wiborRate": "WIBOR Rate",
         "totalRate": "Total Interest Rate"
-      },
-      "autoDateInfo": "The effective date is automatically calculated based on the loan start date and WIBOR cycle (e.g. every 6 months for WIBOR 6M)."
+      }
     },
     "overpayment": {
-      "title": "Add Overpayment",
-      "amountLabel": "Amount (PLN)",
-      "paymentDateLabel": "Payment Date",
-      "submitButton": "Save Overpayment",
-      "removeLastButton": "Remove Last Overpayment",
-      "removeLastConfirm": "Are you sure you want to remove the last overpayment? The related schedule will also be removed.",
-      "historyTitle": "Overpayment History",
+      "title": "Overpayments",
+      "addRowButton": "Add overpayment",
+      "removeRowButton": "Remove overpayment",
+      "unsavedChanges": "Unsaved changes",
+      "empty": "No overpayments.",
+      "validation": {
+        "dateRequired": "Each overpayment requires a date.",
+        "amountPositive": "Overpayment amount must be greater than 0."
+      },
       "history": {
         "paymentDate": "Payment Date",
         "amount": "Amount",
         "interest": "Accrued Interest",
-        "principalReduction": "Principal Reduction",
-        "targetInstallment": "New Installment"
-      },
-      "targetInstallmentLabel": "New Target Installment (PLN)",
-      "targetInstallmentPlaceholder": "From bank schedule (optional)",
-      "targetInstallmentHint": "Enter the new installment amount shown in the bank statement after this overpayment."
+        "principalReduction": "Principal Reduction"
+      }
     },
     "trancheDisbursement": {
-      "title": "Record Tranche Disbursement",
-      "trancheLabel": "Tranche",
-      "tranchePlaceholder": "Select tranche...",
-      "trancheOption": "{{amount}} (pending)",
-      "disbursementDateLabel": "Disbursement Date",
-      "targetInstallmentLabel": "Target Installment (PLN)",
-      "targetInstallmentPlaceholder": "From bank schedule (optional)",
-      "targetInstallmentHint": "Enter the installment amount shown in the bank schedule for this tranche.",
-      "submitButton": "Record Disbursement",
-      "historyTitle": "Disbursed Tranches",
-      "noPendingTranches": "All tranches have already been recorded.",
+      "title": "Tranche Disbursements",
+      "clearDateButton": "Undo disbursement",
+      "unsavedChanges": "Unsaved changes",
+      "empty": "No tranches.",
       "history": {
         "amount": "Amount",
         "disbursementDate": "Disbursement Date"

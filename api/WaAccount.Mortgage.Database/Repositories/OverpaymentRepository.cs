@@ -11,9 +11,14 @@ public interface IOverpaymentRepository
     Task<Overpayment> AddAsync(Overpayment overpayment, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Returns the latest overpayment for the specified mortgage.
+    /// Returns an overpayment by ID for the specified mortgage.
     /// </summary>
-    Task<Overpayment?> GetLatestByMortgageIdAsync(int mortgageId, CancellationToken cancellationToken = default);
+    Task<Overpayment?> GetByIdAsync(int id, int mortgageId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Persists changes to an existing overpayment.
+    /// </summary>
+    Task UpdateAsync(Overpayment overpayment, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Deletes an overpayment by identifier.
@@ -30,14 +35,16 @@ public class OverpaymentRepository(MortgageDbContext dbContext) : IOverpaymentRe
         return overpayment;
     }
 
-    public async Task<Overpayment?> GetLatestByMortgageIdAsync(int mortgageId, CancellationToken cancellationToken = default)
+    public async Task<Overpayment?> GetByIdAsync(int id, int mortgageId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Overpayments
-            .AsNoTracking()
-            .Where(overpayment => overpayment.MortgageId == mortgageId)
-            .OrderByDescending(overpayment => overpayment.CreatedAt)
-            .ThenByDescending(overpayment => overpayment.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(overpayment => overpayment.Id == id && overpayment.MortgageId == mortgageId, cancellationToken);
+    }
+
+    public async Task UpdateAsync(Overpayment overpayment, CancellationToken cancellationToken = default)
+    {
+        dbContext.Overpayments.Update(overpayment);
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> DeleteByIdAsync(int id, CancellationToken cancellationToken = default)
