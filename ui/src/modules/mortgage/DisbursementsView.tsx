@@ -19,7 +19,7 @@ const formatDate = (dateStr: string): string => {
   return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
-export function RecordDisbursementView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function dDisbursementsView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [disbursementId, setDisbursementId] = useState('');
   const [disbursementDate, setDisbursementDate] = useState('');

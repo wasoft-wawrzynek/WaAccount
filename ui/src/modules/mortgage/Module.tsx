@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { MortgageListView } from './MortgageListView';
 import { CreateMortgageView } from './CreateMortgageView';
 import { MortgageScheduleView } from './MortgageScheduleView';
-import { AddRateChangeView } from './AddRateChangeView';
-import { AddOverpaymentView } from './AddOverpaymentView';
-import { RecordDisbursementView } from './RecordDisbursementView';
+import { RateChangesView } from './RateChangesView';
+import { OverpaymentsView } from './OverpaymentsView';
+import { dDisbursementsView } from './DisbursementsView';
 import type { MortgageSchedule } from '../../api/mortgage/models';
 
 type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
@@ -59,7 +59,7 @@ export function MortgageModule() {
         />
       )}
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
-        <AddRateChangeView
+        <RateChangesView
           mortgageId={selectedMortgageId}
           schedule={cachedSchedule}
           onBack={handleBackToSchedule}
@@ -67,7 +67,7 @@ export function MortgageModule() {
         />
       )}
       {activeView === 'addOverpayment' && selectedMortgageId !== null && (
-        <AddOverpaymentView
+        <OverpaymentsView
           mortgageId={selectedMortgageId}
           schedule={cachedSchedule}
           onBack={handleBackToSchedule}
@@ -75,7 +75,7 @@ export function MortgageModule() {
         />
       )}
       {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
-        <RecordDisbursementView
+        <dDisbursementsView
           mortgageId={selectedMortgageId}
           schedule={cachedSchedule}
           onBack={handleBackToSchedule}

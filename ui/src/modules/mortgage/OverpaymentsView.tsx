@@ -19,7 +19,7 @@ const formatDate = (dateStr: string): string => {
   return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
 };
 
-export function AddOverpaymentView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState('');

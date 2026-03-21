@@ -141,7 +141,7 @@ const formatTotalRateDisplay = (wiborPercent: string, bankMargin: number | null)
   return `${(parsed + bankMargin * 100).toFixed(2)}%`;
 };
 
-export function AddRateChangeView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
   const [currentSchedule, setCurrentSchedule] = useState<MortgageSchedule | null>(schedule);
   const [loading, setLoading] = useState(schedule === null);
