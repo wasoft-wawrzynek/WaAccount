@@ -2,7 +2,10 @@
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
-    "logout": "Logout"
+    "logout": "Logout",
+    "edit": "Edit",
+    "save": "Save",
+    "discard": "Discard"
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
@@ -192,6 +195,15 @@
     },
     "rateChange": {
       "title": "Add Rate Change",
+      "addRowButton": "Add Row",
+      "removeRowButton": "Remove Row",
+      "actions": "Actions",
+      "empty": "No WIBOR rates registered yet.",
+      "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
+      "autoDateLabel": "Auto date",
+      "unsavedChanges": "Unsaved changes",
+      "atLeastOneRate": "Add at least one WIBOR rate.",
+      "invalidRate": "Each WIBOR rate must be a valid number greater than or equal to 0.",
       "firstRateDateLabel": "First Rate Effective Date",
       "firstRateDateRequired": "First rate effective date is required before adding the first WIBOR value.",
       "newWiborRateLabel": "New WIBOR Rate",
@@ -201,7 +213,8 @@
       "historyTitle": "Rate Change History",
       "history": {
         "effectiveDate": "Effective Date",
-        "wiborRate": "WIBOR Rate"
+        "wiborRate": "WIBOR Rate",
+        "totalRate": "Total Interest Rate"
       },
       "autoDateInfo": "The effective date is automatically calculated based on the loan start date and WIBOR cycle (e.g. every 6 months for WIBOR 6M)."
     },

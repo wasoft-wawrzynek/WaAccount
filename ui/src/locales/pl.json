@@ -2,7 +2,10 @@
   "common": {
     "error": "Wystąpił błąd",
     "processing": "Przetwarzanie...",
-    "logout": "Wyloguj się"
+    "logout": "Wyloguj się",
+    "edit": "Edytuj",
+    "save": "Zapisz",
+    "discard": "Odrzuć"
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
@@ -192,6 +195,15 @@
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",
+      "addRowButton": "Dodaj wiersz",
+      "removeRowButton": "Usuń wiersz",
+      "actions": "Akcje",
+      "empty": "Brak zarejestrowanych stawek WIBOR.",
+      "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
+      "autoDateLabel": "Data automatyczna",
+      "unsavedChanges": "Niezapisane zmiany",
+      "atLeastOneRate": "Dodaj co najmniej jedną stawkę WIBOR.",
+      "invalidRate": "Każda stawka WIBOR musi być poprawną liczbą większą lub równą 0.",
       "firstRateDateLabel": "Data pierwszej stopy WIBOR",
       "firstRateDateRequired": "Data pierwszej stopy jest wymagana przed dodaniem pierwszej wartości WIBOR.",
       "newWiborRateLabel": "Nowa stopa WIBOR",
@@ -201,7 +213,8 @@
       "historyTitle": "Historia zmian oprocentowania",
       "history": {
         "effectiveDate": "Data obowiązywania",
-        "wiborRate": "Stopa WIBOR"
+        "wiborRate": "Stopa WIBOR",
+        "totalRate": "Całkowite oprocentowanie"
       },
       "autoDateInfo": "Data obowiązywania jest obliczana automatycznie na podstawie daty uruchomienia kredytu i cyklu WIBOR (np. co 6 miesięcy dla WIBOR 6M)."
     },
