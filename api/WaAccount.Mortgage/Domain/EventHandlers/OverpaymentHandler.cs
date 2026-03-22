@@ -7,7 +7,10 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
 {
     public void Handle(OverpaymentEvent loanEvent, ScheduleSimulationState state)
     {
-        var principalReduction = Math.Round(loanEvent.Amount - state.AccruedInterest, 2, MidpointRounding.AwayFromZero);
+        var accruedInterest = ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastInterestCalculationDate, loanEvent.Date);
+        state.LastInterestCalculationDate = loanEvent.Date;
+
+        var principalReduction = Math.Round(loanEvent.Amount - accruedInterest, 2, MidpointRounding.AwayFromZero);
         if (principalReduction <= 0)
         {
             throw new InvalidOperationException("Overpayment amount must exceed accrued interest.");
@@ -20,9 +23,6 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         }
 
         state.CurrentPrincipal = newPrincipal;
-        state.AccruedInterest = 0m;
-        state.LastEventDate = loanEvent.Date;
-        state.PeriodStartDate = loanEvent.Date;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
 
         state.CurrentInstallmentAmount = !state.IsInGracePeriod

@@ -39,7 +39,6 @@ export interface ScheduleEntry {
   installmentAmount: number;
   interestAmount: number;
   principalAmount: number;
-  daysInPeriod: number;
   wiborRate: number;
   bankMargin: number;
   totalRate: number;

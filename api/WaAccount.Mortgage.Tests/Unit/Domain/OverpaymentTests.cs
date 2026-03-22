@@ -69,7 +69,6 @@ public class OverpaymentTests
         var expectedThirdBalance = expectedSecondBalance - (expectedSecondInstallment - expectedSecondInterest);
 
         secondInstallment.PaymentDate.Should().Be(secondPaymentDate);
-        secondInstallment.DaysInPeriod.Should().Be(14);
         secondInstallment.BalanceBefore.Should().BeApproximately(expectedSecondBalance, 0.001m);
         secondInstallment.Payment.InterestAmount.Should().BeApproximately(expectedSecondInterest, 0.001m);
         secondInstallment.Payment.InstallmentAmount.Should().BeApproximately(expectedSecondInstallment, 0.001m);

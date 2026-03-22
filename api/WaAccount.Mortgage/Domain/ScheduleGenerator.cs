@@ -37,8 +37,8 @@ public class ScheduleGenerator
             IsInGracePeriod = context.GracePeriodMonths > 0,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
-            LastEventDate = firstDisbursementDate,
-            PeriodStartDate = firstDisbursementDate,
+            AccruedInterest = 0m,
+            LastInterestCalculationDate = firstDisbursementDate,
             PeriodStartPrincipal = firstDisbursement.Amount
         };
 
@@ -50,7 +50,6 @@ public class ScheduleGenerator
     {
         foreach (var loanEvent in timeline)
         {
-            AccrueInterestUntil(loanEvent.Date, state);
             dispatcher.Dispatch(loanEvent, state);
 
             if (state.CurrentPrincipal <= 0 && !state.HasInstallmentsRemaining)
@@ -58,28 +57,6 @@ public class ScheduleGenerator
                 break;
             }
         }
-    }
-
-    private static void AccrueInterestUntil(DateTime targetDate, ScheduleSimulationState state)
-    {
-        if (targetDate < state.LastEventDate)
-        {
-            throw new InvalidOperationException("Event timeline must be chronological.");
-        }
-
-        if (targetDate == state.LastEventDate)
-        {
-            return;
-        }
-
-        if (state.CurrentPrincipal > 0)
-        {
-            var segmentInterest = ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastEventDate, targetDate);
-
-            state.AccruedInterest = Math.Round(state.AccruedInterest + segmentInterest, 2, MidpointRounding.AwayFromZero);
-        }
-
-        state.LastEventDate = targetDate;
     }
 
     private static IEnumerable<LoanEvent> BuildEvents(ScheduleContext context, DateTime firstDisbursementDate, int effectiveTotalInstallments)

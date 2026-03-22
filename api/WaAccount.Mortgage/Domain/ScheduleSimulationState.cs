@@ -14,10 +14,10 @@ public class ScheduleSimulationState
     public decimal CurrentAnnualRate { get; set; }
     public decimal CurrentInstallmentAmount { get; set; }
 
-    public DateTime LastEventDate { get; set; }
-    public DateTime PeriodStartDate { get; set; }
     public decimal PeriodStartPrincipal { get; set; }
+
     public decimal AccruedInterest { get; set; }
+    public DateTime LastInterestCalculationDate { get; set; }
 
     public decimal AnnualRate => CurrentAnnualRate;
     public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
