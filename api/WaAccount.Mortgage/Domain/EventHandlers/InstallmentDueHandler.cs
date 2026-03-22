@@ -32,7 +32,7 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         if (loanEvent.EndsGracePeriod)
         {
             state.IsInGracePeriod = false;
-            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments);
+            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments);
         }
 
         if (!state.HasInstallmentsRemaining || state.CurrentPrincipal <= 0)
@@ -43,7 +43,7 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
 
     private static Payment CalculatePaymentAmounts(InstallmentDueEvent loanEvent, ScheduleSimulationState state)
     {
-        state.Interest.Accrue(state.CurrentPrincipal, state.AnnualRate, loanEvent.Date);
+        state.Interest.Accrue(state.CurrentPrincipal, state.CurrentAnnualRate, loanEvent.Date);
         var interestAmount = state.Interest.Settle();
 
         if (loanEvent.IsGracePeriod)
@@ -54,7 +54,7 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         // TODO: WTF? Improve this logic. Why do we need to calculate the installment amount here? Shouldn't it be calculated at the beginning of the period and stored in the state?
         if (state.CurrentInstallmentAmount == 0m)
         {
-            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments);
+            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments);
         }
 
         if (loanEvent.InstallmentNumber == state.EffectiveTotalInstallments)

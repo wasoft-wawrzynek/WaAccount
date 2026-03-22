@@ -19,7 +19,6 @@ public class ScheduleSimulationState
 
     public decimal PeriodStartPrincipal { get; set; }
 
-    public decimal AnnualRate => CurrentAnnualRate;
     public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
     public int RemainingInstallments => Math.Max(0, EffectiveTotalInstallments - NextInstallmentNumber + 1);
 }

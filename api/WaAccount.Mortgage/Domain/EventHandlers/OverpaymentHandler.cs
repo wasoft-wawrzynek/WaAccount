@@ -7,7 +7,7 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
 {
     public void Handle(OverpaymentEvent loanEvent, ScheduleSimulationState state)
     {
-        state.Interest.Accrue(state.CurrentPrincipal, state.AnnualRate, loanEvent.Date);
+        state.Interest.Accrue(state.CurrentPrincipal, state.CurrentAnnualRate, loanEvent.Date);
         var accruedInterest = state.Interest.Settle();
 
         var principalReduction = Math.Round(loanEvent.Amount - accruedInterest, 2, MidpointRounding.AwayFromZero);
@@ -26,7 +26,7 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         state.PeriodStartPrincipal = state.CurrentPrincipal;
 
         state.CurrentInstallmentAmount = !state.IsInGracePeriod
-            ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments)
+            ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments)
             : 0m;
     }
 }

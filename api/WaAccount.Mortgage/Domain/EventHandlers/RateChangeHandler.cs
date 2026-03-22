@@ -10,7 +10,7 @@ public class RateChangeHandler : ILoanEventHandler<RateChangeEvent>
         state.CurrentAnnualRate = loanEvent.NewAnnualRate;
 
         state.CurrentInstallmentAmount = !state.IsInGracePeriod
-            ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments)
+            ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments)
             : 0m;
     }
 }
