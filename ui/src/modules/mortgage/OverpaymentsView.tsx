@@ -9,7 +9,7 @@ import {
 import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 import { EditorViewHeader } from './components/EditorViewHeader';
-import { BusySpinnerIcon, ErrorAlert } from './components/EditorCommon';
+import { ErrorAlert } from './components/EditorCommon';
 import { formatCurrency, formatDate, fromInputDateToIso } from './helpers/editorFormatters';
 import {
   cloneOverpaymentDraft,
@@ -235,7 +235,16 @@ export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Pr
 
   return (
     <div className="space-y-5">
-      <EditorViewHeader title={t('mortgage.overpayment.title')} onBack={onBack} />
+      <EditorViewHeader
+        title={t('mortgage.overpayment.title')}
+        onBack={onBack}
+        isEditMode={isEditMode}
+        saving={saving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        onEnterEditMode={handleEnterEditMode}
+        onDiscard={handleDiscard}
+        onSave={handleSave}
+      />
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm table-fixed">
@@ -345,53 +354,6 @@ export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Pr
             )}
           </tbody>
         </table>
-      </div>
-
-      <div className="flex min-h-10 items-center justify-between gap-3 flex-wrap">
-        <div>
-          {isEditMode && hasUnsavedChanges && (
-            <span className="text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
-              {t('mortgage.overpayment.unsavedChanges')}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          {isEditMode ? (
-            <>
-              <button
-                type="button"
-                onClick={handleDiscard}
-                disabled={saving}
-                className="px-4 py-2 rounded-xl border border-light-400 dark:border-dark-500 text-sm font-bold text-dark-700 dark:text-gray-300 hover:border-light-500 dark:hover:border-dark-400 transition-all disabled:opacity-50"
-              >
-                {t('common.discard')}
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || !hasUnsavedChanges}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-400 text-black text-sm font-black hover:from-primary-400 hover:to-primary-500 transition-all disabled:opacity-50 inline-flex items-center gap-2"
-              >
-                {saving ? (
-                  <>
-                    <BusySpinnerIcon />
-                    <span>{t('common.processing')}</span>
-                  </>
-                ) : (
-                  <span>{t('common.save')}</span>
-                )}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={handleEnterEditMode}
-              className="px-4 py-2 rounded-xl border border-primary-600/40 dark:border-primary-500/40 text-sm font-bold text-dark-700 dark:text-gray-200 hover:border-primary-600/70 dark:hover:border-primary-500/70 transition-all"
-            >
-              {t('common.edit')}
-            </button>
-          )}
-        </div>
       </div>
 
       <ErrorAlert message={error} />

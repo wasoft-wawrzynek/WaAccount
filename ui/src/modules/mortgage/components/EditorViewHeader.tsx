@@ -1,11 +1,27 @@
 import { useTranslation } from 'react-i18next';
+import { EditorModeActions } from './EditorModeActions';
 
 interface Props {
   title: string;
   onBack: () => void;
+  isEditMode: boolean;
+  saving: boolean;
+  hasUnsavedChanges: boolean;
+  onEnterEditMode: () => void;
+  onDiscard: () => void;
+  onSave: () => void;
 }
 
-export function EditorViewHeader({ title, onBack }: Props) {
+export function EditorViewHeader({
+  title,
+  onBack,
+  isEditMode,
+  saving,
+  hasUnsavedChanges,
+  onEnterEditMode,
+  onDiscard,
+  onSave
+}: Props) {
   const { t } = useTranslation();
 
   return (
@@ -21,6 +37,15 @@ export function EditorViewHeader({ title, onBack }: Props) {
         </svg>
       </button>
       <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{title}</h2>
+      <div className="flex-1" />
+      <EditorModeActions
+        isEditMode={isEditMode}
+        saving={saving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        onEnterEditMode={onEnterEditMode}
+        onDiscard={onDiscard}
+        onSave={onSave}
+      />
     </div>
   );
 }

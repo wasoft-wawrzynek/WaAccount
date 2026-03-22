@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getMortgageSchedule, setInterestRates } from '../../api/mortgage/endpoints';
 import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
+import { EditorViewHeader } from './components/EditorViewHeader';
 
 interface Props {
   mortgageId: number;
@@ -17,6 +18,14 @@ interface EditableRateRow {
   ratePercent: string;
   effectiveDate: string | null;
 }
+
+const getTodayInputDate = (): string => new Date().toISOString().slice(0, 10);
+
+const createEmptyRateRow = (key: string): EditableRateRow => ({
+  key,
+  ratePercent: '',
+  effectiveDate: null
+});
 
 const toInputDate = (value: string): string => {
   const isoDatePrefixMatch = value.match(/^(\d{4}-\d{2}-\d{2})/);
@@ -243,13 +252,13 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
   };
 
   const handleAddRow = () => {
+    if (!draftFirstDate) {
+      setDraftFirstDate(getTodayInputDate());
+    }
+
     setDraftRows((prev) => [
       ...prev,
-      {
-        key: `new-${nextRowId.current++}`,
-        ratePercent: '',
-        effectiveDate: null
-      }
+      createEmptyRateRow(`new-${nextRowId.current++}`)
     ]);
   };
 
@@ -288,6 +297,15 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
 
   const handleEnterEditMode = () => {
     setError('');
+
+    if (draftRows.length === 0) {
+      if (!draftFirstDate) {
+        setDraftFirstDate(getTodayInputDate());
+      }
+
+      setDraftRows([createEmptyRateRow(`new-${nextRowId.current++}`)]);
+    }
+
     setIsEditMode(true);
   };
 
@@ -331,7 +349,6 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
   const compactInputClass = 'h-10 w-full px-3 bg-light-100/40 dark:bg-black/30 border border-light-300 dark:border-dark-600 rounded-lg focus:ring-2 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-200 text-sm font-medium';
   const cellClass = 'px-4 py-[9px] align-middle h-[58px]';
   const staticCellTextClass = 'inline-flex h-10 items-center text-dark-700 dark:text-gray-300 font-medium whitespace-nowrap';
-  const dateFieldClass = 'inline-flex h-10 w-[154px] items-center rounded-lg border border-light-300 dark:border-dark-600 bg-light-100/40 dark:bg-black/30 px-3 text-sm font-medium text-dark-900 dark:text-white';
 
   if (loading) {
     return (
@@ -346,21 +363,16 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 flex-wrap">
-        <button
-          type="button"
-          onClick={onBack}
-          className="w-10 h-10 rounded-xl bg-white/40 dark:bg-dark-800/50 border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 flex items-center justify-center transition-all"
-        >
-          <svg className="w-4 h-4 text-dark-700 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
-          {t('mortgage.rateChange.title')}
-        </h2>
-        <div className="flex-1" />
-      </div>
+      <EditorViewHeader
+        title={t('mortgage.rateChange.title')}
+        onBack={onBack}
+        isEditMode={isEditMode}
+        saving={saving}
+        hasUnsavedChanges={hasUnsavedChanges}
+        onEnterEditMode={handleEnterEditMode}
+        onDiscard={handleDiscardChanges}
+        onSave={handleSave}
+      />
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm table-fixed">
@@ -387,19 +399,14 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
                   <td className={cellClass}>
                     {isEditMode && index === 0 ? (
                       <div className="inline-flex h-10 items-center gap-2">
-                        <div className="relative rounded-lg focus-within:ring-2 focus-within:ring-primary-600/30 dark:focus-within:ring-primary-500/50">
-                          <span className={dateFieldClass}>
-                            {draftFirstDate ? formatDate(draftFirstDate) : '--'}
-                          </span>
-                          <input
-                            type="date"
-                            value={draftFirstDate}
-                            onChange={(e) => setDraftFirstDate(e.target.value)}
-                            className="absolute inset-0 h-10 w-[154px] cursor-pointer opacity-0"
-                            aria-label={t('mortgage.rateChange.firstRateDateLabel')}
-                            required
-                          />
-                        </div>
+                        <input
+                          type="date"
+                          value={draftFirstDate}
+                          onChange={(e) => setDraftFirstDate(e.target.value)}
+                          className={`${compactInputClass} w-[154px]`}
+                          aria-label={t('mortgage.rateChange.firstRateDateLabel')}
+                          required
+                        />
                         <div className="relative group">
                           <button
                             type="button"
@@ -502,46 +509,6 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
             )}
           </tbody>
         </table>
-      </div>
-
-      <div className="flex min-h-10 items-center justify-between gap-3 flex-wrap">
-        <div>
-          {isEditMode && hasUnsavedChanges && (
-            <span className="text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
-              {t('mortgage.rateChange.unsavedChanges')}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          {isEditMode ? (
-            <>
-              <button
-                type="button"
-                onClick={handleDiscardChanges}
-                disabled={saving}
-                className="px-4 py-2 rounded-xl border border-light-400 dark:border-dark-500 text-sm font-bold text-dark-700 dark:text-gray-300 hover:border-light-500 dark:hover:border-dark-400 transition-all disabled:opacity-50"
-              >
-                {t('common.discard')}
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || !hasUnsavedChanges}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-400 text-black text-sm font-black hover:from-primary-400 hover:to-primary-500 transition-all disabled:opacity-50"
-              >
-                {saving ? t('common.processing') : t('common.save')}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={handleEnterEditMode}
-              className="px-4 py-2 rounded-xl border border-primary-600/40 dark:border-primary-500/40 text-sm font-bold text-dark-700 dark:text-gray-200 hover:border-primary-600/70 dark:hover:border-primary-500/70 transition-all"
-            >
-              {t('common.edit')}
-            </button>
-          )}
-        </div>
       </div>
 
       {error && (
