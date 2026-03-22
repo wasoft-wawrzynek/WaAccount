@@ -74,10 +74,14 @@ public class ScheduleGenerator
         for (var installmentNumber = 1; installmentNumber <= effectiveTotalInstallments; installmentNumber++)
         {
             var paymentDate = ScheduleHelper.GetNextPaymentDate(previousPaymentDate, context.InstallmentDay);
-            var isGracePeriod = installmentNumber <= context.GracePeriodMonths;
-            var endsGracePeriod = context.GracePeriodMonths > 0 && installmentNumber == context.GracePeriodMonths;
 
-            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber, isGracePeriod, endsGracePeriod));
+            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber));
+
+            if (context.GracePeriodMonths > 0 && installmentNumber == context.GracePeriodMonths)
+            {
+                events.Add(new GracePeriodEndedEvent(paymentDate));
+            }
+
             previousPaymentDate = paymentDate;
         }
 

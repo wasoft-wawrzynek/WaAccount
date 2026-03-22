@@ -1,6 +1,5 @@
 using WaAccount.Mortgage.Domain.Events;
 using WaAccount.Mortgage.Domain.Models;
-using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain.EventHandlers;
 
@@ -21,19 +20,13 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
             BalanceBefore: state.PeriodStartPrincipal,
             Payment: payment,
             AnnualInterestRate: state.CurrentAnnualRate,
-            IsGracePeriod: loanEvent.IsGracePeriod);
+            IsGracePeriod: state.IsInGracePeriod);
         state.Entries.Add(entry);
 
         state.CurrentPrincipal = Math.Round(state.CurrentPrincipal - payment.PrincipalAmount, 2, MidpointRounding.AwayFromZero);
 
         state.NextInstallmentNumber++;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
-
-        if (loanEvent.EndsGracePeriod)
-        {
-            state.IsInGracePeriod = false;
-            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments);
-        }
 
         if (!state.HasInstallmentsRemaining || state.CurrentPrincipal <= 0)
         {
@@ -46,15 +39,9 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         state.Interest.Accrue(state.CurrentPrincipal, state.CurrentAnnualRate, loanEvent.Date);
         var interestAmount = state.Interest.Settle();
 
-        if (loanEvent.IsGracePeriod)
+        if (state.IsInGracePeriod)
         {
             return new Payment(interestAmount, interestAmount, 0m);
-        }
-
-        // TODO: WTF? Improve this logic. Why do we need to calculate the installment amount here? Shouldn't it be calculated at the beginning of the period and stored in the state?
-        if (state.CurrentInstallmentAmount == 0m)
-        {
-            state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments);
         }
 
         if (loanEvent.InstallmentNumber == state.EffectiveTotalInstallments)
