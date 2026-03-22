@@ -1,6 +1,5 @@
 using WaAccount.Mortgage.Domain.EventHandlers;
 using WaAccount.Mortgage.Domain.Events;
-using WaAccount.Mortgage.Domain.Models;
 using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain;
@@ -9,14 +8,22 @@ public class ScheduleGenerator
 {
     private readonly LoanEventDispatcher dispatcher = new();
 
-    public List<ScheduleEntry> Generate(ScheduleContext context)
+    public ScheduleGenerationResult Generate(ScheduleContext context)
     {
         var timelineResult = BuildEventTimeline(context);
         RunSimulation(timelineResult.Timeline, timelineResult.InitialState);
-        return timelineResult.InitialState
-            .Entries
-            .OrderBy(e => e.InstallmentNumber)
-            .ToList();
+
+        return new ScheduleGenerationResult
+        {
+            Entries = timelineResult.InitialState
+                .Entries
+                .OrderBy(entry => entry.InstallmentNumber)
+                .ToList(),
+            OverpaymentBreakdowns = timelineResult.InitialState
+                .OverpaymentBreakdowns
+                .OrderBy(breakdown => breakdown.PaymentDate)
+                .ToList()
+        };
     }
 
     private (ScheduleSimulationState InitialState, IEnumerable<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
@@ -73,7 +80,7 @@ public class ScheduleGenerator
         var previousPaymentDate = firstDisbursementDate;
         for (var installmentNumber = 1; installmentNumber <= effectiveTotalInstallments; installmentNumber++)
         {
-            var paymentDate = ScheduleHelper.GetNextPaymentDate(previousPaymentDate, context.InstallmentDay);
+            var paymentDate = ScheduleHelper.GetNextInstallmentDate(previousPaymentDate, context.InstallmentDay);
 
             events.Add(new InstallmentDueEvent(paymentDate, installmentNumber));
 

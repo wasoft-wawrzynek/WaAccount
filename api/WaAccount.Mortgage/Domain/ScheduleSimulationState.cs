@@ -6,6 +6,7 @@ namespace WaAccount.Mortgage.Domain;
 public class ScheduleSimulationState
 {
     public List<ScheduleEntry> Entries { get; } = [];
+    public List<OverpaymentBreakdown> OverpaymentBreakdowns { get; } = [];
 
     public bool IsInGracePeriod { get; set; }
     public int EffectiveTotalInstallments { get; set; }

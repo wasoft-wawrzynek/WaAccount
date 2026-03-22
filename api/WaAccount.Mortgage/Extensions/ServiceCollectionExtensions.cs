@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddMortgage(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddMortgageDatabase(configuration);
-        services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();
+        services.AddScoped<IMortgageProjectionService, MortgageProjectionService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());
 
         return services;

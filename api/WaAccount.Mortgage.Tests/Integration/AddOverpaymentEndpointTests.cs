@@ -93,5 +93,39 @@ public class AddOverpaymentEndpointTests
         schedule.Overpayments.Should().ContainSingle();
         schedule.Overpayments[0].Amount.Should().Be(12000m);
         schedule.Overpayments[0].PaymentDate.Should().Be(paymentDate);
+        schedule.Overpayments[0].AccruedInterest.Should().BeGreaterThan(0m);
+        schedule.Overpayments[0].PrincipalReduction.Should().BeGreaterThan(0m);
+        (schedule.Overpayments[0].AccruedInterest + schedule.Overpayments[0].PrincipalReduction)
+            .Should()
+            .BeApproximately(12000m, 0.01m);
+    }
+
+    [Fact]
+    public async Task AddOverpayment_WhenAnotherOverpaymentExistsOnSameDay_ReturnsBadRequest()
+    {
+        await using var context = TestContext.Create();
+
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
+        var functions = context.CreateMortgageFunctions("owner-user");
+
+        var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
+        var firstRequest = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
+        {
+            Amount = 12000m,
+            PaymentDate = paymentDate
+        });
+        var secondRequest = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
+        {
+            Amount = 5000m,
+            PaymentDate = paymentDate
+        });
+
+        var firstResult = await functions.AddOverpayment(firstRequest, mortgageId);
+        firstResult.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(204);
+
+        var secondResult = await functions.AddOverpayment(secondRequest, mortgageId);
+
+        var badRequest = secondResult.Should().BeOfType<BadRequestObjectResult>().Subject;
+        badRequest.Value.Should().Be($"An overpayment for {paymentDate:yyyy-MM-dd} already exists for mortgage {mortgageId}.");
     }
 }

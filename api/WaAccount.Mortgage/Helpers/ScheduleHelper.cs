@@ -42,7 +42,7 @@ public static class ScheduleHelper
         return CalculateInterest(outstandingPrincipal, annualRate, days);
     }
 
-    public static DateTime GetNextPaymentDate(DateTime previousDate, int installmentDay)
+    public static DateTime GetNextInstallmentDate(DateTime previousDate, int installmentDay)
     {
         var nextMonth = previousDate.AddMonths(1);
         var daysInMonth = DateTime.DaysInMonth(nextMonth.Year, nextMonth.Month);

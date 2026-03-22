@@ -22,7 +22,7 @@ public class TrancheDisbursementTests
             .AddDisbursement(secondDisbursementDate, 20000m)
             .Build();
 
-        var schedule = new ScheduleGenerator().Generate(context);
+        var schedule = new ScheduleGenerator().Generate(context).Entries;
 
         var firstInstallment = schedule.Single(entry => entry.InstallmentNumber == 1);
         var secondInstallment = schedule.Single(entry => entry.InstallmentNumber == 2);
@@ -66,7 +66,7 @@ public class TrancheDisbursementTests
             .AddDisbursement(secondDisbursementDate, 20000m)
             .Build();
 
-        var schedule = new ScheduleGenerator().Generate(context);
+        var schedule = new ScheduleGenerator().Generate(context).Entries;
 
         var secondInstallment = schedule.Single(entry => entry.InstallmentNumber == 2);
         var thirdInstallment = schedule.Single(entry => entry.InstallmentNumber == 3);

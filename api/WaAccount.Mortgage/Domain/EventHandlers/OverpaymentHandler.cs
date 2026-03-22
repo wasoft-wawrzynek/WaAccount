@@ -1,4 +1,5 @@
 using WaAccount.Mortgage.Domain.Events;
+using WaAccount.Mortgage.Domain.Models;
 using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain.EventHandlers;
@@ -24,6 +25,8 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
 
         state.CurrentPrincipal = newPrincipal;
         state.PeriodStartPrincipal = state.CurrentPrincipal;
+
+        state.OverpaymentBreakdowns.Add(new OverpaymentBreakdown(loanEvent.Date, accruedInterest, principalReduction));
 
         state.CurrentInstallmentAmount = !state.IsInGracePeriod
             ? ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments)

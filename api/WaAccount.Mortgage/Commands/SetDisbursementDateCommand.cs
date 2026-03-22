@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Services;
 
@@ -9,20 +8,16 @@ namespace WaAccount.Mortgage.Commands;
 public record SetDisbursementDateCommand(int MortgageId, string UserId, int DisbursementId, SetDisbursementDateRequest Request) : IRequest;
 
 public class SetDisbursementDateCommandHandler(
-    ITrancheRepository trancheRepository,
-    IScheduleRebuildService mortgageScheduleRebuildService,
+    IMortgageProjectionService mortgageProjectionService,
     ILogger<SetDisbursementDateCommandHandler> logger) : IRequestHandler<SetDisbursementDateCommand>
 {
     public async Task Handle(SetDisbursementDateCommand command, CancellationToken cancellationToken)
     {
-        var tranche = await trancheRepository.GetByIdAsync(command.DisbursementId, command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"Disbursement {command.DisbursementId} not found for mortgage {command.MortgageId}.");
+        var snapshot = await mortgageProjectionService.LoadSnapshotAsync(command.MortgageId, command.UserId, cancellationToken);
+        snapshot.SetDisbursementDate(command.DisbursementId, command.Request.DisbursementDate);
 
-        tranche.DisbursementDate = command.Request.DisbursementDate.HasValue
-            ? DateTime.SpecifyKind(command.Request.DisbursementDate.Value, DateTimeKind.Utc)
-            : null;
-        await trancheRepository.UpdateAsync(tranche, cancellationToken);
-        await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
+        var projection = mortgageProjectionService.Calculate(snapshot);
+        await mortgageProjectionService.PersistAsync(snapshot, projection, cancellationToken);
 
         logger.LogInformation(
             "Updated disbursement date for disbursement {DisbursementId} in mortgage {MortgageId}. IsCleared={IsCleared}",

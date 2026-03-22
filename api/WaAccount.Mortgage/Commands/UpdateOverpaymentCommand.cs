@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Services;
 
@@ -9,25 +8,16 @@ namespace WaAccount.Mortgage.Commands;
 public record UpdateOverpaymentCommand(int MortgageId, string UserId, int OverpaymentId, UpdateOverpaymentRequest Request) : IRequest;
 
 public class UpdateOverpaymentCommandHandler(
-    IOverpaymentRepository overpaymentRepository,
-    IScheduleRebuildService mortgageScheduleRebuildService,
+    IMortgageProjectionService mortgageProjectionService,
     ILogger<UpdateOverpaymentCommandHandler> logger) : IRequestHandler<UpdateOverpaymentCommand>
 {
     public async Task Handle(UpdateOverpaymentCommand command, CancellationToken cancellationToken)
     {
-        if (command.Request.Amount <= 0)
-        {
-            throw new InvalidOperationException("Overpayment amount must be positive.");
-        }
+        var snapshot = await mortgageProjectionService.LoadSnapshotAsync(command.MortgageId, command.UserId, cancellationToken);
+        snapshot.UpdateOverpayment(command.OverpaymentId, command.Request.Amount, command.Request.PaymentDate);
 
-        var overpayment = await overpaymentRepository.GetByIdAsync(command.OverpaymentId, command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"Overpayment {command.OverpaymentId} not found for mortgage {command.MortgageId}.");
-
-        overpayment.Amount = command.Request.Amount;
-        overpayment.PaymentDate = DateTime.SpecifyKind(command.Request.PaymentDate, DateTimeKind.Utc);
-
-        await overpaymentRepository.UpdateAsync(overpayment, cancellationToken);
-        await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
+        var projection = mortgageProjectionService.Calculate(snapshot);
+        await mortgageProjectionService.PersistAsync(snapshot, projection, cancellationToken);
 
         logger.LogInformation("Updated overpayment {OverpaymentId} for mortgage {MortgageId}", command.OverpaymentId, command.MortgageId);
     }
