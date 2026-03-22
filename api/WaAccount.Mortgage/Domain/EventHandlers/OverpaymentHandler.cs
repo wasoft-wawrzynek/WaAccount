@@ -7,8 +7,8 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
 {
     public void Handle(OverpaymentEvent loanEvent, ScheduleSimulationState state)
     {
-        var accruedInterest = ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastInterestCalculationDate, loanEvent.Date);
-        state.LastInterestCalculationDate = loanEvent.Date;
+        state.Interest.Accrue(state.CurrentPrincipal, state.AnnualRate, loanEvent.Date);
+        var accruedInterest = state.Interest.Settle();
 
         var principalReduction = Math.Round(loanEvent.Amount - accruedInterest, 2, MidpointRounding.AwayFromZero);
         if (principalReduction <= 0)

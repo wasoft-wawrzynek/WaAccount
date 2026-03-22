@@ -37,8 +37,7 @@ public class ScheduleGenerator
             IsInGracePeriod = context.GracePeriodMonths > 0,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
-            AccruedInterest = 0m,
-            LastInterestCalculationDate = firstDisbursementDate,
+            Interest = new InterestCalculationState(firstDisbursementDate),
             PeriodStartPrincipal = firstDisbursement.Amount
         };
 

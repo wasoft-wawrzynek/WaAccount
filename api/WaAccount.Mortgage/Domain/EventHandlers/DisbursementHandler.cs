@@ -7,8 +7,7 @@ public class DisbursementHandler : ILoanEventHandler<DisbursementEvent>
 {
     public void Handle(DisbursementEvent loanEvent, ScheduleSimulationState state)
     {
-        state.AccruedInterest += ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastInterestCalculationDate, loanEvent.Date);
-        state.LastInterestCalculationDate = loanEvent.Date;
+        state.Interest.Accrue(state.CurrentPrincipal, state.AnnualRate, loanEvent.Date);
 
         state.CurrentPrincipal = Math.Round(state.CurrentPrincipal + loanEvent.Amount, 2, MidpointRounding.AwayFromZero);
 
