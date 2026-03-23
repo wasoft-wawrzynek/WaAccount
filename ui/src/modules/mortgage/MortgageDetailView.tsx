@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { MortgageListItem } from '../../api/mortgage/models';
 import { formatCurrency } from './helpers/editorFormatters';
+import { BackButton } from './components/EditorCommon';
 
 interface Props {
   mortgage: MortgageListItem;
@@ -40,15 +41,7 @@ export function MortgageDetailView({ mortgage, onBack, onRateChanges, onOverpaym
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="w-10 h-10 rounded-xl bg-white/40 dark:bg-dark-800/50 border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 flex items-center justify-center transition-all duration-300"
-        >
-          <svg className="w-4 h-4 text-dark-700 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
+        <BackButton onClick={onBack} />
         <div>
           <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{mortgage.name}</h2>
           <p className="text-sm text-light-600 dark:text-gray-400 mt-0.5">

@@ -9,7 +9,7 @@ import {
 import type { Overpayment } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 import { EditorViewHeader } from './components/EditorViewHeader';
-import { ErrorAlert } from './components/EditorCommon';
+import { ErrorAlert, LoadingSpinner } from './components/EditorCommon';
 import { formatCurrency, formatDate, fromInputDateToIso } from './helpers/editorFormatters';
 import {
   cloneOverpaymentDraft,
@@ -18,6 +18,7 @@ import {
   mapOverpaymentsToDraftRows,
   type EditableOverpayment
 } from './helpers/overpaymentsHelpers';
+import { compactInputClass, tableCellClass, tableHeaderClass } from './styles/sharedClasses';
 
 interface Props {
   mortgageId: number;
@@ -207,19 +208,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
     }
   };
 
-  const compactInputClass = 'h-10 w-full px-3 bg-light-100/40 dark:bg-black/30 border border-light-300 dark:border-dark-600 rounded-lg focus:ring-2 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-200 text-sm font-medium';
-  const cellClass = 'px-4 py-2.5 align-middle';
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <svg className="animate-spin h-8 w-8 text-primary-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="space-y-5">
@@ -245,7 +234,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
           </colgroup>
           <thead>
             <tr className="border-b border-primary-600/20 dark:border-primary-500/20">
-              <th className="px-4 py-2.5 text-left font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.paymentDate')}</th>
+              <th className={tableHeaderClass}>{t('mortgage.overpayment.history.paymentDate')}</th>
               <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.amount')}</th>
               <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.interest')}</th>
               <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300">{t('mortgage.overpayment.history.principalReduction')}</th>
@@ -255,7 +244,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
           <tbody>
             {visibleRows.map((row) => (
               <tr key={row.key} className="border-t border-primary-600/10 dark:border-primary-500/10">
-                <td className={cellClass}>
+                <td className={tableCellClass}>
                   {isEditMode ? (
                     <input
                       type="date"
@@ -268,7 +257,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
                     <span className="text-dark-700 dark:text-gray-300 font-medium">{formatDate(row.paymentDate)}</span>
                   )}
                 </td>
-                <td className={`${cellClass} text-right`}>
+                <td className={`${tableCellClass} text-right`}>
                   {isEditMode ? (
                     <div className="ml-auto w-40 relative">
                       <input
@@ -287,13 +276,13 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
                     <span className="font-semibold text-dark-900 dark:text-white">{formatCurrency(Number.parseFloat(row.amount))}</span>
                   )}
                 </td>
-                <td className={`${cellClass} text-right text-red-600 dark:text-red-400`}>
+                <td className={`${tableCellClass} text-right text-red-600 dark:text-red-400`}>
                   {formatCurrency(row.accruedInterest)}
                 </td>
-                <td className={`${cellClass} text-right text-green-600 dark:text-green-400`}>
+                <td className={`${tableCellClass} text-right text-green-600 dark:text-green-400`}>
                   {formatCurrency(row.principalReduction)}
                 </td>
-                <td className={`${cellClass} text-right`}>
+                <td className={`${tableCellClass} text-right`}>
                   {isEditMode ? (
                     <button
                       type="button"
@@ -314,7 +303,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
 
             {isEditMode && (
               <tr className="border-t border-primary-600/10 dark:border-primary-500/10">
-                <td className={cellClass}>
+                <td className={tableCellClass}>
                   <button
                     type="button"
                     onClick={handleAddRow}
@@ -326,10 +315,10 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
                     </svg>
                   </button>
                 </td>
-                <td className={cellClass}><span>&nbsp;</span></td>
-                <td className={cellClass}><span>&nbsp;</span></td>
-                <td className={cellClass}><span>&nbsp;</span></td>
-                <td className={cellClass}><span>&nbsp;</span></td>
+                <td className={tableCellClass} />
+                <td className={tableCellClass} />
+                <td className={tableCellClass} />
+                <td className={tableCellClass} />
               </tr>
             )}
 

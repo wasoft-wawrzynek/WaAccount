@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { MortgageStats } from '../../api/mortgage/models';
-
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
+import { formatCurrency } from './helpers/editorFormatters';
 
 const formatPercent = (value: number): string => `${value.toFixed(2)}%`;
 

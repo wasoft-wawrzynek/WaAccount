@@ -4,6 +4,7 @@ import { getMortgages } from '../../api/mortgage/endpoints';
 import type { MortgageListItem } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 import { formatCurrency } from './helpers/editorFormatters';
+import { LoadingSpinner, ErrorAlert } from './components/EditorCommon';
 
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;
@@ -35,22 +36,11 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <svg className="animate-spin h-8 w-8 text-primary-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (error) {
-    return (
-      <div className="p-6 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-2xl">
-        <p className="text-red-700 dark:text-red-300 font-semibold">{error}</p>
-      </div>
-    );
+    return <ErrorAlert message={error} />;
   }
 
   return (
