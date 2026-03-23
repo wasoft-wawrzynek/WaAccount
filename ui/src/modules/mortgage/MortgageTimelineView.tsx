@@ -200,22 +200,141 @@ function Header({
 
 function TimelineList({ events, t }: { events: MortgageTimelineEvent[]; t: ReturnType<typeof useTranslation>['t'] }) {
   const today = getToday();
+  const [revealedPastCount, setRevealedPastCount] = useState(0);
+  const [revealedFutureCount, setRevealedFutureCount] = useState(0);
 
-  const nextInstallmentIndex = events.findIndex(
+  const firstUpcomingInstallment = events.find(
     (e) => e.type === 'installment' && new Date((e as InstallmentTimelineEvent).date) >= today
   );
 
+  const pastEvents = events.filter((e) => new Date(e.date) < today);
+  const futureEvents = events.filter((e) => new Date(e.date) >= today);
+
+  const visiblePastCount = 4;
+  const visibleFutureCount = 6;
+  const revealStep = 10;
+
+  const recentPastEvents = pastEvents.slice(-visiblePastCount);
+  const olderPastEvents = pastEvents.slice(0, Math.max(0, pastEvents.length - visiblePastCount));
+  const upcomingFutureEvents = futureEvents.slice(0, visibleFutureCount);
+  const distantFutureEvents = futureEvents.slice(visibleFutureCount);
+
+  const hasOlderPast = olderPastEvents.length > 0;
+  const hasDistantFuture = distantFutureEvents.length > 0;
+
+  const visibleOlderPastEvents = olderPastEvents.slice(Math.max(0, olderPastEvents.length - revealedPastCount));
+  const remainingOlderPastCount = Math.max(0, olderPastEvents.length - revealedPastCount);
+  const nextPastChunkCount = Math.min(revealStep, remainingOlderPastCount);
+
+  const visibleDistantFutureEvents = distantFutureEvents.slice(0, revealedFutureCount);
+  const remainingDistantFutureCount = Math.max(0, distantFutureEvents.length - revealedFutureCount);
+  const nextFutureChunkCount = Math.min(revealStep, remainingDistantFutureCount);
+
   return (
     <div className="space-y-1.5">
-      {events.map((event, idx) => (
+      {hasOlderPast && (
+        <div className="space-y-1.5">
+          <div className="flex flex-col sm:flex-row gap-2">
+            {nextPastChunkCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevealedPastCount((v) => Math.min(v + revealStep, olderPastEvents.length))}
+                className="w-full py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-500 bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 transition-all rounded-xl border border-dashed border-slate-300/60 dark:border-slate-700/60 hover:border-slate-400/80 dark:hover:border-slate-600/80"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
+                </svg>
+                {t('mortgage.timeline.showOlderPastEvents', { count: nextPastChunkCount })}
+              </button>
+            )}
+
+            {revealedPastCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevealedPastCount(0)}
+                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-300 transition-colors rounded-xl hover:bg-slate-100/40 dark:hover:bg-slate-800/30"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 15l6-6 6 6" />
+                </svg>
+                {t('mortgage.timeline.showLess')}
+              </button>
+            )}
+          </div>
+
+          {visibleOlderPastEvents.map((event, idx) => (
+            <EventRow
+              key={`older-past-${idx}`}
+              event={event}
+              isNext={false}
+              today={today}
+              t={t}
+            />
+          ))}
+        </div>
+      )}
+
+      {recentPastEvents.map((event, idx) => (
         <EventRow
-          key={idx}
+          key={`recent-${idx}`}
           event={event}
-          isNext={idx === nextInstallmentIndex}
+          isNext={false}
           today={today}
           t={t}
         />
       ))}
+
+      {upcomingFutureEvents.map((event, idx) => (
+        <EventRow
+          key={`future-${idx}`}
+          event={event}
+          isNext={event === firstUpcomingInstallment}
+          today={today}
+          t={t}
+        />
+      ))}
+
+      {hasDistantFuture && (
+        <div className="space-y-1.5">
+          {visibleDistantFutureEvents.map((event, idx) => (
+            <EventRow
+              key={`distant-future-${idx}`}
+              event={event}
+              isNext={event === firstUpcomingInstallment}
+              today={today}
+              t={t}
+            />
+          ))}
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            {nextFutureChunkCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevealedFutureCount((v) => Math.min(v + revealStep, distantFutureEvents.length))}
+                className="w-full py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-500 bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 transition-all rounded-xl border border-dashed border-slate-300/60 dark:border-slate-700/60 hover:border-slate-400/80 dark:hover:border-slate-600/80"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
+                </svg>
+                {t('mortgage.timeline.showMoreFutureEvents', { count: nextFutureChunkCount })}
+              </button>
+            )}
+
+            {revealedFutureCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevealedFutureCount(0)}
+                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-300 transition-colors rounded-xl hover:bg-slate-100/40 dark:hover:bg-slate-800/30"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 15l6-6 6 6" />
+                </svg>
+                {t('mortgage.timeline.showLess')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

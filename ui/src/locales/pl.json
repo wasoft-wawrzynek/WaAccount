@@ -205,6 +205,9 @@
       "nextInstallment": "Następna",
       "interest": "odsetki",
       "principal": "kapitał",
+      "showLess": "Pokaż mniej",
+      "showOlderPastEvents": "Pokaż {{count}} starszych zdarzeń z przeszłości",
+      "showMoreFutureEvents": "Pokaż {{count}} kolejnych przyszłych zdarzeń",
       "noEventsYet": "Brak historii",
       "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
     },

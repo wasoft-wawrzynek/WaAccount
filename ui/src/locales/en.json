@@ -205,6 +205,9 @@
       "nextInstallment": "Next",
       "interest": "interest",
       "principal": "capital",
+      "showLess": "Show less",
+      "showOlderPastEvents": "Show {{count}} older past event(s)",
+      "showMoreFutureEvents": "Show {{count}} more upcoming event(s)",
       "noEventsYet": "No history yet",
       "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
     },
