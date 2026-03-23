@@ -5,7 +5,7 @@ using WaAccount.Mortgage.Tests.TestData;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
-public class GetMortgateTimelineTests
+public class GetMortgageTimelineTests
 {
     [Fact]
     public async Task GetMortgageTimeline_WhenUserIsUnauthorized_ReturnsUnauthorized()

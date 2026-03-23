@@ -180,6 +180,35 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
+    [Function("GetMortgageStats")]
+    public async Task<IActionResult> GetMortgageStats(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/stats")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetMortgageStats));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetMortgageStatsQuery(id, userContext.UserId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving mortgage stats for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
     [Function("SetInterestRates")]
     public async Task<IActionResult> SetInterestRates(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,

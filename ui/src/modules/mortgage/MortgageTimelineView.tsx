@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageTimeline } from '../../api/mortgage/endpoints';
+import { getMortgageTimeline, getMortgageStats } from '../../api/mortgage/endpoints';
 import type {
   MortgageTimeline,
+  MortgageStats,
   MortgageTimelineEvent,
   InstallmentTimelineEvent,
   OverpaymentTimelineEvent,
@@ -10,6 +11,7 @@ import type {
   RateChangeTimelineEvent,
 } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
+import { MortgageStatsPanel } from './components/MortgageStatsPanel.tsx';
 
 interface Props {
   mortgageId: number;
@@ -47,6 +49,7 @@ export function MortgageTimelineView({
 }: Props) {
   const { t } = useTranslation();
   const [timeline, setTimeline] = useState<MortgageTimeline | null>(null);
+  const [stats, setStats] = useState<MortgageStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const tRef = useRef(t);
@@ -55,8 +58,13 @@ export function MortgageTimelineView({
   const loadTimeline = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await getMortgageTimeline(mortgageId);
-      setTimeline(data);
+      setError('');
+      const [timelineData, statisticsData] = await Promise.all([
+        getMortgageTimeline(mortgageId),
+        getMortgageStats(mortgageId),
+      ]);
+      setTimeline(timelineData);
+      setStats(statisticsData);
     } catch (err) {
       setError((err as ApiError).message || tRef.current('common.error'));
     } finally {
@@ -87,7 +95,7 @@ export function MortgageTimelineView({
     );
   }
 
-  if (!timeline) {
+  if (!timeline || !stats) {
     return null;
   }
 
@@ -105,6 +113,8 @@ export function MortgageTimelineView({
         onRecordDisbursement={onRecordDisbursement}
         t={t}
       />
+
+      <MortgageStatsPanel stats={stats} />
 
       {pendingDisbursements.length > 0 && (
         <div className="px-4 py-3 bg-amber-50/50 dark:bg-amber-900/10 rounded-2xl flex items-center gap-3">
