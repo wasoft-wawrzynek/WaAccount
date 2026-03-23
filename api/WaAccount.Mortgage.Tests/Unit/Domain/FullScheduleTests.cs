@@ -1,6 +1,6 @@
 using FluentAssertions;
 using WaAccount.Mortgage.Domain;
-using WaAccount.Mortgage.Tests.Integration;
+using WaAccount.Mortgage.Tests.TestData;
 
 namespace WaAccount.Mortgage.Tests.Unit.Domain;
 

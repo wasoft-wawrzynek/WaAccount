@@ -41,6 +41,13 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
         return (RateChangesResult)result.Value!;
     }
 
+    public async Task<MortgageTimeline> GetMortgageTimelineAsync(int mortgageId)
+    {
+        var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Timeline for mortgage {mortgageId} was not found.");
+        return (MortgageTimeline)result.Value!;
+    }
+
     public async Task SetDisbursementDateAsync(int mortgageId, int disbursementId, DateTime? disbursementDate)
     {
         var request = new SetDisbursementDateRequest { DisbursementDate = disbursementDate };
