@@ -13,8 +13,8 @@ internal static class MortgageEndpointTestHelper
         var client = context.CreateClient(userId);
         var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        var disbursementId = schedule.Disbursements.First().Id;
+        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        var disbursementId = disbursements.First().Id;
 
         await client.SetDisbursementDateAsync(
             mortgageId,
@@ -37,8 +37,8 @@ internal static class MortgageEndpointTestHelper
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         await client.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        var overpaymentId = schedule.Overpayments.Single().Id;
+        var overpayments = await client.GetOverpaymentsAsync(mortgageId);
+        var overpaymentId = overpayments.Single().Id;
 
         return (mortgageId, overpaymentId);
     }

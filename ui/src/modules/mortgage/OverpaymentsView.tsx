@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import {
   addOverpayment,
   deleteOverpayment,
-  getMortgageSchedule,
+  getOverpayments,
   updateOverpayment
 } from '../../api/mortgage/endpoints';
-import type { MortgageSchedule } from '../../api/mortgage/models';
+import type { Overpayment } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 import { EditorViewHeader } from './components/EditorViewHeader';
 import { BusySpinnerIcon, ErrorAlert } from './components/EditorCommon';
@@ -21,15 +21,14 @@ import {
 
 interface Props {
   mortgageId: number;
-  schedule: MortgageSchedule | null;
   onBack: () => void;
   onSuccess: () => void;
 }
 
-export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
-  const [currentSchedule, setCurrentSchedule] = useState<MortgageSchedule | null>(schedule);
-  const [loading, setLoading] = useState(schedule === null);
+  const [overpayments, setOverpayments] = useState<Overpayment[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [error, setError] = useState('');
@@ -38,28 +37,17 @@ export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Pr
   const nextRowId = useRef(1);
 
   useEffect(() => {
-    if (schedule) {
-      setCurrentSchedule(schedule);
-      setLoading(false);
-    }
-  }, [schedule]);
-
-  useEffect(() => {
-    if (schedule !== null) {
-      return;
-    }
-
     let isActive = true;
     const load = async () => {
       setLoading(true);
       setError('');
       try {
-        const data = await getMortgageSchedule(mortgageId);
+        const data = await getOverpayments(mortgageId);
         if (!isActive) {
           return;
         }
 
-        setCurrentSchedule(data);
+        setOverpayments(data);
       } catch (err) {
         if (isActive) {
           setError((err as ApiError).message || t('common.error'));
@@ -75,18 +63,18 @@ export function OverpaymentsView({ mortgageId, schedule, onBack, onSuccess }: Pr
     return () => {
       isActive = false;
     };
-  }, [mortgageId, schedule, t]);
+  }, [mortgageId, t]);
 
   useEffect(() => {
-    if (!currentSchedule) {
+    if (!overpayments) {
       return;
     }
 
-    const mappedRows = mapOverpaymentsToDraftRows(currentSchedule.overpayments);
+    const mappedRows = mapOverpaymentsToDraftRows(overpayments);
     setBaselineRows(mappedRows);
     setDraftRows(cloneOverpaymentDraft(mappedRows));
     setIsEditMode(false);
-  }, [currentSchedule]);
+  }, [overpayments]);
 
   const hasUnsavedChanges = useMemo(() => hasOverpaymentsDraftChanges(baselineRows, draftRows), [baselineRows, draftRows]);
 

@@ -89,9 +89,9 @@ public class SetInterestRatesEndpointTests
 
         await client.SetInterestRatesAsync(mortgageId, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), [0.055m, 0.0525m]);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        schedule.InterestRateChanges.Should().HaveCount(2);
-        schedule.InterestRateChanges[0].NewWiborRate.Should().Be(0.055m);
-        schedule.InterestRateChanges[0].EffectiveDate.Should().Be(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var rateChangesResult = await client.GetRateChangesAsync(mortgageId);
+        rateChangesResult.RateChanges.Should().HaveCount(2);
+        rateChangesResult.RateChanges[0].NewWiborRate.Should().Be(0.055m);
+        rateChangesResult.RateChanges[0].EffectiveDate.Should().Be(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc));
     }
 }

@@ -62,14 +62,9 @@ export interface Overpayment {
   createdAt: string;
 }
 
-export interface MortgageSchedule {
-  mortgageId: number;
-  name: string;
-  totalInstallments: number;
-  disbursements: Disbursement[];
-  entries: ScheduleEntry[];
-  interestRateChanges: InterestRateChange[];
-  overpayments: Overpayment[];
+export interface RateChangesResult {
+  bankMargin: number;
+  rateChanges: InterestRateChange[];
 }
 
 export interface SetInterestRatesRequest {

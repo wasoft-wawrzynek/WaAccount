@@ -20,11 +20,25 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
         return (List<MortgageListItem>)result.Value!;
     }
 
-    public async Task<MortgageSchedule> GetMortgageScheduleAsync(int mortgageId)
+    public async Task<List<Disbursement>> GetDisbursementsAsync(int mortgageId)
     {
-        var result = await functions.GetMortgageSchedule(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
-            ?? throw new InvalidOperationException($"Mortgage schedule for {mortgageId} was not found.");
-        return (MortgageSchedule)result.Value!;
+        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Disbursements for mortgage {mortgageId} were not found.");
+        return (List<Disbursement>)result.Value!;
+    }
+
+    public async Task<List<Overpayment>> GetOverpaymentsAsync(int mortgageId)
+    {
+        var result = await functions.GetOverpayments(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Overpayments for mortgage {mortgageId} were not found.");
+        return (List<Overpayment>)result.Value!;
+    }
+
+    public async Task<RateChangesResult> GetRateChangesAsync(int mortgageId)
+    {
+        var result = await functions.GetRateChanges(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Rate changes for mortgage {mortgageId} were not found.");
+        return (RateChangesResult)result.Value!;
     }
 
     public async Task SetDisbursementDateAsync(int mortgageId, int disbursementId, DateTime? disbursementDate)

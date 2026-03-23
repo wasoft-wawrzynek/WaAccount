@@ -64,12 +64,12 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetMortgageSchedule")]
-    public async Task<IActionResult> GetMortgageSchedule(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/schedule")] HttpRequest request,
+    [Function("GetDisbursements")]
+    public async Task<IActionResult> GetDisbursements(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/disbursements")] HttpRequest request,
         int id)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetMortgageSchedule));
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetDisbursements));
 
         try
         {
@@ -78,7 +78,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
                 return new UnauthorizedResult();
             }
 
-            var result = await sender.Send(new GetMortgageScheduleQuery(id, userContext.UserId));
+            var result = await sender.Send(new GetDisbursementsQuery(id, userContext.UserId));
             if (result is null)
             {
                 return new NotFoundResult();
@@ -88,7 +88,65 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error retrieving schedule for mortgage {MortgageId}", id);
+            logger.LogError(ex, "Error retrieving disbursements for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("GetOverpayments")]
+    public async Task<IActionResult> GetOverpayments(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/overpayments")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetOverpayments));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetOverpaymentsQuery(id, userContext.UserId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving overpayments for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("GetRateChanges")]
+    public async Task<IActionResult> GetRateChanges(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetRateChanges));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetRateChangesQuery(id, userContext.UserId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving rate changes for mortgage {MortgageId}", id);
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }

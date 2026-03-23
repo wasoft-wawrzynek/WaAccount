@@ -1,13 +1,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageSchedule, setInterestRates } from '../../api/mortgage/endpoints';
-import type { MortgageSchedule } from '../../api/mortgage/models';
+import { getRateChanges, setInterestRates } from '../../api/mortgage/endpoints';
+import type { RateChangesResult, InterestRateChange } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
   mortgageId: number;
-  schedule: MortgageSchedule | null;
   onBack: () => void;
   onSuccess: () => void;
 }
@@ -101,8 +100,8 @@ const addMonthsToInputDate = (inputDate: string, monthsToAdd: number): string | 
   return `${nextYear}-${nextMonth}-${nextDay}`;
 };
 
-const mapScheduleToRows = (source: MortgageSchedule): EditableRateRow[] =>
-  [...source.interestRateChanges]
+const mapRateChangesToRows = (source: InterestRateChange[]): EditableRateRow[] =>
+  [...source]
     .sort((a, b) => new Date(a.effectiveDate).getTime() - new Date(b.effectiveDate).getTime())
     .map((item, index) => ({
       key: `existing-${item.id}-${index}`,
@@ -141,10 +140,10 @@ const formatTotalRateDisplay = (wiborPercent: string, bankMargin: number | null)
   return `${(parsed + bankMargin * 100).toFixed(2)}%`;
 };
 
-export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
-  const [currentSchedule, setCurrentSchedule] = useState<MortgageSchedule | null>(schedule);
-  const [loading, setLoading] = useState(schedule === null);
+  const [rateChangesResult, setRateChangesResult] = useState<RateChangesResult | null>(null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [error, setError] = useState('');
@@ -155,28 +154,17 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
   const nextRowId = useRef(1);
 
   useEffect(() => {
-    if (schedule) {
-      setCurrentSchedule(schedule);
-      setLoading(false);
-    }
-  }, [schedule]);
-
-  useEffect(() => {
-    if (schedule !== null) {
-      return;
-    }
-
     let isActive = true;
     const load = async () => {
       setLoading(true);
       setError('');
       try {
-        const data = await getMortgageSchedule(mortgageId);
+        const data = await getRateChanges(mortgageId);
         if (!isActive) {
           return;
         }
 
-        setCurrentSchedule(data);
+        setRateChangesResult(data);
       } catch (err) {
         if (isActive) {
           setError((err as ApiError).message || t('common.error'));
@@ -192,24 +180,24 @@ export function RateChangesView({ mortgageId, schedule, onBack, onSuccess }: Pro
     return () => {
       isActive = false;
     };
-  }, [mortgageId, schedule, t]);
+  }, [mortgageId, t]);
 
   useEffect(() => {
-    if (!currentSchedule) {
+    if (!rateChangesResult) {
       return;
     }
 
-    const rows = mapScheduleToRows(currentSchedule);
+    const rows = mapRateChangesToRows(rateChangesResult.rateChanges);
     const firstDate = rows[0]?.effectiveDate ?? '';
     setBaselineRows(rows);
     setBaselineFirstDate(firstDate);
     setDraftRows(rows);
     setDraftFirstDate(firstDate);
     setIsEditMode(false);
-  }, [currentSchedule]);
+  }, [rateChangesResult]);
 
   const cadenceInMonths = useMemo(() => inferCadenceInMonths(baselineRows), [baselineRows]);
-  const bankMargin = useMemo(() => currentSchedule?.entries[0]?.bankMargin ?? null, [currentSchedule]);
+  const bankMargin = useMemo(() => rateChangesResult?.bankMargin ?? null, [rateChangesResult]);
 
   const hasUnsavedChanges = useMemo(() => {
     if (draftFirstDate !== baselineFirstDate) {

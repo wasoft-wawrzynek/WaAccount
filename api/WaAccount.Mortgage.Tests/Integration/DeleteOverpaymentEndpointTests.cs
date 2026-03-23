@@ -57,7 +57,7 @@ public class DeleteOverpaymentEndpointTests
 
         await client.DeleteOverpaymentAsync(mortgageId, overpaymentId);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        schedule.Overpayments.Should().BeEmpty();
+        var overpayments = await client.GetOverpaymentsAsync(mortgageId);
+        overpayments.Should().BeEmpty();
     }
 }

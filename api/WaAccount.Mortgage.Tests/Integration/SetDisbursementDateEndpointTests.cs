@@ -87,8 +87,8 @@ public class SetDisbursementDateEndpointTests
         var newDate = new DateTime(2024, 3, 5, 0, 0, 0, DateTimeKind.Utc);
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, newDate);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        schedule.Disbursements.Single(d => d.Id == disbursementId).DisbursementDate.Should().Be(newDate);
+        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        disbursements.Single(d => d.Id == disbursementId).DisbursementDate.Should().Be(newDate);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class SetDisbursementDateEndpointTests
 
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, null);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        schedule.Disbursements.Single(d => d.Id == disbursementId).DisbursementDate.Should().BeNull();
+        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        disbursements.Single(d => d.Id == disbursementId).DisbursementDate.Should().BeNull();
     }
 }

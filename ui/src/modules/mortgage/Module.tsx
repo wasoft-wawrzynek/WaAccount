@@ -1,36 +1,30 @@
 import { useState } from 'react';
 import { MortgageListView } from './MortgageListView';
 import { CreateMortgageView } from './CreateMortgageView';
-import { MortgageScheduleView } from './MortgageScheduleView';
+import { MortgageDetailView } from './MortgageDetailView';
 import { RateChangesView } from './RateChangesView';
 import { OverpaymentsView } from './OverpaymentsView';
 import { DisbursementsView } from './DisbursementsView';
-import type { MortgageSchedule } from '../../api/mortgage/models';
+import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
+type View = 'list' | 'create' | 'detail' | 'rateChanges' | 'overpayments' | 'disbursements';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
-  const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
-  const [cachedSchedule, setCachedSchedule] = useState<MortgageSchedule | null>(null);
+  const [selectedMortgage, setSelectedMortgage] = useState<MortgageListItem | null>(null);
 
-  const handleSelectMortgage = (id: number) => {
-    setSelectedMortgageId(id);
-    setActiveView('schedule');
+  const handleSelectMortgage = (mortgage: MortgageListItem) => {
+    setSelectedMortgage(mortgage);
+    setActiveView('detail');
   };
 
-  const handleMortgageCreated = (id: number) => {
-    setSelectedMortgageId(id);
-    setActiveView('schedule');
+  const handleMortgageCreated = () => {
+    setActiveView('list');
   };
 
-  const handleAddRateChange = () => setActiveView('addRateChange');
-  const handleAddOverpayment = () => setActiveView('addOverpayment');
-  const handleRecordDisbursement = () => setActiveView('recordDisbursement');
-  const handleBackToSchedule = () => setActiveView('schedule');
+  const handleBackToDetail = () => setActiveView('detail');
   const handleBackToList = () => {
-    setSelectedMortgageId(null);
-    setCachedSchedule(null);
+    setSelectedMortgage(null);
     setActiveView('list');
   };
 
@@ -48,38 +42,34 @@ export function MortgageModule() {
           onBack={handleBackToList}
         />
       )}
-      {activeView === 'schedule' && selectedMortgageId !== null && (
-        <MortgageScheduleView
-          mortgageId={selectedMortgageId}
+      {activeView === 'detail' && selectedMortgage !== null && (
+        <MortgageDetailView
+          mortgage={selectedMortgage}
           onBack={handleBackToList}
-          onAddRateChange={handleAddRateChange}
-          onAddOverpayment={handleAddOverpayment}
-          onRecordDisbursement={handleRecordDisbursement}
-          onScheduleLoaded={setCachedSchedule}
+          onRateChanges={() => setActiveView('rateChanges')}
+          onOverpayments={() => setActiveView('overpayments')}
+          onDisbursements={() => setActiveView('disbursements')}
         />
       )}
-      {activeView === 'addRateChange' && selectedMortgageId !== null && (
+      {activeView === 'rateChanges' && selectedMortgage !== null && (
         <RateChangesView
-          mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
+          mortgageId={selectedMortgage.id}
+          onBack={handleBackToDetail}
+          onSuccess={handleBackToDetail}
         />
       )}
-      {activeView === 'addOverpayment' && selectedMortgageId !== null && (
+      {activeView === 'overpayments' && selectedMortgage !== null && (
         <OverpaymentsView
-          mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
+          mortgageId={selectedMortgage.id}
+          onBack={handleBackToDetail}
+          onSuccess={handleBackToDetail}
         />
       )}
-      {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
+      {activeView === 'disbursements' && selectedMortgage !== null && (
         <DisbursementsView
-          mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
+          mortgageId={selectedMortgage.id}
+          onBack={handleBackToDetail}
+          onSuccess={handleBackToDetail}
         />
       )}
     </div>

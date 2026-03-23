@@ -7,7 +7,9 @@ import { mortgageCache, CACHE_KEYS } from './mortgageCache';
 import type {
   MortgageListItem,
   CreateMortgageRequest,
-  MortgageSchedule,
+  RateChangesResult,
+  Overpayment,
+  Disbursement,
   SetInterestRatesRequest,
   AddOverpaymentRequest,
   UpdateOverpaymentRequest,
@@ -28,11 +30,29 @@ export const createMortgage = async (request: CreateMortgageRequest): Promise<{ 
   return result;
 };
 
-export const getMortgageSchedule = async (id: number): Promise<MortgageSchedule> => {
-  const key = CACHE_KEYS.mortgageSchedule(id);
-  const cached = mortgageCache.get<MortgageSchedule>(key);
+export const getDisbursements = async (id: number): Promise<Disbursement[]> => {
+  const key = CACHE_KEYS.disbursements(id);
+  const cached = mortgageCache.get<Disbursement[]>(key);
   if (cached) return cached;
-  const data = await apiClient.get<MortgageSchedule>(`/mortgage/${id}/schedule`);
+  const data = await apiClient.get<Disbursement[]>(`/mortgage/${id}/disbursements`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
+export const getOverpayments = async (id: number): Promise<Overpayment[]> => {
+  const key = CACHE_KEYS.overpayments(id);
+  const cached = mortgageCache.get<Overpayment[]>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<Overpayment[]>(`/mortgage/${id}/overpayments`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
+export const getRateChanges = async (id: number): Promise<RateChangesResult> => {
+  const key = CACHE_KEYS.rateChanges(id);
+  const cached = mortgageCache.get<RateChangesResult>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<RateChangesResult>(`/mortgage/${id}/rate-changes`);
   mortgageCache.set(key, data);
   return data;
 };
@@ -42,7 +62,7 @@ export const setInterestRates = async (
   request: SetInterestRatesRequest
 ): Promise<void> => {
   await apiClient.put<void>(`/mortgage/${id}/rate-changes`, request);
-  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+  mortgageCache.invalidate(CACHE_KEYS.rateChanges(id));
 };
 
 export const addOverpayment = async (
@@ -50,7 +70,7 @@ export const addOverpayment = async (
   request: AddOverpaymentRequest
 ): Promise<void> => {
   await apiClient.post<void>(`/mortgage/${id}/overpayments`, request);
-  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+  mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
 };
 
 export const updateOverpayment = async (
@@ -59,12 +79,12 @@ export const updateOverpayment = async (
   request: UpdateOverpaymentRequest
 ): Promise<void> => {
   await apiClient.put<void>(`/mortgage/${id}/overpayments/${overpaymentId}`, request);
-  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+  mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
 };
 
 export const deleteOverpayment = async (id: number, overpaymentId: number): Promise<void> => {
   await apiClient.delete<void>(`/mortgage/${id}/overpayments/${overpaymentId}`);
-  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+  mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
 };
 
 export const setDisbursementDate = async (
@@ -73,5 +93,5 @@ export const setDisbursementDate = async (
   request: SetDisbursementDateRequest
 ): Promise<void> => {
   await apiClient.put<void>(`/mortgage/${id}/disbursements/${disbursementId}`, request);
-  mortgageCache.invalidate(CACHE_KEYS.mortgageSchedule(id));
+  mortgageCache.invalidate(CACHE_KEYS.disbursements(id));
 };

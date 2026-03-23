@@ -1,57 +1,55 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
-using WaAccount.Mortgage.Dto;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
-public class GetMortgageScheduleEndpointTests
+public class GetDisbursementsEndpointTests
 {
     [Fact]
-    public async Task GetMortgageSchedule_WhenUserIsUnauthorized_ReturnsUnauthorized()
+    public async Task GetDisbursements_WhenUserIsUnauthorized_ReturnsUnauthorized()
     {
         await using var context = TestContext.Create();
         var functions = context.CreateMortgageFunctions(null);
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
 
-        var result = await functions.GetMortgageSchedule(HttpRequestFactory.Create(), mortgageId);
+        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
 
         result.Should().BeOfType<UnauthorizedResult>();
     }
 
     [Fact]
-    public async Task GetMortgageSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
+    public async Task GetDisbursements_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("another-user");
 
-        var result = await functions.GetMortgageSchedule(HttpRequestFactory.Create(), mortgageId);
+        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
 
         result.Should().BeOfType<NotFoundResult>();
     }
 
     [Fact]
-    public async Task GetMortgageSchedule_WhenMortgageDoesNotExist_ReturnsNotFound()
+    public async Task GetDisbursements_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.GetMortgageSchedule(HttpRequestFactory.Create(), 999_999);
+        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), 999_999);
 
         result.Should().BeOfType<NotFoundResult>();
     }
 
     [Fact]
-    public async Task GetMortgageSchedule_WithValidRequest_ReturnsSchedule()
+    public async Task GetDisbursements_WithValidRequest_ReturnsDisbursements()
     {
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var schedule = await context.CreateClient("owner-user").GetMortgageScheduleAsync(mortgageId);
+        var disbursements = await context.CreateClient("owner-user").GetDisbursementsAsync(mortgageId);
 
-        schedule.MortgageId.Should().Be(mortgageId);
-        schedule.Disbursements.Should().HaveCount(2);
+        disbursements.Should().HaveCount(2);
     }
 }

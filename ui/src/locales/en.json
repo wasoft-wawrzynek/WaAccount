@@ -240,6 +240,11 @@
         "amount": "Amount",
         "disbursementDate": "Disbursement Date"
       }
+    },
+    "detail": {
+      "rateChanges": "Rate Changes",
+      "overpayments": "Overpayments",
+      "disbursements": "Disbursements"
     }
   }
 }
