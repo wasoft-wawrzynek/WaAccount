@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { MortgageListView } from './MortgageListView';
 import { CreateMortgageView } from './CreateMortgageView';
-import { MortgageScheduleView } from './MortgageScheduleView';
+import { MortgageTimelineView } from './MortgageTimelineView';
 import { RateChangesView } from './RateChangesView';
 import { OverpaymentsView } from './OverpaymentsView';
 import { DisbursementsView } from './DisbursementsView';
-import type { MortgageSchedule } from '../../api/mortgage/models';
 
 type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
-  const [cachedSchedule, setCachedSchedule] = useState<MortgageSchedule | null>(null);
 
   const handleSelectMortgage = (id: number) => {
     setSelectedMortgageId(id);
@@ -30,7 +28,6 @@ export function MortgageModule() {
   const handleBackToSchedule = () => setActiveView('schedule');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
-    setCachedSchedule(null);
     setActiveView('list');
   };
 
@@ -49,19 +46,18 @@ export function MortgageModule() {
         />
       )}
       {activeView === 'schedule' && selectedMortgageId !== null && (
-        <MortgageScheduleView
+        <MortgageTimelineView
           mortgageId={selectedMortgageId}
           onBack={handleBackToList}
           onAddRateChange={handleAddRateChange}
           onAddOverpayment={handleAddOverpayment}
           onRecordDisbursement={handleRecordDisbursement}
-          onScheduleLoaded={setCachedSchedule}
         />
       )}
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
         <RateChangesView
           mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
+          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />
@@ -69,7 +65,7 @@ export function MortgageModule() {
       {activeView === 'addOverpayment' && selectedMortgageId !== null && (
         <OverpaymentsView
           mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
+          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />
@@ -77,7 +73,7 @@ export function MortgageModule() {
       {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
         <DisbursementsView
           mortgageId={selectedMortgageId}
-          schedule={cachedSchedule}
+          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />
