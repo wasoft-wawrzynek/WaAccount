@@ -1,16 +1,16 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using WaAccount.Invoices.Helpers;
 using WaAccount.Invoices.Services;
-using WaAccount.Schedules.Helpers;
 
-namespace WaAccount.Schedules.Functions;
+namespace WaAccount.Invoices.Functions;
 
-public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
+public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, IInvoiceService invoiceService)
 {
-    [Function("ProcessInvoiceScheduled")]
+    [Function("Invoices_ProcessInvoiceScheduled")]
     public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
     {
-        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
+        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.UtcNow.Date)))
         {
             return;
         }

@@ -2,7 +2,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Middleware;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WaAccount.Api.Auth;
+namespace WaAccount.Common.Auth;
 
 public class DisabledAuthenticationMiddleware : IFunctionsWorkerMiddleware
 {

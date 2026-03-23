@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using WaAccount.Api.Auth;
+using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Commands;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Queries;
 
-namespace WaAccount.Api.Functions;
+namespace WaAccount.Mortgage.Functions;
 
 public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext userContext, ISender sender)
 {
-    [Function("GetMortgages")]
+    [Function("Mortgage_GetMortgages")]
     public async Task<IActionResult> GetMortgages(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage")] HttpRequest request)
     {
@@ -35,7 +35,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("CreateMortgage")]
+    [Function("Mortgage_CreateMortgage")]
     public async Task<IActionResult> CreateMortgage(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage")] HttpRequest request)
     {
@@ -64,7 +64,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetDisbursements")]
+    [Function("Mortgage_GetDisbursements")]
     public async Task<IActionResult> GetDisbursements(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/disbursements")] HttpRequest request,
         int id)
@@ -93,7 +93,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetOverpayments")]
+    [Function("Mortgage_GetOverpayments")]
     public async Task<IActionResult> GetOverpayments(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/overpayments")] HttpRequest request,
         int id)
@@ -122,7 +122,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetRateChanges")]
+    [Function("Mortgage_GetRateChanges")]
     public async Task<IActionResult> GetRateChanges(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,
         int id)
@@ -151,7 +151,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetMortgageTimeline")]
+    [Function("Mortgage_GetMortgageTimeline")]
     public async Task<IActionResult> GetMortgageTimeline(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/timeline")] HttpRequest request,
         int id)
@@ -180,7 +180,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("GetMortgageStats")]
+    [Function("Mortgage_GetMortgageStats")]
     public async Task<IActionResult> GetMortgageStats(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/stats")] HttpRequest request,
         int id)
@@ -209,7 +209,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("SetInterestRates")]
+    [Function("Mortgage_SetInterestRates")]
     public async Task<IActionResult> SetInterestRates(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/rate-changes")] HttpRequest request,
         int id)
@@ -243,7 +243,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("SetDisbursementDate")]
+    [Function("Mortgage_SetDisbursementDate")]
     public async Task<IActionResult> SetDisbursementDate(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/disbursements/{disbursementId:int}")] HttpRequest request,
         int id,
@@ -278,7 +278,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("AddOverpayment")]
+    [Function("Mortgage_AddOverpayment")]
     public async Task<IActionResult> AddOverpayment(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/overpayments")] HttpRequest request,
         int id)
@@ -312,7 +312,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("UpdateOverpayment")]
+    [Function("Mortgage_UpdateOverpayment")]
     public async Task<IActionResult> UpdateOverpayment(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/overpayments/{overpaymentId:int}")] HttpRequest request,
         int id,
@@ -347,7 +347,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
         }
     }
 
-    [Function("DeleteOverpayment")]
+    [Function("Mortgage_DeleteOverpayment")]
     public async Task<IActionResult> DeleteOverpayment(
         [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "mortgage/{id:int}/overpayments/{overpaymentId:int}")] HttpRequest request,
         int id,

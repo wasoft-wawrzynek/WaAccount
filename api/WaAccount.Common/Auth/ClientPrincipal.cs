@@ -1,4 +1,4 @@
-namespace WaAccount.Api.Auth;
+namespace WaAccount.Common.Auth;
 
 public class ClientPrincipal
 {

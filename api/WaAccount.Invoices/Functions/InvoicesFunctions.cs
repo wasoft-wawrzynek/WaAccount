@@ -3,17 +3,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
-using WaAccount.Api.Extensions;
+using WaAccount.Common.Extensions;
 using WaAccount.Invoices.Contract;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Validation;
 
-namespace WaAccount.Api.Functions;
+namespace WaAccount.Invoices.Functions;
 
 public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
 {
-    [Function("DownloadInvoice")]
+    [Function("Invoices_DownloadInvoice")]
     public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(DownloadInvoice));
@@ -44,7 +44,7 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
         }
     }
 
-    [Function("ProcessInvoice")]
+    [Function("Invoices_ProcessInvoice")]
     public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
         logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ProcessInvoice));
@@ -58,8 +58,8 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
                 return new BadRequestObjectResult(new { message = "Validation failed.", errors });
             }
 
-            var result = invoiceRequest == null 
-                ? await invoiceService.ProcessInvoiceAsync() 
+            var result = invoiceRequest == null
+                ? await invoiceService.ProcessInvoiceAsync()
                 : await invoiceService.ProcessInvoiceAsync(invoiceRequest);
             return result.ToActionResult();
         }

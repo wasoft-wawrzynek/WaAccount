@@ -2,8 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using WaAccount.Api.Auth;
-using WaAccount.Api.Functions;
+using WaAccount.Common.Auth;
+using WaAccount.Mortgage.Functions;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 

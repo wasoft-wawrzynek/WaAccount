@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Invoices.Models;
 
-namespace WaAccount.Api.Extensions;
+namespace WaAccount.Invoices.Extensions;
 
 public static class InvoicesExtensions
 {
