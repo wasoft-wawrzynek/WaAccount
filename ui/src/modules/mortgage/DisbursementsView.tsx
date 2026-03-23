@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  getMortgageSchedule,
+  getDisbursements,
   setDisbursementDate
 } from '../../api/mortgage/endpoints';
-import type { MortgageSchedule } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 import { EditorViewHeader } from './components/EditorViewHeader';
 import { ErrorAlert } from './components/EditorCommon';
@@ -18,15 +17,13 @@ import {
 
 interface Props {
   mortgageId: number;
-  schedule: MortgageSchedule | null;
   onBack: () => void;
   onSuccess: () => void;
 }
 
-export function DisbursementsView({ mortgageId, schedule, onBack, onSuccess }: Props) {
+export function DisbursementsView({ mortgageId, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
-  const [currentSchedule, setCurrentSchedule] = useState<MortgageSchedule | null>(schedule);
-  const [loading, setLoading] = useState(schedule === null);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [error, setError] = useState('');
@@ -34,28 +31,20 @@ export function DisbursementsView({ mortgageId, schedule, onBack, onSuccess }: P
   const [draftRows, setDraftRows] = useState<EditableDisbursement[]>([]);
 
   useEffect(() => {
-    if (schedule) {
-      setCurrentSchedule(schedule);
-      setLoading(false);
-    }
-  }, [schedule]);
-
-  useEffect(() => {
-    if (schedule !== null) {
-      return;
-    }
-
     let isActive = true;
     const load = async () => {
       setLoading(true);
       setError('');
       try {
-        const data = await getMortgageSchedule(mortgageId);
+        const data = await getDisbursements(mortgageId);
         if (!isActive) {
           return;
         }
 
-        setCurrentSchedule(data);
+        const mappedRows = mapDisbursementsToDraftRows(data);
+        setBaselineRows(mappedRows);
+        setDraftRows(cloneDisbursementDraft(mappedRows));
+        setIsEditMode(false);
       } catch (err) {
         if (isActive) {
           setError((err as ApiError).message || t('common.error'));
@@ -71,18 +60,7 @@ export function DisbursementsView({ mortgageId, schedule, onBack, onSuccess }: P
     return () => {
       isActive = false;
     };
-  }, [mortgageId, schedule, t]);
-
-  useEffect(() => {
-    if (!currentSchedule) {
-      return;
-    }
-
-    const mappedRows = mapDisbursementsToDraftRows(currentSchedule.disbursements);
-    setBaselineRows(mappedRows);
-    setDraftRows(cloneDisbursementDraft(mappedRows));
-    setIsEditMode(false);
-  }, [currentSchedule]);
+  }, [mortgageId, t]);
 
   const hasUnsavedChanges = useMemo(() => hasDisbursementDraftChanges(draftRows), [draftRows]);
 

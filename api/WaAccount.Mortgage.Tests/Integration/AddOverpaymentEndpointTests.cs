@@ -89,15 +89,10 @@ public class AddOverpaymentEndpointTests
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         await client.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
 
-        var schedule = await client.GetMortgageScheduleAsync(mortgageId);
-        schedule.Overpayments.Should().ContainSingle();
-        schedule.Overpayments[0].Amount.Should().Be(12000m);
-        schedule.Overpayments[0].PaymentDate.Should().Be(paymentDate);
-        schedule.Overpayments[0].AccruedInterest.Should().BeGreaterThan(0m);
-        schedule.Overpayments[0].PrincipalReduction.Should().BeGreaterThan(0m);
-        (schedule.Overpayments[0].AccruedInterest + schedule.Overpayments[0].PrincipalReduction)
-            .Should()
-            .BeApproximately(12000m, 0.01m);
+        var overpayments = await client.GetOverpaymentsAsync(mortgageId);
+        overpayments.Should().ContainSingle();
+        overpayments[0].Amount.Should().Be(12000m);
+        overpayments[0].PaymentDate.Should().Be(paymentDate);
     }
 
     [Fact]

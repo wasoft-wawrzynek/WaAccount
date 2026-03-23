@@ -5,6 +5,7 @@ import { MortgageTimelineView } from './MortgageTimelineView';
 import { RateChangesView } from './RateChangesView';
 import { OverpaymentsView } from './OverpaymentsView';
 import { DisbursementsView } from './DisbursementsView';
+import type { MortgageListItem } from '../../api/mortgage/models';
 
 type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
 
@@ -12,8 +13,8 @@ export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
 
-  const handleSelectMortgage = (id: number) => {
-    setSelectedMortgageId(id);
+  const handleSelectMortgage = (mortgage: MortgageListItem) => {
+    setSelectedMortgageId(mortgage.id);
     setActiveView('schedule');
   };
 
@@ -57,7 +58,6 @@ export function MortgageModule() {
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
         <RateChangesView
           mortgageId={selectedMortgageId}
-          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />
@@ -65,7 +65,6 @@ export function MortgageModule() {
       {activeView === 'addOverpayment' && selectedMortgageId !== null && (
         <OverpaymentsView
           mortgageId={selectedMortgageId}
-          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />
@@ -73,7 +72,6 @@ export function MortgageModule() {
       {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
         <DisbursementsView
           mortgageId={selectedMortgageId}
-          schedule={null}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
         />

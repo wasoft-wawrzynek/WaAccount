@@ -252,6 +252,11 @@
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"
       }
+    },
+    "detail": {
+      "rateChanges": "Zmiany oprocentowania",
+      "overpayments": "Nadpłaty",
+      "disbursements": "Wypłaty transz"
     }
   }
 }

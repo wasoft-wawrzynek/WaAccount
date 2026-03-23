@@ -5,7 +5,7 @@ import type { MortgageListItem } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
 
 interface Props {
-  onSelectMortgage: (id: number) => void;
+  onSelectMortgage: (mortgage: MortgageListItem) => void;
   onCreateNew: () => void;
 }
 
@@ -98,7 +98,7 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
             <button
               key={mortgage.id}
               type="button"
-              onClick={() => onSelectMortgage(mortgage.id)}
+              onClick={() => onSelectMortgage(mortgage)}
               className="w-full text-left p-6 bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl hover:border-primary-600/50 dark:hover:border-primary-500/50 hover:shadow-lg transition-all duration-300 group"
             >
               <div className="flex items-center justify-between">

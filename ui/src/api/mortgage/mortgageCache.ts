@@ -27,6 +27,8 @@ export const mortgageCache = {
 
 export const CACHE_KEYS = {
   mortgageList: 'mortgage:list',
-  mortgageSchedule: (id: number) => `mortgage:schedule:${id}`,
+  disbursements: (id: number) => `mortgage:disbursements:${id}`,
+  overpayments: (id: number) => `mortgage:overpayments:${id}`,
+  rateChanges: (id: number) => `mortgage:rate-changes:${id}`,
   mortgageTimeline: (id: number) => `mortgage:timeline:${id}`,
 };

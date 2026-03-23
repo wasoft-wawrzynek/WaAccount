@@ -39,8 +39,8 @@ public class CreateMortgageEndpointTests
         var createdId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
         createdId.Should().BeGreaterThan(0);
-        var schedule = await client.GetMortgageScheduleAsync(createdId);
-        schedule.MortgageId.Should().Be(createdId);
+        var disbursements = await client.GetDisbursementsAsync(createdId);
+        disbursements.Should().HaveCount(2);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class CreateMortgageEndpointTests
 
         var createdId = await context.CreateClient("owner-user").CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var result = await context.CreateMortgageFunctions("another-user").GetMortgageSchedule(HttpRequestFactory.Create(), createdId);
+        var result = await context.CreateMortgageFunctions("another-user").GetDisbursements(HttpRequestFactory.Create(), createdId);
 
         result.Should().BeOfType<NotFoundResult>();
     }
