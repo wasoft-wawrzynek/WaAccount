@@ -15,3 +15,7 @@ export * from './invoices/endpoints';
 export * from './degiro/models';
 export * from './degiro/endpoints';
 
+// Mortgage module
+export * from './mortgage/models';
+export * from './mortgage/endpoints';
+

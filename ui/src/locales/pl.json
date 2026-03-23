@@ -2,13 +2,17 @@
   "common": {
     "error": "Wystąpił błąd",
     "processing": "Przetwarzanie...",
-    "logout": "Wyloguj się"
+    "logout": "Wyloguj się",
+    "edit": "Edytuj",
+    "save": "Zapisz",
+    "discard": "Odrzuć"
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
     "modules": {
       "invoices": "Faktury",
-      "degiro": "Degiro"
+      "degiro": "Degiro",
+      "mortgage": "Kredyt"
     }
   },
   "auth": {
@@ -143,6 +147,135 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Wygeneruj i pobierz plik Excel od razu."
       }
+    }
+  },
+  "mortgage": {
+    "shared": {
+      "back": "Wstecz"
+    },
+    "list": {
+      "title": "Kredyty hipoteczne",
+      "createButton": "Nowy kredyt",
+      "createFirst": "Utwórz swój pierwszy kredyt",
+      "empty": "Nie znaleziono kredytów. Utwórz pierwszy.",
+      "installments": "{{count}} rat"
+    },
+    "create": {
+      "title": "Utwórz kredyt hipoteczny",
+      "nameLabel": "Nazwa kredytu",
+      "namePlaceholder": "np. Kredyt na mieszkanie 2024",
+      "totalInstallmentsLabel": "Liczba rat",
+      "gracePeriodMonthsLabel": "Karencja (miesiące)",
+      "installmentDayLabel": "Dzień płatności raty",
+      "bankMarginLabel": "Marża banku",
+      "wiborFrequencyLabel": "Częstotliwość WIBOR",
+      "wiborFrequency": {
+        "wibor1m": "WIBOR 1M",
+        "wibor3m": "WIBOR 3M",
+        "wibor6m": "WIBOR 6M"
+      },
+      "tranchesTitle": "Transze",
+      "addTranche": "Dodaj transzę",
+      "trancheAmountLabel": "Kwota (PLN)",
+      "submitButton": "Utwórz kredyt",
+      "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
+    },
+    "schedule": {
+      "addRateChange": "Zmień oprocentowanie",
+      "addOverpayment": "Dodaj nadpłatę",
+      "balanceBefore": "Saldo przed ratą",
+      "paymentDate": "Data płatności",
+      "installment": "Rata",
+      "interest": "Odsetki",
+      "principal": "Kapitał",
+      "rate": "Stopa",
+      "gracePeriod": "Karencja",
+      "recordTrancheDisbursement": "Zarejestruj wypłatę",
+      "pendingTranchesWarning": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
+      "recordNow": "Zarejestruj teraz",
+      "noEntriesYet": "Harmonogram niedostępny",
+      "noEntriesHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
+    },
+    "timeline": {
+      "overpayment": "Nadpłata",
+      "disbursement": "Wypłata transzy",
+      "rateChangeTo": "Zmiana stopy",
+      "rateChangePlanned": "Planowana zmiana stopy",
+      "unknownRate": "do uzupełnienia",
+      "nextInstallment": "Następna",
+      "interest": "odsetki",
+      "principal": "kapitał",
+      "stats": {
+        "title": "Podsumowanie kosztów kredytu",
+        "asOfToday": "Stan na dziś",
+        "totalCostSoFar": "Całkowity koszt do dziś",
+        "currentBalance": "Aktualne saldo",
+        "totalInterestPaidSoFar": "Odsetki zapłacone do dziś",
+        "predictedTotalCost": "Prognozowany koszt całkowity",
+        "predictedInstallmentsCost": "Suma rat",
+        "predictedOverpaymentsCost": "Suma nadpłat",
+        "totalInterestOverall": "Łączne odsetki (całość)",
+        "overpaymentsTotalSoFar": "Nadpłaty do dziś",
+        "overpaymentsPrincipalSoFar": "Nadpłaty: część kapitałowa",
+        "overpaymentsInterestSoFar": "Nadpłaty: część odsetkowa",
+        "principalPaidProgress": "Postęp spłaty kapitału",
+        "installmentsPaidProgress": "Postęp spłaty rat"
+      },
+      "showLess": "Pokaż mniej",
+      "showOlderPastEvents": "Pokaż {{count}} starszych zdarzeń z przeszłości",
+      "showMoreFutureEvents": "Pokaż {{count}} kolejnych przyszłych zdarzeń",
+      "noEventsYet": "Brak historii",
+      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
+    },
+    "rateChange": {
+      "title": "Zmiana oprocentowania",
+      "addRowButton": "Dodaj wiersz",
+      "removeRowButton": "Usuń wiersz",
+      "empty": "Brak zarejestrowanych stawek WIBOR.",
+      "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
+      "autoDateLabel": "Data automatyczna",
+      "unsavedChanges": "Niezapisane zmiany",
+      "atLeastOneRate": "Dodaj co najmniej jedną stawkę WIBOR.",
+      "invalidRate": "Każda stawka WIBOR musi być poprawną liczbą większą lub równą 0.",
+      "firstRateDateLabel": "Data pierwszej stopy WIBOR",
+      "firstRateDateRequired": "Data pierwszej stopy jest wymagana przed dodaniem pierwszej wartości WIBOR.",
+      "history": {
+        "effectiveDate": "Data obowiązywania",
+        "wiborRate": "Stopa WIBOR",
+        "totalRate": "Całkowite oprocentowanie"
+      }
+    },
+    "overpayment": {
+      "title": "Nadpłaty kredytu",
+      "addRowButton": "Dodaj nadpłatę",
+      "removeRowButton": "Usuń nadpłatę",
+      "unsavedChanges": "Niezapisane zmiany",
+      "empty": "Brak nadpłat.",
+      "validation": {
+        "dateRequired": "Każda nadpłata musi mieć datę.",
+        "amountPositive": "Kwota nadpłaty musi być większa od 0."
+      },
+      "history": {
+        "paymentDate": "Data nadpłaty",
+        "amount": "Kwota",
+        "interest": "Naliczone odsetki",
+        "principalReduction": "Redukcja kapitału"
+      }
+    },
+    "trancheDisbursement": {
+      "title": "Wypłaty transz",
+      "clearDateButton": "Cofnij wypłatę",
+      "unsavedChanges": "Niezapisane zmiany",
+      "empty": "Brak transz.",
+      "history": {
+        "amount": "Kwota",
+        "disbursementDate": "Data wypłaty"
+      }
+    },
+    "detail": {
+      "rateChanges": "Zmiany oprocentowania",
+      "overpayments": "Nadpłaty",
+      "disbursements": "Wypłaty transz"
     }
   }
 }

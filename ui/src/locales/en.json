@@ -2,13 +2,17 @@
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
-    "logout": "Logout"
+    "logout": "Logout",
+    "edit": "Edit",
+    "save": "Save",
+    "discard": "Discard"
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
     "modules": {
       "invoices": "Invoices",
-      "degiro": "Degiro"
+      "degiro": "Degiro",
+      "mortgage": "Mortgage"
     }
   },
   "auth": {
@@ -143,6 +147,135 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Generate and download an Excel file instantly."
       }
+    }
+  },
+  "mortgage": {
+    "shared": {
+      "back": "Back"
+    },
+    "list": {
+      "title": "Mortgages",
+      "createButton": "New Mortgage",
+      "createFirst": "Create your first mortgage",
+      "empty": "No mortgages found. Create your first one.",
+      "installments": "{{count}} installments"
+    },
+    "create": {
+      "title": "Create Mortgage",
+      "nameLabel": "Mortgage Name",
+      "namePlaceholder": "e.g. Home Loan 2024",
+      "totalInstallmentsLabel": "Total Installments",
+      "gracePeriodMonthsLabel": "Grace Period (months)",
+      "installmentDayLabel": "Installment Day of Month",
+      "bankMarginLabel": "Bank Margin",
+      "wiborFrequencyLabel": "WIBOR Frequency",
+      "wiborFrequency": {
+        "wibor1m": "WIBOR 1M",
+        "wibor3m": "WIBOR 3M",
+        "wibor6m": "WIBOR 6M"
+      },
+      "tranchesTitle": "Tranches",
+      "addTranche": "Add Tranche",
+      "trancheAmountLabel": "Amount (PLN)",
+      "submitButton": "Create Mortgage",
+      "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
+    },
+    "schedule": {
+      "addRateChange": "Add Rate Change",
+      "addOverpayment": "Add Overpayment",
+      "balanceBefore": "Balance Before",
+      "paymentDate": "Payment Date",
+      "installment": "Installment",
+      "interest": "Interest",
+      "principal": "Principal",
+      "rate": "Rate",
+      "gracePeriod": "Grace",
+      "recordTrancheDisbursement": "Record Disbursement",
+      "pendingTranchesWarning": "{{count}} tranche(s) are pending disbursement recording.",
+      "recordNow": "Record now",
+      "noEntriesYet": "Schedule not available yet",
+      "noEntriesHint": "Record the first tranche disbursement to generate the repayment schedule."
+    },
+    "timeline": {
+      "overpayment": "Overpayment",
+      "disbursement": "Tranche disbursement",
+      "rateChangeTo": "Rate change",
+      "rateChangePlanned": "Planned rate change",
+      "unknownRate": "pending value",
+      "nextInstallment": "Next",
+      "interest": "interest",
+      "principal": "capital",
+      "stats": {
+        "title": "Mortgage Cost Snapshot",
+        "asOfToday": "As of today",
+        "totalCostSoFar": "Total cost so far",
+        "currentBalance": "Current balance",
+        "totalInterestPaidSoFar": "Interest paid so far",
+        "predictedTotalCost": "Predicted total cost",
+        "predictedInstallmentsCost": "Installments total",
+        "predictedOverpaymentsCost": "Overpayments total",
+        "totalInterestOverall": "Total interest (overall)",
+        "overpaymentsTotalSoFar": "Overpayments so far",
+        "overpaymentsPrincipalSoFar": "Overpayments principal part",
+        "overpaymentsInterestSoFar": "Overpayments interest part",
+        "principalPaidProgress": "Principal paid progress",
+        "installmentsPaidProgress": "Installments paid progress"
+      },
+      "showLess": "Show less",
+      "showOlderPastEvents": "Show {{count}} older past event(s)",
+      "showMoreFutureEvents": "Show {{count}} more upcoming event(s)",
+      "noEventsYet": "No history yet",
+      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
+    },
+    "rateChange": {
+      "title": "Add Rate Change",
+      "addRowButton": "Add Row",
+      "removeRowButton": "Remove Row",
+      "empty": "No WIBOR rates registered yet.",
+      "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
+      "autoDateLabel": "Auto date",
+      "unsavedChanges": "Unsaved changes",
+      "atLeastOneRate": "Add at least one WIBOR rate.",
+      "invalidRate": "Each WIBOR rate must be a valid number greater than or equal to 0.",
+      "firstRateDateLabel": "First Rate Effective Date",
+      "firstRateDateRequired": "First rate effective date is required before adding the first WIBOR value.",
+      "history": {
+        "effectiveDate": "Effective Date",
+        "wiborRate": "WIBOR Rate",
+        "totalRate": "Total Interest Rate"
+      }
+    },
+    "overpayment": {
+      "title": "Overpayments",
+      "addRowButton": "Add overpayment",
+      "removeRowButton": "Remove overpayment",
+      "unsavedChanges": "Unsaved changes",
+      "empty": "No overpayments.",
+      "validation": {
+        "dateRequired": "Each overpayment requires a date.",
+        "amountPositive": "Overpayment amount must be greater than 0."
+      },
+      "history": {
+        "paymentDate": "Payment Date",
+        "amount": "Amount",
+        "interest": "Accrued Interest",
+        "principalReduction": "Principal Reduction"
+      }
+    },
+    "trancheDisbursement": {
+      "title": "Tranche Disbursements",
+      "clearDateButton": "Undo disbursement",
+      "unsavedChanges": "Unsaved changes",
+      "empty": "No tranches.",
+      "history": {
+        "amount": "Amount",
+        "disbursementDate": "Disbursement Date"
+      }
+    },
+    "detail": {
+      "rateChanges": "Rate Changes",
+      "overpayments": "Overpayments",
+      "disbursements": "Disbursements"
     }
   }
 }
