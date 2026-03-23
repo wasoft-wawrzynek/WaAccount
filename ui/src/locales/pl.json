@@ -196,6 +196,18 @@
       "noEntriesYet": "Harmonogram niedostępny",
       "noEntriesHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
     },
+    "timeline": {
+      "overpayment": "Nadpłata",
+      "disbursement": "Wypłata transzy",
+      "rateChangeTo": "Zmiana stopy",
+      "rateChangePlanned": "Planowana zmiana stopy",
+      "unknownRate": "do uzupełnienia",
+      "nextInstallment": "Następna",
+      "interest": "odsetki",
+      "principal": "kapitał",
+      "noEventsYet": "Brak historii",
+      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
+    },
     "rateChange": {
       "title": "Zmiana oprocentowania",
       "addRowButton": "Dodaj wiersz",

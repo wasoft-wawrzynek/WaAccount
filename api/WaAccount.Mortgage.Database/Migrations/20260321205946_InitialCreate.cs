@@ -134,7 +134,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     InstallmentAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     InterestAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     PrincipalAmount = table.Column<decimal>(type: "numeric", nullable: false),
-                    DaysInPeriod = table.Column<int>(type: "integer", nullable: false),
                     WiborRate = table.Column<decimal>(type: "numeric", nullable: false),
                     BankMargin = table.Column<decimal>(type: "numeric", nullable: false),
                     IsGracePeriod = table.Column<bool>(type: "boolean", nullable: false)

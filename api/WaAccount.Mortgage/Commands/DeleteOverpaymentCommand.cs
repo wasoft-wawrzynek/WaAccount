@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Commands;
@@ -8,21 +7,16 @@ namespace WaAccount.Mortgage.Commands;
 public record DeleteOverpaymentCommand(int MortgageId, string UserId, int OverpaymentId) : IRequest;
 
 public class DeleteOverpaymentCommandHandler(
-    IMortgageRepository mortgageRepository,
-    IOverpaymentRepository overpaymentRepository,
-    IScheduleRebuildService mortgageScheduleRebuildService,
+    IMortgageProjectionService mortgageProjectionService,
     ILogger<DeleteOverpaymentCommandHandler> logger) : IRequestHandler<DeleteOverpaymentCommand>
 {
     public async Task Handle(DeleteOverpaymentCommand command, CancellationToken cancellationToken)
     {
-        _ = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
+        var snapshot = await mortgageProjectionService.LoadSnapshotAsync(command.MortgageId, command.UserId, cancellationToken);
+        snapshot.DeleteOverpayment(command.OverpaymentId);
 
-        var overpayment = await overpaymentRepository.GetByIdAsync(command.OverpaymentId, command.MortgageId, cancellationToken)
-            ?? throw new InvalidOperationException($"Overpayment {command.OverpaymentId} not found for mortgage {command.MortgageId}.");
-
-        await overpaymentRepository.DeleteByIdAsync(overpayment.Id, cancellationToken);
-        await mortgageScheduleRebuildService.RebuildAsync(command.MortgageId, command.UserId, cancellationToken);
+        var projection = mortgageProjectionService.Calculate(snapshot);
+        await mortgageProjectionService.PersistAsync(snapshot, projection, cancellationToken);
 
         logger.LogInformation("Deleted overpayment {OverpaymentId} from mortgage {MortgageId}", command.OverpaymentId, command.MortgageId);
     }

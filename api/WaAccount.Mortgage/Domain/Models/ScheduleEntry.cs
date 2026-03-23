@@ -5,6 +5,5 @@ public record ScheduleEntry(
     DateTime PaymentDate,
     decimal BalanceBefore,
     Payment Payment,
-    int DaysInPeriod,
     decimal AnnualInterestRate,
     bool IsGracePeriod);

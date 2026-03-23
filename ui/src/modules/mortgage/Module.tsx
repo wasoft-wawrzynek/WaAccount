@@ -1,30 +1,34 @@
 import { useState } from 'react';
 import { MortgageListView } from './MortgageListView';
 import { CreateMortgageView } from './CreateMortgageView';
-import { MortgageDetailView } from './MortgageDetailView';
+import { MortgageTimelineView } from './MortgageTimelineView';
 import { RateChangesView } from './RateChangesView';
 import { OverpaymentsView } from './OverpaymentsView';
 import { DisbursementsView } from './DisbursementsView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'detail' | 'rateChanges' | 'overpayments' | 'disbursements';
+type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
-  const [selectedMortgage, setSelectedMortgage] = useState<MortgageListItem | null>(null);
+  const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
-    setSelectedMortgage(mortgage);
-    setActiveView('detail');
+    setSelectedMortgageId(mortgage.id);
+    setActiveView('schedule');
   };
 
-  const handleMortgageCreated = () => {
-    setActiveView('list');
+  const handleMortgageCreated = (id: number) => {
+    setSelectedMortgageId(id);
+    setActiveView('schedule');
   };
 
-  const handleBackToDetail = () => setActiveView('detail');
+  const handleAddRateChange = () => setActiveView('addRateChange');
+  const handleAddOverpayment = () => setActiveView('addOverpayment');
+  const handleRecordDisbursement = () => setActiveView('recordDisbursement');
+  const handleBackToSchedule = () => setActiveView('schedule');
   const handleBackToList = () => {
-    setSelectedMortgage(null);
+    setSelectedMortgageId(null);
     setActiveView('list');
   };
 
@@ -42,34 +46,34 @@ export function MortgageModule() {
           onBack={handleBackToList}
         />
       )}
-      {activeView === 'detail' && selectedMortgage !== null && (
-        <MortgageDetailView
-          mortgage={selectedMortgage}
+      {activeView === 'schedule' && selectedMortgageId !== null && (
+        <MortgageTimelineView
+          mortgageId={selectedMortgageId}
           onBack={handleBackToList}
-          onRateChanges={() => setActiveView('rateChanges')}
-          onOverpayments={() => setActiveView('overpayments')}
-          onDisbursements={() => setActiveView('disbursements')}
+          onAddRateChange={handleAddRateChange}
+          onAddOverpayment={handleAddOverpayment}
+          onRecordDisbursement={handleRecordDisbursement}
         />
       )}
-      {activeView === 'rateChanges' && selectedMortgage !== null && (
+      {activeView === 'addRateChange' && selectedMortgageId !== null && (
         <RateChangesView
-          mortgageId={selectedMortgage.id}
-          onBack={handleBackToDetail}
-          onSuccess={handleBackToDetail}
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToSchedule}
+          onSuccess={handleBackToSchedule}
         />
       )}
-      {activeView === 'overpayments' && selectedMortgage !== null && (
+      {activeView === 'addOverpayment' && selectedMortgageId !== null && (
         <OverpaymentsView
-          mortgageId={selectedMortgage.id}
-          onBack={handleBackToDetail}
-          onSuccess={handleBackToDetail}
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToSchedule}
+          onSuccess={handleBackToSchedule}
         />
       )}
-      {activeView === 'disbursements' && selectedMortgage !== null && (
+      {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
         <DisbursementsView
-          mortgageId={selectedMortgage.id}
-          onBack={handleBackToDetail}
-          onSuccess={handleBackToDetail}
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToSchedule}
+          onSuccess={handleBackToSchedule}
         />
       )}
     </div>

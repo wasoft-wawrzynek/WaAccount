@@ -7,6 +7,8 @@ public class DisbursementHandler : ILoanEventHandler<DisbursementEvent>
 {
     public void Handle(DisbursementEvent loanEvent, ScheduleSimulationState state)
     {
+        state.Interest.Accrue(state.CurrentPrincipal, state.CurrentAnnualRate, loanEvent.Date);
+
         state.CurrentPrincipal = Math.Round(state.CurrentPrincipal + loanEvent.Amount, 2, MidpointRounding.AwayFromZero);
 
         if (state.IsInGracePeriod)
@@ -15,6 +17,6 @@ public class DisbursementHandler : ILoanEventHandler<DisbursementEvent>
             return;
         }
 
-        state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.AnnualRate, state.RemainingInstallments);
+        state.CurrentInstallmentAmount = ScheduleHelper.CalculateAnnuityInstallment(state.CurrentPrincipal, state.CurrentAnnualRate, state.RemainingInstallments);
     }
 }

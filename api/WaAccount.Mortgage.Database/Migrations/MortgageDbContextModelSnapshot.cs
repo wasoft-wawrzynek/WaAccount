@@ -165,9 +165,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<decimal>("BankMargin")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("DaysInPeriod")
-                        .HasColumnType("integer");
-
                     b.Property<decimal>("InstallmentAmount")
                         .HasColumnType("numeric");
 

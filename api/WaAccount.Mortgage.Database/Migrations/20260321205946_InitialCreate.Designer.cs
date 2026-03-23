@@ -12,7 +12,7 @@ using WaAccount.Mortgage.Database;
 namespace WaAccount.Mortgage.Database.Migrations
 {
     [DbContext(typeof(MortgageDbContext))]
-    [Migration("20260319180056_InitialCreate")]
+    [Migration("20260321205946_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -167,9 +167,6 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.Property<decimal>("BankMargin")
                         .HasColumnType("numeric");
-
-                    b.Property<int>("DaysInPeriod")
-                        .HasColumnType("integer");
 
                     b.Property<decimal>("InstallmentAmount")
                         .HasColumnType("numeric");

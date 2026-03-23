@@ -1,6 +1,5 @@
 using WaAccount.Mortgage.Domain.EventHandlers;
 using WaAccount.Mortgage.Domain.Events;
-using WaAccount.Mortgage.Domain.Models;
 using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Domain;
@@ -9,14 +8,22 @@ public class ScheduleGenerator
 {
     private readonly LoanEventDispatcher dispatcher = new();
 
-    public List<ScheduleEntry> Generate(ScheduleContext context)
+    public ScheduleGenerationResult Generate(ScheduleContext context)
     {
         var timelineResult = BuildEventTimeline(context);
         RunSimulation(timelineResult.Timeline, timelineResult.InitialState);
-        return timelineResult.InitialState
-            .Entries
-            .OrderBy(e => e.InstallmentNumber)
-            .ToList();
+
+        return new ScheduleGenerationResult
+        {
+            Entries = timelineResult.InitialState
+                .Entries
+                .OrderBy(entry => entry.InstallmentNumber)
+                .ToList(),
+            OverpaymentBreakdowns = timelineResult.InitialState
+                .OverpaymentBreakdowns
+                .OrderBy(breakdown => breakdown.PaymentDate)
+                .ToList()
+        };
     }
 
     private (ScheduleSimulationState InitialState, IEnumerable<LoanEvent> Timeline) BuildEventTimeline(ScheduleContext context)
@@ -37,8 +44,7 @@ public class ScheduleGenerator
             IsInGracePeriod = context.GracePeriodMonths > 0,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
-            LastEventDate = firstDisbursementDate,
-            PeriodStartDate = firstDisbursementDate,
+            Interest = new InterestCalculationState(firstDisbursementDate),
             PeriodStartPrincipal = firstDisbursement.Amount
         };
 
@@ -50,7 +56,6 @@ public class ScheduleGenerator
     {
         foreach (var loanEvent in timeline)
         {
-            AccrueInterestUntil(loanEvent.Date, state);
             dispatcher.Dispatch(loanEvent, state);
 
             if (state.CurrentPrincipal <= 0 && !state.HasInstallmentsRemaining)
@@ -58,28 +63,6 @@ public class ScheduleGenerator
                 break;
             }
         }
-    }
-
-    private static void AccrueInterestUntil(DateTime targetDate, ScheduleSimulationState state)
-    {
-        if (targetDate < state.LastEventDate)
-        {
-            throw new InvalidOperationException("Event timeline must be chronological.");
-        }
-
-        if (targetDate == state.LastEventDate)
-        {
-            return;
-        }
-
-        if (state.CurrentPrincipal > 0)
-        {
-            var segmentInterest = ScheduleHelper.CalculateInterest(state.CurrentPrincipal, state.AnnualRate, state.LastEventDate, targetDate);
-
-            state.AccruedInterest = Math.Round(state.AccruedInterest + segmentInterest, 2, MidpointRounding.AwayFromZero);
-        }
-
-        state.LastEventDate = targetDate;
     }
 
     private static IEnumerable<LoanEvent> BuildEvents(ScheduleContext context, DateTime firstDisbursementDate, int effectiveTotalInstallments)
@@ -97,11 +80,15 @@ public class ScheduleGenerator
         var previousPaymentDate = firstDisbursementDate;
         for (var installmentNumber = 1; installmentNumber <= effectiveTotalInstallments; installmentNumber++)
         {
-            var paymentDate = ScheduleHelper.GetNextPaymentDate(previousPaymentDate, context.InstallmentDay);
-            var isGracePeriod = installmentNumber <= context.GracePeriodMonths;
-            var endsGracePeriod = context.GracePeriodMonths > 0 && installmentNumber == context.GracePeriodMonths;
+            var paymentDate = ScheduleHelper.GetNextInstallmentDate(previousPaymentDate, context.InstallmentDay);
 
-            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber, isGracePeriod, endsGracePeriod));
+            events.Add(new InstallmentDueEvent(paymentDate, installmentNumber));
+
+            if (context.GracePeriodMonths > 0 && installmentNumber == context.GracePeriodMonths)
+            {
+                events.Add(new GracePeriodEndedEvent(paymentDate));
+            }
+
             previousPaymentDate = paymentDate;
         }
 

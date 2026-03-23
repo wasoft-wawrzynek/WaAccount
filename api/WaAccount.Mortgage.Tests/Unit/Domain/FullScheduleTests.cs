@@ -19,7 +19,7 @@ public class FullScheduleTests
             .Build();
 
         var generator = new ScheduleGenerator();
-        var schedule = generator.Generate(context);
+        var schedule = generator.Generate(context).Entries;
 
         schedule.Should().HaveCount(11);
 
@@ -72,7 +72,7 @@ public class FullScheduleTests
 
         var context = builder.Build();
         var generator = new ScheduleGenerator();
-        var schedule = generator.Generate(context);
+        var schedule = generator.Generate(context).Entries;
 
         schedule.Should().HaveCount(269);
 

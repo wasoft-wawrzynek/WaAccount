@@ -4,6 +4,54 @@
 
 export type WiborFrequency = 1 | 3 | 6;
 
+export interface InstallmentTimelineEvent {
+  type: 'installment';
+  date: string;
+  installmentNumber: number;
+  balanceBefore: number;
+  installmentAmount: number;
+  interestAmount: number;
+  principalAmount: number;
+  totalRate: number;
+  isGracePeriod: boolean;
+}
+
+export interface OverpaymentTimelineEvent {
+  type: 'overpayment';
+  date: string;
+  amount: number;
+  accruedInterest: number;
+  principalReduction: number;
+}
+
+export interface DisbursementTimelineEvent {
+  type: 'disbursement';
+  date: string;
+  amount: number;
+}
+
+export interface RateChangeTimelineEvent {
+  type: 'rateChange';
+  date: string;
+  newWiborRate: number | null;
+  bankMargin: number | null;
+  newTotalRate: number | null;
+}
+
+export type MortgageTimelineEvent =
+  | InstallmentTimelineEvent
+  | OverpaymentTimelineEvent
+  | DisbursementTimelineEvent
+  | RateChangeTimelineEvent;
+
+export interface MortgageTimeline {
+  mortgageId: number;
+  name: string;
+  totalInstallments: number;
+  events: MortgageTimelineEvent[];
+  pendingDisbursements: Disbursement[];
+}
+
 export interface CreateMortgageDisbursement {
   amount: number;
 }
@@ -39,7 +87,6 @@ export interface ScheduleEntry {
   installmentAmount: number;
   interestAmount: number;
   principalAmount: number;
-  daysInPeriod: number;
   wiborRate: number;
   bankMargin: number;
   totalRate: number;

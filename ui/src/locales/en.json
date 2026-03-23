@@ -196,6 +196,18 @@
       "noEntriesYet": "Schedule not available yet",
       "noEntriesHint": "Record the first tranche disbursement to generate the repayment schedule."
     },
+    "timeline": {
+      "overpayment": "Overpayment",
+      "disbursement": "Tranche disbursement",
+      "rateChangeTo": "Rate change",
+      "rateChangePlanned": "Planned rate change",
+      "unknownRate": "pending value",
+      "nextInstallment": "Next",
+      "interest": "interest",
+      "principal": "capital",
+      "noEventsYet": "No history yet",
+      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
+    },
     "rateChange": {
       "title": "Add Rate Change",
       "addRowButton": "Add Row",

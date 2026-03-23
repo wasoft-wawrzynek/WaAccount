@@ -33,7 +33,6 @@ public static class ScheduleMapper
             InstallmentAmount = entry.Payment.InstallmentAmount,
             InterestAmount = entry.Payment.InterestAmount,
             PrincipalAmount = entry.Payment.PrincipalAmount,
-            DaysInPeriod = entry.DaysInPeriod,
             WiborRate = entry.AnnualInterestRate - bankMargin,
             BankMargin = bankMargin,
             IsGracePeriod = entry.IsGracePeriod
@@ -56,7 +55,6 @@ public static class ScheduleMapper
             InstallmentAmount = entry.InstallmentAmount,
             InterestAmount = entry.InterestAmount,
             PrincipalAmount = entry.PrincipalAmount,
-            DaysInPeriod = entry.DaysInPeriod,
             WiborRate = entry.WiborRate,
             BankMargin = entry.BankMargin,
             TotalRate = entry.WiborRate + entry.BankMargin,

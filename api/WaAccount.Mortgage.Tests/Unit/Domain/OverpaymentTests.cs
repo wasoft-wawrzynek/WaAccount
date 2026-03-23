@@ -20,7 +20,8 @@ public class OverpaymentTests
             .AddOverpayment(firstPaymentDate, 2000m)
             .Build();
 
-        var schedule = new ScheduleGenerator().Generate(context);
+        var result = new ScheduleGenerator().Generate(context);
+        var schedule = result.Entries;
 
         var firstInstallment = schedule.Single(entry => entry.InstallmentNumber == 1);
         var secondInstallment = schedule.Single(entry => entry.InstallmentNumber == 2);
@@ -36,6 +37,11 @@ public class OverpaymentTests
         secondInstallment.BalanceBefore.Should().BeApproximately(expectedSecondBalance, 0.001m);
         secondInstallment.Payment.InstallmentAmount.Should().BeApproximately(expectedRecalculatedInstallment, 0.001m);
         thirdInstallment.Payment.InstallmentAmount.Should().BeApproximately(expectedRecalculatedInstallment, 0.001m);
+
+        result.OverpaymentBreakdowns.Should().ContainSingle();
+        result.OverpaymentBreakdowns[0].PaymentDate.Should().Be(firstPaymentDate);
+        result.OverpaymentBreakdowns[0].AccruedInterest.Should().Be(0m);
+        result.OverpaymentBreakdowns[0].PrincipalReduction.Should().Be(2000m);
     }
 
     [Fact]
@@ -54,7 +60,8 @@ public class OverpaymentTests
             .AddOverpayment(overpaymentDate, 2000m)
             .Build();
 
-        var schedule = new ScheduleGenerator().Generate(context);
+        var result = new ScheduleGenerator().Generate(context);
+        var schedule = result.Entries;
 
         var firstInstallment = schedule.Single(entry => entry.InstallmentNumber == 1);
         var secondInstallment = schedule.Single(entry => entry.InstallmentNumber == 2);
@@ -69,11 +76,15 @@ public class OverpaymentTests
         var expectedThirdBalance = expectedSecondBalance - (expectedSecondInstallment - expectedSecondInterest);
 
         secondInstallment.PaymentDate.Should().Be(secondPaymentDate);
-        secondInstallment.DaysInPeriod.Should().Be(14);
         secondInstallment.BalanceBefore.Should().BeApproximately(expectedSecondBalance, 0.001m);
         secondInstallment.Payment.InterestAmount.Should().BeApproximately(expectedSecondInterest, 0.001m);
         secondInstallment.Payment.InstallmentAmount.Should().BeApproximately(expectedSecondInstallment, 0.001m);
 
         thirdInstallment.BalanceBefore.Should().BeApproximately(expectedThirdBalance, 0.001m);
+
+        result.OverpaymentBreakdowns.Should().ContainSingle();
+        result.OverpaymentBreakdowns[0].PaymentDate.Should().Be(overpaymentDate);
+        result.OverpaymentBreakdowns[0].AccruedInterest.Should().BeApproximately(interestSettledByOverpayment, 0.001m);
+        result.OverpaymentBreakdowns[0].PrincipalReduction.Should().BeApproximately(principalReduction, 0.001m);
     }
 }
