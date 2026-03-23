@@ -11,7 +11,8 @@ import type {
   RateChangeTimelineEvent,
 } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
-import { MortgageStatsPanel } from './components/MortgageStatsPanel.tsx';
+import { MortgageStatsPanel } from './MortgageStatsPanel.tsx';
+import { formatCurrency, formatDate, formatPercent } from './helpers/editorFormatters.ts';
 
 interface Props {
   mortgageId: number;
@@ -20,17 +21,6 @@ interface Props {
   onAddOverpayment: () => void;
   onRecordDisbursement: () => void;
 }
-
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
-
-const formatPercent = (value: number): string =>
-  `${(value * 100).toFixed(2)}%`;
-
-const formatDate = (dateStr: string): string => {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('pl-PL', { year: 'numeric', month: '2-digit', day: '2-digit' });
-};
 
 const getToday = (): Date => {
   const d = new Date();

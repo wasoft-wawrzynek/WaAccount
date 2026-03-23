@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { MortgageListItem } from '../../api/mortgage/models';
+import { formatCurrency } from './helpers/editorFormatters';
 
 interface Props {
   mortgage: MortgageListItem;
@@ -8,9 +9,6 @@ interface Props {
   onOverpayments: () => void;
   onDisbursements: () => void;
 }
-
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
 
 export function MortgageDetailView({ mortgage, onBack, onRateChanges, onOverpayments, onDisbursements }: Props) {
   const { t } = useTranslation();

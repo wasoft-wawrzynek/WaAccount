@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { MortgageStats } from '../../../api/mortgage/models';
+import type { MortgageStats } from '../../api/mortgage/models';
 
 const formatCurrency = (value: number): string =>
   new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);

@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { getMortgages } from '../../api/mortgage/endpoints';
 import type { MortgageListItem } from '../../api/mortgage/models';
 import type { ApiError } from '../../api';
+import { formatCurrency } from './helpers/editorFormatters';
 
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;
   onCreateNew: () => void;
 }
-
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
 
 export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
   const { t } = useTranslation();

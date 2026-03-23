@@ -1,6 +1,9 @@
 export const formatCurrency = (value: number): string =>
   new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
 
+export const formatPercent = (value: number): string =>
+  `${(value * 100).toFixed(2)}%`;
+
 export const toInputDate = (value: string | null | undefined): string => {
   if (!value) {
     return '';
