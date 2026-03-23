@@ -1,0 +1,25 @@
+using WaAccount.Mortgage.Domain.Models;
+
+namespace WaAccount.Mortgage.Domain;
+
+public class ScheduleSimulationState
+{
+    public List<ScheduleEntry> Entries { get; } = [];
+
+    public bool IsInGracePeriod { get; set; }
+    public int EffectiveTotalInstallments { get; set; }
+    public int NextInstallmentNumber { get; set; } = 1;
+
+    public decimal CurrentPrincipal { get; set; }
+    public decimal CurrentAnnualRate { get; set; }
+    public decimal CurrentInstallmentAmount { get; set; }
+
+    public DateTime LastEventDate { get; set; }
+    public DateTime PeriodStartDate { get; set; }
+    public decimal PeriodStartPrincipal { get; set; }
+    public decimal AccruedInterest { get; set; }
+
+    public decimal AnnualRate => CurrentAnnualRate;
+    public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
+    public int RemainingInstallments => Math.Max(0, EffectiveTotalInstallments - NextInstallmentNumber + 1);
+}

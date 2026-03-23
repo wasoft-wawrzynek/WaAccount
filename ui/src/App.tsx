@@ -26,6 +26,8 @@ function App() {
       <Route path="/invoices" element={<MainScreen />} />
       <Route path="/degiro" element={<MainScreen />} />
       <Route path="/degiro/*" element={<Navigate to="/degiro" replace />} />
+      <Route path="/mortgage" element={<MainScreen />} />
+      <Route path="/mortgage/*" element={<Navigate to="/mortgage" replace />} />
       <Route path="*" element={<Navigate to="/degiro" replace />} />
     </Routes>
   );

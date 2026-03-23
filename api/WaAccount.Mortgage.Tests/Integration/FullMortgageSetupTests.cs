@@ -1,0 +1,128 @@
+using FluentAssertions;
+
+namespace WaAccount.Mortgage.Tests.Integration;
+
+public class FullMortgageSetupTests
+{
+    [Fact]
+    public async Task BuildExtendedMortgageSchedule_Chronologically_SetsUpInstallmentsCorrectly()
+    {
+        await using var testContext = TestContext.Create();
+        var client = testContext.CreateClient("integration-user");
+
+        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var disbursements = (await client.GetMortgageScheduleAsync(mortgageId)).Disbursements;
+
+        foreach (var action in MortgageWorkflowTestData.ChronologicalActions)
+        {
+            await ApplyAction(client, mortgageId, disbursements, action);
+        }
+
+        var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
+        var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
+        entries.Count.Should().Be(269);
+
+        VerifyScheduleConsistency(entries);
+        VerifyScheduleBeginning(entries);
+        VerifyScheduleEnd(entries.Last());
+    }
+
+    [Fact]
+    public async Task BuildExtendedMortgageSchedule_ByType_SetsUpInstallmentsCorrectly()
+    {
+        await using var testContext = TestContext.Create();
+        var client = testContext.CreateClient("integration-user");
+
+        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+
+        var mortgageScheduleBeforeEvents = await client.GetMortgageScheduleAsync(mortgageId);
+        var trancheIdsByAmount = mortgageScheduleBeforeEvents.Disbursements.ToDictionary(t => t.Amount, t => t.Id);
+
+        foreach (var tranche in MortgageWorkflowTestData.Disbursements)
+        {
+            var trancheId = trancheIdsByAmount[tranche.Amount];
+            await client.SetDisbursementDateAsync(mortgageId, trancheId, tranche.Date);
+        }
+
+        await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
+
+        foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
+        {
+            await client.AddOverpaymentAsync(mortgageId, overpayment.Date, overpayment.Amount);
+        }
+
+        var mortgageSchedule = await client.GetMortgageScheduleAsync(mortgageId);
+
+        mortgageSchedule.Entries.Count.Should().Be(269);
+        var entries = mortgageSchedule.Entries.OrderBy(e => e.InstallmentNumber).ToList();
+        entries.Count.Should().Be(269);
+        VerifyScheduleConsistency(entries);
+        VerifyScheduleBeginning(entries);
+        VerifyScheduleEnd(entries.Last());
+    }
+
+    private static async Task RecordDisbursement(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.Disbursement> disbursementDtos)
+    {
+        var disbursement = MortgageWorkflowTestData.Disbursements[index];
+        var disbursementId = disbursementDtos.Single(t => t.Amount == disbursement.Amount).Id;
+        await client.SetDisbursementDateAsync(mortgageId, disbursementId, disbursement.Date);
+    }
+
+    private static async Task AddOverpayment(MortgageFunctionsClient client, int mortgageId, int index)
+    {
+        await client.AddOverpaymentAsync(mortgageId, MortgageWorkflowTestData.Overpayments[index].Date, MortgageWorkflowTestData.Overpayments[index].Amount);
+    }
+
+    private static async Task AddInterestRateChange(MortgageFunctionsClient client, int mortgageId, int index)
+    {
+        var rates = MortgageWorkflowTestData.InterestRateChanges.Take(index + 1).ToList();
+        await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, rates);
+    }
+
+    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Disbursement> disbursementDtos, MortgageWorkflowAction action)
+    {
+        switch (action.Type)
+        {
+            case MortgageWorkflowActionType.Disbursement:
+                await RecordDisbursement(client, mortgageId, action.Index, disbursementDtos);
+                break;
+            case MortgageWorkflowActionType.InterestRateChange:
+                await AddInterestRateChange(client, mortgageId, action.Index);
+                break;
+            case MortgageWorkflowActionType.Overpayment:
+                await AddOverpayment(client, mortgageId, action.Index);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action.Type), action.Type, null);
+        }
+    }
+
+    private static void VerifyScheduleConsistency(IEnumerable<Dto.ScheduleEntry> entries)
+    {
+        var list = entries.ToList();
+
+        list.Should().BeInAscendingOrder(e => e.InstallmentNumber);
+        list.Select(e => e.InstallmentNumber).Should().OnlyHaveUniqueItems();
+        list.Select(e => (e.PaymentDate.Year, e.PaymentDate.Month)).Should().OnlyHaveUniqueItems();
+    }
+
+    private static void VerifyScheduleBeginning(IEnumerable<Dto.ScheduleEntry> entries)
+    {
+        foreach (var expected in MortgageWorkflowTestData.ExpectedInstallments)
+        {
+            var actual = entries.First(e => e.PaymentDate == expected.PaymentDate);
+
+            actual.PaymentDate.Should().Be(expected.PaymentDate, $"Installment {expected.PaymentDate} has an incorrect payment date.");
+            actual.BalanceBefore.Should().BeApproximately(expected.BalanceBeforeInstallment, 0.001m, $"Installment {expected.PaymentDate} has an incorrect balance before the installment.");
+            actual.InstallmentAmount.Should().BeApproximately(expected.InstallmentAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect installment amount.");
+            actual.InterestAmount.Should().BeApproximately(expected.InterestAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect interest amount.");
+            actual.PrincipalAmount.Should().BeApproximately(expected.PrincipalAmount, 0.001m, $"Installment {expected.PaymentDate} has an incorrect principal amount.");
+        }
+    }
+
+    private static void VerifyScheduleEnd(Dto.ScheduleEntry lastEntry)
+    {
+        lastEntry.PaymentDate.Should().Be(MortgageWorkflowTestData.LastInstallment.PaymentDate);
+        lastEntry.InstallmentAmount.Should().Be(MortgageWorkflowTestData.LastInstallment.InstallmentAmount);
+    }
+}
