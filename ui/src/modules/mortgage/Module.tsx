@@ -5,16 +5,28 @@ import { TimelineView } from './timeline/TimelineView';
 import { RateChangesView } from './rateChanges/RateChangesView';
 import { OverpaymentsView } from './overpayments/OverpaymentsView';
 import { DisbursementsView } from './disbursements/DisbursementsView';
+import { ComparisonView } from './comparison/ComparisonView';
+import { ScenarioSettingsView } from './scenarios/ScenarioSettingsView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
+type View =
+  | 'list'
+  | 'create'
+  | 'schedule'
+  | 'addRateChange'
+  | 'addOverpayment'
+  | 'recordDisbursement'
+  | 'compare'
+  | 'scenarioSettings';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
+  const [selectedMortgageName, setSelectedMortgageName] = useState<string>('');
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
     setSelectedMortgageId(mortgage.id);
+    setSelectedMortgageName(mortgage.name);
     setActiveView('schedule');
   };
 
@@ -26,9 +38,13 @@ export function MortgageModule() {
   const handleAddRateChange = () => setActiveView('addRateChange');
   const handleAddOverpayment = () => setActiveView('addOverpayment');
   const handleRecordDisbursement = () => setActiveView('recordDisbursement');
+  const handleCompare = () => setActiveView('compare');
+  const handleManageScenarios = () => setActiveView('scenarioSettings');
   const handleBackToSchedule = () => setActiveView('schedule');
+  const handleBackToCompare = () => setActiveView('compare');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
+    setSelectedMortgageName('');
     setActiveView('list');
   };
 
@@ -53,6 +69,7 @@ export function MortgageModule() {
           onAddRateChange={handleAddRateChange}
           onAddOverpayment={handleAddOverpayment}
           onRecordDisbursement={handleRecordDisbursement}
+          onCompare={handleCompare}
         />
       )}
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
@@ -74,6 +91,20 @@ export function MortgageModule() {
           mortgageId={selectedMortgageId}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
+        />
+      )}
+      {activeView === 'compare' && selectedMortgageId !== null && (
+        <ComparisonView
+          mortgageId={selectedMortgageId}
+          mortgageName={selectedMortgageName}
+          onBack={handleBackToSchedule}
+          onManageScenarios={handleManageScenarios}
+        />
+      )}
+      {activeView === 'scenarioSettings' && selectedMortgageId !== null && (
+        <ScenarioSettingsView
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToCompare}
         />
       )}
     </div>

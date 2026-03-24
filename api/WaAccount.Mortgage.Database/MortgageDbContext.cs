@@ -17,6 +17,9 @@ public class MortgageDbContext : DbContext
     public DbSet<ScheduleEntry> ScheduleEntries { get; set; } = null!;
     public DbSet<InterestRateChange> InterestRateChanges { get; set; } = null!;
     public DbSet<Overpayment> Overpayments { get; set; } = null!;
+    public DbSet<MortgageScenario> MortgageScenarios { get; set; } = null!;
+    public DbSet<MortgageScenarioDisbursement> MortgageScenarioDisbursements { get; set; } = null!;
+    public DbSet<MortgageScenarioOverpayment> MortgageScenarioOverpayments { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,5 +28,11 @@ public class MortgageDbContext : DbContext
         modelBuilder.Entity<Models.Mortgage>()
             .HasIndex(m => m.UserId)
             .HasDatabaseName("IX_Mortgages_UserId");
+
+        modelBuilder.Entity<MortgageScenarioDisbursement>()
+            .HasKey(d => new { d.ScenarioId, d.TrancheId });
+
+        modelBuilder.Entity<MortgageScenarioOverpayment>()
+            .HasKey(o => new { o.ScenarioId, o.OverpaymentId });
     }
 }

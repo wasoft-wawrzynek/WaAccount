@@ -375,4 +375,161 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }
+
+    [Function("Mortgage_GetScenarios")]
+    public async Task<IActionResult> GetScenarios(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/scenarios")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetScenarios));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetScenariosQuery(id, userContext.UserId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving scenarios for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("Mortgage_CreateScenario")]
+    public async Task<IActionResult> CreateScenario(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/scenarios")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(CreateScenario));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var body = await request.ReadFromJsonAsync<CreateScenarioRequest>();
+            if (body is null)
+            {
+                return new BadRequestObjectResult("Invalid request body.");
+            }
+
+            var scenarioId = await sender.Send(new CreateScenarioCommand(id, userContext.UserId, body));
+            return new ObjectResult(new { id = scenarioId }) { StatusCode = StatusCodes.Status201Created };
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error creating scenario for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("Mortgage_UpdateScenario")]
+    public async Task<IActionResult> UpdateScenario(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/scenarios/{scenarioId:int}")] HttpRequest request,
+        int id,
+        int scenarioId)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(UpdateScenario));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var body = await request.ReadFromJsonAsync<UpdateScenarioRequest>();
+            if (body is null)
+            {
+                return new BadRequestObjectResult("Invalid request body.");
+            }
+
+            await sender.Send(new UpdateScenarioCommand(id, userContext.UserId, scenarioId, body));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error updating scenario {ScenarioId} for mortgage {MortgageId}", scenarioId, id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("Mortgage_DeleteScenario")]
+    public async Task<IActionResult> DeleteScenario(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "mortgage/{id:int}/scenarios/{scenarioId:int}")] HttpRequest request,
+        int id,
+        int scenarioId)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(DeleteScenario));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            await sender.Send(new DeleteScenarioCommand(id, userContext.UserId, scenarioId));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error deleting scenario {ScenarioId} for mortgage {MortgageId}", scenarioId, id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("Mortgage_GetComparisonTimeline")]
+    public async Task<IActionResult> GetComparisonTimeline(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/comparison/{scenarioId:int}")] HttpRequest request,
+        int id,
+        int scenarioId)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetComparisonTimeline));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetComparisonTimelineQuery(id, userContext.UserId, scenarioId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving comparison timeline for mortgage {MortgageId}, scenario {ScenarioId}", id, scenarioId);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
 }

@@ -20,6 +20,14 @@ export const mortgageCache = {
     store.delete(key);
   },
 
+  invalidatePrefix(prefix: string): void {
+    for (const key of store.keys()) {
+      if (key.startsWith(prefix)) {
+        store.delete(key);
+      }
+    }
+  },
+
   invalidateAll(): void {
     store.clear();
   },
@@ -32,4 +40,6 @@ export const CACHE_KEYS = {
   rateChanges: (id: number) => `mortgage:rate-changes:${id}`,
   mortgageTimeline: (id: number) => `mortgage:timeline:${id}`,
   mortgageStats: (id: number) => `mortgage:stats:${id}`,
+  scenarios: (id: number) => `mortgage:scenarios:${id}`,
+  comparison: (mortgageId: number, scenarioId: number) => `mortgage:comparison:${mortgageId}:${scenarioId}`,
 };

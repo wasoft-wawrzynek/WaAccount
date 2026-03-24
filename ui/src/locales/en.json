@@ -179,7 +179,8 @@
       "navigation": {
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
-        "disbursements": "Disbursements"
+        "disbursements": "Disbursements",
+        "compare": "What-if comparison"
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
@@ -257,6 +258,50 @@
         "amount": "Amount",
         "disbursementDate": "Disbursement Date"
       }
+    },
+    "scenario": {
+      "settings": {
+        "title": "Scenario Settings",
+        "addButton": "New Scenario",
+        "empty": "No scenarios defined",
+        "emptyHint": "Create a scenario to compare the main schedule with an alternative version.",
+        "trancheCount": "{{count}} tranche(s)",
+        "overpaymentCount": "{{count}} overpayment(s)",
+        "editButton": "Edit",
+        "deleteButton": "Delete",
+        "confirmDelete": "Delete scenario \"{{name}}\"?"
+      },
+      "editor": {
+        "createTitle": "New Comparison Scenario",
+        "editTitle": "Edit Scenario",
+        "nameLabel": "Scenario Name",
+        "namePlaceholder": "e.g. No overpayments",
+        "nameRequired": "Please enter a scenario name.",
+        "trancheRequired": "Select at least one disbursement tranche.",
+        "disbursementsLabel": "Included Disbursements",
+        "disbursementsHint": "Select which tranche disbursements to include in this scenario. At least one is required.",
+        "noDisbursements": "No disbursed tranches available.",
+        "overpaymentsLabel": "Included Overpayments",
+        "overpaymentsHint": "Select which overpayments are part of this scenario. Rate changes always apply to all versions.",
+        "noOverpayments": "No overpayments recorded yet.",
+        "saveButton": "Save Scenario"
+      }
+    },
+    "comparison": {
+      "main": "Main",
+      "scenario": "Alternative",
+      "mainHint": "with all overpayments",
+      "scenarioHint": "without selected overpayments",
+      "paid": "paid",
+      "remaining": "remaining",
+      "difference": "Difference",
+      "inBoth": "in both",
+      "mainOnly": "main only",
+      "compareWith": "Compare with",
+      "manageScenarios": "Manage Scenarios",
+      "noScenarios": "No scenarios defined",
+      "noScenariosHint": "Create a scenario in settings to start comparing.",
+      "noData": "No data available for comparison. Record disbursements and interest rates first."
     }
   }
 }

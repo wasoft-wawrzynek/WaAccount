@@ -91,6 +91,61 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.ToTable("Mortgages");
                 });
 
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MortgageId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MortgageId");
+
+                    b.ToTable("MortgageScenarios");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenarioDisbursement", b =>
+                {
+                    b.Property<int>("ScenarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TrancheId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ScenarioId", "TrancheId");
+
+                    b.HasIndex("TrancheId");
+
+                    b.ToTable("MortgageScenarioDisbursements");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenarioOverpayment", b =>
+                {
+                    b.Property<int>("ScenarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OverpaymentId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ScenarioId", "OverpaymentId");
+
+                    b.HasIndex("OverpaymentId");
+
+                    b.ToTable("MortgageScenarioOverpayments");
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageTranche", b =>
                 {
                     b.Property<int>("Id")
@@ -260,6 +315,55 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenario", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
+                        .WithMany()
+                        .HasForeignKey("MortgageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Mortgage");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenarioDisbursement", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.MortgageScenario", "Scenario")
+                        .WithMany("Disbursements")
+                        .HasForeignKey("ScenarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Mortgage.Database.Models.MortgageTranche", "Tranche")
+                        .WithMany()
+                        .HasForeignKey("TrancheId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Scenario");
+
+                    b.Navigation("Tranche");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenarioOverpayment", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Overpayment", "Overpayment")
+                        .WithMany()
+                        .HasForeignKey("OverpaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Mortgage.Database.Models.MortgageScenario", "Scenario")
+                        .WithMany("Overpayments")
+                        .HasForeignKey("ScenarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Overpayment");
+
+                    b.Navigation("Scenario");
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageTranche", b =>
                 {
                     b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
@@ -313,6 +417,13 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Navigation("ScheduleVersions");
 
                     b.Navigation("Tranches");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageScenario", b =>
+                {
+                    b.Navigation("Disbursements");
+
+                    b.Navigation("Overpayments");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScheduleVersion", b =>

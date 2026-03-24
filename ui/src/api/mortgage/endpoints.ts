@@ -16,6 +16,10 @@ import type {
   AddOverpaymentRequest,
   UpdateOverpaymentRequest,
   SetDisbursementDateRequest,
+  MortgageScenario,
+  CreateScenarioRequest,
+  UpdateScenarioRequest,
+  ComparisonTimeline,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -85,6 +89,8 @@ export const setInterestRates = async (
   mortgageCache.invalidate(CACHE_KEYS.rateChanges(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageTimeline(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
+  // Invalidate all cached comparisons since rate changes affect all schedules
+  mortgageCache.invalidatePrefix(`mortgage:comparison:${id}:`);
 };
 
 export const addOverpayment = async (
@@ -95,6 +101,8 @@ export const addOverpayment = async (
   mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageTimeline(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
+  // Overpayments are only added to main, but scenario comparisons need to reflect new main schedule
+  mortgageCache.invalidatePrefix(`mortgage:comparison:${id}:`);
 };
 
 export const updateOverpayment = async (
@@ -106,6 +114,7 @@ export const updateOverpayment = async (
   mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageTimeline(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
+  mortgageCache.invalidatePrefix(`mortgage:comparison:${id}:`);
 };
 
 export const deleteOverpayment = async (id: number, overpaymentId: number): Promise<void> => {
@@ -113,6 +122,7 @@ export const deleteOverpayment = async (id: number, overpaymentId: number): Prom
   mortgageCache.invalidate(CACHE_KEYS.overpayments(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageTimeline(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
+  mortgageCache.invalidatePrefix(`mortgage:comparison:${id}:`);
 };
 
 export const setDisbursementDate = async (
@@ -126,3 +136,49 @@ export const setDisbursementDate = async (
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
 };
 
+
+export const getScenarios = async (id: number): Promise<MortgageScenario[]> => {
+  const key = CACHE_KEYS.scenarios(id);
+  const cached = mortgageCache.get<MortgageScenario[]>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<MortgageScenario[]>(`/mortgage/${id}/scenarios`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
+export const createScenario = async (
+  id: number,
+  request: CreateScenarioRequest
+): Promise<{ id: number }> => {
+  const result = await apiClient.post<{ id: number }>(`/mortgage/${id}/scenarios`, request);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  return result;
+};
+
+export const updateScenario = async (
+  id: number,
+  scenarioId: number,
+  request: UpdateScenarioRequest
+): Promise<void> => {
+  await apiClient.put<void>(`/mortgage/${id}/scenarios/${scenarioId}`, request);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  mortgageCache.invalidate(CACHE_KEYS.comparison(id, scenarioId));
+};
+
+export const deleteScenario = async (id: number, scenarioId: number): Promise<void> => {
+  await apiClient.delete<void>(`/mortgage/${id}/scenarios/${scenarioId}`);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  mortgageCache.invalidate(CACHE_KEYS.comparison(id, scenarioId));
+};
+
+export const getComparisonTimeline = async (
+  id: number,
+  scenarioId: number
+): Promise<ComparisonTimeline> => {
+  const key = CACHE_KEYS.comparison(id, scenarioId);
+  const cached = mortgageCache.get<ComparisonTimeline>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<ComparisonTimeline>(`/mortgage/${id}/comparison/${scenarioId}`);
+  mortgageCache.set(key, data);
+  return data;
+};

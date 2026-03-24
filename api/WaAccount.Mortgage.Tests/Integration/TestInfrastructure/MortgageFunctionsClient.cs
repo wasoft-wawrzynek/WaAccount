@@ -83,4 +83,37 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
     {
         await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId);
     }
+
+    public async Task<int> CreateScenarioAsync(int mortgageId, string name, List<int> trancheIds, List<int> overpaymentIds)
+    {
+        var request = new CreateScenarioRequest { Name = name, TrancheIds = trancheIds, OverpaymentIds = overpaymentIds };
+        var result = (ObjectResult)await functions.CreateScenario(HttpRequestFactory.CreateJson(request), mortgageId);
+        var element = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(result.Value));
+        return element.GetProperty("id").GetInt32();
+    }
+
+    public async Task<List<MortgageScenarioDto>> GetScenariosAsync(int mortgageId)
+    {
+        var result = await functions.GetScenarios(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Scenarios for mortgage {mortgageId} were not found.");
+        return (List<MortgageScenarioDto>)result.Value!;
+    }
+
+    public async Task UpdateScenarioAsync(int mortgageId, int scenarioId, string name, List<int> trancheIds, List<int> overpaymentIds)
+    {
+        var request = new UpdateScenarioRequest { Name = name, TrancheIds = trancheIds, OverpaymentIds = overpaymentIds };
+        await functions.UpdateScenario(HttpRequestFactory.CreateJson(request), mortgageId, scenarioId);
+    }
+
+    public async Task DeleteScenarioAsync(int mortgageId, int scenarioId)
+    {
+        await functions.DeleteScenario(HttpRequestFactory.Create(), mortgageId, scenarioId);
+    }
+
+    public async Task<ComparisonTimeline> GetComparisonTimelineAsync(int mortgageId, int scenarioId)
+    {
+        var result = await functions.GetComparisonTimeline(HttpRequestFactory.Create(), mortgageId, scenarioId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Comparison for mortgage {mortgageId}, scenario {scenarioId} was not found.");
+        return (ComparisonTimeline)result.Value!;
+    }
 }

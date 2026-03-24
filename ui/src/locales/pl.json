@@ -179,7 +179,8 @@
       "navigation": {
         "rates": "Oprocentowanie",
         "overpayments": "Nadpłaty",
-        "disbursements": "Transze"
+        "disbursements": "Transze",
+        "compare": "Analiza wariantowa"
       },
       "warnings": {
         "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
@@ -257,6 +258,50 @@
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"
       }
+    },
+    "scenario": {
+      "settings": {
+        "title": "Ustawienia scenariuszy",
+        "addButton": "Nowy scenariusz",
+        "empty": "Brak zdefiniowanych scenariuszy",
+        "emptyHint": "Utwórz scenariusz, aby porównać główny harmonogram z alternatywną wersją.",
+        "trancheCount": "{{count}} transza(-y)",
+        "overpaymentCount": "{{count}} nadpłata(-y)",
+        "editButton": "Edytuj",
+        "deleteButton": "Usuń",
+        "confirmDelete": "Usunąć scenariusz \"{{name}}\"?"
+      },
+      "editor": {
+        "createTitle": "Nowy scenariusz porównania",
+        "editTitle": "Edytuj scenariusz",
+        "nameLabel": "Nazwa scenariusza",
+        "namePlaceholder": "np. Bez nadpłat",
+        "nameRequired": "Podaj nazwę scenariusza.",
+        "trancheRequired": "Wybierz co najmniej jedną transzę.",
+        "disbursementsLabel": "Uwzględnione transze",
+        "disbursementsHint": "Wybierz transze wypłacone, które mają być uwzględnione w tym scenariuszu. Wymagana co najmniej jedna.",
+        "noDisbursements": "Brak wypłaconych transz.",
+        "overpaymentsLabel": "Uwzględnione nadpłaty",
+        "overpaymentsHint": "Wybierz nadpłaty wchodzące w skład tego scenariusza. Zmiany oprocentowania są zawsze stosowane do wszystkich wersji.",
+        "noOverpayments": "Brak zarejestrowanych nadpłat.",
+        "saveButton": "Zapisz scenariusz"
+      }
+    },
+    "comparison": {
+      "main": "Główny",
+      "scenario": "Alternatywny",
+      "mainHint": "ze wszystkimi nadpłatami",
+      "scenarioHint": "bez wybranych nadpłat",
+      "paid": "zapłacone",
+      "remaining": "pozostało",
+      "difference": "Różnica",
+      "inBoth": "w obu",
+      "mainOnly": "tylko główny",
+      "compareWith": "Porównaj z",
+      "manageScenarios": "Zarządzaj scenariuszami",
+      "noScenarios": "Brak zdefiniowanych scenariuszy",
+      "noScenariosHint": "Utwórz scenariusz w ustawieniach, aby rozpocząć porównywanie.",
+      "noData": "Brak danych do porównania. Najpierw zarejestruj wypłaty transz i oprocentowanie."
     }
   }
 }
