@@ -220,6 +220,24 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.ToTable("ScheduleVersions");
                 });
 
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IdentityProvider")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.InterestRateChange", b =>
                 {
                     b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
@@ -229,6 +247,17 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("Mortgage");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.User", "User")
+                        .WithMany("Mortgages")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.MortgageTranche", b =>
@@ -289,6 +318,11 @@ namespace WaAccount.Mortgage.Database.Migrations
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScheduleVersion", b =>
                 {
                     b.Navigation("Entries");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
+                {
+                    b.Navigation("Mortgages");
                 });
 #pragma warning restore 612, 618
         }

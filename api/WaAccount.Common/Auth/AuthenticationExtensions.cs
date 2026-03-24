@@ -2,13 +2,12 @@ using Microsoft.Azure.Functions.Worker.Http;
 using System.Text;
 using System.Text.Json;
 
-namespace WaAccount.Api.Auth;
+namespace WaAccount.Common.Auth;
 
 public static class AuthenticationExtensions
 {
     public static ClientPrincipal? GetClientPrincipal(this HttpRequestData req)
     {
-        // Try to get the header
         if (!req.Headers.TryGetValues("x-ms-client-principal", out var headerValues))
         {
             return null;
@@ -22,11 +21,9 @@ public static class AuthenticationExtensions
 
         try
         {
-            // Decode base64
             var decoded = Convert.FromBase64String(header);
             var json = Encoding.UTF8.GetString(decoded);
 
-            // Parse JSON
             var principal = JsonSerializer.Deserialize<ClientPrincipal>(json, new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true

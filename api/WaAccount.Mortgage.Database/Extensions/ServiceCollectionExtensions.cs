@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IMortgageRepository, MortgageRepository>();
         services.AddScoped<IScheduleRepository, ScheduleRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
         return services;
     }
 }

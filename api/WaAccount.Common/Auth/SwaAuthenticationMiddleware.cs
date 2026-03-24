@@ -4,7 +4,7 @@ using Microsoft.Azure.Functions.Worker.Middleware;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 
-namespace WaAccount.Api.Auth;
+namespace WaAccount.Common.Auth;
 
 public class SwaAuthenticationMiddleware : IFunctionsWorkerMiddleware
 {
