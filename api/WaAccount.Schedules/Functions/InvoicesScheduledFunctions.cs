@@ -1,9 +1,8 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using WaAccount.Invoices.Helpers;
 using WaAccount.Invoices.Services;
 
-namespace WaAccount.Invoices.Functions;
+namespace WaAccount.Schedules.Functions;
 
 public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, IInvoiceService invoiceService)
 {
@@ -37,7 +36,19 @@ public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logg
 
     private static IEnumerable<DateOnly> GetScheduledDates()
     {
-        var lastBusinessDay = DateTimeHelpers.GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
+        var lastBusinessDay = GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
         return [lastBusinessDay.AddDays(-3), lastBusinessDay.AddDays(-1), lastBusinessDay];
+    }
+
+    private static DateOnly GetLastBusinessDayOfMonth(int year, int month)
+    {
+        var lastDayOfMonth = new DateOnly(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, 1).AddDays(-1);
+
+        while (lastDayOfMonth.DayOfWeek == DayOfWeek.Saturday || lastDayOfMonth.DayOfWeek == DayOfWeek.Sunday)
+        {
+            lastDayOfMonth = lastDayOfMonth.AddDays(-1);
+        }
+
+        return lastDayOfMonth;
     }
 }
