@@ -13,10 +13,8 @@ public class DeleteScenarioCommandHandler(
 {
     public async Task Handle(DeleteScenarioCommand command, CancellationToken cancellationToken)
     {
-        var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
+        _ = await mortgageRepository.GetByIdAsync(command.MortgageId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
-
-        _ = mortgage;
 
         var scenario = await scenarioRepository.GetByIdAsync(command.ScenarioId, command.MortgageId, cancellationToken)
             ?? throw new InvalidOperationException($"Scenario {command.ScenarioId} not found for mortgage {command.MortgageId}.");

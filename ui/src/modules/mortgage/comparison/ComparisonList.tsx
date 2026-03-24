@@ -52,76 +52,52 @@ export function ComparisonList({ events }: Props) {
   const [revealedPastCount, setRevealedPastCount] = useState(0);
   const [revealedFutureCount, setRevealedFutureCount] = useState(0);
 
-  const installmentEvents = events.filter((e) => e.type === 'installment');
-  const pastInstallments = installmentEvents.filter((e) => new Date(e.date) < today);
-  const futureInstallments = installmentEvents.filter((e) => new Date(e.date) >= today);
+  const pastEvents = events.filter((e) => new Date(e.date) < today);
+  const futureEvents = events.filter((e) => new Date(e.date) >= today);
 
-  const firstFutureInstallmentDate =
-    futureInstallments.length > 0 ? new Date(futureInstallments[0].date) : null;
-  const lastPastInstallmentDate =
-    pastInstallments.length > 0 ? new Date(pastInstallments[pastInstallments.length - 1].date) : null;
+  const pastInstallments = pastEvents.filter((e) => e.type === 'installment') as ComparisonInstallmentEvent[];
+  const futureInstallments = futureEvents.filter((e) => e.type === 'installment') as ComparisonInstallmentEvent[];
 
-  const pastCutoffDate =
-    pastInstallments.length > VISIBLE_PAST_COUNT
-      ? new Date(pastInstallments[pastInstallments.length - VISIBLE_PAST_COUNT].date)
+  const recentPastInstallmentsCount = Math.min(VISIBLE_PAST_COUNT, pastInstallments.length);
+  const olderPastInstallmentsCount = Math.max(0, pastInstallments.length - VISIBLE_PAST_COUNT);
+
+  const upcomingFutureInstallmentsCount = Math.min(VISIBLE_FUTURE_COUNT, futureInstallments.length);
+  const distantFutureInstallmentsCount = Math.max(0, futureInstallments.length - VISIBLE_FUTURE_COUNT);
+
+  const revealedPast = Math.min(revealedPastCount, olderPastInstallmentsCount);
+  const revealedFuture = Math.min(revealedFutureCount, distantFutureInstallmentsCount);
+
+  const visiblePastInstallments = pastInstallments.slice(
+    Math.max(0, pastInstallments.length - recentPastInstallmentsCount - revealedPast)
+  );
+  const visibleFutureInstallments = futureInstallments.slice(
+    0,
+    upcomingFutureInstallmentsCount + revealedFuture
+  );
+
+  const visiblePastMinDate =
+    visiblePastInstallments.length > 0 ? new Date(visiblePastInstallments[0].date) : null;
+  const visibleFutureMaxDate =
+    visibleFutureInstallments.length > 0
+      ? new Date(visibleFutureInstallments[visibleFutureInstallments.length - 1].date)
       : null;
 
-  const futureCutoffDate =
-    futureInstallments.length > VISIBLE_FUTURE_COUNT
-      ? new Date(futureInstallments[VISIBLE_FUTURE_COUNT - 1].date)
-      : null;
-
-  const olderPastInstallmentsCount = pastInstallments.length - VISIBLE_PAST_COUNT;
-  const olderPastInstallmentsShown = Math.min(revealedPastCount, Math.max(0, olderPastInstallmentsCount));
-  const olderPastCutoffDate =
-    olderPastInstallmentsCount > 0 && olderPastInstallmentsShown < olderPastInstallmentsCount
-      ? new Date(pastInstallments[olderPastInstallmentsCount - olderPastInstallmentsShown - 1].date)
-      : null;
-
-  const distantFutureInstallmentsCount = futureInstallments.length - VISIBLE_FUTURE_COUNT;
-  const distantFutureInstallmentsShown = Math.min(revealedFutureCount, Math.max(0, distantFutureInstallmentsCount));
-
-  const shouldShowEvent = (event: ComparisonTimelineEvent): boolean => {
-    const eventDate = new Date(event.date);
-
-    if (event.type !== 'installment') {
-      if (eventDate < today) {
-        if (pastCutoffDate && eventDate < pastCutoffDate) {
-          if (!olderPastCutoffDate || eventDate >= olderPastCutoffDate) {
-            return true;
-          }
-          return olderPastCutoffDate ? eventDate >= olderPastCutoffDate : false;
-        }
-        return !pastCutoffDate || eventDate >= pastCutoffDate;
-      } else {
-        if (futureCutoffDate && eventDate > futureCutoffDate) {
-          const futureIdx = futureInstallments.findIndex((e) => new Date(e.date) >= eventDate);
-          if (futureIdx >= VISIBLE_FUTURE_COUNT) {
-            return futureIdx < VISIBLE_FUTURE_COUNT + distantFutureInstallmentsShown;
-          }
-        }
-        return true;
-      }
+  const isVisible = (event: ComparisonTimelineEvent): boolean => {
+    const d = new Date(event.date);
+    if (event.type === 'installment') {
+      if (d < today) return visiblePastMinDate !== null && d >= visiblePastMinDate;
+      return visibleFutureMaxDate !== null && d <= visibleFutureMaxDate;
     }
-
-    if (eventDate < today) {
-      if (!lastPastInstallmentDate) return false;
-      if (!pastCutoffDate) return true;
-      if (eventDate >= pastCutoffDate) return true;
-      if (olderPastCutoffDate && eventDate >= olderPastCutoffDate) return true;
-      return false;
-    } else {
-      if (firstFutureInstallmentDate && eventDate <= (futureCutoffDate ?? new Date(8640000000000000))) return true;
-      if (!futureCutoffDate) return true;
-      const futureIdx = futureInstallments.findIndex((e) => new Date(e.date).getTime() === eventDate.getTime());
-      return futureIdx < VISIBLE_FUTURE_COUNT + distantFutureInstallmentsShown;
-    }
+    // Non-installment events: show if in visible range
+    if (d < today) return visiblePastMinDate !== null && d >= visiblePastMinDate;
+    return visibleFutureMaxDate !== null && d <= visibleFutureMaxDate;
   };
 
-  const visibleEvents = events.filter(shouldShowEvent);
-  const remainingOlderPast = Math.max(0, olderPastInstallmentsCount - revealedPastCount);
+  const visibleEvents = events.filter(isVisible);
+
+  const remainingOlderPast = olderPastInstallmentsCount - revealedPast;
   const nextPastChunk = Math.min(REVEAL_STEP, remainingOlderPast);
-  const remainingDistantFuture = Math.max(0, distantFutureInstallmentsCount - revealedFutureCount);
+  const remainingDistantFuture = distantFutureInstallmentsCount - revealedFuture;
   const nextFutureChunk = Math.min(REVEAL_STEP, remainingDistantFuture);
 
   return (
@@ -131,7 +107,7 @@ export function ComparisonList({ events }: Props) {
           {nextPastChunk > 0 && (
             <button
               type="button"
-              onClick={() => setRevealedPastCount((v) => Math.min(v + REVEAL_STEP, olderPastInstallmentsCount))}
+              onClick={() => setRevealedPastCount((v) => v + REVEAL_STEP)}
               className={showMoreBtnClass}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -140,7 +116,7 @@ export function ComparisonList({ events }: Props) {
               {t('mortgage.timeline.showOlderPastEvents', { count: nextPastChunk })}
             </button>
           )}
-          {revealedPastCount > 0 && (
+          {revealedPast > 0 && (
             <button
               type="button"
               onClick={() => setRevealedPastCount(0)}
@@ -164,7 +140,7 @@ export function ComparisonList({ events }: Props) {
           {nextFutureChunk > 0 && (
             <button
               type="button"
-              onClick={() => setRevealedFutureCount((v) => Math.min(v + REVEAL_STEP, distantFutureInstallmentsCount))}
+              onClick={() => setRevealedFutureCount((v) => v + REVEAL_STEP)}
               className={showMoreBtnClass}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -173,7 +149,7 @@ export function ComparisonList({ events }: Props) {
               {t('mortgage.timeline.showMoreFutureEvents', { count: nextFutureChunk })}
             </button>
           )}
-          {revealedFutureCount > 0 && (
+          {revealedFuture > 0 && (
             <button
               type="button"
               onClick={() => setRevealedFutureCount(0)}

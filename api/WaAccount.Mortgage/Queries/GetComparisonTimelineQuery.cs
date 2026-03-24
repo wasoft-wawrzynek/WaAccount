@@ -148,10 +148,13 @@ public class GetComparisonTimelineQueryHandler(
             var mainEntry = mainByNumber.GetValueOrDefault(installmentNumber);
             var scenarioEntry = scenarioByNumber.GetValueOrDefault(installmentNumber);
 
-            var date = (mainEntry?.PaymentDate ?? scenarioEntry?.PaymentDate) ?? DateTime.UtcNow;
+            var date = DateTime.SpecifyKind(
+                (mainEntry?.PaymentDate ?? scenarioEntry?.PaymentDate) ?? DateTime.UtcNow,
+                DateTimeKind.Utc);
 
             // Add disbursement events that occurred before this installment
-            while (disbursementIdx < allDisbursements.Count && allDisbursements[disbursementIdx].DisbursementDate!.Value <= date)
+            while (disbursementIdx < allDisbursements.Count &&
+                   DateTime.SpecifyKind(allDisbursements[disbursementIdx].DisbursementDate!.Value, DateTimeKind.Utc) <= date)
             {
                 var tranche = allDisbursements[disbursementIdx];
                 events.Add(new ComparisonDisbursementEvent
@@ -165,7 +168,8 @@ public class GetComparisonTimelineQueryHandler(
             }
 
             // Add main overpayments before this installment
-            while (mainOpIdx < mainOverpayments.Count && mainOverpayments[mainOpIdx].PaymentDate <= date)
+            while (mainOpIdx < mainOverpayments.Count &&
+                   DateTime.SpecifyKind(mainOverpayments[mainOpIdx].PaymentDate, DateTimeKind.Utc) <= date)
             {
                 var op = mainOverpayments[mainOpIdx];
                 var isInScenario = scenarioOverpaymentIds.Contains(op.Id);
@@ -186,7 +190,8 @@ public class GetComparisonTimelineQueryHandler(
             }
 
             // Add scenario overpayments before this installment (only those not already added from main)
-            while (scenarioOpIdx < scenarioOverpayments.Count && scenarioOverpayments[scenarioOpIdx].PaymentDate <= date)
+            while (scenarioOpIdx < scenarioOverpayments.Count &&
+                   DateTime.SpecifyKind(scenarioOverpayments[scenarioOpIdx].PaymentDate, DateTimeKind.Utc) <= date)
             {
                 var op = scenarioOverpayments[scenarioOpIdx];
                 events.Add(new ComparisonOverpaymentEvent
