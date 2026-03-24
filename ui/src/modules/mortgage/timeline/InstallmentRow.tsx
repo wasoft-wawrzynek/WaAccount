@@ -33,7 +33,7 @@ export function InstallmentRow({ event, isPast, isNext }: Props) {
           {event.isGracePeriod ? (
             <span
               className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-300 text-amber-900 text-[11px] font-black uppercase tracking-[0.04em]"
-              title={t('mortgage.schedule.gracePeriod')}
+              title={t('mortgage.timeline.gracePeriod')}
             >
               #{event.installmentNumber}
             </span>
@@ -49,22 +49,22 @@ export function InstallmentRow({ event, isPast, isNext }: Props) {
         </div>
 
         <Metric
-          label={t('mortgage.schedule.balanceBefore')}
+          label={t('mortgage.timeline.balanceBefore')}
           value={formatCurrency(event.balanceBefore)}
           valueClass={`text-dark-800 dark:text-gray-100 ${valueClass}`}
         />
         <Metric
-          label={t('mortgage.schedule.installment')}
+          label={t('mortgage.timeline.installment')}
           value={formatCurrency(event.installmentAmount)}
           valueClass={`text-dark-900 dark:text-white ${valueClass}`}
         />
         <Metric
-          label={t('mortgage.schedule.interest')}
+          label={t('mortgage.timeline.interest')}
           value={formatCurrency(event.interestAmount)}
           valueClass={`text-red-600 dark:text-red-400 ${valueClass}`}
         />
         <Metric
-          label={t('mortgage.schedule.principal')}
+          label={t('mortgage.timeline.principal')}
           value={`-${formatCurrency(event.principalAmount)}`}
           valueClass={`text-green-600 dark:text-green-400 ${valueClass}`}
         />

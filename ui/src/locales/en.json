@@ -180,29 +180,23 @@
       "submitButton": "Create Mortgage",
       "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
     },
-    "schedule": {
-      "addRateChange": "Add Rate Change",
-      "addOverpayment": "Add Overpayment",
-      "balanceBefore": "Balance Before",
-      "paymentDate": "Payment Date",
-      "installment": "Installment",
-      "interest": "Interest",
-      "principal": "Principal",
-      "rate": "Rate",
-      "gracePeriod": "Grace",
-      "recordTrancheDisbursement": "Record Disbursement",
-      "pendingTranchesWarning": "{{count}} tranche(s) are pending disbursement recording.",
-      "recordNow": "Record now",
-      "noEntriesYet": "Schedule not available yet",
-      "noEntriesHint": "Record the first tranche disbursement to generate the repayment schedule."
-    },
     "timeline": {
-      "overpayment": "Overpayment",
+      "navigation": {
+        "rates": "Rate Changes",
+        "overpayments": "Overpayments",
+        "disbursements": "Disbursements"
+      },
+      "warnings": {
+        "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
+        "recordNow": "Record now"
+      },
+      "balanceBefore": "Balance Before",
+      "gracePeriod": "Grace",
+      "installment": "installment",
+      "overpayment": "overpayment",
       "disbursement": "Tranche disbursement",
       "rateChangeTo": "Rate change",
       "rateChangePlanned": "Planned rate change",
-      "unknownRate": "pending value",
-      "nextInstallment": "Next",
       "interest": "interest",
       "principal": "capital",
       "stats": {
@@ -271,11 +265,6 @@
         "amount": "Amount",
         "disbursementDate": "Disbursement Date"
       }
-    },
-    "detail": {
-      "rateChanges": "Rate Changes",
-      "overpayments": "Overpayments",
-      "disbursements": "Disbursements"
     }
   }
 }

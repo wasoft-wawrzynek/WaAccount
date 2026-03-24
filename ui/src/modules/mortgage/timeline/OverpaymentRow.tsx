@@ -31,17 +31,17 @@ export function OverpaymentRow({ event, isPast }: Props) {
         <div className="hidden md:block" />
 
         <Metric
-          label={t('mortgage.schedule.installment')}
+          label={t('mortgage.timeline.installment')}
           value={formatCurrency(event.amount)}
           valueClass="text-emerald-800 dark:text-emerald-200 text-sm md:text-base font-semibold"
         />
         <Metric
-          label={t('mortgage.schedule.interest')}
+          label={t('mortgage.timeline.interest')}
           value={formatCurrency(event.accruedInterest)}
           valueClass="text-red-600 dark:text-red-400 text-sm md:text-base font-semibold"
         />
         <Metric
-          label={t('mortgage.schedule.principal')}
+          label={t('mortgage.timeline.principal')}
           value={`-${formatCurrency(event.principalReduction)}`}
           valueClass="text-green-600 dark:text-green-400 text-sm md:text-base font-semibold"
         />

@@ -74,7 +74,7 @@ export function TimelineView({
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
             </svg>
-            {t('mortgage.schedule.recordTrancheDisbursement')}
+            {t('mortgage.timeline.navigation.disbursements')}
             {pendingCount > 0 && (
               <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-black rounded-full bg-amber-400 text-black">
                 {pendingCount}
@@ -86,13 +86,13 @@ export function TimelineView({
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
-          {t('mortgage.schedule.addRateChange')}
+          {t('mortgage.timeline.navigation.rates')}
         </button>
         <button type="button" onClick={onAddOverpayment} className={actionBtnClass}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
-          {t('mortgage.schedule.addOverpayment')}
+          {t('mortgage.timeline.navigation.overpayments')}
         </button>
       </div>
 
@@ -104,14 +104,14 @@ export function TimelineView({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            {t('mortgage.schedule.pendingTranchesWarning', { count: pendingCount })}
+            {t('mortgage.timeline.warnings.pendingTranches', { count: pendingCount })}
           </p>
           <button
             type="button"
             onClick={onRecordDisbursement}
             className="ml-auto text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 underline underline-offset-2 transition-colors whitespace-nowrap"
           >
-            {t('mortgage.schedule.recordNow')}
+            {t('mortgage.timeline.warnings.recordNow')}
           </button>
         </div>
       )}

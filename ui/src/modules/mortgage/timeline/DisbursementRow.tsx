@@ -32,7 +32,7 @@ export function DisbursementRow({ event }: Props) {
         <div className="hidden md:block" />
 
         <Metric
-          label={t('mortgage.schedule.principal')}
+          label={t('mortgage.timeline.principal')}
           value={`+${formatCurrency(event.amount)}`}
           valueClass="text-red-600 dark:text-red-400 text-sm md:text-base font-semibold"
         />

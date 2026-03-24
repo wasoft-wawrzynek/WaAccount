@@ -180,29 +180,23 @@
       "submitButton": "Utwórz kredyt",
       "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
-    "schedule": {
-      "addRateChange": "Zmień oprocentowanie",
-      "addOverpayment": "Dodaj nadpłatę",
-      "balanceBefore": "Saldo przed ratą",
-      "paymentDate": "Data płatności",
-      "installment": "Rata",
-      "interest": "Odsetki",
-      "principal": "Kapitał",
-      "rate": "Stopa",
-      "gracePeriod": "Karencja",
-      "recordTrancheDisbursement": "Zarejestruj wypłatę",
-      "pendingTranchesWarning": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
-      "recordNow": "Zarejestruj teraz",
-      "noEntriesYet": "Harmonogram niedostępny",
-      "noEntriesHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
-    },
     "timeline": {
-      "overpayment": "Nadpłata",
+      "navigation": {
+        "rates": "Oprocentowanie",
+        "overpayments": "Nadpłaty",
+        "disbursements": "Transze"
+      },
+      "warnings": {
+        "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
+        "recordNow": "Zarejestruj"
+      },
+      "balanceBefore": "Saldo przed ratą",
+      "gracePeriod": "Karencja",
+      "installment": "rata",
+      "overpayment": "nadpłata",
       "disbursement": "Wypłata transzy",
       "rateChangeTo": "Zmiana stopy",
       "rateChangePlanned": "Planowana zmiana stopy",
-      "unknownRate": "do uzupełnienia",
-      "nextInstallment": "Następna",
       "interest": "odsetki",
       "principal": "kapitał",
       "stats": {
@@ -271,11 +265,6 @@
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"
       }
-    },
-    "detail": {
-      "rateChanges": "Zmiany oprocentowania",
-      "overpayments": "Nadpłaty",
-      "disbursements": "Wypłaty transz"
     }
   }
 }
