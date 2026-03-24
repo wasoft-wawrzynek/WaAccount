@@ -10,6 +10,7 @@ public class MortgageDbContext : DbContext
     {
     }
 
+    public DbSet<User> Users { get; set; } = null!;
     public DbSet<Models.Mortgage> Mortgages { get; set; } = null!;
     public DbSet<MortgageTranche> MortgageTranches { get; set; } = null!;
     public DbSet<ScheduleVersion> ScheduleVersions { get; set; } = null!;
