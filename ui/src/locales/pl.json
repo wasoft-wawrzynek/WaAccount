@@ -198,7 +198,24 @@
       "showOlderPastEvents": "Pokaż {{count}} starszych zdarzeń z przeszłości",
       "showMoreFutureEvents": "Pokaż {{count}} kolejnych przyszłych zdarzeń",
       "noEventsYet": "Brak historii",
-      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
+      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat.",
+      "stats": {
+        "title": "Migawka Finansowa",
+        "currentBalance": "Aktualne Saldo",
+        "installmentsProgress": "Postęp Rat",
+        "installmentsPaidOfTotal": "Spłacono {{paid}} z {{total}} rat",
+        "principalProgress": "Postęp Kapitału",
+        "principalPaidOfTotal": "Spłacono {{paid}} z {{total}} kapitału",
+        "currentTopic": "Bieżąca Sytuacja",
+        "forecastTopic": "Obraz Docelowy",
+        "currentInstallments": "Raty do Dzisiaj",
+        "currentOverpayments": "Zarejestrowane Nadpłaty",
+        "predictedInstallments": "Planowane Raty",
+        "predictedTotal": "Prognozowany Łączny Koszt",
+        "principal": "Kapitał",
+        "interest": "Odsetki",
+        "total": "Suma"
+      }
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",

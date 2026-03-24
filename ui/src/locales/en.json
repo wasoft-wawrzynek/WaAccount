@@ -198,7 +198,24 @@
       "showOlderPastEvents": "Show {{count}} older past event(s)",
       "showMoreFutureEvents": "Show {{count}} more upcoming event(s)",
       "noEventsYet": "No history yet",
-      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
+      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule.",
+      "stats": {
+        "title": "Financial Snapshot",
+        "currentBalance": "Current Balance",
+        "installmentsProgress": "Installments Progress",
+        "installmentsPaidOfTotal": "{{paid}} of {{total}} installments paid",
+        "principalProgress": "Principal Progress",
+        "principalPaidOfTotal": "{{paid}} of {{total}} principal repaid",
+        "currentTopic": "Current Position",
+        "forecastTopic": "Projected Picture",
+        "currentInstallments": "Installments to Date",
+        "currentOverpayments": "Overpayments Recorded",
+        "predictedInstallments": "Planned Installments",
+        "predictedTotal": "Projected Total Cost",
+        "principal": "Principal",
+        "interest": "Interest",
+        "total": "Total"
+      }
     },
     "rateChange": {
       "title": "Add Rate Change",

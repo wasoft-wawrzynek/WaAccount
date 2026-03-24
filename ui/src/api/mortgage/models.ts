@@ -44,39 +44,32 @@ export type MortgageTimelineEvent =
   | DisbursementTimelineEvent
   | RateChangeTimelineEvent;
 
-export interface MortgageStatsAsOfToday {
-  totalCost: number;
-  currentBalance: number;
-  totalInterestPaid: number;
-}
-
-export interface MortgageStatsForecast {
-  totalPredictedCost: number;
-  totalInstallmentsCost: number;
-  totalOverpaymentsCost: number;
-  totalInterest: number;
-}
-
-export interface MortgageStatsProgress {
-  installmentsPaidCount: number;
-  installmentsTotalCount: number;
-  installmentsPaidPercentage: number;
+export interface ProgessStats {
+  installmentsPaid: number;
+  installmentsTotal: number;
+  installmentsProgress: number;
   principalPaid: number;
-  totalPlannedPrincipal: number;
-  principalPaidPercentage: number;
+  principalTotal: number;
+  principalProgress: number;
 }
 
-export interface MortgageStatsOverpayments {
-  totalAmount: number;
-  interestPart: number;
-  principalPart: number;
+export interface PaymentStats {
+  principal: number;
+  interest: number;
+  total: number;
+}
+
+export interface CostStats {
+  currentBalance: number;
+  currentOverpayments: PaymentStats;
+  currentInstallments: PaymentStats;
+  predictedInstallments: PaymentStats;
+  predictedTotal: PaymentStats;
 }
 
 export interface MortgageStats {
-  asOfToday: MortgageStatsAsOfToday;
-  forecast: MortgageStatsForecast;
-  progress: MortgageStatsProgress;
-  overpayments: MortgageStatsOverpayments;
+  costs: CostStats;
+  progress: ProgessStats;
 }
 
 export interface MortgageTimeline {
