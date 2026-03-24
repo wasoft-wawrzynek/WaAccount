@@ -7,7 +7,7 @@ interface Props {
 
 const clampProgress = (value: number): number => Math.min(100, Math.max(0, value));
 
-export function MortgageStatsHeadlineMetric({ label, value, detail, progress }: Props) {
+export function StatsHeadlineMetric({ label, value, detail, progress }: Props) {
   const normalizedProgress = progress === undefined ? undefined : clampProgress(progress);
 
   return (

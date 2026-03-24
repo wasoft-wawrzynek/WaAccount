@@ -85,12 +85,12 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             Total: mortgage.Overpayments.Sum(o => o.Amount));
     }
 
-    private static ProgessStats BuildProgress(MortgageModel mortgage, int installmentsPaidCount, decimal principalPaid)
+    private static ProgressStats BuildProgress(MortgageModel mortgage, int installmentsPaidCount, decimal principalPaid)
     {
         var installmentsTotalCount = mortgage.TotalInstallments;
         var totalPlannedPrincipal = mortgage.Tranches.Sum(t => t.Amount);
 
-        return new ProgessStats(
+        return new ProgressStats(
             InstallmentsPaid: installmentsPaidCount,
             InstallmentsTotal: installmentsTotalCount,
             PrincipalPaid: principalPaid,

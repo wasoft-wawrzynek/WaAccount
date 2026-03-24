@@ -4,8 +4,8 @@ import { getMortgageStats } from '../../../api/mortgage/endpoints';
 import type { MortgageStats } from '../../../api/mortgage/models';
 import type { ApiError } from '../../../api';
 import { formatCurrency } from '../shared/helpers';
-import { MortgageStatsHeadlineMetric } from './MortgageStatsHeadlineMetric';
-import { MortgageStatsPaymentCard } from './MortgageStatsPaymentCard';
+import { StatsHeadlineMetric } from './StatsHeadlineMetric';
+import { StatsPaymentCard } from './StatsPaymentCard';
 
 interface Props {
   mortgageId: number;
@@ -13,7 +13,7 @@ interface Props {
 
 const formatPercentValue = (value: number): string => `${value.toFixed(2)}%`;
 
-export function MortgageStatsPanel({ mortgageId }: Props) {
+export function StatsPanel({ mortgageId }: Props) {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
@@ -75,12 +75,12 @@ export function MortgageStatsPanel({ mortgageId }: Props) {
       </header>
 
       <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4 md:gap-y-3 md:divide-x md:divide-dark-200/60 dark:md:divide-slate-700/70">
-        <MortgageStatsHeadlineMetric
+        <StatsHeadlineMetric
           label={t('mortgage.timeline.stats.currentBalance')}
           value={formatCurrency(stats.costs.currentBalance)}
         />
         <div className="md:pl-6">
-          <MortgageStatsHeadlineMetric
+          <StatsHeadlineMetric
             label={t('mortgage.timeline.stats.installmentsProgress')}
             value={formatPercentValue(stats.progress.installmentsProgress)}
             detail={t('mortgage.timeline.stats.installmentsPaidOfTotal', {
@@ -91,7 +91,7 @@ export function MortgageStatsPanel({ mortgageId }: Props) {
           />
         </div>
         <div className="md:pl-6">
-          <MortgageStatsHeadlineMetric
+          <StatsHeadlineMetric
             label={t('mortgage.timeline.stats.principalProgress')}
             value={formatPercentValue(stats.progress.principalProgress)}
             detail={t('mortgage.timeline.stats.principalPaidOfTotal', {
@@ -108,12 +108,12 @@ export function MortgageStatsPanel({ mortgageId }: Props) {
           <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
             {t('mortgage.timeline.stats.currentTopic')}
           </p>
-          <MortgageStatsPaymentCard
+          <StatsPaymentCard
             title={t('mortgage.timeline.stats.currentInstallments')}
             stats={stats.costs.currentInstallments}
             accentClass="text-sky-700 dark:text-sky-300"
           />
-          <MortgageStatsPaymentCard
+          <StatsPaymentCard
             title={t('mortgage.timeline.stats.currentOverpayments')}
             stats={stats.costs.currentOverpayments}
             accentClass="text-emerald-700 dark:text-emerald-300"
@@ -124,12 +124,12 @@ export function MortgageStatsPanel({ mortgageId }: Props) {
           <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
             {t('mortgage.timeline.stats.forecastTopic')}
           </p>
-          <MortgageStatsPaymentCard
+          <StatsPaymentCard
             title={t('mortgage.timeline.stats.predictedInstallments')}
             stats={stats.costs.predictedInstallments}
             accentClass="text-indigo-700 dark:text-indigo-300"
           />
-          <MortgageStatsPaymentCard
+          <StatsPaymentCard
             title={t('mortgage.timeline.stats.predictedTotal')}
             stats={stats.costs.predictedTotal}
             accentClass="text-fuchsia-700 dark:text-fuchsia-300"

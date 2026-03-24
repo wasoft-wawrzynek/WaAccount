@@ -44,7 +44,7 @@ export type MortgageTimelineEvent =
   | DisbursementTimelineEvent
   | RateChangeTimelineEvent;
 
-export interface ProgessStats {
+export interface ProgressStats {
   installmentsPaid: number;
   installmentsTotal: number;
   installmentsProgress: number;
@@ -69,7 +69,7 @@ export interface CostStats {
 
 export interface MortgageStats {
   costs: CostStats;
-  progress: ProgessStats;
+  progress: ProgressStats;
 }
 
 export interface MortgageTimeline {

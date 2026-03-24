@@ -8,7 +8,7 @@ interface Props {
   accentClass: string;
 }
 
-export function MortgageStatsPaymentCard({ title, stats, accentClass }: Props) {
+export function StatsPaymentCard({ title, stats, accentClass }: Props) {
   const { t } = useTranslation();
 
   return (

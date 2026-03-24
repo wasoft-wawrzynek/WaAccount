@@ -2,7 +2,7 @@ using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Dto;
 
-public record MortgageStats(CostStats Costs, ProgessStats Progress);
+public record MortgageStats(CostStats Costs, ProgressStats Progress);
 
 public record CostStats(decimal CurrentBalance, PaymentStats CurrentOverpayments, PaymentStats CurrentInstallments, PaymentStats PredictedInstallments)
 {
@@ -12,7 +12,7 @@ public record CostStats(decimal CurrentBalance, PaymentStats CurrentOverpayments
             CurrentOverpayments.Total + PredictedInstallments.Total);
 }
 
-public record ProgessStats(int InstallmentsPaid, int InstallmentsTotal, decimal PrincipalPaid, decimal PrincipalTotal)
+public record ProgressStats(int InstallmentsPaid, int InstallmentsTotal, decimal PrincipalPaid, decimal PrincipalTotal)
 {
     public decimal InstallmentsProgress => MathHelper.Percentage(InstallmentsPaid, InstallmentsTotal);
     public decimal PrincipalProgress => MathHelper.Percentage(PrincipalPaid, PrincipalTotal);
