@@ -1,10 +1,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getRateChanges, setInterestRates } from '../../api/mortgage/endpoints';
-import type { RateChangesResult, InterestRateChange } from '../../api/mortgage/models';
-import type { ApiError } from '../../api';
-import { EditorViewHeader } from './components/EditorViewHeader';
+import { getRateChanges, setInterestRates } from '../../../api/mortgage/endpoints';
+import type { RateChangesResult, InterestRateChange } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
+import { EditorViewHeader } from '../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
+import { formatDate, toInputDate, fromInputDateToIso } from '../shared/helpers';
+import { compactInputClass, tableCellClass, tableHeaderClass } from '../shared/styles';
 
 interface Props {
   mortgageId: number;
@@ -26,47 +29,7 @@ const createEmptyRateRow = (key: string): EditableRateRow => ({
   effectiveDate: null
 });
 
-const toInputDate = (value: string): string => {
-  const isoDatePrefixMatch = value.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (isoDatePrefixMatch) {
-    return isoDatePrefixMatch[1];
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const fromInputDateToIso = (value: string): string =>
-  `${value}T00:00:00.000Z`;
-
-const formatDate = (dateStr: string): string => {
-  const isoDatePrefixMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (isoDatePrefixMatch) {
-    const [, year, month, day] = isoDatePrefixMatch;
-    return `${day}.${month}.${year}`;
-  }
-
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) {
-    return dateStr;
-  }
-
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${day}.${month}.${year}`;
-};
-
-const normalizePercent = (value: number): string => {
-  return (value * 100).toFixed(2);
-};
+const normalizePercent = (value: number): string => (value * 100).toFixed(2);
 
 const inferCadenceInMonths = (rows: EditableRateRow[]): number | null => {
   if (rows.length < 2 || !rows[0].effectiveDate || !rows[1].effectiveDate) {
@@ -84,29 +47,19 @@ const inferCadenceInMonths = (rows: EditableRateRow[]): number | null => {
 };
 
 const addMonthsToInputDate = (inputDate: string, monthsToAdd: number): string | null => {
-  if (!inputDate) {
-    return null;
-  }
+  if (!inputDate) return null;
 
   const match = inputDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) {
-    return null;
-  }
+  if (!match) return null;
 
-  const year = Number.parseInt(match[1], 10);
-  const month = Number.parseInt(match[2], 10);
-  const day = Number.parseInt(match[3], 10);
-
-  const utcDate = new Date(Date.UTC(year, month - 1, day));
-  if (Number.isNaN(utcDate.getTime())) {
-    return null;
-  }
+  const utcDate = new Date(Date.UTC(Number.parseInt(match[1], 10), Number.parseInt(match[2], 10) - 1, Number.parseInt(match[3], 10)));
+  if (Number.isNaN(utcDate.getTime())) return null;
 
   utcDate.setUTCMonth(utcDate.getUTCMonth() + monthsToAdd);
-  const nextYear = utcDate.getUTCFullYear();
-  const nextMonth = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
-  const nextDay = String(utcDate.getUTCDate()).padStart(2, '0');
-  return `${nextYear}-${nextMonth}-${nextDay}`;
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utcDate.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 };
 
 const mapRateChangesToRows = (source: InterestRateChange[]): EditableRateRow[] =>
@@ -120,34 +73,22 @@ const mapRateChangesToRows = (source: InterestRateChange[]): EditableRateRow[] =
 
 const toComparableNumber = (value: string): number | null => {
   const parsed = Number.parseFloat(value);
-  if (!Number.isFinite(parsed)) {
-    return null;
-  }
-
-  return parsed;
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
 const formatPercentDisplay = (value: string): string => {
   const parsed = Number.parseFloat(value);
-  if (!Number.isFinite(parsed)) {
-    return '--';
-  }
-
-  return `${parsed.toFixed(2)}%`;
+  return Number.isFinite(parsed) ? `${parsed.toFixed(2)}%` : '--';
 };
 
 const formatTotalRateDisplay = (wiborPercent: string, bankMargin: number | null): string => {
-  if (bankMargin === null) {
-    return '--';
-  }
-
+  if (bankMargin === null) return '--';
   const parsed = Number.parseFloat(wiborPercent);
-  if (!Number.isFinite(parsed)) {
-    return '--';
-  }
-
-  return `${(parsed + bankMargin * 100).toFixed(2)}%`;
+  return Number.isFinite(parsed) ? `${(parsed + bankMargin * 100).toFixed(2)}%` : '--';
 };
+
+// Taller than standard tableCellClass to accommodate the fixed-height date/rate inputs
+const rateCellClass = 'px-4 py-[9px] align-middle h-[58px]';
 
 export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
   const { t } = useTranslation();
@@ -169,32 +110,20 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
       setError('');
       try {
         const data = await getRateChanges(mortgageId);
-        if (!isActive) {
-          return;
-        }
-
-        setRateChangesResult(data);
+        if (isActive) setRateChangesResult(data);
       } catch (err) {
-        if (isActive) {
-          setError((err as ApiError).message || t('common.error'));
-        }
+        if (isActive) setError((err as ApiError).message || t('common.error'));
       } finally {
-        if (isActive) {
-          setLoading(false);
-        }
+        if (isActive) setLoading(false);
       }
     };
 
     void load();
-    return () => {
-      isActive = false;
-    };
+    return () => { isActive = false; };
   }, [mortgageId, t]);
 
   useEffect(() => {
-    if (!rateChangesResult) {
-      return;
-    }
+    if (!rateChangesResult) return;
 
     const rows = mapRateChangesToRows(rateChangesResult.rateChanges);
     const firstDate = rows[0]?.effectiveDate ?? '';
@@ -209,45 +138,23 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
   const bankMargin = useMemo(() => rateChangesResult?.bankMargin ?? null, [rateChangesResult]);
 
   const hasUnsavedChanges = useMemo(() => {
-    if (draftFirstDate !== baselineFirstDate) {
-      return true;
-    }
-
-    if (draftRows.length !== baselineRows.length) {
-      return true;
-    }
-
+    if (draftFirstDate !== baselineFirstDate) return true;
+    if (draftRows.length !== baselineRows.length) return true;
     return draftRows.some((row, index) => {
       const baselineRow = baselineRows[index];
-      if (!baselineRow) {
-        return true;
-      }
-
-      return toComparableNumber(row.ratePercent) !== toComparableNumber(baselineRow.ratePercent);
+      return !baselineRow || toComparableNumber(row.ratePercent) !== toComparableNumber(baselineRow.ratePercent);
     });
   }, [baselineFirstDate, baselineRows, draftFirstDate, draftRows]);
 
   const getEffectiveDateForRow = (row: EditableRateRow, index: number): string | null => {
-    if (index === 0) {
-      return draftFirstDate || null;
-    }
-
-    if (cadenceInMonths !== null) {
-      return addMonthsToInputDate(draftFirstDate, cadenceInMonths * index);
-    }
-
+    if (index === 0) return draftFirstDate || null;
+    if (cadenceInMonths !== null) return addMonthsToInputDate(draftFirstDate, cadenceInMonths * index);
     return row.effectiveDate;
   };
 
   const handleAddRow = () => {
-    if (!draftFirstDate) {
-      setDraftFirstDate(getTodayInputDate());
-    }
-
-    setDraftRows((prev) => [
-      ...prev,
-      createEmptyRateRow(`new-${nextRowId.current++}`)
-    ]);
+    if (!draftFirstDate) setDraftFirstDate(getTodayInputDate());
+    setDraftRows((prev) => [...prev, createEmptyRateRow(`new-${nextRowId.current++}`)]);
   };
 
   const handleRemoveRow = (rowKey: string) => {
@@ -260,19 +167,9 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
 
   const handleRateBlur = (rowKey: string) => {
     setDraftRows((prev) => prev.map((row) => {
-      if (row.key !== rowKey) {
-        return row;
-      }
-
+      if (row.key !== rowKey) return row;
       const parsed = Number.parseFloat(row.ratePercent);
-      if (!Number.isFinite(parsed)) {
-        return row;
-      }
-
-      return {
-        ...row,
-        ratePercent: parsed.toFixed(2)
-      };
+      return Number.isFinite(parsed) ? { ...row, ratePercent: parsed.toFixed(2) } : row;
     }));
   };
 
@@ -285,47 +182,28 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
 
   const handleEnterEditMode = () => {
     setError('');
-
     if (draftRows.length === 0) {
-      if (!draftFirstDate) {
-        setDraftFirstDate(getTodayInputDate());
-      }
-
+      if (!draftFirstDate) setDraftFirstDate(getTodayInputDate());
       setDraftRows([createEmptyRateRow(`new-${nextRowId.current++}`)]);
     }
-
     setIsEditMode(true);
   };
 
   const handleSave = async () => {
-    if (draftRows.length === 0) {
-      setError(t('mortgage.rateChange.atLeastOneRate'));
-      return;
-    }
-
-    if (!draftFirstDate) {
-      setError(t('mortgage.rateChange.firstRateDateRequired'));
-      return;
-    }
+    if (draftRows.length === 0) { setError(t('mortgage.rateChange.atLeastOneRate')); return; }
+    if (!draftFirstDate) { setError(t('mortgage.rateChange.firstRateDateRequired')); return; }
 
     const parsedRates: number[] = [];
     for (const row of draftRows) {
       const parsedPercent = Number.parseFloat(row.ratePercent);
-      if (!Number.isFinite(parsedPercent) || parsedPercent < 0) {
-        setError(t('mortgage.rateChange.invalidRate'));
-        return;
-      }
-
+      if (!Number.isFinite(parsedPercent) || parsedPercent < 0) { setError(t('mortgage.rateChange.invalidRate')); return; }
       parsedRates.push(parsedPercent / 100);
     }
 
     setSaving(true);
     setError('');
     try {
-      await setInterestRates(mortgageId, {
-        firstRateDate: fromInputDateToIso(draftFirstDate),
-        rates: parsedRates
-      });
+      await setInterestRates(mortgageId, { firstRateDate: fromInputDateToIso(draftFirstDate), rates: parsedRates });
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
@@ -334,20 +212,9 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
     }
   };
 
-  const compactInputClass = 'h-10 w-full px-3 bg-light-100/40 dark:bg-black/30 border border-light-300 dark:border-dark-600 rounded-lg focus:ring-2 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white placeholder-light-500 dark:placeholder-gray-500 transition-all duration-200 text-sm font-medium';
-  const cellClass = 'px-4 py-[9px] align-middle h-[58px]';
   const staticCellTextClass = 'inline-flex h-10 items-center text-dark-700 dark:text-gray-300 font-medium whitespace-nowrap';
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <svg className="animate-spin h-8 w-8 text-primary-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="space-y-6">
@@ -372,7 +239,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
           </colgroup>
           <thead>
             <tr className="border-b border-primary-600/20 dark:border-primary-500/20">
-              <th className="px-4 py-2.5 text-left font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.rateChange.history.effectiveDate')}</th>
+              <th className={tableHeaderClass}>{t('mortgage.rateChange.history.effectiveDate')}</th>
               <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.rateChange.history.wiborRate')}</th>
               <th className="px-4 py-2.5 text-right font-bold text-dark-700 dark:text-gray-300 whitespace-nowrap">{t('mortgage.rateChange.history.totalRate')}</th>
               <th className="px-4 py-2.5 text-right whitespace-nowrap" aria-hidden="true" />
@@ -384,7 +251,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
 
               return (
                 <tr key={row.key} className="border-t border-primary-600/10 dark:border-primary-500/10">
-                  <td className={cellClass}>
+                  <td className={rateCellClass}>
                     {isEditMode && index === 0 ? (
                       <div className="inline-flex h-10 items-center gap-2">
                         <input
@@ -414,7 +281,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
                       </span>
                     )}
                   </td>
-                  <td className={`${cellClass} text-right`}>
+                  <td className={`${rateCellClass} text-right`}>
                     {isEditMode ? (
                       <div className="ml-auto w-40">
                         <div className="relative">
@@ -437,12 +304,12 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
                       </span>
                     )}
                   </td>
-                  <td className={`${cellClass} text-right`}>
+                  <td className={`${rateCellClass} text-right`}>
                     <span className="inline-flex h-10 items-center justify-end font-medium text-dark-700 dark:text-gray-300">
                       {formatTotalRateDisplay(row.ratePercent, bankMargin)}
                     </span>
                   </td>
-                  <td className={`${cellClass} text-right`}>
+                  <td className={`${rateCellClass} text-right`}>
                     {isEditMode ? (
                       <button
                         type="button"
@@ -464,7 +331,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
 
             {isEditMode && (
               <tr className="border-t border-primary-600/10 dark:border-primary-500/10">
-                <td className={cellClass}>
+                <td className={rateCellClass}>
                   <button
                     type="button"
                     onClick={handleAddRow}
@@ -476,15 +343,9 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
                     </svg>
                   </button>
                 </td>
-                <td className={cellClass}>
-                  <span className="text-dark-400 dark:text-gray-500 text-sm">&nbsp;</span>
-                </td>
-                <td className={cellClass}>
-                  <span className="text-dark-400 dark:text-gray-500 text-sm">&nbsp;</span>
-                </td>
-                <td className={`${cellClass} text-right`}>
-                  <span className="inline-block h-10 w-10" aria-hidden="true" />
-                </td>
+                <td className={tableCellClass} />
+                <td className={tableCellClass} />
+                <td className={tableCellClass} />
               </tr>
             )}
 
@@ -499,12 +360,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
         </table>
       </div>
 
-      {error && (
-        <div className="p-4 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-xl">
-          <p className="text-red-700 dark:text-red-300 font-semibold">{error}</p>
-        </div>
-      )}
+      <ErrorAlert message={error} />
     </div>
   );
 }
-

@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { MortgageStats } from '../../api/mortgage/models';
-
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(value);
+import type { MortgageStats } from '../../../api/mortgage/models';
+import { formatCurrency } from '../shared/helpers';
 
 const formatPercent = (value: number): string => `${value.toFixed(2)}%`;
 
@@ -10,7 +8,7 @@ interface Props {
   stats: MortgageStats;
 }
 
-export function MortgageStatsPanel({ stats }: Props) {
+export function StatsPanel({ stats }: Props) {
   const { t } = useTranslation();
 
   const principalProgress = Math.min(100, Math.max(0, stats.progress.principalPaidPercentage));

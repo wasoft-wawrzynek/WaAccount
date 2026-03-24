@@ -75,7 +75,6 @@
       "totalResultPln": "Łączny wynik (PLN)"
     },
     "sales": {
-      "title": "Sprzedaże Degiro",
       "loading": "Ładowanie sprzedaży...",
       "empty": "Brak sprzedaży w danych już zapisanych w systemie.",
       "soldOn": "Data sprzedaży",
@@ -95,14 +94,12 @@
     "dividends": {
       "loading": "Ładowanie dywidend...",
       "empty": "Brak dywidend w danych już zapisanych w systemie.",
-      "paidOn": "Data wypłaty",
-      "amount": "Kwota dywidendy"
+      "paidOn": "Data wypłaty"
     },
     "fees": {
       "loading": "Ładowanie opłat...",
       "empty": "Brak opłat w danych już zapisanych w systemie.",
-      "chargedOn": "Data naliczenia",
-      "amount": "Kwota opłaty"
+      "chargedOn": "Data naliczenia"
     },
     "reports": {
       "title": "Raporty Degiro",
@@ -117,8 +114,6 @@
       "noTaxData": "Brak danych do wyliczenia wartości PIT dla wybranego roku.",
       "noYearsAvailable": "Brak lat z dostępnymi transakcjami.",
       "processingNotice": "Trwa generowanie raportu. Pozostaw ten widok otwarty.",
-      "navigationBlocked": "Generowanie raportu nadal trwa. Poczekaj, aż się zakończy.",
-      "invalidYear": "Podaj poprawny rok z zakresu 1900–3000.",
       "googleSuccess": "Raport Google Sheet został wygenerowany.",
       "excelSuccess": "Pobrano raport Excel: {{fileName}}",
       "openGoogleSheet": "Otwórz Google Sheet",
@@ -180,29 +175,23 @@
       "submitButton": "Utwórz kredyt",
       "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
-    "schedule": {
-      "addRateChange": "Zmień oprocentowanie",
-      "addOverpayment": "Dodaj nadpłatę",
-      "balanceBefore": "Saldo przed ratą",
-      "paymentDate": "Data płatności",
-      "installment": "Rata",
-      "interest": "Odsetki",
-      "principal": "Kapitał",
-      "rate": "Stopa",
-      "gracePeriod": "Karencja",
-      "recordTrancheDisbursement": "Zarejestruj wypłatę",
-      "pendingTranchesWarning": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
-      "recordNow": "Zarejestruj teraz",
-      "noEntriesYet": "Harmonogram niedostępny",
-      "noEntriesHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
-    },
     "timeline": {
-      "overpayment": "Nadpłata",
+      "navigation": {
+        "rates": "Oprocentowanie",
+        "overpayments": "Nadpłaty",
+        "disbursements": "Transze"
+      },
+      "warnings": {
+        "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
+        "recordNow": "Zarejestruj"
+      },
+      "balanceBefore": "Saldo przed ratą",
+      "gracePeriod": "Karencja",
+      "installment": "rata",
+      "overpayment": "nadpłata",
       "disbursement": "Wypłata transzy",
       "rateChangeTo": "Zmiana stopy",
       "rateChangePlanned": "Planowana zmiana stopy",
-      "unknownRate": "do uzupełnienia",
-      "nextInstallment": "Następna",
       "interest": "odsetki",
       "principal": "kapitał",
       "stats": {
@@ -234,7 +223,6 @@
       "empty": "Brak zarejestrowanych stawek WIBOR.",
       "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
       "autoDateLabel": "Data automatyczna",
-      "unsavedChanges": "Niezapisane zmiany",
       "atLeastOneRate": "Dodaj co najmniej jedną stawkę WIBOR.",
       "invalidRate": "Każda stawka WIBOR musi być poprawną liczbą większą lub równą 0.",
       "firstRateDateLabel": "Data pierwszej stopy WIBOR",
@@ -249,7 +237,6 @@
       "title": "Nadpłaty kredytu",
       "addRowButton": "Dodaj nadpłatę",
       "removeRowButton": "Usuń nadpłatę",
-      "unsavedChanges": "Niezapisane zmiany",
       "empty": "Brak nadpłat.",
       "validation": {
         "dateRequired": "Każda nadpłata musi mieć datę.",
@@ -265,17 +252,11 @@
     "trancheDisbursement": {
       "title": "Wypłaty transz",
       "clearDateButton": "Cofnij wypłatę",
-      "unsavedChanges": "Niezapisane zmiany",
       "empty": "Brak transz.",
       "history": {
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"
       }
-    },
-    "detail": {
-      "rateChanges": "Zmiany oprocentowania",
-      "overpayments": "Nadpłaty",
-      "disbursements": "Wypłaty transz"
     }
   }
 }
