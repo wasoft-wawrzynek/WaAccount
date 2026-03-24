@@ -1,12 +1,5 @@
 namespace WaAccount.Mortgage.Database.Models;
 
-public enum WiborFrequency
-{
-    Wibor1M = 1,
-    Wibor3M = 3,
-    Wibor6M = 6
-}
-
 public class Mortgage
 {
     public int Id { get; set; }
@@ -19,6 +12,7 @@ public class Mortgage
     public int InstallmentDay { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    public User User { get; set; } = null!;
     public ICollection<MortgageTranche> Tranches { get; set; } = new List<MortgageTranche>();
     public ICollection<ScheduleVersion> ScheduleVersions { get; set; } = new List<ScheduleVersion>();
     public ICollection<InterestRateChange> InterestRateChanges { get; set; } = new List<InterestRateChange>();

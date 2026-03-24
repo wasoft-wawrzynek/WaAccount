@@ -1,16 +1,15 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using WaAccount.Invoices.Services;
-using WaAccount.Schedules.Helpers;
 
 namespace WaAccount.Schedules.Functions;
 
-public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
+public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, IInvoiceService invoiceService)
 {
-    [Function("ProcessInvoiceScheduled")]
+    [Function("Invoices_ProcessInvoiceScheduled")]
     public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
     {
-        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.Now.Date)))
+        if (!GetScheduledDates().Contains(DateOnly.FromDateTime(DateTime.UtcNow.Date)))
         {
             return;
         }
@@ -37,7 +36,19 @@ public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceServic
 
     private static IEnumerable<DateOnly> GetScheduledDates()
     {
-        var lastBusinessDay = DateTimeHelpers.GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
+        var lastBusinessDay = GetLastBusinessDayOfMonth(DateTime.UtcNow.Year, DateTime.UtcNow.Month);
         return [lastBusinessDay.AddDays(-3), lastBusinessDay.AddDays(-1), lastBusinessDay];
+    }
+
+    private static DateOnly GetLastBusinessDayOfMonth(int year, int month)
+    {
+        var lastDayOfMonth = new DateOnly(month == 12 ? year + 1 : year, month == 12 ? 1 : month + 1, 1).AddDays(-1);
+
+        while (lastDayOfMonth.DayOfWeek == DayOfWeek.Saturday || lastDayOfMonth.DayOfWeek == DayOfWeek.Sunday)
+        {
+            lastDayOfMonth = lastDayOfMonth.AddDays(-1);
+        }
+
+        return lastDayOfMonth;
     }
 }

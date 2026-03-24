@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace WaAccount.Api.Auth;
+namespace WaAccount.Common.Auth;
 
 public class UserContext
 {

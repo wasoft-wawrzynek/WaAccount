@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace WaAccount.Api.Extensions;
+namespace WaAccount.Common.Extensions;
 
 public static class RequestExtensions
 {

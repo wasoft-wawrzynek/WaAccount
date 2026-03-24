@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\WaAccount.Api\WaAccount.Api.csproj" />
     <ProjectReference Include="..\WaAccount.Mortgage\WaAccount.Mortgage.csproj" />
     <ProjectReference Include="..\WaAccount.Mortgage.Database\WaAccount.Mortgage.Database.csproj" />
   </ItemGroup>
