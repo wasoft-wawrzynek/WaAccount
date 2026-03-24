@@ -75,7 +75,6 @@
       "totalResultPln": "Total result (PLN)"
     },
     "sales": {
-      "title": "Degiro Sales",
       "loading": "Loading sales...",
       "empty": "No sales found in existing system data.",
       "soldOn": "Sold on",
@@ -95,14 +94,12 @@
     "dividends": {
       "loading": "Loading dividends...",
       "empty": "No dividends found in existing system data.",
-      "paidOn": "Paid on",
-      "amount": "Dividend amount"
+      "paidOn": "Paid on"
     },
     "fees": {
       "loading": "Loading fees...",
       "empty": "No fees found in existing system data.",
-      "chargedOn": "Charged on",
-      "amount": "Fee amount"
+      "chargedOn": "Charged on"
     },
     "reports": {
       "title": "Degiro Reports",
@@ -117,8 +114,6 @@
       "noTaxData": "No data available to calculate PIT values for the selected year.",
       "noYearsAvailable": "No years with available transactions.",
       "processingNotice": "Report generation is in progress. Please keep this view open.",
-      "navigationBlocked": "Report generation is still running. Please wait until it finishes.",
-      "invalidYear": "Please provide a valid year between 1900 and 3000.",
       "googleSuccess": "Google Sheet report generated successfully.",
       "excelSuccess": "Excel report downloaded: {{fileName}}",
       "openGoogleSheet": "Open Google Sheet",
@@ -228,7 +223,6 @@
       "empty": "No WIBOR rates registered yet.",
       "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
       "autoDateLabel": "Auto date",
-      "unsavedChanges": "Unsaved changes",
       "atLeastOneRate": "Add at least one WIBOR rate.",
       "invalidRate": "Each WIBOR rate must be a valid number greater than or equal to 0.",
       "firstRateDateLabel": "First Rate Effective Date",
@@ -243,7 +237,6 @@
       "title": "Overpayments",
       "addRowButton": "Add overpayment",
       "removeRowButton": "Remove overpayment",
-      "unsavedChanges": "Unsaved changes",
       "empty": "No overpayments.",
       "validation": {
         "dateRequired": "Each overpayment requires a date.",
@@ -259,7 +252,6 @@
     "trancheDisbursement": {
       "title": "Tranche Disbursements",
       "clearDateButton": "Undo disbursement",
-      "unsavedChanges": "Unsaved changes",
       "empty": "No tranches.",
       "history": {
         "amount": "Amount",
