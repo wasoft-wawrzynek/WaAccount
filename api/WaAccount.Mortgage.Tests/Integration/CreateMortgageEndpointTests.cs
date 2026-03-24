@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Tests.TestData;
 
@@ -35,11 +36,16 @@ public class CreateMortgageEndpointTests
     public async Task CreateMortgage_WithValidBody_PersistsMortgage()
     {
         await using var context = TestContext.Create();
-        var client = context.CreateClient("owner-user");
+        var functions = context.CreateMortgageFunctions("owner-user");
 
-        var createdId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var response = await functions.CreateMortgage(HttpRequestFactory.CreateJson(MortgageWorkflowTestData.CreateMortgageRequest));
+
+        var created = response.Should().BeOfType<ObjectResult>().Subject;
+        created.StatusCode.Should().Be(StatusCodes.Status201Created);
+        var createdId = created.Value.Should().BeOfType<int>().Subject;
 
         createdId.Should().BeGreaterThan(0);
+        var client = context.CreateClient("owner-user");
         var disbursements = await client.GetDisbursementsAsync(createdId);
         disbursements.Should().HaveCount(2);
     }

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using WaAccount.Mortgage.Functions;
 using WaAccount.Mortgage.Dto;
 
@@ -9,9 +9,15 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
 {
     public async Task<int> CreateMortgageAsync(CreateMortgageRequest request)
     {
-        var result = (ObjectResult)await functions.CreateMortgage(HttpRequestFactory.CreateJson(request));
-        var element = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(result.Value));
-        return element.GetProperty("id").GetInt32();
+        var result = await functions.CreateMortgage(HttpRequestFactory.CreateJson(request)) as ObjectResult
+            ?? throw new InvalidOperationException("CreateMortgage did not return an object payload.");
+
+        if (result.StatusCode != StatusCodes.Status201Created)
+        {
+            throw new InvalidOperationException($"CreateMortgage returned unexpected status code '{result.StatusCode?.ToString() ?? "null"}'.");
+        }
+
+        return (int)result.Value!;
     }
 
     public async Task<List<MortgageListItem>> GetMortgagesAsync()
@@ -83,4 +89,5 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
     {
         await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId);
     }
+
 }

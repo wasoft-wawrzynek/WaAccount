@@ -55,7 +55,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
             }
 
             var mortgageId = await sender.Send(new CreateMortgageCommand(userContext.UserId, userContext.UserEmail, userContext.IdentityProvider, body));
-            return new ObjectResult(new { id = mortgageId }) { StatusCode = StatusCodes.Status201Created };
+            return new ObjectResult(mortgageId) { StatusCode = StatusCodes.Status201Created };
         }
         catch (Exception ex)
         {

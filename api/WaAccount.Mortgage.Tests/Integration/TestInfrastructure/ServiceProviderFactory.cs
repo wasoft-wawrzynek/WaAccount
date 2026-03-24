@@ -20,6 +20,7 @@ internal static class ServiceProviderFactory
             options.UseInMemoryDatabase(databaseName ?? $"mortgage-it-{Guid.NewGuid():N}"));
 
         services.AddScoped<IMortgageRepository, MortgageRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IScheduleRepository, ScheduleRepository>();
         services.AddScoped<IMortgageProjectionService, MortgageProjectionService>();
         services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();

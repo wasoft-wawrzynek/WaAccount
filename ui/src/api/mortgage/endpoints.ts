@@ -26,8 +26,8 @@ export const getMortgages = async (): Promise<MortgageListItem[]> => {
   return data;
 };
 
-export const createMortgage = async (request: CreateMortgageRequest): Promise<{ id: number }> => {
-  const result = await apiClient.post<{ id: number }>('/mortgage', request);
+export const createMortgage = async (request: CreateMortgageRequest): Promise<number> => {
+  const result = await apiClient.post<number>('/mortgage', request);
   mortgageCache.invalidate(CACHE_KEYS.mortgageList);
   return result;
 };
