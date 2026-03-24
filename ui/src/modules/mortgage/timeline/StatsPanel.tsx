@@ -1,156 +1,141 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getMortgageStats } from '../../../api/mortgage/endpoints';
 import type { MortgageStats } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
 import { formatCurrency } from '../shared/helpers';
-
-const formatPercent = (value: number): string => `${value.toFixed(2)}%`;
+import { StatsHeadlineMetric } from './StatsHeadlineMetric';
+import { StatsPaymentCard } from './StatsPaymentCard';
 
 interface Props {
-  stats: MortgageStats;
+  mortgageId: number;
 }
 
-export function StatsPanel({ stats }: Props) {
-  const { t } = useTranslation();
+const formatPercentValue = (value: number): string => `${value.toFixed(2)}%`;
 
-  const principalProgress = Math.min(100, Math.max(0, stats.progress.principalPaidPercentage));
-  const installmentProgress = Math.min(100, Math.max(0, stats.progress.installmentsPaidPercentage));
+export function StatsPanel({ mortgageId }: Props) {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const [stats, setStats] = useState<MortgageStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadStats = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const data = await getMortgageStats(mortgageId);
+      setStats(data);
+    } catch (err) {
+      setError((err as ApiError).message || tRef.current('common.error'));
+    } finally {
+      setLoading(false);
+    }
+  }, [mortgageId]);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  if (loading) {
+    return (
+      <section className="rounded-2xl border border-dark-200/70 dark:border-slate-700/80 bg-gradient-to-br from-white/60 to-white/35 dark:from-slate-900/40 dark:to-slate-900/20 p-4 md:p-5 animate-pulse">
+        <div className="h-4 w-48 rounded bg-dark-200/60 dark:bg-slate-700/70" />
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
+          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
+          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !stats) {
+    return (
+      <section className="rounded-2xl border border-red-300/70 dark:border-red-500/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3 flex items-center gap-3">
+        <p className="text-sm text-red-700 dark:text-red-300">{error || t('common.error')}</p>
+        <button
+          type="button"
+          onClick={loadStats}
+          className="ml-auto text-sm font-semibold text-red-700 dark:text-red-300 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-200"
+        >
+          {t('common.retry')}
+        </button>
+      </section>
+    );
+  }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-primary-500/20 bg-white/35 px-4 py-4 dark:bg-dark-900/20">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-black uppercase tracking-[0.14em] text-dark-700 dark:text-gray-300">
+    <section className="rounded-2xl border border-dark-200/70 dark:border-slate-700/80 bg-gradient-to-br from-white/75 via-white/55 to-slate-100/40 dark:from-slate-900/55 dark:via-slate-900/35 dark:to-slate-950/25 px-4 py-4 md:px-5 md:py-5">
+      <header>
+        <h3 className="text-base md:text-lg font-black text-dark-900 dark:text-slate-100">
           {t('mortgage.timeline.stats.title')}
         </h3>
-        <span className="text-xs font-semibold text-dark-500 dark:text-gray-500">
-          {t('mortgage.timeline.stats.asOfToday')}
-        </span>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label={t('mortgage.timeline.stats.totalCostSoFar')}
-          value={formatCurrency(stats.asOfToday.totalCost)}
-          tone="neutral"
-        />
-        <StatCard
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4 md:gap-y-3 md:divide-x md:divide-dark-200/60 dark:md:divide-slate-700/70">
+        <StatsHeadlineMetric
           label={t('mortgage.timeline.stats.currentBalance')}
-          value={formatCurrency(stats.asOfToday.currentBalance)}
-          tone="warning"
+          value={formatCurrency(stats.costs.currentBalance)}
         />
-        <StatCard
-          label={t('mortgage.timeline.stats.totalInterestPaidSoFar')}
-          value={formatCurrency(stats.asOfToday.totalInterestPaid)}
-          tone="danger"
-        />
+        <div className="md:pl-6">
+          <StatsHeadlineMetric
+            label={t('mortgage.timeline.stats.installmentsProgress')}
+            value={formatPercentValue(stats.progress.installmentsProgress)}
+            detail={t('mortgage.timeline.stats.installmentsPaidOfTotal', {
+              paid: stats.progress.installmentsPaid,
+              total: stats.progress.installmentsTotal,
+            })}
+            progress={stats.progress.installmentsProgress}
+          />
+        </div>
+        <div className="md:pl-6">
+          <StatsHeadlineMetric
+            label={t('mortgage.timeline.stats.principalProgress')}
+            value={formatPercentValue(stats.progress.principalProgress)}
+            detail={t('mortgage.timeline.stats.principalPaidOfTotal', {
+              paid: formatCurrency(stats.progress.principalPaid),
+              total: formatCurrency(stats.progress.principalTotal),
+            })}
+            progress={stats.progress.principalProgress}
+          />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label={t('mortgage.timeline.stats.predictedTotalCost')}
-          value={formatCurrency(stats.forecast.totalPredictedCost)}
-          tone="neutral"
-        />
-        <StatCard
-          label={t('mortgage.timeline.stats.predictedInstallmentsCost')}
-          value={formatCurrency(stats.forecast.totalInstallmentsCost)}
-          tone="neutral"
-        />
-        <StatCard
-          label={t('mortgage.timeline.stats.predictedOverpaymentsCost')}
-          value={formatCurrency(stats.forecast.totalOverpaymentsCost)}
-          tone="success"
-        />
-        <StatCard
-          label={t('mortgage.timeline.stats.totalInterestOverall')}
-          value={formatCurrency(stats.forecast.totalInterest)}
-          tone="danger"
-        />
-      </div>
+      <div className="mt-4 md:mt-5 grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-4">
+        <div className="space-y-3">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
+            {t('mortgage.timeline.stats.currentTopic')}
+          </p>
+          <StatsPaymentCard
+            title={t('mortgage.timeline.stats.currentInstallments')}
+            stats={stats.costs.currentInstallments}
+            accentClass="text-sky-700 dark:text-sky-300"
+          />
+          <StatsPaymentCard
+            title={t('mortgage.timeline.stats.currentOverpayments')}
+            stats={stats.costs.currentOverpayments}
+            accentClass="text-emerald-700 dark:text-emerald-300"
+          />
+        </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <StatCard
-          label={t('mortgage.timeline.stats.overpaymentsTotalSoFar')}
-          value={formatCurrency(stats.overpayments.totalAmount)}
-          tone="success"
-        />
-        <StatCard
-          label={t('mortgage.timeline.stats.overpaymentsPrincipalSoFar')}
-          value={formatCurrency(stats.overpayments.principalPart)}
-          tone="success"
-        />
-        <StatCard
-          label={t('mortgage.timeline.stats.overpaymentsInterestSoFar')}
-          value={formatCurrency(stats.overpayments.interestPart)}
-          tone="danger"
-        />
+        <div className="space-y-3">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
+            {t('mortgage.timeline.stats.forecastTopic')}
+          </p>
+          <StatsPaymentCard
+            title={t('mortgage.timeline.stats.predictedInstallments')}
+            stats={stats.costs.predictedInstallments}
+            accentClass="text-indigo-700 dark:text-indigo-300"
+          />
+          <StatsPaymentCard
+            title={t('mortgage.timeline.stats.predictedTotal')}
+            stats={stats.costs.predictedTotal}
+            accentClass="text-fuchsia-700 dark:text-fuchsia-300"
+          />
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <ProgressCard
-          label={t('mortgage.timeline.stats.principalPaidProgress')}
-          value={`${formatCurrency(stats.progress.principalPaid)} / ${formatCurrency(stats.progress.totalPlannedPrincipal)}`}
-          percentage={principalProgress}
-          percentageText={formatPercent(stats.progress.principalPaidPercentage)}
-          barClass="bg-emerald-500"
-        />
-        <ProgressCard
-          label={t('mortgage.timeline.stats.installmentsPaidProgress')}
-          value={`${stats.progress.installmentsPaidCount} / ${stats.progress.installmentsTotalCount}`}
-          percentage={installmentProgress}
-          percentageText={formatPercent(stats.progress.installmentsPaidPercentage)}
-          barClass="bg-sky-500"
-        />
-      </div>
-    </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone: 'neutral' | 'success' | 'danger' | 'warning';
-}) {
-  const toneClass = {
-    neutral: 'bg-slate-100/50 dark:bg-slate-800/30 text-dark-900 dark:text-slate-100',
-    success: 'bg-emerald-100/55 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-200',
-    danger: 'bg-red-100/55 dark:bg-red-900/20 text-red-900 dark:text-red-200',
-    warning: 'bg-amber-100/60 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200',
-  }[tone];
-
-  return (
-    <div className={`rounded-xl px-3 py-3 ${toneClass}`}>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-current/75">{label}</div>
-      <div className="mt-1 text-base font-black md:text-lg">{value}</div>
-    </div>
-  );
-}
-
-function ProgressCard({
-  label,
-  value,
-  percentage,
-  percentageText,
-  barClass,
-}: {
-  label: string;
-  value: string;
-  percentage: number;
-  percentageText: string;
-  barClass: string;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-300/50 bg-slate-50/45 p-3 dark:border-slate-700/60 dark:bg-slate-900/35">
-      <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</div>
-        <div className="text-sm font-black text-slate-700 dark:text-slate-200">{percentageText}</div>
-      </div>
-      <div className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-300">{value}</div>
-      <div className="mt-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700">
-        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${percentage}%` }} />
-      </div>
-    </div>
+    </section>
   );
 }

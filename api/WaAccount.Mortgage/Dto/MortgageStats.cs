@@ -1,41 +1,21 @@
+using WaAccount.Mortgage.Helpers;
+
 namespace WaAccount.Mortgage.Dto;
 
-public class MortgageStats
+public record MortgageStats(CostStats Costs, ProgressStats Progress);
+
+public record CostStats(decimal CurrentBalance, PaymentStats CurrentOverpayments, PaymentStats CurrentInstallments, PaymentStats PredictedInstallments)
 {
-    public MortgageStatsAsOfToday AsOfToday { get; set; } = new();
-    public MortgageStatsForecast Forecast { get; set; } = new();
-    public MortgageStatsProgress Progress { get; set; } = new();
-    public MortgageStatsOverpayments Overpayments { get; set; } = new();
+    public PaymentStats PredictedTotal => 
+        new(CurrentOverpayments.Principal + PredictedInstallments.Principal, 
+            CurrentOverpayments.Interest + PredictedInstallments.Interest, 
+            CurrentOverpayments.Total + PredictedInstallments.Total);
 }
 
-public class MortgageStatsAsOfToday
+public record ProgressStats(int InstallmentsPaid, int InstallmentsTotal, decimal PrincipalPaid, decimal PrincipalTotal)
 {
-    public decimal TotalCost { get; set; }
-    public decimal CurrentBalance { get; set; }
-    public decimal TotalInterestPaid { get; set; }
+    public decimal InstallmentsProgress => MathHelper.Percentage(InstallmentsPaid, InstallmentsTotal);
+    public decimal PrincipalProgress => MathHelper.Percentage(PrincipalPaid, PrincipalTotal);
 }
 
-public class MortgageStatsForecast
-{
-    public decimal TotalPredictedCost { get; set; }
-    public decimal TotalInstallmentsCost { get; set; }
-    public decimal TotalOverpaymentsCost { get; set; }
-    public decimal TotalInterest { get; set; }
-}
-
-public class MortgageStatsProgress
-{
-    public int InstallmentsPaidCount { get; set; }
-    public int InstallmentsTotalCount { get; set; }
-    public decimal InstallmentsPaidPercentage { get; set; }
-    public decimal PrincipalPaid { get; set; }
-    public decimal TotalPlannedPrincipal { get; set; }
-    public decimal PrincipalPaidPercentage { get; set; }
-}
-
-public class MortgageStatsOverpayments
-{
-    public decimal TotalAmount { get; set; }
-    public decimal InterestPart { get; set; }
-    public decimal PrincipalPart { get; set; }
-}
+public record PaymentStats(decimal Principal, decimal Interest, decimal Total);

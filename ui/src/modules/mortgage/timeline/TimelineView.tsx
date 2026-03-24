@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageTimeline, getMortgageStats } from '../../../api/mortgage/endpoints';
-import type { MortgageTimeline, MortgageStats } from '../../../api/mortgage/models';
+import { getMortgageTimeline } from '../../../api/mortgage/endpoints';
+import type { MortgageTimeline } from '../../../api/mortgage/models';
 import type { ApiError } from '../../../api';
-import { StatsPanel } from './StatsPanel';
 import { LoadingSpinner, ErrorAlert, BackButton } from '../shared/components/EditorCommon';
+import { StatsPanel } from './StatsPanel';
 import { TimelineList } from './TimelineList';
 
 interface Props {
@@ -26,7 +26,6 @@ export function TimelineView({
   const tRef = useRef(t);
   tRef.current = t;
   const [timeline, setTimeline] = useState<MortgageTimeline | null>(null);
-  const [stats, setStats] = useState<MortgageStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -34,12 +33,8 @@ export function TimelineView({
     try {
       setLoading(true);
       setError('');
-      const [timelineData, statisticsData] = await Promise.all([
-        getMortgageTimeline(mortgageId),
-        getMortgageStats(mortgageId),
-      ]);
+      const timelineData = await getMortgageTimeline(mortgageId);
       setTimeline(timelineData);
-      setStats(statisticsData);
     } catch (err) {
       setError((err as ApiError).message || tRef.current('common.error'));
     } finally {
@@ -53,7 +48,7 @@ export function TimelineView({
 
   if (loading) return <LoadingSpinner />;
   if (error) return <ErrorAlert message={error} />;
-  if (!timeline || !stats) return null;
+  if (!timeline) return null;
 
   const hasDisbursements =
     timeline.pendingDisbursements.length > 0 || timeline.events.some((e) => e.type === 'disbursement');
@@ -95,9 +90,6 @@ export function TimelineView({
           {t('mortgage.timeline.navigation.overpayments')}
         </button>
       </div>
-
-      <StatsPanel stats={stats} />
-
       {pendingCount > 0 && (
         <div className="px-4 py-3 bg-amber-50/50 dark:bg-amber-900/10 rounded-2xl flex items-center gap-3">
           <svg className="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -115,6 +107,8 @@ export function TimelineView({
           </button>
         </div>
       )}
+
+      <StatsPanel mortgageId={mortgageId} />
 
       {timeline.events.length === 0 ? (
         <div className="p-8 text-center">

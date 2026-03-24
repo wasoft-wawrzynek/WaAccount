@@ -52,8 +52,8 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         }))
       };
 
-      const result = await createMortgage(request);
-      onCreated(result.id);
+      const createdMortgageId = await createMortgage(request);
+      onCreated(createdMortgageId);
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
     } finally {

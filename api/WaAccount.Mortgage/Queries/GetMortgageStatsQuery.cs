@@ -1,14 +1,15 @@
 using MediatR;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
+using MortgageModel = WaAccount.Mortgage.Database.Models.Mortgage;
+using OverpaymentModel = WaAccount.Mortgage.Database.Models.Overpayment;
+using ScheduleEntryModel = WaAccount.Mortgage.Database.Models.ScheduleEntry;
 
 namespace WaAccount.Mortgage.Queries;
 
 public record GetMortgageStatsQuery(int MortgageId, string UserId) : IRequest<MortgageStats?>;
 
-public class GetMortgageStatsQueryHandler(
-    IMortgageRepository mortgageRepository,
-    IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
+public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
 {
     public async Task<MortgageStats?> Handle(GetMortgageStatsQuery query, CancellationToken cancellationToken)
     {
@@ -19,82 +20,80 @@ public class GetMortgageStatsQueryHandler(
         }
 
         var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
-        var sortedEntries = latestVersion?.Entries
-            .OrderBy(e => e.InstallmentNumber)
-            .ToList() ?? [];
+        var sortedEntries = latestVersion?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
 
         var today = DateTime.Today;
 
-        var installmentsAsOfToday = sortedEntries
-            .Where(e => e.PaymentDate.Date <= today)
-            .ToList();
+        var installmentsAsOfToday = sortedEntries.Where(e => e.PaymentDate.Date <= today).ToList();
+        var overpaymentsAsOfToday = mortgage.Overpayments.Where(o => o.PaymentDate.Date <= today).ToList();
 
-        var overpaymentsAsOfToday = mortgage.Overpayments
-            .Where(o => o.PaymentDate.Date <= today)
-            .ToList();
+        var principalPaid = CalculatePrincipalPaid(installmentsAsOfToday, overpaymentsAsOfToday);
+        var currentBalance = CalculateCurrentBalance(mortgage, principalPaid, today);
 
-        var totalInstallmentsCost = sortedEntries.Sum(e => e.InstallmentAmount);
-        var totalOverpaymentsCost = mortgage.Overpayments.Sum(o => o.Amount);
+        var costs = BuildCosts(mortgage, sortedEntries, installmentsAsOfToday, currentBalance);
+        var progress = BuildProgress(mortgage, installmentsAsOfToday.Count, principalPaid);
 
-        var totalInterestAsOfToday =
-            installmentsAsOfToday.Sum(e => e.InterestAmount) +
-            overpaymentsAsOfToday.Sum(o => o.AccruedInterest);
+        return new MortgageStats(costs, progress);
+    }
 
-        var totalInterest =
-            sortedEntries.Sum(e => e.InterestAmount) +
-            mortgage.Overpayments.Sum(o => o.AccruedInterest);
-
-        var installmentsPaidCount = installmentsAsOfToday.Count;
-        var installmentsTotalCount = mortgage.TotalInstallments;
-        var installmentsPaidPercentage = installmentsTotalCount == 0
-            ? 0m
-            : Math.Round((decimal)installmentsPaidCount / installmentsTotalCount * 100m, 2);
-
+    private static decimal CalculatePrincipalPaid(IEnumerable<ScheduleEntryModel> installmentsAsOfToday, IEnumerable<OverpaymentModel> overpaymentsAsOfToday)
+    {
         var principalPaidFromInstallments = installmentsAsOfToday.Sum(e => e.PrincipalAmount);
         var overpaymentPrincipalPaid = overpaymentsAsOfToday.Sum(o => o.PrincipalReduction);
-        var principalPaid = principalPaidFromInstallments + overpaymentPrincipalPaid;
+        return principalPaidFromInstallments + overpaymentPrincipalPaid;
+    }
 
-        var totalPlannedPrincipal = mortgage.Tranches.Sum(t => t.Amount);
-        var principalPaidPercentage = totalPlannedPrincipal == 0m
-            ? 0m
-            : Math.Round(principalPaid / totalPlannedPrincipal * 100m, 2);
-
+    private static decimal CalculateCurrentBalance(MortgageModel mortgage, decimal principalPaid, DateTime today)
+    {
         var disbursedAsOfToday = mortgage.Tranches
             .Where(t => t.DisbursementDate.HasValue && t.DisbursementDate.Value.Date <= today)
             .Sum(t => t.Amount);
 
-        var currentBalance = Math.Max(0m, disbursedAsOfToday - principalPaid);
+        return Math.Max(0m, disbursedAsOfToday - principalPaid);
+    }
 
-        return new MortgageStats
-        {
-            AsOfToday = new MortgageStatsAsOfToday
-            {
-                TotalCost = installmentsAsOfToday.Sum(e => e.InstallmentAmount) + overpaymentsAsOfToday.Sum(o => o.Amount),
-                CurrentBalance = currentBalance,
-                TotalInterestPaid = totalInterestAsOfToday
-            },
-            Forecast = new MortgageStatsForecast
-            {
-                TotalPredictedCost = totalInstallmentsCost + totalOverpaymentsCost,
-                TotalInstallmentsCost = totalInstallmentsCost,
-                TotalOverpaymentsCost = totalOverpaymentsCost,
-                TotalInterest = totalInterest
-            },
-            Progress = new MortgageStatsProgress
-            {
-                InstallmentsPaidCount = installmentsPaidCount,
-                InstallmentsTotalCount = installmentsTotalCount,
-                InstallmentsPaidPercentage = installmentsPaidPercentage,
-                PrincipalPaid = principalPaid,
-                TotalPlannedPrincipal = totalPlannedPrincipal,
-                PrincipalPaidPercentage = principalPaidPercentage
-            },
-            Overpayments = new MortgageStatsOverpayments
-            {
-                TotalAmount = overpaymentsAsOfToday.Sum(o => o.Amount),
-                InterestPart = overpaymentsAsOfToday.Sum(o => o.AccruedInterest),
-                PrincipalPart = overpaymentsAsOfToday.Sum(o => o.PrincipalReduction)
-            }
-        };
+    private static CostStats BuildCosts(MortgageModel mortgage, IEnumerable<ScheduleEntryModel> sortedEntries, IEnumerable<ScheduleEntryModel> installmentsAsOfToday, decimal currentBalance)
+    {
+        return new CostStats(
+            CurrentBalance: currentBalance,
+            CurrentOverpayments: BuildCurrentOverpayments(mortgage),
+            CurrentInstallments: BuildCurrentInstallments(installmentsAsOfToday),
+            PredictedInstallments: BuildPredictedInstallments(sortedEntries));
+    }
+
+    private static PaymentStats BuildCurrentInstallments(IEnumerable<ScheduleEntryModel> installmentsAsOfToday)
+    {
+        return new PaymentStats(
+            Principal: installmentsAsOfToday.Sum(e => e.PrincipalAmount),
+            Interest: installmentsAsOfToday.Sum(e => e.InterestAmount),
+            Total: installmentsAsOfToday.Sum(e => e.InstallmentAmount));
+    }
+
+    private static PaymentStats BuildPredictedInstallments(IEnumerable<ScheduleEntryModel> sortedEntries)
+    {
+        return new PaymentStats(
+            Principal: sortedEntries.Sum(e => e.PrincipalAmount),
+            Interest: sortedEntries.Sum(e => e.InterestAmount),
+            Total: sortedEntries.Sum(e => e.InstallmentAmount));
+    }
+
+    private static PaymentStats BuildCurrentOverpayments(MortgageModel mortgage)
+    {
+        return new PaymentStats(
+            Principal: mortgage.Overpayments.Sum(o => o.PrincipalReduction),
+            Interest: mortgage.Overpayments.Sum(o => o.AccruedInterest),
+            Total: mortgage.Overpayments.Sum(o => o.Amount));
+    }
+
+    private static ProgressStats BuildProgress(MortgageModel mortgage, int installmentsPaidCount, decimal principalPaid)
+    {
+        var installmentsTotalCount = mortgage.TotalInstallments;
+        var totalPlannedPrincipal = mortgage.Tranches.Sum(t => t.Amount);
+
+        return new ProgressStats(
+            InstallmentsPaid: installmentsPaidCount,
+            InstallmentsTotal: installmentsTotalCount,
+            PrincipalPaid: principalPaid,
+            PrincipalTotal: totalPlannedPrincipal);
     }
 }
