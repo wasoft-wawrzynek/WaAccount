@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { MortgageListView } from './MortgageListView';
-import { CreateMortgageView } from './CreateMortgageView';
-import { MortgageTimelineView } from './MortgageTimelineView';
-import { RateChangesView } from './RateChangesView';
-import { OverpaymentsView } from './OverpaymentsView';
-import { DisbursementsView } from './DisbursementsView';
+import { MortgageListView } from './list/MortgageListView';
+import { CreateMortgageView } from './create/CreateMortgageView';
+import { TimelineView } from './timeline/TimelineView';
+import { RateChangesView } from './rateChanges/RateChangesView';
+import { OverpaymentsView } from './overpayments/OverpaymentsView';
+import { DisbursementsView } from './disbursements/DisbursementsView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
 type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
@@ -47,7 +47,7 @@ export function MortgageModule() {
         />
       )}
       {activeView === 'schedule' && selectedMortgageId !== null && (
-        <MortgageTimelineView
+        <TimelineView
           mortgageId={selectedMortgageId}
           onBack={handleBackToList}
           onAddRateChange={handleAddRateChange}

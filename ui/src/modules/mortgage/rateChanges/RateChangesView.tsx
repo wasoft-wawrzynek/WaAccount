@@ -1,13 +1,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getRateChanges, setInterestRates } from '../../api/mortgage/endpoints';
-import type { RateChangesResult, InterestRateChange } from '../../api/mortgage/models';
-import type { ApiError } from '../../api';
-import { EditorViewHeader } from './components/EditorViewHeader';
-import { ErrorAlert, LoadingSpinner } from './components/EditorCommon';
-import { formatDate, toInputDate, fromInputDateToIso } from './helpers/editorFormatters';
-import { compactInputClass, tableCellClass, tableHeaderClass } from './styles/sharedClasses';
+import { getRateChanges, setInterestRates } from '../../../api/mortgage/endpoints';
+import type { RateChangesResult, InterestRateChange } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
+import { EditorViewHeader } from '../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
+import { formatDate, toInputDate, fromInputDateToIso } from '../shared/helpers';
+import { compactInputClass, tableCellClass, tableHeaderClass } from '../shared/styles';
 
 interface Props {
   mortgageId: number;

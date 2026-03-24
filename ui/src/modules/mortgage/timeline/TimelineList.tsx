@@ -6,7 +6,7 @@ import type {
   OverpaymentTimelineEvent,
   DisbursementTimelineEvent,
   RateChangeTimelineEvent,
-} from '../../../../api/mortgage/models';
+} from '../../../api/mortgage/models';
 import { InstallmentRow } from './InstallmentRow';
 import { RateChangeRow } from './RateChangeRow';
 import { OverpaymentRow } from './OverpaymentRow';

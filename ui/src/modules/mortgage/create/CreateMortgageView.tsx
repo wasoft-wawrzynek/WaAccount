@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createMortgage } from '../../api/mortgage/endpoints';
-import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency } from '../../api/mortgage/models';
-import type { ApiError } from '../../api';
-import { BusySpinnerIcon, BackButton, ErrorAlert } from './components/EditorCommon';
-import { inputClass, labelClass } from './styles/sharedClasses';
+import { createMortgage } from '../../../api/mortgage/endpoints';
+import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
+import { BusySpinnerIcon, BackButton, ErrorAlert } from '../shared/components/EditorCommon';
+import { inputClass, labelClass } from '../shared/styles';
 
 interface Props {
   onCreated: (id: number) => void;

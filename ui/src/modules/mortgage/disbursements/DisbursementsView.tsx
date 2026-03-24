@@ -3,18 +3,18 @@ import { useTranslation } from 'react-i18next';
 import {
   getDisbursements,
   setDisbursementDate
-} from '../../api/mortgage/endpoints';
-import type { ApiError } from '../../api';
-import { EditorViewHeader } from './components/EditorViewHeader';
-import { ErrorAlert, LoadingSpinner } from './components/EditorCommon';
-import { formatCurrency, formatDate, fromInputDateToIso } from './helpers/editorFormatters';
+} from '../../../api/mortgage/endpoints';
+import type { ApiError } from '../../../api';
+import { EditorViewHeader } from '../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
+import { formatCurrency, formatDate, fromInputDateToIso } from '../shared/helpers';
 import {
   cloneDisbursementDraft,
   hasDisbursementDraftChanges,
   mapDisbursementsToDraftRows,
   type EditableDisbursement
-} from './helpers/disbursementsHelpers';
-import { compactInputClass, tableCellClass, tableHeaderClass } from './styles/sharedClasses';
+} from './helpers';
+import { compactInputClass, tableCellClass, tableHeaderClass } from '../shared/styles';
 
 interface Props {
   mortgageId: number;

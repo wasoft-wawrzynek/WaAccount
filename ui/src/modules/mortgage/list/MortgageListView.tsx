@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgages } from '../../api/mortgage/endpoints';
-import type { MortgageListItem } from '../../api/mortgage/models';
-import type { ApiError } from '../../api';
-import { formatCurrency } from './helpers/editorFormatters';
-import { LoadingSpinner, ErrorAlert } from './components/EditorCommon';
+import { getMortgages } from '../../../api/mortgage/endpoints';
+import type { MortgageListItem } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
+import { formatCurrency } from '../shared/helpers';
+import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
 
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;

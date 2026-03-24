@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageTimeline, getMortgageStats } from '../../api/mortgage/endpoints';
-import type { MortgageTimeline, MortgageStats } from '../../api/mortgage/models';
-import type { ApiError } from '../../api';
-import { MortgageStatsPanel } from './MortgageStatsPanel';
-import { LoadingSpinner, ErrorAlert, BackButton } from './components/EditorCommon';
-import { TimelineList } from './components/timeline/TimelineList';
+import { getMortgageTimeline, getMortgageStats } from '../../../api/mortgage/endpoints';
+import type { MortgageTimeline, MortgageStats } from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
+import { StatsPanel } from './StatsPanel';
+import { LoadingSpinner, ErrorAlert, BackButton } from '../shared/components/EditorCommon';
+import { TimelineList } from './TimelineList';
 
 interface Props {
   mortgageId: number;
@@ -15,7 +15,7 @@ interface Props {
   onRecordDisbursement: () => void;
 }
 
-export function MortgageTimelineView({
+export function TimelineView({
   mortgageId,
   onBack,
   onAddRateChange,
@@ -96,7 +96,7 @@ export function MortgageTimelineView({
         </button>
       </div>
 
-      <MortgageStatsPanel stats={stats} />
+      <StatsPanel stats={stats} />
 
       {pendingCount > 0 && (
         <div className="px-4 py-3 bg-amber-50/50 dark:bg-amber-900/10 rounded-2xl flex items-center gap-3">

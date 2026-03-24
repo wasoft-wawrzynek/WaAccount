@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { DisbursementTimelineEvent } from '../../../../api/mortgage/models';
-import { formatCurrency, formatDate } from '../../helpers/editorFormatters';
+import type { DisbursementTimelineEvent } from '../../../api/mortgage/models';
+import { formatCurrency, formatDate } from '../shared/helpers';
 import { Metric } from './Metric';
 import { timelineRowGridClass } from './timelineStyles';
 
