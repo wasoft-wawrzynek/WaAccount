@@ -9,7 +9,7 @@ namespace WaAccount.Mortgage.Queries;
 
 public record GetMortgageStatsQuery(int MortgageId, string UserId) : IRequest<MortgageStats?>;
 
-public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
+public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
 {
     public async Task<MortgageStats?> Handle(GetMortgageStatsQuery query, CancellationToken cancellationToken)
     {

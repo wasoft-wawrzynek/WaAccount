@@ -17,7 +17,7 @@ public interface IMortgageProjectionService
     Task PersistAsync(MortgageSnapshot snapshot, ScheduleGenerationResult projection, CancellationToken cancellationToken = default);
 }
 
-public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IMortgageProjectionService
+public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRepository mortgageRepository, IScenarioRepository scheduleRepository) : IMortgageProjectionService
 {
     private readonly ScheduleGenerator scheduleGenerator = new();
 

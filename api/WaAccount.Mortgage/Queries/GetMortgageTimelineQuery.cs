@@ -9,7 +9,7 @@ public record GetMortgageTimelineQuery(int MortgageId, string UserId) : IRequest
 
 public class GetMortgageTimelineQueryHandler(
     IMortgageRepository mortgageRepository,
-    IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageTimelineQuery, MortgageTimeline?>
+    IScenarioRepository scheduleRepository) : IRequestHandler<GetMortgageTimelineQuery, MortgageTimeline?>
 {
     public async Task<MortgageTimeline?> Handle(GetMortgageTimelineQuery query, CancellationToken cancellationToken)
     {

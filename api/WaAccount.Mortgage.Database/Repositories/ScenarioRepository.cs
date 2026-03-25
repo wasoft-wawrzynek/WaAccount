@@ -3,7 +3,7 @@ using WaAccount.Mortgage.Database.Models;
 
 namespace WaAccount.Mortgage.Database.Repositories;
 
-public interface IScheduleRepository
+public interface IScenarioRepository
 {
     /// <summary>
     /// Returns the main scenario with entries for a mortgage.
@@ -17,7 +17,7 @@ public interface IScheduleRepository
     Task<Scenario> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
-public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleRepository
+public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioRepository
 {
     public async Task<Scenario?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default)
     {
