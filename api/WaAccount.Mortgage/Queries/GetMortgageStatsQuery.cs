@@ -19,7 +19,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
+        var latestVersion = await scheduleRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
         var sortedEntries = latestVersion?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
 
         var today = DateTime.Today;
@@ -45,7 +45,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
 
     private static decimal CalculateCurrentBalance(MortgageModel mortgage, decimal principalPaid, DateTime today)
     {
-        var disbursedAsOfToday = mortgage.Tranches
+        var disbursedAsOfToday = mortgage.Disbursements
             .Where(t => t.DisbursementDate.HasValue && t.DisbursementDate.Value.Date <= today)
             .Sum(t => t.Amount);
 
@@ -88,7 +88,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
     private static ProgressStats BuildProgress(MortgageModel mortgage, int installmentsPaidCount, decimal principalPaid)
     {
         var installmentsTotalCount = mortgage.TotalInstallments;
-        var totalPlannedPrincipal = mortgage.Tranches.Sum(t => t.Amount);
+        var totalPlannedPrincipal = mortgage.Disbursements.Sum(t => t.Amount);
 
         return new ProgressStats(
             InstallmentsPaid: installmentsPaidCount,

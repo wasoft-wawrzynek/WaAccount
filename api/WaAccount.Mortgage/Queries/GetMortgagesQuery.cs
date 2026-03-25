@@ -17,7 +17,7 @@ public class GetMortgagesQueryHandler(IMortgageRepository mortgageRepository) : 
             Id = m.Id,
             Name = m.Name,
             TotalInstallments = m.TotalInstallments,
-            TotalLoanAmount = m.Tranches.Sum(t => t.Amount),
+            TotalLoanAmount = m.Disbursements.Sum(t => t.Amount),
             CreatedAt = m.CreatedAt
         }).ToList();
     }

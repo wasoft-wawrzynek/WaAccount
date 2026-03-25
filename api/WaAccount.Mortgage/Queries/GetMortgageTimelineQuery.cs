@@ -19,14 +19,14 @@ public class GetMortgageTimelineQueryHandler(
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
+        var latestVersion = await scheduleRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
         var sortedEntries = latestVersion?.Entries
             .OrderBy(e => e.InstallmentNumber)
             .ToList() ?? [];
 
         var events = new List<MortgageTimelineEvent>();
 
-        foreach (var tranche in mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).OrderBy(t => t.DisbursementDate))
+        foreach (var tranche in mortgage.Disbursements.Where(t => t.DisbursementDate.HasValue).OrderBy(t => t.DisbursementDate))
         {
             events.Add(new DisbursementTimelineEvent
             {
@@ -85,7 +85,7 @@ public class GetMortgageTimelineQueryHandler(
             return GetEventPriority(a).CompareTo(GetEventPriority(b));
         });
 
-        var pendingDisbursements = mortgage.Tranches
+        var pendingDisbursements = mortgage.Disbursements
             .Where(t => !t.DisbursementDate.HasValue)
             .OrderBy(t => t.Id)
             .Select(t => t.ToDto())

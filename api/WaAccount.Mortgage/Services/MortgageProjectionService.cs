@@ -38,7 +38,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             InstallmentDay = mortgage.InstallmentDay
         };
 
-        snapshot.Tranches.AddRange(mortgage.Tranches
+        snapshot.Tranches.AddRange(mortgage.Disbursements
             .OrderBy(tranche => tranche.Id)
             .Select(tranche => new MortgageTrancheSnapshot
             {
@@ -113,7 +113,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             }
 
             var mortgage = await dbContext.Mortgages
-                .Include(item => item.Tranches)
+                .Include(item => item.Disbursements)
                 .Include(item => item.InterestRateChanges)
                 .Include(item => item.Overpayments)
                 .FirstOrDefaultAsync(item => item.Id == snapshot.MortgageId && item.UserId == snapshot.UserId, cancellationToken)
@@ -127,7 +127,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
                 .Select(entry => entry.ToDb(snapshot.MortgageId, snapshot.BankMargin))
                 .ToList();
 
-            await scheduleRepository.ReplaceCurrentVersionEntriesAsync(snapshot.MortgageId, entries, cancellationToken);
+            await scheduleRepository.ReplaceMainScenarioScheduleAsync(snapshot.MortgageId, entries, cancellationToken);
 
             if (transaction is not null)
             {
@@ -206,7 +206,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
     {
         foreach (var snapshotTranche in snapshot.Tranches)
         {
-            var trackedTranche = mortgage.Tranches.FirstOrDefault(item => item.Id == snapshotTranche.Id)
+            var trackedTranche = mortgage.Disbursements.FirstOrDefault(item => item.Id == snapshotTranche.Id)
                 ?? throw new InvalidOperationException($"Disbursement {snapshotTranche.Id} not found for mortgage {snapshot.MortgageId}.");
 
             trackedTranche.DisbursementDate = snapshotTranche.DisbursementDate;

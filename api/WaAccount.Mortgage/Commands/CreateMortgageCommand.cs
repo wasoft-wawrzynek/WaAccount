@@ -24,7 +24,7 @@ public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository
             BankMargin = command.Request.BankMargin,
             InstallmentDay = command.Request.InstallmentDay,
             CreatedAt = DateTime.UtcNow,
-            Tranches = command.Request.Disbursements.Select(t => new Database.Models.Disbursement
+            Disbursements = command.Request.Disbursements.Select(t => new Database.Models.Disbursement
             {
                 Amount = t.Amount,
                 CreatedAt = DateTime.UtcNow
@@ -34,7 +34,7 @@ public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository
         var savedMortgage = await mortgageRepository.AddAsync(mortgage, cancellationToken);
 
         logger.LogInformation("Created mortgage {MortgageId} with {DisbursementCount} pending disbursements for user {UserId}",
-            savedMortgage.Id, savedMortgage.Tranches.Count, command.UserId);
+            savedMortgage.Id, savedMortgage.Disbursements.Count, command.UserId);
 
         return savedMortgage.Id;
     }

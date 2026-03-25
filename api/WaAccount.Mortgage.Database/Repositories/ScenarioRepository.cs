@@ -8,35 +8,31 @@ public interface IScenarioRepository
     /// <summary>
     /// Returns the main scenario with entries for a mortgage.
     /// </summary>
-    Task<Scenario?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default);
+    Task<Scenario?> GetMainScenarioAsync(int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Replaces entries in the main scenario for a mortgage.
     /// Ensures only a single scenario remains for the mortgage.
     /// </summary>
-    Task<Scenario> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
+    Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioRepository
 {
-    public async Task<Scenario?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default)
+    public async Task<Scenario?> GetMainScenarioAsync(int mortgageId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Scenarios
             .AsNoTracking()
-            .Include(sv => sv.Entries)
-            .Where(sv => sv.MortgageId == mortgageId)
-            .OrderByDescending(sv => sv.CreatedAt)
-            .ThenByDescending(sv => sv.Id)
+            .Include(s => s.Entries)
+            .Where(s => s.MortgageId == mortgageId && s.IsMain)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Scenario> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
+    public async Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
     {
         var scenarios = await dbContext.Scenarios
-            .Include(sv => sv.Entries)
-            .Where(sv => sv.MortgageId == mortgageId)
-            .OrderBy(sv => sv.CreatedAt)
-            .ThenBy(sv => sv.Id)
+            .Include(s => s.Entries)
+            .Where(s => s.MortgageId == mortgageId && s.IsMain)
             .ToListAsync(cancellationToken);
 
         Scenario currentScenario;
@@ -46,6 +42,7 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
             currentScenario = new Scenario
             {
                 Name = "Main",
+                IsMain = true,
                 MortgageId = mortgageId,
                 CreatedAt = DateTime.UtcNow
             };

@@ -22,7 +22,7 @@ internal sealed class DatabaseScheduleContextBuilder : IScheduleContextBuilder
         _gracePeriodMonths = mortgage.GracePeriodMonths;
         _installmentDay = mortgage.InstallmentDay;
 
-        WithTranches(mortgage.Tranches);
+        WithTranches(mortgage.Disbursements);
         WithInterestRateChanges(mortgage.InterestRateChanges);
         WithOverpayments(mortgage.Overpayments);
 
