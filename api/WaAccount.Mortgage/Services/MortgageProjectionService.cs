@@ -113,6 +113,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             }
 
             var mortgage = await dbContext.Mortgages
+                .AsSplitQuery()
                 .Include(item => item.Disbursements)
                 .Include(item => item.InterestRateChanges)
                 .Include(item => item.Overpayments)

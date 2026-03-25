@@ -37,6 +37,7 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
     {
         return await dbContext.Mortgages
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(m => m.Disbursements)
             .Include(m => m.InterestRateChanges)
             .Include(m => m.Overpayments)
