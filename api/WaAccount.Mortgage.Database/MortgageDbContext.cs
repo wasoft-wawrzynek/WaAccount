@@ -24,11 +24,67 @@ public class MortgageDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Configure User
+        modelBuilder.Entity<User>()
+            .ToTable("Users")
+            .HasKey(u => u.Id);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Mortgages)
+            .WithOne(m => m.User)
+            .HasForeignKey(m => m.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Mortgage
+        modelBuilder.Entity<Models.Mortgage>()
+            .ToTable("Mortgages")
+            .HasKey(m => m.Id);
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasIndex(m => m.UserId)
+            .HasDatabaseName("IX_Mortgages_UserId");
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasMany(m => m.Disbursements)
+            .WithOne(d => d.Mortgage)
+            .HasForeignKey(d => d.MortgageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasMany(m => m.Scenarios)
+            .WithOne(s => s.Mortgage)
+            .HasForeignKey(s => s.MortgageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasMany(m => m.InterestRateChanges)
+            .WithOne(irc => irc.Mortgage)
+            .HasForeignKey(irc => irc.MortgageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasMany(m => m.Overpayments)
+            .WithOne(o => o.Mortgage)
+            .HasForeignKey(o => o.MortgageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Disbursement
         modelBuilder.Entity<Disbursement>()
-            .ToTable("Disbursement");
+            .ToTable("Disbursements")
+            .HasKey(d => d.Id);
+
+        modelBuilder.Entity<Disbursement>()
+            .HasIndex(d => d.MortgageId)
+            .HasDatabaseName("IX_Disbursements_MortgageId");
+
+        // Configure Scenario
+        modelBuilder.Entity<Scenario>()
+            .ToTable("Scenarios")
+            .HasKey(s => s.Id);
 
         modelBuilder.Entity<Scenario>()
-            .ToTable("Scenario");
+            .HasIndex(s => s.MortgageId)
+            .HasDatabaseName("IX_Scenarios_MortgageId");
 
         modelBuilder.Entity<Scenario>()
             .HasIndex(s => new { s.MortgageId, s.IsMain })
@@ -36,27 +92,73 @@ public class MortgageDbContext : DbContext
             .HasFilter("\"IsMain\" = TRUE")
             .IsUnique();
 
-        modelBuilder.Entity<Installment>()
-            .ToTable("Installment");
-
-        modelBuilder.Entity<Models.Mortgage>()
-            .HasIndex(m => m.UserId)
-            .HasDatabaseName("IX_Mortgages_UserId");
+        modelBuilder.Entity<Scenario>()
+            .HasMany(s => s.Entries)
+            .WithOne(i => i.Scenario)
+            .HasForeignKey(i => i.ScenarioId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Scenario>()
             .HasMany(s => s.Disbursements)
             .WithMany(d => d.Scenarios)
             .UsingEntity<ScenarioDisbursement>(
-                j => j.HasOne(sd => sd.Disbursement).WithMany().HasForeignKey(sd => sd.DisbursementId),
-                j => j.HasOne(sd => sd.Scenario).WithMany().HasForeignKey(sd => sd.ScenarioId),
-                j => j.HasKey(sd => new { sd.ScenarioId, sd.DisbursementId }));
+                l => l.HasOne(sd => sd.Disbursement).WithMany(),
+                r => r.HasOne(sd => sd.Scenario).WithMany(),
+                j =>
+                {
+                    j.HasKey(sd => new { sd.ScenarioId, sd.DisbursementId });
+                    j.ToTable("ScenarioDisbursements");
+                });
 
         modelBuilder.Entity<Scenario>()
             .HasMany(s => s.Overpayments)
             .WithMany(o => o.Scenarios)
             .UsingEntity<ScenarioOverpayment>(
-                j => j.HasOne(so => so.Overpayment).WithMany().HasForeignKey(so => so.OverpaymentId),
-                j => j.HasOne(so => so.Scenario).WithMany().HasForeignKey(so => so.ScenarioId),
-                j => j.HasKey(so => new { so.ScenarioId, so.OverpaymentId }));
+                l => l.HasOne(so => so.Overpayment).WithMany(),
+                r => r.HasOne(so => so.Scenario).WithMany(),
+                j =>
+                {
+                    j.HasKey(so => new { so.ScenarioId, so.OverpaymentId });
+                    j.ToTable("ScenarioOverpayments");
+                });
+
+        // Configure Installment
+        modelBuilder.Entity<Installment>()
+            .ToTable("Installments")
+            .HasKey(i => i.Id);
+
+        modelBuilder.Entity<Installment>()
+            .HasIndex(i => i.ScenarioId)
+            .HasDatabaseName("IX_Installments_ScenarioId");
+
+        modelBuilder.Entity<Installment>()
+            .HasIndex(i => new { i.ScenarioId, i.InstallmentNumber })
+            .HasDatabaseName("IX_Installments_ScenarioId_InstallmentNumber");
+
+        // Configure InterestRateChange
+        modelBuilder.Entity<InterestRateChange>()
+            .ToTable("InterestRateChanges")
+            .HasKey(irc => irc.Id);
+
+        modelBuilder.Entity<InterestRateChange>()
+            .HasIndex(irc => irc.MortgageId)
+            .HasDatabaseName("IX_InterestRateChanges_MortgageId");
+
+        // Configure Overpayment
+        modelBuilder.Entity<Overpayment>()
+            .ToTable("Overpayments")
+            .HasKey(o => o.Id);
+
+        modelBuilder.Entity<Overpayment>()
+            .HasIndex(o => o.MortgageId)
+            .HasDatabaseName("IX_Overpayments_MortgageId");
+
+        // Configure ScenarioDisbursement join table
+        modelBuilder.Entity<ScenarioDisbursement>()
+            .HasKey(sd => new { sd.ScenarioId, sd.DisbursementId });
+
+        // Configure ScenarioOverpayment join table
+        modelBuilder.Entity<ScenarioOverpayment>()
+            .HasKey(so => new { so.ScenarioId, so.OverpaymentId });
     }
 }
