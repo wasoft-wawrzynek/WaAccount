@@ -86,25 +86,27 @@ export function ScenariosView({ mortgageId, onBack }: Props) {
 
   const handleSaveCreate = async (request: CreateScenarioRequest | UpdateScenarioRequest) => {
     setSaving(true);
+    setError('');
     try {
       await createScenario(mortgageId, request as CreateScenarioRequest);
-      await loadData();
-      setSubView('list');
     } finally {
       setSaving(false);
     }
+    await loadData();
+    setSubView('list');
   };
 
   const handleSaveEdit = async (request: CreateScenarioRequest | UpdateScenarioRequest) => {
     if (!editingScenario) return;
     setSaving(true);
+    setError('');
     try {
       await updateScenario(mortgageId, editingScenario.id, request as UpdateScenarioRequest);
-      await loadData();
-      setSubView('list');
     } finally {
       setSaving(false);
     }
+    await loadData();
+    setSubView('list');
   };
 
   if (loading) return <LoadingSpinner />;
