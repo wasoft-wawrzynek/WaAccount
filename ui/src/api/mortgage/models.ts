@@ -160,3 +160,51 @@ export interface UpdateOverpaymentRequest {
 export interface SetDisbursementDateRequest {
   disbursementDate: string | null;
 }
+
+export interface ScenarioSummary {
+  id: number;
+  name: string;
+  disbursementIds: number[];
+  overpaymentIds: number[];
+}
+
+export interface CreateScenarioRequest {
+  name: string;
+  disbursementIds: number[];
+  overpaymentIds: number[];
+}
+
+export interface UpdateScenarioRequest {
+  name: string;
+  disbursementIds: number[];
+  overpaymentIds: number[];
+}
+
+export interface ComparisonRow {
+  installmentNumber: number;
+  date: string;
+  mainInstallmentAmount: number | null;
+  mainTotalPaid: number;
+  mainRemainingPrincipal: number;
+  mainTotalCost: number;
+  altInstallmentAmount: number | null;
+  altTotalPaid: number;
+  altRemainingPrincipal: number;
+  altTotalCost: number;
+  costDifference: number;
+}
+
+export interface ComparisonEvent {
+  type: 'overpayment' | 'disbursement';
+  date: string;
+  amount: number;
+  scope: 'mainOnly' | 'altOnly' | 'both';
+}
+
+export interface ScenarioComparison {
+  mortgageName: string;
+  altScenarioName: string;
+  rows: ComparisonRow[];
+  events: ComparisonEvent[];
+}
+

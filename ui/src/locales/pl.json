@@ -5,7 +5,10 @@
     "logout": "Wyloguj się",
     "edit": "Edytuj",
     "save": "Zapisz",
-    "discard": "Odrzuć"
+    "saving": "Zapisywanie...",
+    "discard": "Odrzuć",
+    "cancel": "Anuluj",
+    "delete": "Usuń"
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
@@ -179,7 +182,8 @@
       "navigation": {
         "rates": "Oprocentowanie",
         "overpayments": "Nadpłaty",
-        "disbursements": "Transze"
+        "disbursements": "Transze",
+        "comparison": "Porównanie"
       },
       "warnings": {
         "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
@@ -257,6 +261,50 @@
       "history": {
         "amount": "Kwota",
         "disbursementDate": "Data wypłaty"
+      }
+    },
+    "comparison": {
+      "title": "Porównanie scenariuszy",
+      "manageScenarios": "Scenariusze",
+      "compareWith": "Porównaj z",
+      "mainScenario": "Główny (rzeczywisty)",
+      "mainLabel": "Główny",
+      "altLabel": "Alternatywny",
+      "remaining": "pozostało",
+      "saving": "Różnica",
+      "noScenarios": "Brak zdefiniowanych scenariuszy alternatywnych",
+      "noScenariosHint": "Utwórz scenariusz alternatywny, aby porównać strategię nadpłat.",
+      "createFirstScenario": "Utwórz pierwszy scenariusz",
+      "events": {
+        "disbursement": "Wypłata transzy",
+        "overpayment": "Nadpłata",
+        "mainOnly": "tylko główny",
+        "altOnly": "tylko alternatywny"
+      }
+    },
+    "scenarios": {
+      "list": {
+        "title": "Scenariusze alternatywne",
+        "addButton": "Nowy scenariusz",
+        "empty": "Brak scenariuszy alternatywnych.",
+        "emptyHint": "Utwórz scenariusz, aby porównać kredyt z różnymi strategiami nadpłat.",
+        "disbursements": "{{count}} transza(-e)",
+        "overpayments": "{{count}} nadpłata(-y)",
+        "deleteConfirm": "Usunąć scenariusz \"{{name}}\"?"
+      },
+      "editor": {
+        "titleCreate": "Nowy scenariusz",
+        "titleEdit": "Edytuj scenariusz",
+        "nameLabel": "Nazwa scenariusza",
+        "namePlaceholder": "np. Bez nadpłat",
+        "nameRequired": "Podaj nazwę scenariusza.",
+        "disbursementRequired": "Należy wybrać co najmniej jedną transzę.",
+        "disbursementsLabel": "Transze",
+        "disbursementsHint": "Wybierz, które transze są uwzględnione w tym scenariuszu. Zmiany stóp procentowych stosują się do wszystkich scenariuszy automatycznie.",
+        "noDisbursements": "Brak zarejestrowanych transz.",
+        "overpaymentsLabel": "Nadpłaty",
+        "overpaymentsHint": "Wybierz, które nadpłaty są uwzględnione w tym scenariuszu. Odznacz wszystkie, aby modelować kredyt bez żadnych nadpłat.",
+        "noOverpayments": "Brak zarejestrowanych nadpłat."
       }
     }
   }

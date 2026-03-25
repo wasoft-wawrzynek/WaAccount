@@ -5,9 +5,11 @@ import { TimelineView } from './timeline/TimelineView';
 import { RateChangesView } from './rateChanges/RateChangesView';
 import { OverpaymentsView } from './overpayments/OverpaymentsView';
 import { DisbursementsView } from './disbursements/DisbursementsView';
+import { ComparisonView } from './comparison/ComparisonView';
+import { ScenariosView } from './scenarios/ScenariosView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement';
+type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement' | 'comparison' | 'manageScenarios';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
@@ -27,6 +29,8 @@ export function MortgageModule() {
   const handleAddOverpayment = () => setActiveView('addOverpayment');
   const handleRecordDisbursement = () => setActiveView('recordDisbursement');
   const handleBackToSchedule = () => setActiveView('schedule');
+  const handleOpenComparison = () => setActiveView('comparison');
+  const handleManageScenarios = () => setActiveView('manageScenarios');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
     setActiveView('list');
@@ -53,6 +57,7 @@ export function MortgageModule() {
           onAddRateChange={handleAddRateChange}
           onAddOverpayment={handleAddOverpayment}
           onRecordDisbursement={handleRecordDisbursement}
+          onOpenComparison={handleOpenComparison}
         />
       )}
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
@@ -74,6 +79,19 @@ export function MortgageModule() {
           mortgageId={selectedMortgageId}
           onBack={handleBackToSchedule}
           onSuccess={handleBackToSchedule}
+        />
+      )}
+      {activeView === 'comparison' && selectedMortgageId !== null && (
+        <ComparisonView
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToSchedule}
+          onManageScenarios={handleManageScenarios}
+        />
+      )}
+      {activeView === 'manageScenarios' && selectedMortgageId !== null && (
+        <ScenariosView
+          mortgageId={selectedMortgageId}
+          onBack={() => setActiveView('comparison')}
         />
       )}
     </div>
