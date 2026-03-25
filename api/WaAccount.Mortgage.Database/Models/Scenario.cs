@@ -10,4 +10,6 @@ public class Scenario
 
     public Mortgage Mortgage { get; set; } = null!;
     public ICollection<Installment> Entries { get; set; } = new List<Installment>();
+    public ICollection<Disbursement> Disbursements { get; set; } = new List<Disbursement>();
+    public ICollection<Overpayment> Overpayments { get; set; } = new List<Overpayment>();
 }

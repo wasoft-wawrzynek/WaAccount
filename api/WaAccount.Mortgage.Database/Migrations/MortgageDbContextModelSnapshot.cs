@@ -227,6 +227,36 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.ToTable("Scenario", (string)null);
                 });
 
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioDisbursement", b =>
+                {
+                    b.Property<int>("ScenarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DisbursementId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ScenarioId", "DisbursementId");
+
+                    b.HasIndex("DisbursementId");
+
+                    b.ToTable("ScenarioDisbursements");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioOverpayment", b =>
+                {
+                    b.Property<int>("ScenarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OverpaymentId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ScenarioId", "OverpaymentId");
+
+                    b.HasIndex("OverpaymentId");
+
+                    b.ToTable("ScenarioOverpayments");
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -248,7 +278,7 @@ namespace WaAccount.Mortgage.Database.Migrations
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Disbursement", b =>
                 {
                     b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
-                        .WithMany("Tranches")
+                        .WithMany("Disbursements")
                         .HasForeignKey("MortgageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -311,15 +341,53 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Navigation("Mortgage");
                 });
 
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioDisbursement", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Disbursement", "Disbursement")
+                        .WithMany()
+                        .HasForeignKey("DisbursementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Scenario", "Scenario")
+                        .WithMany()
+                        .HasForeignKey("ScenarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Disbursement");
+
+                    b.Navigation("Scenario");
+                });
+
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioOverpayment", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Overpayment", "Overpayment")
+                        .WithMany()
+                        .HasForeignKey("OverpaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Scenario", "Scenario")
+                        .WithMany()
+                        .HasForeignKey("ScenarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Overpayment");
+
+                    b.Navigation("Scenario");
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>
                 {
+                    b.Navigation("Disbursements");
+
                     b.Navigation("InterestRateChanges");
 
                     b.Navigation("Overpayments");
 
                     b.Navigation("Scenarios");
-
-                    b.Navigation("Tranches");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
