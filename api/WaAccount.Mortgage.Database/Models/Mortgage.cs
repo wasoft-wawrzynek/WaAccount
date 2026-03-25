@@ -13,7 +13,7 @@ public class Mortgage
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public User User { get; set; } = null!;
-    public ICollection<MortgageTranche> Tranches { get; set; } = new List<MortgageTranche>();
+    public ICollection<Disbursement> Tranches { get; set; } = new List<Disbursement>();
     public ICollection<ScheduleVersion> ScheduleVersions { get; set; } = new List<ScheduleVersion>();
     public ICollection<InterestRateChange> InterestRateChanges { get; set; } = new List<InterestRateChange>();
     public ICollection<Overpayment> Overpayments { get; set; } = new List<Overpayment>();

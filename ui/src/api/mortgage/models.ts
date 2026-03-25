@@ -108,7 +108,7 @@ export interface Disbursement {
   disbursementDate: string | null;
 }
 
-export interface ScheduleEntry {
+export interface Installment {
   installmentNumber: number;
   paymentDate: string;
   balanceBefore: number;

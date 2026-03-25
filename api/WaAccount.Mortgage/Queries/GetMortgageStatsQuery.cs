@@ -3,7 +3,7 @@ using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using MortgageModel = WaAccount.Mortgage.Database.Models.Mortgage;
 using OverpaymentModel = WaAccount.Mortgage.Database.Models.Overpayment;
-using ScheduleEntryModel = WaAccount.Mortgage.Database.Models.ScheduleEntry;
+using ScheduleEntryModel = WaAccount.Mortgage.Database.Models.Installment;
 
 namespace WaAccount.Mortgage.Queries;
 

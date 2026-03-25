@@ -7,5 +7,5 @@ public class ScheduleVersion
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Mortgage Mortgage { get; set; } = null!;
-    public ICollection<ScheduleEntry> Entries { get; set; } = new List<ScheduleEntry>();
+    public ICollection<Installment> Entries { get; set; } = new List<Installment>();
 }

@@ -24,7 +24,7 @@ public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository
             BankMargin = command.Request.BankMargin,
             InstallmentDay = command.Request.InstallmentDay,
             CreatedAt = DateTime.UtcNow,
-            Tranches = command.Request.Disbursements.Select(t => new MortgageTranche
+            Tranches = command.Request.Disbursements.Select(t => new Database.Models.Disbursement
             {
                 Amount = t.Amount,
                 CreatedAt = DateTime.UtcNow

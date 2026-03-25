@@ -14,7 +14,7 @@ public interface IScheduleRepository
     /// Replaces entries in the current schedule version for a mortgage.
     /// Ensures only a single version remains for the mortgage.
     /// </summary>
-    Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<ScheduleEntry> entries, CancellationToken cancellationToken = default);
+    Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleRepository
@@ -30,7 +30,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<ScheduleEntry> entries, CancellationToken cancellationToken = default)
+    public async Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
     {
         var versions = await dbContext.ScheduleVersions
             .Include(sv => sv.Entries)
@@ -61,7 +61,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             {
                 if (legacyVersion.Entries.Count > 0)
                 {
-                    dbContext.ScheduleEntries.RemoveRange(legacyVersion.Entries);
+                    dbContext.Installments.RemoveRange(legacyVersion.Entries);
                 }
             }
 
@@ -73,7 +73,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
 
         if (currentVersion.Entries.Count > 0)
         {
-            dbContext.ScheduleEntries.RemoveRange(currentVersion.Entries);
+            dbContext.Installments.RemoveRange(currentVersion.Entries);
         }
 
         currentVersion.CreatedAt = DateTime.UtcNow;
@@ -86,7 +86,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
 
         if (entries.Count > 0)
         {
-            dbContext.ScheduleEntries.AddRange(entries);
+            dbContext.Installments.AddRange(entries);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

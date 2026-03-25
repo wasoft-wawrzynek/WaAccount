@@ -12,15 +12,21 @@ public class MortgageDbContext : DbContext
 
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<Models.Mortgage> Mortgages { get; set; } = null!;
-    public DbSet<MortgageTranche> MortgageTranches { get; set; } = null!;
+    public DbSet<Disbursement> Disbursements { get; set; } = null!;
     public DbSet<ScheduleVersion> ScheduleVersions { get; set; } = null!;
-    public DbSet<ScheduleEntry> ScheduleEntries { get; set; } = null!;
+    public DbSet<Installment> Installments { get; set; } = null!;
     public DbSet<InterestRateChange> InterestRateChanges { get; set; } = null!;
     public DbSet<Overpayment> Overpayments { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Disbursement>()
+            .ToTable("Disbursement");
+
+        modelBuilder.Entity<Installment>()
+            .ToTable("Installment");
 
         modelBuilder.Entity<Models.Mortgage>()
             .HasIndex(m => m.UserId)

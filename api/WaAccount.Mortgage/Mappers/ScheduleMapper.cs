@@ -7,7 +7,7 @@ namespace WaAccount.Mortgage.Mappers;
 
 public static class ScheduleMapper
 {
-    public static DomainModels.Disbursement ToDomain(this DbModels.MortgageTranche tranche)
+    public static DomainModels.Disbursement ToDomain(this DbModels.Disbursement tranche)
     {
         if (!tranche.DisbursementDate.HasValue)
             throw new InvalidOperationException($"Disbursement {tranche.Id} has no disbursement date.");
@@ -23,7 +23,7 @@ public static class ScheduleMapper
     public static DomainModels.Overpayment ToDomain(this DbModels.Overpayment overpayment) 
         => new(DateTime.SpecifyKind(overpayment.PaymentDate, DateTimeKind.Utc).Normalize(), overpayment.Amount);
 
-    public static DbModels.ScheduleEntry ToDb(this DomainModels.ScheduleEntry entry, int mortgageId, decimal bankMargin)
+    public static DbModels.Installment ToDb(this DomainModels.ScheduleEntry entry, int mortgageId, decimal bankMargin)
         => new()
         {
             MortgageId = mortgageId,
@@ -38,7 +38,7 @@ public static class ScheduleMapper
             IsGracePeriod = entry.IsGracePeriod
         };
 
-    public static Disbursement ToDto(this DbModels.MortgageTranche tranche)
+    public static Disbursement ToDto(this DbModels.Disbursement tranche)
         => new()
         {
             Id = tranche.Id,
@@ -46,7 +46,7 @@ public static class ScheduleMapper
             DisbursementDate = tranche.DisbursementDate
         };
 
-    public static ScheduleEntry ToDto(this DbModels.ScheduleEntry entry)
+    public static Installment ToDto(this DbModels.Installment entry)
         => new()
         {
             InstallmentNumber = entry.InstallmentNumber,

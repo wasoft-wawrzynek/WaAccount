@@ -29,7 +29,7 @@ internal sealed class DatabaseScheduleContextBuilder : IScheduleContextBuilder
         return this;
     }
 
-    private void WithTranches(IEnumerable<DbModels.MortgageTranche> tranches)
+    private void WithTranches(IEnumerable<DbModels.Disbursement> tranches)
     {
         _disbursements = tranches
             .Where(tranche => tranche.DisbursementDate.HasValue)

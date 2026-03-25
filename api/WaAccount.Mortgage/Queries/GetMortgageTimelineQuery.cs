@@ -115,7 +115,7 @@ public class GetMortgageTimelineQueryHandler(
         IReadOnlyList<WaAccount.Mortgage.Database.Models.InterestRateChange> orderedRateChanges,
         WaAccount.Mortgage.Database.Models.WiborFrequency wiborFrequency,
         decimal bankMargin,
-        IReadOnlyList<WaAccount.Mortgage.Database.Models.ScheduleEntry> sortedEntries)
+        IReadOnlyList<WaAccount.Mortgage.Database.Models.Installment> sortedEntries)
     {
         if (orderedRateChanges.Count == 0 || sortedEntries.Count == 0)
         {

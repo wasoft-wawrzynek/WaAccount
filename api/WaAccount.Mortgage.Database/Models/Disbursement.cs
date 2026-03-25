@@ -1,6 +1,6 @@
 namespace WaAccount.Mortgage.Database.Models;
 
-public class MortgageTranche
+public class Disbursement
 {
     public int Id { get; set; }
     public int MortgageId { get; set; }
