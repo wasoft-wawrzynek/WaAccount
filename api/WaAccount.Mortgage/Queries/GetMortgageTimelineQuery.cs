@@ -1,4 +1,5 @@
 using MediatR;
+using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Mappers;
@@ -7,9 +8,7 @@ namespace WaAccount.Mortgage.Queries;
 
 public record GetMortgageTimelineQuery(int MortgageId, string UserId) : IRequest<MortgageTimeline?>;
 
-public class GetMortgageTimelineQueryHandler(
-    IMortgageRepository mortgageRepository,
-    IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageTimelineQuery, MortgageTimeline?>
+public class GetMortgageTimelineQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetMortgageTimelineQuery, MortgageTimeline?>
 {
     public async Task<MortgageTimeline?> Handle(GetMortgageTimelineQuery query, CancellationToken cancellationToken)
     {
@@ -19,14 +18,14 @@ public class GetMortgageTimelineQueryHandler(
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
-        var sortedEntries = latestVersion?.Entries
+        var mainScenario = await scenarioRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
+        var sortedEntries = mainScenario?.Entries
             .OrderBy(e => e.InstallmentNumber)
             .ToList() ?? [];
 
         var events = new List<MortgageTimelineEvent>();
 
-        foreach (var tranche in mortgage.Tranches.Where(t => t.DisbursementDate.HasValue).OrderBy(t => t.DisbursementDate))
+        foreach (var tranche in mortgage.Disbursements.Where(t => t.DisbursementDate.HasValue).OrderBy(t => t.DisbursementDate))
         {
             events.Add(new DisbursementTimelineEvent
             {
@@ -85,7 +84,7 @@ public class GetMortgageTimelineQueryHandler(
             return GetEventPriority(a).CompareTo(GetEventPriority(b));
         });
 
-        var pendingDisbursements = mortgage.Tranches
+        var pendingDisbursements = mortgage.Disbursements
             .Where(t => !t.DisbursementDate.HasValue)
             .OrderBy(t => t.Id)
             .Select(t => t.ToDto())
@@ -112,10 +111,10 @@ public class GetMortgageTimelineQueryHandler(
 
     private static void AddProjectedRateChangeEvents(
         ICollection<MortgageTimelineEvent> events,
-        IReadOnlyList<WaAccount.Mortgage.Database.Models.InterestRateChange> orderedRateChanges,
-        WaAccount.Mortgage.Database.Models.WiborFrequency wiborFrequency,
+        IReadOnlyList<Database.Models.InterestRateChange> orderedRateChanges,
+        WiborFrequency wiborFrequency,
         decimal bankMargin,
-        IReadOnlyList<WaAccount.Mortgage.Database.Models.ScheduleEntry> sortedEntries)
+        IReadOnlyList<Database.Models.Installment> sortedEntries)
     {
         if (orderedRateChanges.Count == 0 || sortedEntries.Count == 0)
         {

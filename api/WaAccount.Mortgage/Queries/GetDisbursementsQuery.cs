@@ -17,7 +17,7 @@ public class GetDisbursementsQueryHandler(IMortgageRepository mortgageRepository
             return null;
         }
 
-        return mortgage.Tranches
+        return mortgage.Disbursements
             .OrderBy(t => t.Id)
             .Select(t => t.ToDto())
             .ToList();

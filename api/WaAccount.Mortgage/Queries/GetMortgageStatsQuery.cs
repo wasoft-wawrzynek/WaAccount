@@ -3,13 +3,13 @@ using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using MortgageModel = WaAccount.Mortgage.Database.Models.Mortgage;
 using OverpaymentModel = WaAccount.Mortgage.Database.Models.Overpayment;
-using ScheduleEntryModel = WaAccount.Mortgage.Database.Models.ScheduleEntry;
+using ScheduleEntryModel = WaAccount.Mortgage.Database.Models.Installment;
 
 namespace WaAccount.Mortgage.Queries;
 
 public record GetMortgageStatsQuery(int MortgageId, string UserId) : IRequest<MortgageStats?>;
 
-public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
+public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
 {
     public async Task<MortgageStats?> Handle(GetMortgageStatsQuery query, CancellationToken cancellationToken)
     {
@@ -19,8 +19,8 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetLatestVersionAsync(query.MortgageId, cancellationToken);
-        var sortedEntries = latestVersion?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
+        var mainScenario = await scenarioRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
+        var sortedEntries = mainScenario?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
 
         var today = DateTime.Today;
 
@@ -45,7 +45,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
 
     private static decimal CalculateCurrentBalance(MortgageModel mortgage, decimal principalPaid, DateTime today)
     {
-        var disbursedAsOfToday = mortgage.Tranches
+        var disbursedAsOfToday = mortgage.Disbursements
             .Where(t => t.DisbursementDate.HasValue && t.DisbursementDate.Value.Date <= today)
             .Sum(t => t.Amount);
 
@@ -88,7 +88,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
     private static ProgressStats BuildProgress(MortgageModel mortgage, int installmentsPaidCount, decimal principalPaid)
     {
         var installmentsTotalCount = mortgage.TotalInstallments;
-        var totalPlannedPrincipal = mortgage.Tranches.Sum(t => t.Amount);
+        var totalPlannedPrincipal = mortgage.Disbursements.Sum(t => t.Amount);
 
         return new ProgressStats(
             InstallmentsPaid: installmentsPaidCount,

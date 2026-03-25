@@ -21,7 +21,7 @@ internal static class ServiceProviderFactory
 
         services.AddScoped<IMortgageRepository, MortgageRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IScheduleRepository, ScheduleRepository>();
+        services.AddScoped<IScenarioRepository, ScenarioRepository>();
         services.AddScoped<IMortgageProjectionService, MortgageProjectionService>();
         services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());

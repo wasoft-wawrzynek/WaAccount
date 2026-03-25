@@ -17,7 +17,7 @@ public interface IMortgageProjectionService
     Task PersistAsync(MortgageSnapshot snapshot, ScheduleGenerationResult projection, CancellationToken cancellationToken = default);
 }
 
-public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRepository mortgageRepository, IScheduleRepository scheduleRepository) : IMortgageProjectionService
+public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IMortgageProjectionService
 {
     private readonly ScheduleGenerator scheduleGenerator = new();
 
@@ -38,16 +38,16 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             InstallmentDay = mortgage.InstallmentDay
         };
 
-        snapshot.Tranches.AddRange(mortgage.Tranches
-            .OrderBy(tranche => tranche.Id)
-            .Select(tranche => new MortgageTrancheSnapshot
+        snapshot.Disbursements.AddRange(mortgage.Disbursements
+            .OrderBy(d => d.Id)
+            .Select(d => new DisbursementSnapshot
             {
-                Id = tranche.Id,
-                Amount = tranche.Amount,
-                DisbursementDate = tranche.DisbursementDate.HasValue
-                    ? DateTime.SpecifyKind(tranche.DisbursementDate.Value, DateTimeKind.Utc)
+                Id = d.Id,
+                Amount = d.Amount,
+                DisbursementDate = d.DisbursementDate.HasValue
+                    ? DateTime.SpecifyKind(d.DisbursementDate.Value, DateTimeKind.Utc)
                     : null,
-                CreatedAt = tranche.CreatedAt
+                CreatedAt = d.CreatedAt
             }));
 
         snapshot.InterestRateChanges.AddRange(mortgage.InterestRateChanges
@@ -113,7 +113,8 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             }
 
             var mortgage = await dbContext.Mortgages
-                .Include(item => item.Tranches)
+                .AsSplitQuery()
+                .Include(item => item.Disbursements)
                 .Include(item => item.InterestRateChanges)
                 .Include(item => item.Overpayments)
                 .FirstOrDefaultAsync(item => item.Id == snapshot.MortgageId && item.UserId == snapshot.UserId, cancellationToken)
@@ -127,7 +128,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
                 .Select(entry => entry.ToDb(snapshot.MortgageId, snapshot.BankMargin))
                 .ToList();
 
-            await scheduleRepository.ReplaceCurrentVersionEntriesAsync(snapshot.MortgageId, entries, cancellationToken);
+            await scenarioRepository.ReplaceMainScenarioScheduleAsync(snapshot.MortgageId, entries, cancellationToken);
 
             if (transaction is not null)
             {
@@ -159,7 +160,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             TotalInstallments = snapshot.TotalInstallments,
             GracePeriodMonths = snapshot.GracePeriodMonths,
             InstallmentDay = snapshot.InstallmentDay,
-            Disbursements = snapshot.Tranches
+            Disbursements = snapshot.Disbursements
                 .Where(tranche => tranche.DisbursementDate.HasValue)
                 .Select(tranche => new DomainModels.Disbursement(tranche.DisbursementDate!.Value, tranche.Amount))
                 .OrderBy(disbursement => disbursement.Date)
@@ -204,9 +205,9 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
 
     private void ApplySnapshot(DbModels.Mortgage mortgage, MortgageSnapshot snapshot)
     {
-        foreach (var snapshotTranche in snapshot.Tranches)
+        foreach (var snapshotTranche in snapshot.Disbursements)
         {
-            var trackedTranche = mortgage.Tranches.FirstOrDefault(item => item.Id == snapshotTranche.Id)
+            var trackedTranche = mortgage.Disbursements.FirstOrDefault(item => item.Id == snapshotTranche.Id)
                 ?? throw new InvalidOperationException($"Disbursement {snapshotTranche.Id} not found for mortgage {snapshot.MortgageId}.");
 
             trackedTranche.DisbursementDate = snapshotTranche.DisbursementDate;

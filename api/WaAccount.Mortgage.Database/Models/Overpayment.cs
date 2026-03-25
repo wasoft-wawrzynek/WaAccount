@@ -11,4 +11,5 @@ public class Overpayment
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Mortgage Mortgage { get; set; } = null!;
+    public ICollection<Scenario> Scenarios { get; set; } = new List<Scenario>();
 }

@@ -27,7 +27,7 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
     {
         return await dbContext.Mortgages
             .AsNoTracking()
-            .Include(m => m.Tranches)
+            .Include(m => m.Disbursements)
             .Where(m => m.UserId == userId)
             .OrderByDescending(m => m.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -37,7 +37,8 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
     {
         return await dbContext.Mortgages
             .AsNoTracking()
-            .Include(m => m.Tranches)
+            .AsSplitQuery()
+            .Include(m => m.Disbursements)
             .Include(m => m.InterestRateChanges)
             .Include(m => m.Overpayments)
             .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId, cancellationToken);
