@@ -222,7 +222,10 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MortgageId");
+                    b.HasIndex("MortgageId", "IsMain")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Scenario_MainPerMortgage")
+                        .HasFilter("\"IsMain\" = TRUE");
 
                     b.ToTable("Scenario", (string)null);
                 });

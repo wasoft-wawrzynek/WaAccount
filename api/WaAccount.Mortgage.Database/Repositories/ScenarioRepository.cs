@@ -50,7 +50,7 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
             .AsNoTracking()
             .Include(s => s.Entries)
             .Where(s => s.MortgageId == mortgageId && s.IsMain)
-            .FirstOrDefaultAsync(cancellationToken);
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
@@ -58,7 +58,7 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         var currentScenario = await dbContext.Scenarios
             .Include(s => s.Entries)
             .Where(s => s.MortgageId == mortgageId && s.IsMain)
-            .FirstOrDefaultAsync(cancellationToken);
+            .SingleOrDefaultAsync(cancellationToken);
 
         if (currentScenario is null)
         {

@@ -33,7 +33,7 @@ public class MortgageDbContext : DbContext
         modelBuilder.Entity<Scenario>()
             .HasIndex(s => new { s.MortgageId, s.IsMain })
             .HasDatabaseName("IX_Scenario_MainPerMortgage")
-            .HasFilter("[IsMain] = 1")
+            .HasFilter("\"IsMain\" = TRUE")
             .IsUnique();
 
         modelBuilder.Entity<Installment>()
