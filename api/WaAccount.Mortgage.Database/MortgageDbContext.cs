@@ -30,6 +30,12 @@ public class MortgageDbContext : DbContext
         modelBuilder.Entity<Scenario>()
             .ToTable("Scenario");
 
+        modelBuilder.Entity<Scenario>()
+            .HasIndex(s => new { s.MortgageId, s.IsMain })
+            .HasDatabaseName("IX_Scenario_MainPerMortgage")
+            .HasFilter("[IsMain] = 1")
+            .IsUnique();
+
         modelBuilder.Entity<Installment>()
             .ToTable("Installment");
 

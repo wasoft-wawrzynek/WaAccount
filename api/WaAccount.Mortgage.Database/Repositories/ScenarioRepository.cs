@@ -55,14 +55,12 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
 
     public async Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
     {
-        var scenarios = await dbContext.Scenarios
+        var currentScenario = await dbContext.Scenarios
             .Include(s => s.Entries)
             .Where(s => s.MortgageId == mortgageId && s.IsMain)
-            .ToListAsync(cancellationToken);
+            .FirstOrDefaultAsync(cancellationToken);
 
-        Scenario currentScenario;
-
-        if (scenarios.Count == 0)
+        if (currentScenario is null)
         {
             currentScenario = new Scenario
             {
@@ -74,24 +72,6 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
 
             dbContext.Scenarios.Add(currentScenario);
             await dbContext.SaveChangesAsync(cancellationToken);
-        }
-        else
-        {
-            currentScenario = scenarios[^1];
-            var legacyScenarios = scenarios.Take(scenarios.Count - 1).ToList();
-
-            foreach (var legacyScenario in legacyScenarios)
-            {
-                if (legacyScenario.Entries.Count > 0)
-                {
-                    dbContext.Installments.RemoveRange(legacyScenario.Entries);
-                }
-            }
-
-            if (legacyScenarios.Count > 0)
-            {
-                dbContext.Scenarios.RemoveRange(legacyScenarios);
-            }
         }
 
         if (currentScenario.Entries.Count > 0)
