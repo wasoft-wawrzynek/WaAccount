@@ -14,7 +14,7 @@ public class Mortgage
 
     public User User { get; set; } = null!;
     public ICollection<Disbursement> Tranches { get; set; } = new List<Disbursement>();
-    public ICollection<ScheduleVersion> ScheduleVersions { get; set; } = new List<ScheduleVersion>();
+    public ICollection<Scenario> Scenarios { get; set; } = new List<Scenario>();
     public ICollection<InterestRateChange> InterestRateChanges { get; set; } = new List<InterestRateChange>();
     public ICollection<Overpayment> Overpayments { get; set; } = new List<Overpayment>();
 }

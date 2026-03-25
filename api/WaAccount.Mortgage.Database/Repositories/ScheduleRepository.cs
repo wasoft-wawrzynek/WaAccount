@@ -6,22 +6,22 @@ namespace WaAccount.Mortgage.Database.Repositories;
 public interface IScheduleRepository
 {
     /// <summary>
-    /// Returns the latest schedule version with entries for a mortgage.
+    /// Returns the main scenario with entries for a mortgage.
     /// </summary>
-    Task<ScheduleVersion?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default);
+    Task<Scenario?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Replaces entries in the current schedule version for a mortgage.
-    /// Ensures only a single version remains for the mortgage.
+    /// Replaces entries in the main scenario for a mortgage.
+    /// Ensures only a single scenario remains for the mortgage.
     /// </summary>
-    Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
+    Task<Scenario> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleRepository
 {
-    public async Task<ScheduleVersion?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default)
+    public async Task<Scenario?> GetLatestVersionAsync(int mortgageId, CancellationToken cancellationToken = default)
     {
-        return await dbContext.ScheduleVersions
+        return await dbContext.Scenarios
             .AsNoTracking()
             .Include(sv => sv.Entries)
             .Where(sv => sv.MortgageId == mortgageId)
@@ -30,58 +30,59 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<ScheduleVersion> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
+    public async Task<Scenario> ReplaceCurrentVersionEntriesAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
     {
-        var versions = await dbContext.ScheduleVersions
+        var scenarios = await dbContext.Scenarios
             .Include(sv => sv.Entries)
             .Where(sv => sv.MortgageId == mortgageId)
             .OrderBy(sv => sv.CreatedAt)
             .ThenBy(sv => sv.Id)
             .ToListAsync(cancellationToken);
 
-        ScheduleVersion currentVersion;
+        Scenario currentScenario;
 
-        if (versions.Count == 0)
+        if (scenarios.Count == 0)
         {
-            currentVersion = new ScheduleVersion
+            currentScenario = new Scenario
             {
+                Name = "Main",
                 MortgageId = mortgageId,
                 CreatedAt = DateTime.UtcNow
             };
 
-            dbContext.ScheduleVersions.Add(currentVersion);
+            dbContext.Scenarios.Add(currentScenario);
             await dbContext.SaveChangesAsync(cancellationToken);
         }
         else
         {
-            currentVersion = versions[^1];
-            var legacyVersions = versions.Take(versions.Count - 1).ToList();
+            currentScenario = scenarios[^1];
+            var legacyScenarios = scenarios.Take(scenarios.Count - 1).ToList();
 
-            foreach (var legacyVersion in legacyVersions)
+            foreach (var legacyScenario in legacyScenarios)
             {
-                if (legacyVersion.Entries.Count > 0)
+                if (legacyScenario.Entries.Count > 0)
                 {
-                    dbContext.Installments.RemoveRange(legacyVersion.Entries);
+                    dbContext.Installments.RemoveRange(legacyScenario.Entries);
                 }
             }
 
-            if (legacyVersions.Count > 0)
+            if (legacyScenarios.Count > 0)
             {
-                dbContext.ScheduleVersions.RemoveRange(legacyVersions);
+                dbContext.Scenarios.RemoveRange(legacyScenarios);
             }
         }
 
-        if (currentVersion.Entries.Count > 0)
+        if (currentScenario.Entries.Count > 0)
         {
-            dbContext.Installments.RemoveRange(currentVersion.Entries);
+            dbContext.Installments.RemoveRange(currentScenario.Entries);
         }
 
-        currentVersion.CreatedAt = DateTime.UtcNow;
+        currentScenario.CreatedAt = DateTime.UtcNow;
 
         foreach (var entry in entries)
         {
             entry.MortgageId = mortgageId;
-            entry.ScheduleVersionId = currentVersion.Id;
+            entry.ScenarioId = currentScenario.Id;
         }
 
         if (entries.Count > 0)
@@ -91,7 +92,7 @@ public class ScheduleRepository(MortgageDbContext dbContext) : IScheduleReposito
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        currentVersion.Entries = entries;
-        return currentVersion;
+        currentScenario.Entries = entries;
+        return currentScenario;
     }
 }

@@ -3,7 +3,7 @@ namespace WaAccount.Mortgage.Database.Models;
 public class Installment
 {
     public int Id { get; set; }
-    public int ScheduleVersionId { get; set; }
+    public int ScenarioId { get; set; }
     public int MortgageId { get; set; }
     public int InstallmentNumber { get; set; }
     public DateTime PaymentDate { get; set; }
@@ -15,5 +15,5 @@ public class Installment
     public decimal BankMargin { get; set; }
     public bool IsGracePeriod { get; set; }
 
-    public ScheduleVersion ScheduleVersion { get; set; } = null!;
+    public Scenario Scenario { get; set; } = null!;
 }

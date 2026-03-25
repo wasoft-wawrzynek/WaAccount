@@ -84,7 +84,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<decimal>("PrincipalAmount")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("ScheduleVersionId")
+                    b.Property<int>("ScenarioId")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("WiborRate")
@@ -92,7 +92,7 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ScheduleVersionId");
+                    b.HasIndex("ScenarioId");
 
                     b.ToTable("Installment", (string)null);
                 });
@@ -199,7 +199,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.ToTable("Overpayments");
                 });
 
-            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScheduleVersion", b =>
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -210,14 +210,21 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("MortgageId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MortgageId");
 
-                    b.ToTable("ScheduleVersions");
+                    b.ToTable("Scenario", (string)null);
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
@@ -251,13 +258,13 @@ namespace WaAccount.Mortgage.Database.Migrations
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Installment", b =>
                 {
-                    b.HasOne("WaAccount.Mortgage.Database.Models.ScheduleVersion", "ScheduleVersion")
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Scenario", "Scenario")
                         .WithMany("Entries")
-                        .HasForeignKey("ScheduleVersionId")
+                        .HasForeignKey("ScenarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ScheduleVersion");
+                    b.Navigation("Scenario");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.InterestRateChange", b =>
@@ -293,10 +300,10 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.Navigation("Mortgage");
                 });
 
-            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScheduleVersion", b =>
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
                 {
                     b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
-                        .WithMany("ScheduleVersions")
+                        .WithMany("Scenarios")
                         .HasForeignKey("MortgageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -310,12 +317,12 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.Navigation("Overpayments");
 
-                    b.Navigation("ScheduleVersions");
+                    b.Navigation("Scenarios");
 
                     b.Navigation("Tranches");
                 });
 
-            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScheduleVersion", b =>
+            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
                 {
                     b.Navigation("Entries");
                 });

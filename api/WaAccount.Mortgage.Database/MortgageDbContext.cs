@@ -13,7 +13,7 @@ public class MortgageDbContext : DbContext
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<Models.Mortgage> Mortgages { get; set; } = null!;
     public DbSet<Disbursement> Disbursements { get; set; } = null!;
-    public DbSet<ScheduleVersion> ScheduleVersions { get; set; } = null!;
+    public DbSet<Scenario> Scenarios { get; set; } = null!;
     public DbSet<Installment> Installments { get; set; } = null!;
     public DbSet<InterestRateChange> InterestRateChanges { get; set; } = null!;
     public DbSet<Overpayment> Overpayments { get; set; } = null!;
@@ -24,6 +24,9 @@ public class MortgageDbContext : DbContext
 
         modelBuilder.Entity<Disbursement>()
             .ToTable("Disbursement");
+
+        modelBuilder.Entity<Scenario>()
+            .ToTable("Scenario");
 
         modelBuilder.Entity<Installment>()
             .ToTable("Installment");
