@@ -9,7 +9,7 @@ namespace WaAccount.Mortgage.Queries;
 
 public record GetMortgageStatsQuery(int MortgageId, string UserId) : IRequest<MortgageStats?>;
 
-public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scheduleRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
+public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetMortgageStatsQuery, MortgageStats?>
 {
     public async Task<MortgageStats?> Handle(GetMortgageStatsQuery query, CancellationToken cancellationToken)
     {
@@ -19,8 +19,8 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             return null;
         }
 
-        var latestVersion = await scheduleRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
-        var sortedEntries = latestVersion?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
+        var mainScenario = await scenarioRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
+        var sortedEntries = mainScenario?.Entries.OrderBy(e => e.InstallmentNumber).ToList() ?? [];
 
         var today = DateTime.Today;
 

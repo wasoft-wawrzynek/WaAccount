@@ -14,7 +14,7 @@ public class MortgageSnapshot
     public decimal BankMargin { get; init; }
     public int InstallmentDay { get; init; }
 
-    public List<MortgageTrancheSnapshot> Tranches { get; } = [];
+    public List<DisbursementSnapshot> Disbursements { get; } = [];
     public List<InterestRateChangeSnapshot> InterestRateChanges { get; } = [];
     public List<OverpaymentSnapshot> Overpayments { get; } = [];
 
@@ -57,7 +57,7 @@ public class MortgageSnapshot
 
     public void SetDisbursementDate(int disbursementId, DateTime? disbursementDate)
     {
-        var tranche = Tranches.FirstOrDefault(item => item.Id == disbursementId)
+        var tranche = Disbursements.FirstOrDefault(item => item.Id == disbursementId)
             ?? throw new InvalidOperationException($"Disbursement {disbursementId} not found for mortgage {MortgageId}.");
 
         tranche.DisbursementDate = disbursementDate.HasValue
