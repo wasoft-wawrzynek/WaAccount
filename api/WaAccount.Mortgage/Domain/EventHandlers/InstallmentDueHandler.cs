@@ -14,10 +14,10 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
 
         var payment = CalculatePaymentAmounts(loanEvent, state);
 
-        var entry = new ScheduleEntry(
+        var entry = new Installment(
             InstallmentNumber: loanEvent.InstallmentNumber,
             PaymentDate: loanEvent.Date,
-            BalanceBefore: state.PeriodStartPrincipal,
+            BalanceBefore: state.CurrentPrincipal,
             Payment: payment,
             AnnualInterestRate: state.CurrentAnnualRate,
             IsGracePeriod: state.IsInGracePeriod);
@@ -26,7 +26,6 @@ public class InstallmentDueHandler : ILoanEventHandler<InstallmentDueEvent>
         state.CurrentPrincipal = Math.Round(state.CurrentPrincipal - payment.PrincipalAmount, 2, MidpointRounding.AwayFromZero);
 
         state.NextInstallmentNumber++;
-        state.PeriodStartPrincipal = state.CurrentPrincipal;
 
         if (!state.HasInstallmentsRemaining || state.CurrentPrincipal <= 0)
         {

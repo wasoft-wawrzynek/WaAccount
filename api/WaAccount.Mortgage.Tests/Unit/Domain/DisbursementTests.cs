@@ -4,7 +4,7 @@ using WaAccount.Mortgage.Helpers;
 
 namespace WaAccount.Mortgage.Tests.Unit.Domain;
 
-public class TrancheDisbursementTests
+public class DisbursementTests
 {
     [Fact]
     public void AdditionalTrancheDuringGracePeriod_IncreasesGraceInterestAndCarriesFullBalanceIntoAmortization()
@@ -35,7 +35,7 @@ public class TrancheDisbursementTests
         var expectedFirstAmortizingInstallment = ScheduleHelper.CalculateAnnuityInstallment(120000m, annualRate, 4);
 
         firstInstallment.IsGracePeriod.Should().BeTrue();
-        firstInstallment.BalanceBefore.Should().Be(100000m);
+        firstInstallment.BalanceBefore.Should().Be(120000m);
         firstInstallment.Payment.InterestAmount.Should().BeApproximately(expectedFirstInterest, 0.001m);
         firstInstallment.Payment.PrincipalAmount.Should().Be(0m);
 
@@ -79,7 +79,7 @@ public class TrancheDisbursementTests
         var expectedThirdBalance = 120000m - expectedSecondPrincipal;
 
         secondInstallment.IsGracePeriod.Should().BeFalse();
-        secondInstallment.BalanceBefore.Should().Be(100000m);
+        secondInstallment.BalanceBefore.Should().Be(120000m);
         secondInstallment.Payment.InterestAmount.Should().BeApproximately(expectedSecondInterest, 0.001m);
         secondInstallment.Payment.InstallmentAmount.Should().BeApproximately(expectedRecalculatedInstallment, 0.001m);
         secondInstallment.Payment.PrincipalAmount.Should().BeApproximately(expectedSecondPrincipal, 0.001m);

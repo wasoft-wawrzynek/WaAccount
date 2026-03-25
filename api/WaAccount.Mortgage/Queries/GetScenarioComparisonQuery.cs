@@ -62,7 +62,7 @@ public class GetScenarioComparisonQueryHandler(
         };
     }
 
-    private List<DomainModels.ScheduleEntry> GenerateAltSchedule(
+    private List<DomainModels.Installment> GenerateAltSchedule(
         Database.Models.Mortgage mortgage,
         IEnumerable<Database.Models.Disbursement> disbursements,
         IEnumerable<Database.Models.Overpayment> overpayments)
@@ -109,7 +109,7 @@ public class GetScenarioComparisonQueryHandler(
 
     private static List<ComparisonRow> BuildComparisonRows(
         List<Database.Models.Installment> mainEntries,
-        List<DomainModels.ScheduleEntry> altEntries,
+        List<DomainModels.Installment> altEntries,
         List<Database.Models.Overpayment> mainOverpayments,
         List<Database.Models.Overpayment> altOverpayments)
     {

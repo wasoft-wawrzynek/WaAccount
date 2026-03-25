@@ -107,7 +107,7 @@ internal static class MortgageWorkflowTestData
         new(new DateTime(2023, 7, 22), 4197.60m, 4197.60m, 0.00m, 583000.00m),
         new(new DateTime(2023, 8, 22), 4337.52m, 4337.52m, 0.00m, 583000.00m),
         new(new DateTime(2023, 9, 22), 4337.52m, 4337.52m, 0.00m, 583000.00m),
-        new(new DateTime(2023, 10, 22), 4029.71m, 4029.71m, 0.00m, 583000.00m),
+        new(new DateTime(2023, 10, 22), 4029.71m, 4029.71m, 0.00m, 783000.00m),
         new(new DateTime(2023, 11, 22), 6062.79m, 4967.65m, 1095.14m, 783000.00m),
         new(new DateTime(2023, 12, 22), 6062.79m, 4800.68m, 1262.11m, 781904.86m),
 
