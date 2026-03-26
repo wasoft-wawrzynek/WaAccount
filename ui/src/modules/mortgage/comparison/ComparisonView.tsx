@@ -102,7 +102,7 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
 
     let evtIdx = 0;
     for (const row of comparison.rows) {
-      while (evtIdx < events.length && events[evtIdx].date <= row.date) {
+      while (evtIdx < events.length && events[evtIdx].date < row.date) {
         items.push({ kind: 'event', event: events[evtIdx] });
         evtIdx++;
       }
