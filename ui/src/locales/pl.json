@@ -273,6 +273,7 @@
       "remaining": "pozostało",
       "totalPaid": "zapłacono",
       "remainingLabel": "saldo",
+      "installmentLabel": "rata",
       "saving": "Różnica",
       "noScenarios": "Brak zdefiniowanych scenariuszy alternatywnych",
       "noScenariosHint": "Utwórz scenariusz alternatywny, aby porównać strategię nadpłat.",

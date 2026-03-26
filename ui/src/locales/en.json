@@ -273,6 +273,7 @@
       "remaining": "remaining",
       "totalPaid": "paid",
       "remainingLabel": "balance",
+      "installmentLabel": "installment",
       "saving": "Difference",
       "noScenarios": "No alternative scenarios defined",
       "noScenariosHint": "Create an alternative scenario to compare your overpayment strategy.",

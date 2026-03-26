@@ -31,6 +31,7 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
       </div>
 
       <ScenarioCell
+        installmentAmount={row.mainInstallmentAmount}
         totalPaid={row.mainTotalPaid}
         remainingPrincipal={row.mainRemainingPrincipal}
         totalCost={row.mainTotalCost}
@@ -38,6 +39,7 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
       />
 
       <ScenarioCell
+        installmentAmount={row.altInstallmentAmount}
         totalPaid={row.altTotalPaid}
         remainingPrincipal={row.altRemainingPrincipal}
         totalCost={row.altTotalCost}
