@@ -6,10 +6,5 @@ public static class ScheduleContextBuilder
 {
     public static IManualScheduleContextBuilder Manually() => new ManualScheduleContextBuilder();
 
-    public static IScheduleContextBuilder FromDatabase(DbModels.Mortgage mortgage)
-    {
-        ArgumentNullException.ThrowIfNull(mortgage);
-
-        return new DatabaseScheduleContextBuilder().FromMortgage(mortgage);
-    }
+    public static IDatabaseScheduleContextBuilder FromDatabase() => new DatabaseScheduleContextBuilder();
 }

@@ -128,7 +128,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
                 .Select(entry => entry.ToDb(snapshot.MortgageId, snapshot.BankMargin))
                 .ToList();
 
-            await scenarioRepository.ReplaceMainScenarioScheduleAsync(snapshot.MortgageId, entries, cancellationToken);
+            await scenarioRepository.ReplaceScheduleAsync(snapshot.MortgageId, true, "Main", entries, cancellationToken);
 
             if (transaction is not null)
             {

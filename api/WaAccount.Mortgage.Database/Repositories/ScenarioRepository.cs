@@ -6,44 +6,58 @@ namespace WaAccount.Mortgage.Database.Repositories;
 public interface IScenarioRepository
 {
     /// <summary>
-    /// Returns the main scenario with entries for a mortgage.
+    /// Returns the main scenario for a mortgage.
     /// </summary>
     Task<Scenario?> GetMainScenarioAsync(int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Replaces entries in the main scenario for a mortgage.
-    /// Ensures only a single scenario remains for the mortgage.
-    /// </summary>
-    Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Returns all alternative (non-main) scenarios for a mortgage, including linked disbursements and overpayments.
+    /// Returns alternative scenarios for a mortgage.
     /// </summary>
     Task<List<Scenario>> GetAlternativeScenariosAsync(int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Returns a single alternative scenario with its linked disbursements and overpayments.
+    /// Returns a single scenario with linked disbursements, overpayments and entries.
+    /// Can be optionally constrained by IsMain.
     /// </summary>
-    Task<Scenario?> GetAlternativeScenarioWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
+    Task<Scenario?> GetWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Creates a new alternative scenario for a mortgage.
+    /// Creates a new scenario for a mortgage with its linked items and installments.
     /// </summary>
-    Task<Scenario> CreateAlternativeScenarioAsync(int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, CancellationToken cancellationToken = default);
+    Task<Scenario> CreateAsync(int mortgageId, string name, bool isMain, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Updates name and linked items of an existing alternative scenario.
+    /// Updates name, linked items, and installments of an existing scenario.
+    /// Can be optionally constrained by IsMain.
     /// </summary>
-    Task UpdateAlternativeScenarioAsync(int scenarioId, int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, CancellationToken cancellationToken = default);
+    Task UpdateAsync(int scenarioId, int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes an alternative scenario.
+    /// Deletes a scenario.
+    /// Can be optionally constrained by IsMain.
     /// </summary>
-    Task DeleteAlternativeScenarioAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
+    Task DeleteAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Replaces entries for a scenario identified by mortgage and IsMain.
+    /// If not found, a new scenario is created.
+    /// </summary>
+    Task<Scenario> ReplaceScheduleAsync(int mortgageId, bool isMain, string name, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioRepository
 {
+    public async Task<List<Scenario>> GetAlternativeScenariosAsync(int mortgageId, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Scenarios
+            .AsNoTracking()
+            .Include(s => s.Disbursements)
+            .Include(s => s.Overpayments)
+            .Where(s => s.MortgageId == mortgageId && !s.IsMain)
+            .OrderBy(s => s.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Scenario?> GetMainScenarioAsync(int mortgageId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Scenarios
@@ -53,19 +67,19 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Scenario> ReplaceMainScenarioScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
+    public async Task<Scenario> ReplaceScheduleAsync(int mortgageId, bool isMain, string name, List<Installment> entries, CancellationToken cancellationToken = default)
     {
         var currentScenario = await dbContext.Scenarios
             .Include(s => s.Entries)
-            .Where(s => s.MortgageId == mortgageId && s.IsMain)
+            .Where(s => s.MortgageId == mortgageId && s.IsMain == isMain)
             .SingleOrDefaultAsync(cancellationToken);
 
         if (currentScenario is null)
         {
             currentScenario = new Scenario
             {
-                Name = "Main",
-                IsMain = true,
+                Name = name,
+                IsMain = isMain,
                 MortgageId = mortgageId,
                 CreatedAt = DateTime.UtcNow
             };
@@ -80,6 +94,7 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         }
 
         currentScenario.CreatedAt = DateTime.UtcNow;
+        currentScenario.Name = name;
 
         foreach (var entry in entries)
         {
@@ -98,29 +113,19 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         return currentScenario;
     }
 
-    public async Task<List<Scenario>> GetAlternativeScenariosAsync(int mortgageId, CancellationToken cancellationToken = default)
-    {
-        return await dbContext.Scenarios
-            .AsNoTracking()
-            .Include(s => s.Disbursements)
-            .Include(s => s.Overpayments)
-            .Where(s => s.MortgageId == mortgageId && !s.IsMain)
-            .OrderBy(s => s.CreatedAt)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<Scenario?> GetAlternativeScenarioWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
+    public async Task<Scenario?> GetWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Scenarios
             .AsNoTracking()
             .AsSplitQuery()
             .Include(s => s.Disbursements)
             .Include(s => s.Overpayments)
-            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId && !s.IsMain)
+            .Include(s => s.Entries)
+            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Scenario> CreateAlternativeScenarioAsync(int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, CancellationToken cancellationToken = default)
+    public async Task<Scenario> CreateAsync(int mortgageId, string name, bool isMain, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default)
     {
         var disbursementIdList = disbursementIds.ToList();
         var overpaymentIdList = overpaymentIds.ToList();
@@ -137,10 +142,11 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         {
             MortgageId = mortgageId,
             Name = name,
-            IsMain = false,
+            IsMain = isMain,
             CreatedAt = DateTime.UtcNow,
             Disbursements = disbursements,
-            Overpayments = overpayments
+            Overpayments = overpayments,
+            Entries = entries
         };
 
         dbContext.Scenarios.Add(scenario);
@@ -148,18 +154,20 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         return scenario;
     }
 
-    public async Task UpdateAlternativeScenarioAsync(int scenarioId, int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(int scenarioId, int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default)
     {
         var disbursementIdList = disbursementIds.ToList();
         var overpaymentIdList = overpaymentIds.ToList();
 
-        var scenario = await dbContext.Scenarios
+        var scenarioQuery = dbContext.Scenarios
             .AsSplitQuery()
             .Include(s => s.Disbursements)
             .Include(s => s.Overpayments)
-            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId && !s.IsMain)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new InvalidOperationException($"Alternative scenario {scenarioId} not found for mortgage {mortgageId}.");
+            .Include(s => s.Entries)
+            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId);
+
+        var scenario = await scenarioQuery.FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException($"Scenario {scenarioId} not found for mortgage {mortgageId}.");
 
         scenario.Name = name;
 
@@ -183,16 +191,24 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
             scenario.Overpayments.Add(o);
         }
 
+        // Replace entries
+        scenario.Entries.Clear();
+        foreach (var entry in entries)
+        {
+            scenario.Entries.Add(entry);
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAlternativeScenarioAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
     {
-        var scenario = await dbContext.Scenarios
+        var scenarioQuery = dbContext.Scenarios
             .Include(s => s.Entries)
-            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId && !s.IsMain)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new InvalidOperationException($"Alternative scenario {scenarioId} not found for mortgage {mortgageId}.");
+            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId);
+
+        var scenario = await scenarioQuery.FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException($"Scenario {scenarioId} not found for mortgage {mortgageId}.");
 
         if (scenario.Entries.Count > 0)
         {

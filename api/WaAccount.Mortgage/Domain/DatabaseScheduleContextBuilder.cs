@@ -4,7 +4,27 @@ using DbModels = WaAccount.Mortgage.Database.Models;
 
 namespace WaAccount.Mortgage.Domain;
 
-internal sealed class DatabaseScheduleContextBuilder : IScheduleContextBuilder
+public interface IDatabaseScheduleContextBuilder : IScheduleContextBuilder
+{
+    /// <summary>
+    /// Initializes the builder with all data from the specified mortgage entity.
+    /// </summary>
+    IDatabaseScheduleContextBuilder FromMortgage(DbModels.Mortgage mortgage);
+
+    /// <summary>
+    /// Overrides the disbursements to use when building the schedule context.
+    /// </summary>
+    IDatabaseScheduleContextBuilder WithDisbursements(IEnumerable<DbModels.Disbursement> disbursements);
+
+    /// <summary>
+    /// Overrides the overpayments to use when building the schedule context.
+    /// </summary>
+    IDatabaseScheduleContextBuilder WithOverpayments(IEnumerable<DbModels.Overpayment> overpayments);
+
+    public IDatabaseScheduleContextBuilder WithInterestRateChanges(IEnumerable<DbModels.InterestRateChange> changes);
+}
+
+internal sealed class DatabaseScheduleContextBuilder : IDatabaseScheduleContextBuilder
 {
     private decimal _bankMargin;
     private int _totalInstallments;
@@ -15,45 +35,51 @@ internal sealed class DatabaseScheduleContextBuilder : IScheduleContextBuilder
     private List<InterestRateChange> _interestRateChanges = [];
     private List<Overpayment> _overpayments = [];
 
-    public DatabaseScheduleContextBuilder FromMortgage(DbModels.Mortgage mortgage)
+    public IDatabaseScheduleContextBuilder FromMortgage(DbModels.Mortgage mortgage)
     {
         _bankMargin = mortgage.BankMargin;
         _totalInstallments = mortgage.TotalInstallments;
         _gracePeriodMonths = mortgage.GracePeriodMonths;
         _installmentDay = mortgage.InstallmentDay;
 
-        WithTranches(mortgage.Disbursements);
+        WithDisbursements(mortgage.Disbursements);
         WithInterestRateChanges(mortgage.InterestRateChanges);
         WithOverpayments(mortgage.Overpayments);
 
         return this;
     }
 
-    private void WithTranches(IEnumerable<DbModels.Disbursement> tranches)
+    public IDatabaseScheduleContextBuilder WithDisbursements(IEnumerable<DbModels.Disbursement> disbursements)
     {
-        _disbursements = tranches
+        _disbursements = disbursements
             .Where(tranche => tranche.DisbursementDate.HasValue)
             .Select(tranche => tranche.ToDomain())
             .OrderBy(disbursement => disbursement.Date)
             .ToList();
+
+        return this;
     }
 
-    private void WithInterestRateChanges(IEnumerable<DbModels.InterestRateChange> changes)
+    public IDatabaseScheduleContextBuilder WithInterestRateChanges(IEnumerable<DbModels.InterestRateChange> changes)
     {
         _interestRateChanges = changes
             .OrderBy(change => change.EffectiveDate)
             .ThenBy(change => change.Id)
             .Select(change => change.ToDomain(_bankMargin))
             .ToList();
+
+            return this;
     }
 
-    private void WithOverpayments(IEnumerable<DbModels.Overpayment> overpayments)
+    public IDatabaseScheduleContextBuilder WithOverpayments(IEnumerable<DbModels.Overpayment> overpayments)
     {
         _overpayments = overpayments
             .OrderBy(overpayment => overpayment.PaymentDate)
             .ThenBy(overpayment => overpayment.Id)
             .Select(overpayment => overpayment.ToDomain())
             .ToList();
+
+        return this;
     }
 
     public ScheduleContext Build() => new()

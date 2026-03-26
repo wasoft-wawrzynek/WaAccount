@@ -6,9 +6,7 @@ namespace WaAccount.Mortgage.Queries;
 
 public record GetScenariosQuery(int MortgageId, string UserId) : IRequest<List<ScenarioSummary>?>;
 
-public class GetScenariosQueryHandler(
-    IMortgageRepository mortgageRepository,
-    IScenarioRepository scenarioRepository) : IRequestHandler<GetScenariosQuery, List<ScenarioSummary>?>
+public class GetScenariosQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetScenariosQuery, List<ScenarioSummary>?>
 {
     public async Task<List<ScenarioSummary>?> Handle(GetScenariosQuery query, CancellationToken cancellationToken)
     {

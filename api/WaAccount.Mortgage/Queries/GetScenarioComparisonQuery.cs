@@ -1,9 +1,6 @@
 using MediatR;
 using WaAccount.Mortgage.Database.Repositories;
-using WaAccount.Mortgage.Domain;
 using WaAccount.Mortgage.Dto;
-using WaAccount.Mortgage.Extensions;
-using DomainModels = WaAccount.Mortgage.Domain.Models;
 
 namespace WaAccount.Mortgage.Queries;
 
@@ -13,8 +10,6 @@ public class GetScenarioComparisonQueryHandler(
     IMortgageRepository mortgageRepository,
     IScenarioRepository scenarioRepository) : IRequestHandler<GetScenarioComparisonQuery, ScenarioComparison?>
 {
-    private readonly ScheduleGenerator scheduleGenerator = new();
-
     public async Task<ScenarioComparison?> Handle(GetScenarioComparisonQuery query, CancellationToken cancellationToken)
     {
         var mortgage = await mortgageRepository.GetByIdAsync(query.MortgageId, query.UserId, cancellationToken);
@@ -24,7 +19,7 @@ public class GetScenarioComparisonQueryHandler(
         }
 
         var mainScenario = await scenarioRepository.GetMainScenarioAsync(query.MortgageId, cancellationToken);
-        var altScenario = await scenarioRepository.GetAlternativeScenarioWithDetailsAsync(query.ScenarioId, query.MortgageId, cancellationToken);
+        var altScenario = await scenarioRepository.GetWithDetailsAsync(query.ScenarioId, query.MortgageId, cancellationToken);
 
         if (altScenario is null)
         {
@@ -35,20 +30,15 @@ public class GetScenarioComparisonQueryHandler(
             .OrderBy(e => e.InstallmentNumber)
             .ToList() ?? [];
 
-        var altDisbursements = altScenario.Disbursements
-            .Where(d => d.DisbursementDate.HasValue)
-            .OrderBy(d => d.DisbursementDate)
+        var altEntries = altScenario.Entries
+            .OrderBy(e => e.InstallmentNumber)
             .ToList();
-
-        var altOverpayments = altScenario.Overpayments
-            .OrderBy(o => o.PaymentDate)
-            .ToList();
-
-        var altEntries = GenerateAltSchedule(mortgage, altDisbursements, altOverpayments);
 
         var mainOverpayments = mortgage.Overpayments.OrderBy(o => o.PaymentDate).ToList();
-        var altOverpaymentIds = altScenario.Overpayments.Select(o => o.Id).ToHashSet();
+        var altOverpayments = altScenario.Overpayments.OrderBy(o => o.PaymentDate).ToList();
+
         var altDisbursementIds = altScenario.Disbursements.Select(d => d.Id).ToHashSet();
+        var altOverpaymentIds = altScenario.Overpayments.Select(o => o.Id).ToHashSet();
 
         var rows = BuildComparisonRows(mainEntries, altEntries, mainOverpayments, altOverpayments);
         var events = BuildEvents(mortgage, altDisbursementIds, altOverpaymentIds);
@@ -62,54 +52,9 @@ public class GetScenarioComparisonQueryHandler(
         };
     }
 
-    private List<DomainModels.Installment> GenerateAltSchedule(
-        Database.Models.Mortgage mortgage,
-        IEnumerable<Database.Models.Disbursement> disbursements,
-        IEnumerable<Database.Models.Overpayment> overpayments)
-    {
-        var altDisbursementList = disbursements
-            .Select(d => new DomainModels.Disbursement(
-                DateTime.SpecifyKind(d.DisbursementDate!.Value, DateTimeKind.Utc).Normalize(),
-                d.Amount))
-            .OrderBy(d => d.Date)
-            .ToList();
-
-        if (altDisbursementList.Count == 0 || mortgage.InterestRateChanges.Count == 0)
-        {
-            return [];
-        }
-
-        var altOverpaymentList = overpayments
-            .Select(o => new DomainModels.Overpayment(
-                DateTime.SpecifyKind(o.PaymentDate, DateTimeKind.Utc).Normalize(),
-                o.Amount))
-            .OrderBy(o => o.Date)
-            .ToList();
-
-        var rateChanges = mortgage.InterestRateChanges
-            .OrderBy(c => c.EffectiveDate)
-            .Select(c => new DomainModels.InterestRateChange(
-                DateTime.SpecifyKind(c.EffectiveDate, DateTimeKind.Utc).Normalize(),
-                c.NewWiborRate + mortgage.BankMargin))
-            .ToList();
-
-        var context = new ScheduleContext
-        {
-            TotalInstallments = mortgage.TotalInstallments,
-            GracePeriodMonths = mortgage.GracePeriodMonths,
-            InstallmentDay = mortgage.InstallmentDay,
-            Disbursements = altDisbursementList,
-            InterestRateChanges = rateChanges,
-            Overpayments = altOverpaymentList
-        };
-
-        var result = scheduleGenerator.Generate(context);
-        return result.Entries.OrderBy(e => e.InstallmentNumber).ToList();
-    }
-
     private static List<ComparisonRow> BuildComparisonRows(
         List<Database.Models.Installment> mainEntries,
-        List<DomainModels.Installment> altEntries,
+        List<Database.Models.Installment> altEntries,
         List<Database.Models.Overpayment> mainOverpayments,
         List<Database.Models.Overpayment> altOverpayments)
     {
@@ -146,7 +91,7 @@ public class GetScenarioComparisonQueryHandler(
 
             if (altEntry is not null)
             {
-                altCumulativePaid += altEntry.Payment.InstallmentAmount;
+                altCumulativePaid += altEntry.InstallmentAmount;
             }
 
             var mainRemaining = mainEntry is not null
@@ -154,7 +99,7 @@ public class GetScenarioComparisonQueryHandler(
                 : 0m;
 
             var altRemaining = altEntry is not null
-                ? altEntry.BalanceBefore - altEntry.Payment.PrincipalAmount
+                ? altEntry.BalanceBefore - altEntry.PrincipalAmount
                 : 0m;
 
             rows.Add(new ComparisonRow
@@ -165,7 +110,7 @@ public class GetScenarioComparisonQueryHandler(
                 MainTotalPaid = mainCumulativePaid,
                 MainRemainingPrincipal = mainRemaining,
                 MainTotalCost = mainCumulativePaid + mainRemaining,
-                AltInstallmentAmount = altEntry?.Payment.InstallmentAmount,
+                AltInstallmentAmount = altEntry?.InstallmentAmount,
                 AltTotalPaid = altCumulativePaid,
                 AltRemainingPrincipal = altRemaining,
                 AltTotalCost = altCumulativePaid + altRemaining,
