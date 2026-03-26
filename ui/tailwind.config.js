@@ -7,6 +7,9 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Jura', 'sans-serif'],
+      },
       colors: {
         primary: {
           50: '#f7ffe5',

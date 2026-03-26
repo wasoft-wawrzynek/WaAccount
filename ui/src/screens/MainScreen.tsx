@@ -25,7 +25,7 @@ export function MainScreen() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
+      <div className="container mx-auto px-4 py-12 max-w-screen-2xl">
         <MainTopBar />
 
         {/* Main Card */}
