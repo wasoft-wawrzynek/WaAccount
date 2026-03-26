@@ -6,9 +6,7 @@ namespace WaAccount.Mortgage.Queries;
 
 public record GetScenarioComparisonQuery(int MortgageId, int ScenarioId, string UserId) : IRequest<ScenarioComparison?>;
 
-public class GetScenarioComparisonQueryHandler(
-    IMortgageRepository mortgageRepository,
-    IScenarioRepository scenarioRepository) : IRequestHandler<GetScenarioComparisonQuery, ScenarioComparison?>
+public class GetScenarioComparisonQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetScenarioComparisonQuery, ScenarioComparison?>
 {
     public async Task<ScenarioComparison?> Handle(GetScenarioComparisonQuery query, CancellationToken cancellationToken)
     {
@@ -72,13 +70,13 @@ public class GetScenarioComparisonQueryHandler(
             var altEntry = i < altEntries.Count ? altEntries[i] : null;
             var date = mainEntry?.PaymentDate ?? altEntry!.PaymentDate;
 
-            while (mainOvpIdx < mainOverpayments.Count && mainOverpayments[mainOvpIdx].PaymentDate <= date)
+            while (mainOvpIdx < mainOverpayments.Count && mainOverpayments[mainOvpIdx].PaymentDate < date)
             {
                 mainCumulativePaid += mainOverpayments[mainOvpIdx].Amount;
                 mainOvpIdx++;
             }
 
-            while (altOvpIdx < altOverpayments.Count && altOverpayments[altOvpIdx].PaymentDate <= date)
+            while (altOvpIdx < altOverpayments.Count && altOverpayments[altOvpIdx].PaymentDate < date)
             {
                 altCumulativePaid += altOverpayments[altOvpIdx].Amount;
                 altOvpIdx++;

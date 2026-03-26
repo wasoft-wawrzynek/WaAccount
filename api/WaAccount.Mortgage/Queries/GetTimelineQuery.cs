@@ -6,11 +6,11 @@ using WaAccount.Mortgage.Mappers;
 
 namespace WaAccount.Mortgage.Queries;
 
-public record GetMortgageTimelineQuery(int MortgageId, string UserId) : IRequest<MortgageTimeline?>;
+public record GetTimelineQuery(int MortgageId, string UserId) : IRequest<MortgageTimeline?>;
 
-public class GetMortgageTimelineQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetMortgageTimelineQuery, MortgageTimeline?>
+public class GetTimelineQueryHandler(IMortgageRepository mortgageRepository, IScenarioRepository scenarioRepository) : IRequestHandler<GetTimelineQuery, MortgageTimeline?>
 {
-    public async Task<MortgageTimeline?> Handle(GetMortgageTimelineQuery query, CancellationToken cancellationToken)
+    public async Task<MortgageTimeline?> Handle(GetTimelineQuery query, CancellationToken cancellationToken)
     {
         var mortgage = await mortgageRepository.GetByIdAsync(query.MortgageId, query.UserId, cancellationToken);
         if (mortgage is null)

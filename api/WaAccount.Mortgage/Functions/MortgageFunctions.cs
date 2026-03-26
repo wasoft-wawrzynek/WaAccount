@@ -165,7 +165,7 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
                 return new UnauthorizedResult();
             }
 
-            var result = await sender.Send(new GetMortgageTimelineQuery(id, userContext.UserId));
+            var result = await sender.Send(new GetTimelineQuery(id, userContext.UserId));
             if (result is null)
             {
                 return new NotFoundResult();
