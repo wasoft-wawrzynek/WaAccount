@@ -271,6 +271,8 @@
       "mainLabel": "Główny",
       "altLabel": "Alternatywny",
       "remaining": "pozostało",
+      "totalPaid": "zapłacono",
+      "remainingLabel": "saldo",
       "saving": "Różnica",
       "noScenarios": "Brak zdefiniowanych scenariuszy alternatywnych",
       "noScenariosHint": "Utwórz scenariusz alternatywny, aby porównać strategię nadpłat.",

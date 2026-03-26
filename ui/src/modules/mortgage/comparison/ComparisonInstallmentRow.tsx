@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import type { ComparisonRow } from '../../../api/mortgage/models';
 import { formatCurrency, formatDate } from '../shared/helpers';
+import { ScenarioCell } from './ScenarioCell';
 
 interface Props {
   row: ComparisonRow;
+  costDifferenceChange: number;
 }
 
-export function ComparisonInstallmentRow({ row }: Props) {
+export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
   const { t } = useTranslation();
 
   const mainEnded = row.mainInstallmentAmount === null && row.mainRemainingPrincipal === 0;
@@ -28,45 +30,38 @@ export function ComparisonInstallmentRow({ row }: Props) {
         {formatDate(row.date)}
       </div>
 
-      {/* Main scenario column */}
-      <div className={`space-y-0.5 ${mainEnded ? 'opacity-40' : ''}`}>
-        <div className="text-[10px] font-bold uppercase tracking-wider text-dark-400 dark:text-gray-500">
-          {t('mortgage.comparison.mainLabel')}
-        </div>
-        <div className="font-semibold text-dark-800 dark:text-gray-100">
-          {formatCurrency(row.mainTotalPaid)}
-        </div>
-        <div className="text-dark-500 dark:text-gray-400">
-          {t('mortgage.comparison.remaining')}: {formatCurrency(row.mainRemainingPrincipal)}
-        </div>
-        <div className="font-bold text-dark-900 dark:text-white">
-          = {formatCurrency(row.mainTotalCost)}
-        </div>
-      </div>
+      <ScenarioCell
+        totalPaid={row.mainTotalPaid}
+        remainingPrincipal={row.mainRemainingPrincipal}
+        totalCost={row.mainTotalCost}
+        ended={mainEnded}
+      />
 
-      {/* Alt scenario column */}
-      <div className={`space-y-0.5 ${altEnded ? 'opacity-40' : ''}`}>
-        <div className="text-[10px] font-bold uppercase tracking-wider text-dark-400 dark:text-gray-500">
-          {t('mortgage.comparison.altLabel')}
-        </div>
-        <div className="font-semibold text-dark-800 dark:text-gray-100">
-          {formatCurrency(row.altTotalPaid)}
-        </div>
-        <div className="text-dark-500 dark:text-gray-400">
-          {t('mortgage.comparison.remaining')}: {formatCurrency(row.altRemainingPrincipal)}
-        </div>
-        <div className="font-bold text-dark-900 dark:text-white">
-          = {formatCurrency(row.altTotalCost)}
-        </div>
-      </div>
+      <ScenarioCell
+        totalPaid={row.altTotalPaid}
+        remainingPrincipal={row.altRemainingPrincipal}
+        totalCost={row.altTotalCost}
+        ended={altEnded}
+      />
 
       {/* Difference column */}
       <div className="text-right">
         <div className="text-[10px] font-bold uppercase tracking-wider text-dark-400 dark:text-gray-500 mb-0.5">
           {t('mortgage.comparison.saving')}
         </div>
-        <div className={`font-bold ${savingClass}`}>
-          {saving > 0 ? '+' : ''}{formatCurrency(saving)}
+        <div className="flex items-baseline justify-end gap-1.5">
+          <div className={`font-bold ${savingClass}`}>
+            {saving > 0 ? '+' : ''}{formatCurrency(saving)}
+          </div>
+          {costDifferenceChange !== 0 && (
+            <div className={`text-[10px] md:text-xs ${
+              costDifferenceChange > 0
+                ? 'text-emerald-500 dark:text-emerald-400'
+                : 'text-orange-500 dark:text-orange-400'
+            }`}>
+              ({costDifferenceChange > 0 ? '+' : ''}{formatCurrency(costDifferenceChange)})
+            </div>
+          )}
         </div>
       </div>
     </div>

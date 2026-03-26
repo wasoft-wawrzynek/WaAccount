@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getScenarioComparison, getScenarios } from '../../../api/mortgage/endpoints';
 import type { ScenarioComparison, ScenarioSummary, ComparisonEvent, ComparisonRow } from '../../../api/mortgage/models';
@@ -83,6 +83,17 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
     }
   }, [selectedScenarioId, loadComparison]);
 
+  const costDifferenceChanges = useMemo(() => {
+    if (!comparison) return new Map<number, number>();
+    const map = new Map<number, number>();
+    for (let i = 0; i < comparison.rows.length; i++) {
+      const row = comparison.rows[i];
+      const prev = i > 0 ? comparison.rows[i - 1].costDifference : 0;
+      map.set(row.installmentNumber, row.costDifference - prev);
+    }
+    return map;
+  }, [comparison]);
+
   if (loading) return <LoadingSpinner />;
 
   const actionBtnClass =
@@ -145,7 +156,7 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
     if (item.kind === 'event') {
       return <ComparisonEventRow key={key} event={item.event} />;
     }
-    return <ComparisonInstallmentRow key={key} row={item.row} />;
+    return <ComparisonInstallmentRow key={key} row={item.row} costDifferenceChange={costDifferenceChanges.get(item.row.installmentNumber) ?? 0} />;
   };
 
   return (
