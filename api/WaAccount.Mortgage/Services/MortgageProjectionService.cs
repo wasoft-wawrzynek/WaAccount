@@ -130,6 +130,8 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
 
             await scenarioRepository.ReplaceScheduleAsync(snapshot.MortgageId, true, "Main", entries, cancellationToken);
 
+            await RecalculateAlternativeScenariosAsync(mortgage, snapshot, cancellationToken);
+
             if (transaction is not null)
             {
                 await transaction.CommitAsync(cancellationToken);
@@ -150,6 +152,48 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             {
                 await transaction.DisposeAsync();
             }
+        }
+    }
+
+    private async Task RecalculateAlternativeScenariosAsync(DbModels.Mortgage mortgage, MortgageSnapshot snapshot, CancellationToken cancellationToken)
+    {
+        var altScenarios = await dbContext.Scenarios
+            .Include(s => s.Disbursements)
+            .Include(s => s.Overpayments)
+            .Include(s => s.Entries)
+            .Where(s => s.MortgageId == snapshot.MortgageId && !s.IsMain)
+            .ToListAsync(cancellationToken);
+
+        foreach (var altScenario in altScenarios)
+        {
+            var altContext = ScheduleContextBuilder.FromDatabase()
+                .FromMortgage(mortgage)
+                .WithDisbursements(altScenario.Disbursements)
+                .WithOverpayments(altScenario.Overpayments)
+                .Build();
+
+            dbContext.Installments.RemoveRange(altScenario.Entries);
+            altScenario.Entries.Clear();
+
+            if (altContext.Disbursements.Count > 0 && altContext.InterestRateChanges.Count > 0)
+            {
+                var altResult = scheduleGenerator.Generate(altContext);
+                var altEntries = altResult.Entries
+                    .OrderBy(e => e.InstallmentNumber)
+                    .Select(e => e.ToDb(snapshot.MortgageId, snapshot.BankMargin))
+                    .ToList();
+
+                foreach (var entry in altEntries)
+                {
+                    entry.ScenarioId = altScenario.Id;
+                    altScenario.Entries.Add(entry);
+                }
+            }
+        }
+
+        if (altScenarios.Count > 0)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
     }
 
