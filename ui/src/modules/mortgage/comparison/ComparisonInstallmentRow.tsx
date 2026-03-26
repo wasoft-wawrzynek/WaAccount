@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ComparisonRow } from '../../../api/mortgage/models';
 import { formatCurrency, formatDate } from '../shared/helpers';
-import { ScenarioCell } from './ScenarioCell';
+import { DualValueCell } from './DualValueCell';
 
 interface Props {
   row: ComparisonRow;
@@ -22,7 +22,7 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
     : 'text-dark-500 dark:text-gray-500';
 
   return (
-    <div className="px-3 md:px-4 py-2.5 rounded-xl bg-white/35 dark:bg-dark-900/15 grid grid-cols-[56px_96px_1fr_1fr_minmax(80px,auto)] gap-x-3 md:gap-x-4 items-center text-xs md:text-sm">
+    <div className="px-3 md:px-4 py-4 rounded-xl bg-white/35 dark:bg-dark-900/15 grid grid-cols-[48px_80px_1fr_16px_1fr_auto_1fr_auto_1fr_minmax(80px,auto)] gap-x-2 md:gap-x-3 items-center text-xs md:text-sm">
       <div className="text-xs font-black uppercase tracking-widest text-dark-400 dark:text-gray-500">
         #{row.installmentNumber}
       </div>
@@ -30,20 +30,43 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
         {formatDate(row.date)}
       </div>
 
-      <ScenarioCell
-        installmentAmount={row.mainInstallmentAmount}
-        totalPaid={row.mainTotalPaid}
-        remainingPrincipal={row.mainRemainingPrincipal}
-        totalCost={row.mainTotalCost}
-        ended={mainEnded}
+      <DualValueCell
+        mainValue={row.mainInstallmentAmount}
+        altValue={row.altInstallmentAmount}
+        label={t('mortgage.comparison.installmentLabel')}
+        mainEnded={mainEnded}
+        altEnded={altEnded}
       />
 
-      <ScenarioCell
-        installmentAmount={row.altInstallmentAmount}
-        totalPaid={row.altTotalPaid}
-        remainingPrincipal={row.altRemainingPrincipal}
-        totalCost={row.altTotalCost}
-        ended={altEnded}
+      {/* Separator between rata and the sum group */}
+      <div />
+
+      <DualValueCell
+        mainValue={row.mainTotalPaid}
+        altValue={row.altTotalPaid}
+        label={t('mortgage.comparison.totalPaid')}
+        mainEnded={mainEnded}
+        altEnded={altEnded}
+      />
+
+      <div className="text-dark-300 dark:text-gray-600 font-bold text-base self-center select-none">+</div>
+
+      <DualValueCell
+        mainValue={row.mainRemainingPrincipal}
+        altValue={row.altRemainingPrincipal}
+        label={t('mortgage.comparison.remainingLabel')}
+        mainEnded={mainEnded}
+        altEnded={altEnded}
+      />
+
+      <div className="text-dark-300 dark:text-gray-600 font-bold text-base self-center select-none">=</div>
+
+      <DualValueCell
+        mainValue={row.mainTotalCost}
+        altValue={row.altTotalCost}
+        label={t('mortgage.comparison.totalCostLabel')}
+        mainEnded={mainEnded}
+        altEnded={altEnded}
       />
 
       {/* Difference column */}

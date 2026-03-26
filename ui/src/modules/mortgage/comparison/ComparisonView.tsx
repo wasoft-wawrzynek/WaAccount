@@ -222,18 +222,15 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
 
           {/* Column headers */}
           {comparison && (
-            <div className="px-3 md:px-4 grid grid-cols-[56px_96px_1fr_1fr_minmax(80px,auto)] gap-x-3 md:gap-x-4 items-center">
-              <div />
-              <div />
-              <div className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400">
-                {t('mortgage.comparison.mainScenario')}
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400">
-                {comparison.altScenarioName}
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400 text-right">
-                {t('mortgage.comparison.saving')}
-              </div>
+            <div className="px-3 md:px-4 flex items-center gap-4 text-xs">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-dark-800 dark:bg-white" />
+                <span className="font-semibold text-dark-800 dark:text-white">{t('mortgage.comparison.mainScenario')}</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-dark-400 dark:bg-gray-500" />
+                <span className="font-semibold text-dark-500 dark:text-gray-400">{comparison.altScenarioName}</span>
+              </span>
             </div>
           )}
 
