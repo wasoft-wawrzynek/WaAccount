@@ -112,7 +112,7 @@ public class GetScenarioComparisonQueryHandler(IMortgageRepository mortgageRepos
                 AltTotalPaid = altCumulativePaid,
                 AltRemainingPrincipal = altRemaining,
                 AltTotalCost = altCumulativePaid + altRemaining,
-                CostDifference = (altCumulativePaid + altRemaining) - (mainCumulativePaid + mainRemaining)
+                CostDifference = (mainCumulativePaid + mainRemaining) - (altCumulativePaid + altRemaining)
             });
         }
 

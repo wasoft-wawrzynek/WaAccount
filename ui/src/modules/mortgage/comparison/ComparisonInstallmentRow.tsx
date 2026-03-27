@@ -15,9 +15,9 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
   const altEnded = row.altInstallmentAmount === null && row.altRemainingPrincipal === 0;
 
   const saving = row.costDifference;
-  const savingClass = saving > 0
+  const savingClass = saving < 0
     ? 'text-green-600 dark:text-green-400'
-    : saving < 0
+    : saving > 0
     ? 'text-red-500 dark:text-red-400'
     : 'text-dark-500 dark:text-gray-500';
 
@@ -118,7 +118,7 @@ export function ComparisonInstallmentRow({ row, costDifferenceChange }: Props) {
             </div>
             {costDifferenceChange !== 0 && (
               <div className={`text-xs ${
-                costDifferenceChange > 0
+                costDifferenceChange < 0
                   ? 'text-emerald-500 dark:text-emerald-400'
                   : 'text-orange-500 dark:text-orange-400'
               }`}>
