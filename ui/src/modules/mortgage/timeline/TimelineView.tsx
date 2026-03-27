@@ -67,7 +67,7 @@ export function TimelineView({
           <BackButton onClick={onBack} />
           <h2 className="text-xl sm:text-2xl font-black text-dark-900 dark:text-primary-400 min-w-0 truncate">{timeline.name}</h2>
         </div>
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        <div className="flex flex-wrap items-center gap-2">
           {hasDisbursements && (
             <button type="button" onClick={onRecordDisbursement} className={actionBtnClass}>
               <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
