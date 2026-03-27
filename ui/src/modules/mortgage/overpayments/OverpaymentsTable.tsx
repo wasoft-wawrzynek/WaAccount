@@ -26,7 +26,98 @@ export function OverpaymentsTable({
   const { t } = useTranslation();
 
   return (
-    <div className="overflow-x-auto">
+    <>
+      {/* Mobile card layout */}
+      <div className="md:hidden space-y-3">
+        {visibleRows.map((row) => (
+          <div key={row.key} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.overpayment.history.paymentDate')}
+              </span>
+              {isEditMode ? (
+                <input
+                  type="date"
+                  value={row.paymentDate}
+                  onChange={(e) => onDateChange(row.key, e.target.value)}
+                  className={`${compactInputClass} w-auto`}
+                  required
+                />
+              ) : (
+                <span className="text-dark-700 dark:text-gray-300 font-medium">{formatDate(row.paymentDate)}</span>
+              )}
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.overpayment.history.amount')}
+              </span>
+              {isEditMode ? (
+                <div className="relative w-36">
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={row.amount}
+                    onChange={(e) => onAmountChange(row.key, e.target.value)}
+                    onBlur={() => onAmountBlur(row.key)}
+                    className={`${compactInputClass} pr-8 text-right`}
+                    required
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">zł</span>
+                </div>
+              ) : (
+                <span className="font-semibold text-dark-900 dark:text-white">{formatCurrency(Number.parseFloat(row.amount))}</span>
+              )}
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.overpayment.history.interest')}
+              </span>
+              <span className="text-red-600 dark:text-red-400 font-medium">{formatCurrency(row.accruedInterest)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.overpayment.history.principalReduction')}
+              </span>
+              <span className="text-green-600 dark:text-green-400 font-medium">{formatCurrency(row.principalReduction)}</span>
+            </div>
+            {isEditMode && (
+              <div className="flex justify-end pt-1">
+                <IconButton
+                  variant="danger"
+                  onClick={() => onRemove(row.key)}
+                  aria-label={t('mortgage.overpayment.removeRowButton')}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </IconButton>
+              </div>
+            )}
+          </div>
+        ))}
+        {isEditMode && (
+          <div className="flex justify-start px-1">
+            <IconButton
+              variant="primary"
+              onClick={onAddRow}
+              aria-label={t('mortgage.overpayment.addRowButton')}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </IconButton>
+          </div>
+        )}
+        {visibleRows.length === 0 && !isEditMode && (
+          <div className="px-4 py-8 text-center text-dark-500 dark:text-gray-400 font-semibold">
+            {t('mortgage.overpayment.empty')}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop table layout */}
+      <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-sm table-fixed">
         <colgroup>
           <col className="w-[220px]" />
@@ -133,5 +224,6 @@ export function OverpaymentsTable({
         </tbody>
       </table>
     </div>
+    </>
   );
 }

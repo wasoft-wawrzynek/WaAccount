@@ -71,7 +71,116 @@ export function RateChangesTable({
   };
 
   return (
-    <div className="overflow-x-auto">
+    <>
+      {/* Mobile card layout */}
+      <div className="md:hidden space-y-3">
+        {draftRows.map((row, index) => {
+          const displayDate = getEffectiveDateForRow(row, index);
+          return (
+            <div key={row.key} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide shrink-0">
+                  {t('mortgage.rateChange.history.effectiveDate')}
+                </span>
+                {isEditMode && index === 0 ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="date"
+                      value={draftFirstDate}
+                      onChange={(e) => onFirstDateChange(e.target.value)}
+                      className={`${compactInputClass} w-auto`}
+                      aria-label={t('mortgage.rateChange.firstRateDateLabel')}
+                      required
+                    />
+                    <div className="relative group">
+                      <button
+                        type="button"
+                        className="w-5 h-5 shrink-0 rounded-full border border-light-400 dark:border-dark-500 text-light-700 dark:text-gray-300 text-[11px] font-bold leading-none inline-flex items-center justify-center hover:border-primary-500/60 transition-colors"
+                        aria-label={t('mortgage.rateChange.firstDateOnlyHint')}
+                      >
+                        i
+                      </button>
+                      <div className="pointer-events-none absolute right-0 top-[120%] z-20 hidden w-64 rounded-lg bg-dark-900 text-white text-xs font-medium px-3 py-2 shadow-xl group-hover:block group-focus-within:block dark:bg-black">
+                        {t('mortgage.rateChange.firstDateOnlyHint')}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-dark-700 dark:text-gray-300 font-medium">
+                    {displayDate ? formatDate(displayDate) : t('mortgage.rateChange.autoDateLabel')}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                  {t('mortgage.rateChange.history.wiborRate')}
+                </span>
+                {isEditMode ? (
+                  <div className="relative w-28">
+                    <input
+                      type="number"
+                      value={row.ratePercent}
+                      onChange={(e) => onRateChange(row.key, e.target.value)}
+                      onBlur={() => onRateBlur(row.key)}
+                      min="0"
+                      step="0.01"
+                      className={`${compactInputClass} pr-8 text-right`}
+                      required
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">%</span>
+                  </div>
+                ) : (
+                  <span className="font-semibold text-dark-900 dark:text-white">
+                    {formatPercentDisplay(row.ratePercent)}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                  {t('mortgage.rateChange.history.totalRate')}
+                </span>
+                <span className="font-medium text-dark-700 dark:text-gray-300">
+                  {formatTotalRateDisplay(row.ratePercent, bankMargin)}
+                </span>
+              </div>
+              {isEditMode && (
+                <div className="flex justify-end pt-1">
+                  <IconButton
+                    variant="danger"
+                    onClick={() => onRemoveRow(row.key)}
+                    aria-label={t('mortgage.rateChange.removeRowButton')}
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </IconButton>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {isEditMode && (
+          <div className="flex justify-start px-1">
+            <IconButton
+              variant="primary"
+              onClick={onAddRow}
+              aria-label={t('mortgage.rateChange.addRowButton')}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+            </IconButton>
+          </div>
+        )}
+        {draftRows.length === 0 && !isEditMode && (
+          <div className="px-4 py-8 text-center text-dark-500 dark:text-gray-400 font-semibold">
+            {t('mortgage.rateChange.empty')}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop table layout */}
+      <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-sm table-fixed">
         <colgroup>
           <col className="w-[230px]" />
@@ -198,5 +307,6 @@ export function RateChangesTable({
         </tbody>
       </table>
     </div>
+    </>
   );
 }
