@@ -17,32 +17,29 @@ public interface IScenarioRepository
 
     /// <summary>
     /// Returns a single scenario with linked disbursements, overpayments and entries.
-    /// Can be optionally constrained by IsMain.
     /// </summary>
     Task<Scenario?> GetWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Creates a new scenario for a mortgage with its linked items and installments.
+    /// Creates a new scenario for a mortgage with its linked disbursements, overpayments, and installments.
     /// </summary>
     Task<Scenario> CreateAsync(int mortgageId, string name, bool isMain, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Updates name, linked items, and installments of an existing scenario.
-    /// Can be optionally constrained by IsMain.
+    /// Updates the name, linked disbursements, linked overpayments, and installments of an existing scenario.
     /// </summary>
     Task UpdateAsync(int scenarioId, int mortgageId, string name, IEnumerable<int> disbursementIds, IEnumerable<int> overpaymentIds, List<Installment> entries, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes a scenario.
-    /// Can be optionally constrained by IsMain.
+    /// Deletes a scenario and its installments.
     /// </summary>
     Task DeleteAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Replaces entries for a scenario identified by mortgage and IsMain.
-    /// If not found, a new scenario is created.
+    /// Replaces the installments of the main scenario for a mortgage.
+    /// Creates the main scenario record if it does not yet exist.
     /// </summary>
-    Task<Scenario> ReplaceScheduleAsync(int mortgageId, bool isMain, string name, List<Installment> entries, CancellationToken cancellationToken = default);
+    Task ReplaceMainScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default);
 }
 
 public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioRepository
@@ -67,50 +64,41 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Scenario> ReplaceScheduleAsync(int mortgageId, bool isMain, string name, List<Installment> entries, CancellationToken cancellationToken = default)
+    public async Task ReplaceMainScheduleAsync(int mortgageId, List<Installment> entries, CancellationToken cancellationToken = default)
     {
-        var currentScenario = await dbContext.Scenarios
+        var scenario = await dbContext.Scenarios
             .Include(s => s.Entries)
-            .Where(s => s.MortgageId == mortgageId && s.IsMain == isMain)
+            .Where(s => s.MortgageId == mortgageId && s.IsMain)
             .SingleOrDefaultAsync(cancellationToken);
 
-        if (currentScenario is null)
+        if (scenario is null)
         {
-            currentScenario = new Scenario
+            scenario = new Scenario
             {
-                Name = name,
-                IsMain = isMain,
+                Name = "Main",
+                IsMain = true,
                 MortgageId = mortgageId,
                 CreatedAt = DateTime.UtcNow
             };
 
-            dbContext.Scenarios.Add(currentScenario);
+            dbContext.Scenarios.Add(scenario);
             await dbContext.SaveChangesAsync(cancellationToken);
         }
-
-        if (currentScenario.Entries.Count > 0)
+        else if (scenario.Entries.Count > 0)
         {
-            dbContext.Installments.RemoveRange(currentScenario.Entries);
+            dbContext.Installments.RemoveRange(scenario.Entries);
         }
 
-        currentScenario.CreatedAt = DateTime.UtcNow;
-        currentScenario.Name = name;
+        scenario.CreatedAt = DateTime.UtcNow;
 
         foreach (var entry in entries)
         {
             entry.MortgageId = mortgageId;
-            entry.ScenarioId = currentScenario.Id;
+            entry.ScenarioId = scenario.Id;
         }
 
-        if (entries.Count > 0)
-        {
-            dbContext.Installments.AddRange(entries);
-        }
-
+        dbContext.Installments.AddRange(entries);
         await dbContext.SaveChangesAsync(cancellationToken);
-
-        currentScenario.Entries = entries;
-        return currentScenario;
     }
 
     public async Task<Scenario?> GetWithDetailsAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
@@ -130,27 +118,32 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         var disbursementIdList = disbursementIds.ToList();
         var overpaymentIdList = overpaymentIds.ToList();
 
-        var disbursements = await dbContext.Disbursements
-            .Where(d => d.MortgageId == mortgageId && disbursementIdList.Contains(d.Id))
-            .ToListAsync(cancellationToken);
-
-        var overpayments = await dbContext.Overpayments
-            .Where(o => o.MortgageId == mortgageId && overpaymentIdList.Contains(o.Id))
-            .ToListAsync(cancellationToken);
-
         var scenario = new Scenario
         {
             MortgageId = mortgageId,
             Name = name,
             IsMain = isMain,
-            CreatedAt = DateTime.UtcNow,
-            Disbursements = disbursements,
-            Overpayments = overpayments,
-            Entries = entries
+            CreatedAt = DateTime.UtcNow
         };
 
         dbContext.Scenarios.Add(scenario);
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        dbContext.ScenarioDisbursements.AddRange(
+            disbursementIdList.Select(id => new ScenarioDisbursement { ScenarioId = scenario.Id, DisbursementId = id }));
+
+        dbContext.ScenarioOverpayments.AddRange(
+            overpaymentIdList.Select(id => new ScenarioOverpayment { ScenarioId = scenario.Id, OverpaymentId = id }));
+
+        foreach (var entry in entries)
+        {
+            entry.MortgageId = mortgageId;
+            entry.ScenarioId = scenario.Id;
+        }
+
+        dbContext.Installments.AddRange(entries);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
         return scenario;
     }
 
@@ -159,55 +152,51 @@ public class ScenarioRepository(MortgageDbContext dbContext) : IScenarioReposito
         var disbursementIdList = disbursementIds.ToList();
         var overpaymentIdList = overpaymentIds.ToList();
 
-        var scenarioQuery = dbContext.Scenarios
-            .AsSplitQuery()
-            .Include(s => s.Disbursements)
-            .Include(s => s.Overpayments)
+        var scenario = await dbContext.Scenarios
             .Include(s => s.Entries)
-            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId);
-
-        var scenario = await scenarioQuery.FirstOrDefaultAsync(cancellationToken)
+            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId)
+            .FirstOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Scenario {scenarioId} not found for mortgage {mortgageId}.");
 
         scenario.Name = name;
 
-        var newDisbursements = await dbContext.Disbursements
-            .Where(d => d.MortgageId == mortgageId && disbursementIdList.Contains(d.Id))
+        var existingDisbursements = await dbContext.ScenarioDisbursements
+            .Where(sd => sd.ScenarioId == scenarioId)
             .ToListAsync(cancellationToken);
+        dbContext.ScenarioDisbursements.RemoveRange(existingDisbursements);
 
-        var newOverpayments = await dbContext.Overpayments
-            .Where(o => o.MortgageId == mortgageId && overpaymentIdList.Contains(o.Id))
+        var existingOverpayments = await dbContext.ScenarioOverpayments
+            .Where(so => so.ScenarioId == scenarioId)
             .ToListAsync(cancellationToken);
+        dbContext.ScenarioOverpayments.RemoveRange(existingOverpayments);
 
-        scenario.Disbursements.Clear();
-        foreach (var d in newDisbursements)
+        dbContext.ScenarioDisbursements.AddRange(
+            disbursementIdList.Select(id => new ScenarioDisbursement { ScenarioId = scenarioId, DisbursementId = id }));
+
+        dbContext.ScenarioOverpayments.AddRange(
+            overpaymentIdList.Select(id => new ScenarioOverpayment { ScenarioId = scenarioId, OverpaymentId = id }));
+
+        if (scenario.Entries.Count > 0)
         {
-            scenario.Disbursements.Add(d);
+            dbContext.Installments.RemoveRange(scenario.Entries);
         }
 
-        scenario.Overpayments.Clear();
-        foreach (var o in newOverpayments)
-        {
-            scenario.Overpayments.Add(o);
-        }
-
-        // Replace entries
-        scenario.Entries.Clear();
         foreach (var entry in entries)
         {
-            scenario.Entries.Add(entry);
+            entry.MortgageId = mortgageId;
+            entry.ScenarioId = scenarioId;
         }
 
+        dbContext.Installments.AddRange(entries);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task DeleteAsync(int scenarioId, int mortgageId, CancellationToken cancellationToken = default)
     {
-        var scenarioQuery = dbContext.Scenarios
+        var scenario = await dbContext.Scenarios
             .Include(s => s.Entries)
-            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId);
-
-        var scenario = await scenarioQuery.FirstOrDefaultAsync(cancellationToken)
+            .Where(s => s.Id == scenarioId && s.MortgageId == mortgageId)
+            .FirstOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Scenario {scenarioId} not found for mortgage {mortgageId}.");
 
         if (scenario.Entries.Count > 0)

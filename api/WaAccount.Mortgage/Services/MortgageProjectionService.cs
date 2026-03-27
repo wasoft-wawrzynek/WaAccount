@@ -128,7 +128,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
                 .Select(entry => entry.ToDb(snapshot.MortgageId, snapshot.BankMargin))
                 .ToList();
 
-            await scenarioRepository.ReplaceScheduleAsync(snapshot.MortgageId, true, "Main", entries, cancellationToken);
+            await scenarioRepository.ReplaceMainScheduleAsync(snapshot.MortgageId, entries, cancellationToken);
 
             await RecalculateAlternativeScenariosAsync(mortgage, snapshot, cancellationToken);
 
@@ -164,6 +164,11 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             .Where(s => s.MortgageId == snapshot.MortgageId && !s.IsMain)
             .ToListAsync(cancellationToken);
 
+        if (altScenarios.Count == 0)
+        {
+            return;
+        }
+
         foreach (var altScenario in altScenarios)
         {
             var altContext = ScheduleContextBuilder.FromDatabase()
@@ -177,8 +182,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
 
             if (altContext.Disbursements.Count > 0 && altContext.InterestRateChanges.Count > 0)
             {
-                var altResult = scheduleGenerator.Generate(altContext);
-                var altEntries = altResult.Entries
+                var altEntries = scheduleGenerator.Generate(altContext).Entries
                     .OrderBy(e => e.InstallmentNumber)
                     .Select(e => e.ToDb(snapshot.MortgageId, snapshot.BankMargin))
                     .ToList();
@@ -191,10 +195,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
             }
         }
 
-        if (altScenarios.Count > 0)
-        {
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static ScheduleContext BuildContext(MortgageSnapshot snapshot)

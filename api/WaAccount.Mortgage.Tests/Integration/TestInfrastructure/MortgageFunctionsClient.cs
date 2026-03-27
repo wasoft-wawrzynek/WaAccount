@@ -110,4 +110,20 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
         return (ScenarioComparison)result.Value!;
     }
 
+    public async Task UpdateScenarioAsync(int mortgageId, int scenarioId, UpdateScenarioRequest request)
+    {
+        await functions.UpdateScenario(HttpRequestFactory.CreateJson(request), mortgageId, scenarioId);
+    }
+
+    public async Task DeleteScenarioAsync(int mortgageId, int scenarioId)
+    {
+        await functions.DeleteScenario(HttpRequestFactory.Create(), mortgageId, scenarioId);
+    }
+
+    public async Task<List<ScenarioSummary>> GetScenariosAsync(int mortgageId)
+    {
+        var result = await functions.GetScenarios(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Scenarios for mortgage {mortgageId} were not found.");
+        return (List<ScenarioSummary>)result.Value!;
+    }
 }
