@@ -1,4 +1,3 @@
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Mortgage.Database;
@@ -23,7 +22,6 @@ internal static class ServiceProviderFactory
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IScenarioRepository, ScenarioRepository>();
         services.AddScoped<IMortgageProjectionService, MortgageProjectionService>();
-        services.AddScoped<IScheduleRebuildService, ScheduleRebuildService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());
 
         return services.BuildServiceProvider();

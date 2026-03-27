@@ -44,8 +44,7 @@ public class ScheduleGenerator
             IsInGracePeriod = context.GracePeriodMonths > 0,
             EffectiveTotalInstallments = effectiveTotalInstallments,
             CurrentAnnualRate = initialAnnualRate,
-            Interest = new InterestCalculationState(firstDisbursementDate),
-            PeriodStartPrincipal = firstDisbursement.Amount
+            Interest = new InterestCalculationState(firstDisbursementDate)
         };
 
         var timeline = BuildEvents(context, firstDisbursementDate, effectiveTotalInstallments);

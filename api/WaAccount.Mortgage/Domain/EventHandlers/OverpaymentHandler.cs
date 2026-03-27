@@ -24,7 +24,6 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         }
 
         state.CurrentPrincipal = newPrincipal;
-        state.PeriodStartPrincipal = state.CurrentPrincipal;
 
         state.OverpaymentBreakdowns.Add(new OverpaymentBreakdown(loanEvent.Date, accruedInterest, principalReduction));
 

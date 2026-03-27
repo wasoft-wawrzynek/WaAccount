@@ -23,7 +23,7 @@ public static class ScheduleMapper
     public static DomainModels.Overpayment ToDomain(this DbModels.Overpayment overpayment) 
         => new(DateTime.SpecifyKind(overpayment.PaymentDate, DateTimeKind.Utc).Normalize(), overpayment.Amount);
 
-    public static DbModels.Installment ToDb(this DomainModels.ScheduleEntry entry, int mortgageId, decimal bankMargin)
+    public static DbModels.Installment ToDb(this DomainModels.Installment entry, int mortgageId, decimal bankMargin)
         => new()
         {
             MortgageId = mortgageId,

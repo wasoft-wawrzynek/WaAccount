@@ -1,6 +1,6 @@
 namespace WaAccount.Mortgage.Domain.Models;
 
-public record ScheduleEntry(
+public record Installment(
     int InstallmentNumber,
     DateTime PaymentDate,
     decimal BalanceBefore,

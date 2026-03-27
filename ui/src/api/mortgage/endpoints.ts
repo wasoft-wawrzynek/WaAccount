@@ -16,6 +16,10 @@ import type {
   AddOverpaymentRequest,
   UpdateOverpaymentRequest,
   SetDisbursementDateRequest,
+  ScenarioSummary,
+  CreateScenarioRequest,
+  UpdateScenarioRequest,
+  ScenarioComparison,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -125,4 +129,41 @@ export const setDisbursementDate = async (
   mortgageCache.invalidate(CACHE_KEYS.mortgageTimeline(id));
   mortgageCache.invalidate(CACHE_KEYS.mortgageStats(id));
 };
+
+export const getScenarios = async (id: number): Promise<ScenarioSummary[]> => {
+  const key = CACHE_KEYS.scenarios(id);
+  const cached = mortgageCache.get<ScenarioSummary[]>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<ScenarioSummary[]>(`/mortgage/${id}/scenarios`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
+export const createScenario = async (id: number, request: CreateScenarioRequest): Promise<number> => {
+  const result = await apiClient.post<number>(`/mortgage/${id}/scenarios`, request);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  return result;
+};
+
+export const updateScenario = async (id: number, scenarioId: number, request: UpdateScenarioRequest): Promise<void> => {
+  await apiClient.put<void>(`/mortgage/${id}/scenarios/${scenarioId}`, request);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  mortgageCache.invalidate(CACHE_KEYS.scenarioComparison(id, scenarioId));
+};
+
+export const deleteScenario = async (id: number, scenarioId: number): Promise<void> => {
+  await apiClient.delete<void>(`/mortgage/${id}/scenarios/${scenarioId}`);
+  mortgageCache.invalidate(CACHE_KEYS.scenarios(id));
+  mortgageCache.invalidate(CACHE_KEYS.scenarioComparison(id, scenarioId));
+};
+
+export const getScenarioComparison = async (id: number, scenarioId: number): Promise<ScenarioComparison> => {
+  const key = CACHE_KEYS.scenarioComparison(id, scenarioId);
+  const cached = mortgageCache.get<ScenarioComparison>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<ScenarioComparison>(`/mortgage/${id}/scenarios/${scenarioId}/comparison`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
 

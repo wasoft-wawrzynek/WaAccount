@@ -13,6 +13,19 @@ namespace WaAccount.Mortgage.Database.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "text", nullable: false),
+                    Email = table.Column<string>(type: "text", nullable: false),
+                    IdentityProvider = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Mortgages",
                 columns: table => new
                 {
@@ -30,6 +43,34 @@ namespace WaAccount.Mortgage.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Mortgages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Mortgages_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Disbursements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    MortgageId = table.Column<int>(type: "integer", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    DisbursementDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Disbursements", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Disbursements_Mortgages_MortgageId",
+                        column: x => x.MortgageId,
+                        principalTable: "Mortgages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -48,28 +89,6 @@ namespace WaAccount.Mortgage.Database.Migrations
                     table.PrimaryKey("PK_InterestRateChanges", x => x.Id);
                     table.ForeignKey(
                         name: "FK_InterestRateChanges_Mortgages_MortgageId",
-                        column: x => x.MortgageId,
-                        principalTable: "Mortgages",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MortgageTranches",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    MortgageId = table.Column<int>(type: "integer", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    DisbursementDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MortgageTranches", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MortgageTranches_Mortgages_MortgageId",
                         column: x => x.MortgageId,
                         principalTable: "Mortgages",
                         principalColumn: "Id",
@@ -101,19 +120,21 @@ namespace WaAccount.Mortgage.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ScheduleVersions",
+                name: "Scenarios",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     MortgageId = table.Column<int>(type: "integer", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    IsMain = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ScheduleVersions", x => x.Id);
+                    table.PrimaryKey("PK_Scenarios", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ScheduleVersions_Mortgages_MortgageId",
+                        name: "FK_Scenarios_Mortgages_MortgageId",
                         column: x => x.MortgageId,
                         principalTable: "Mortgages",
                         principalColumn: "Id",
@@ -121,12 +142,12 @@ namespace WaAccount.Mortgage.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ScheduleEntries",
+                name: "Installments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    ScheduleVersionId = table.Column<int>(type: "integer", nullable: false),
+                    ScenarioId = table.Column<int>(type: "integer", nullable: false),
                     MortgageId = table.Column<int>(type: "integer", nullable: false),
                     InstallmentNumber = table.Column<int>(type: "integer", nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -140,14 +161,77 @@ namespace WaAccount.Mortgage.Database.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ScheduleEntries", x => x.Id);
+                    table.PrimaryKey("PK_Installments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ScheduleEntries_ScheduleVersions_ScheduleVersionId",
-                        column: x => x.ScheduleVersionId,
-                        principalTable: "ScheduleVersions",
+                        name: "FK_Installments_Scenarios_ScenarioId",
+                        column: x => x.ScenarioId,
+                        principalTable: "Scenarios",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateTable(
+                name: "ScenarioDisbursements",
+                columns: table => new
+                {
+                    ScenarioId = table.Column<int>(type: "integer", nullable: false),
+                    DisbursementId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ScenarioDisbursements", x => new { x.ScenarioId, x.DisbursementId });
+                    table.ForeignKey(
+                        name: "FK_ScenarioDisbursements_Disbursements_DisbursementId",
+                        column: x => x.DisbursementId,
+                        principalTable: "Disbursements",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ScenarioDisbursements_Scenarios_ScenarioId",
+                        column: x => x.ScenarioId,
+                        principalTable: "Scenarios",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ScenarioOverpayments",
+                columns: table => new
+                {
+                    ScenarioId = table.Column<int>(type: "integer", nullable: false),
+                    OverpaymentId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ScenarioOverpayments", x => new { x.ScenarioId, x.OverpaymentId });
+                    table.ForeignKey(
+                        name: "FK_ScenarioOverpayments_Overpayments_OverpaymentId",
+                        column: x => x.OverpaymentId,
+                        principalTable: "Overpayments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ScenarioOverpayments_Scenarios_ScenarioId",
+                        column: x => x.ScenarioId,
+                        principalTable: "Scenarios",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Disbursements_MortgageId",
+                table: "Disbursements",
+                column: "MortgageId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Installments_ScenarioId",
+                table: "Installments",
+                column: "ScenarioId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Installments_ScenarioId_InstallmentNumber",
+                table: "Installments",
+                columns: new[] { "ScenarioId", "InstallmentNumber" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_InterestRateChanges_MortgageId",
@@ -160,23 +244,30 @@ namespace WaAccount.Mortgage.Database.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MortgageTranches_MortgageId",
-                table: "MortgageTranches",
-                column: "MortgageId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Overpayments_MortgageId",
                 table: "Overpayments",
                 column: "MortgageId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ScheduleEntries_ScheduleVersionId",
-                table: "ScheduleEntries",
-                column: "ScheduleVersionId");
+                name: "IX_ScenarioDisbursements_DisbursementId",
+                table: "ScenarioDisbursements",
+                column: "DisbursementId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ScheduleVersions_MortgageId",
-                table: "ScheduleVersions",
+                name: "IX_ScenarioOverpayments_OverpaymentId",
+                table: "ScenarioOverpayments",
+                column: "OverpaymentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Scenario_MainPerMortgage",
+                table: "Scenarios",
+                columns: new[] { "MortgageId", "IsMain" },
+                unique: true,
+                filter: "\"IsMain\" = TRUE");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Scenarios_MortgageId",
+                table: "Scenarios",
                 column: "MortgageId");
         }
 
@@ -184,22 +275,31 @@ namespace WaAccount.Mortgage.Database.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Installments");
+
+            migrationBuilder.DropTable(
                 name: "InterestRateChanges");
 
             migrationBuilder.DropTable(
-                name: "MortgageTranches");
+                name: "ScenarioDisbursements");
+
+            migrationBuilder.DropTable(
+                name: "ScenarioOverpayments");
+
+            migrationBuilder.DropTable(
+                name: "Disbursements");
 
             migrationBuilder.DropTable(
                 name: "Overpayments");
 
             migrationBuilder.DropTable(
-                name: "ScheduleEntries");
-
-            migrationBuilder.DropTable(
-                name: "ScheduleVersions");
+                name: "Scenarios");
 
             migrationBuilder.DropTable(
                 name: "Mortgages");
+
+            migrationBuilder.DropTable(
+                name: "Users");
         }
     }
 }

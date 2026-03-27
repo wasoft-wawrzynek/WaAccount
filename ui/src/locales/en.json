@@ -5,7 +5,10 @@
     "logout": "Logout",
     "edit": "Edit",
     "save": "Save",
-    "discard": "Discard"
+    "saving": "Saving...",
+    "discard": "Discard",
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
@@ -179,7 +182,8 @@
       "navigation": {
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
-        "disbursements": "Disbursements"
+        "disbursements": "Disbursements",
+        "comparison": "Comparison"
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
@@ -257,6 +261,54 @@
       "history": {
         "amount": "Amount",
         "disbursementDate": "Disbursement Date"
+      }
+    },
+    "comparison": {
+      "title": "Scenario Comparison",
+      "manageScenarios": "Scenarios",
+      "compareWith": "Compare with",
+      "mainScenario": "Main (actual)",
+      "mainLabel": "Main",
+      "altLabel": "Alternative",
+      "remaining": "remaining",
+      "totalPaid": "paid",
+      "remainingLabel": "balance",
+      "installmentLabel": "installment",
+      "totalCostLabel": "total",
+      "saving": "Difference",
+      "noScenarios": "No alternative scenarios defined",
+      "noScenariosHint": "Create an alternative scenario to compare your overpayment strategy.",
+      "createFirstScenario": "Create first scenario",
+      "events": {
+        "disbursement": "Disbursement",
+        "overpayment": "Overpayment",
+        "mainOnly": "main only",
+        "altOnly": "alt only"
+      }
+    },
+    "scenarios": {
+      "list": {
+        "title": "Alternative Scenarios",
+        "addButton": "New Scenario",
+        "empty": "No alternative scenarios yet.",
+        "emptyHint": "Create a scenario to compare your mortgage with different overpayment strategies.",
+        "disbursements": "{{count}} disbursement(s)",
+        "overpayments": "{{count}} overpayment(s)",
+        "deleteConfirm": "Delete scenario \"{{name}}\"?"
+      },
+      "editor": {
+        "titleCreate": "New Scenario",
+        "titleEdit": "Edit Scenario",
+        "nameLabel": "Scenario Name",
+        "namePlaceholder": "e.g. No overpayments",
+        "nameRequired": "Please enter a scenario name.",
+        "disbursementRequired": "At least one disbursement must be selected.",
+        "disbursementsLabel": "Disbursements",
+        "disbursementsHint": "Select which disbursements are included in this scenario. Rate changes apply to all scenarios automatically.",
+        "noDisbursements": "No disbursements recorded yet.",
+        "overpaymentsLabel": "Overpayments",
+        "overpaymentsHint": "Select which overpayments are included in this scenario. Leave all unchecked to model the mortgage without any overpayments.",
+        "noOverpayments": "No overpayments recorded yet."
       }
     }
   }

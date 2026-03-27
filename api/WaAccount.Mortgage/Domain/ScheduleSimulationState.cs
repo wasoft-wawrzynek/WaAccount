@@ -5,7 +5,7 @@ namespace WaAccount.Mortgage.Domain;
 
 public class ScheduleSimulationState
 {
-    public List<ScheduleEntry> Entries { get; } = [];
+    public List<Installment> Entries { get; } = [];
     public List<OverpaymentBreakdown> OverpaymentBreakdowns { get; } = [];
 
     public bool IsInGracePeriod { get; set; }
@@ -17,8 +17,6 @@ public class ScheduleSimulationState
     public decimal CurrentInstallmentAmount { get; set; }
 
     public required InterestCalculationState Interest { get; set; }
-
-    public decimal PeriodStartPrincipal { get; set; }
 
     public bool HasInstallmentsRemaining => NextInstallmentNumber <= EffectiveTotalInstallments;
     public int RemainingInstallments => Math.Max(0, EffectiveTotalInstallments - NextInstallmentNumber + 1);

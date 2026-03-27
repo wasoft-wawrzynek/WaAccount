@@ -5,6 +5,7 @@ import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency 
 import type { ApiError } from '../../../api';
 import { BusySpinnerIcon, BackButton, ErrorAlert } from '../shared/components/EditorCommon';
 import { inputClass, labelClass } from '../shared/styles';
+import { MortgageDisbursementsSection } from './MortgageDisbursementsSection';
 
 interface Props {
   onCreated: (id: number) => void;
@@ -22,23 +23,12 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
   const [wiborFrequency, setWiborFrequency] = useState<WiborFrequency>(3);
   const [bankMargin, setBankMargin] = useState('');
   const [installmentDay, setInstallmentDay] = useState('10');
-  const [disbursements, setDisbursements] = useState<Array<{ amount: string }>>([
-    { amount: '' }
-  ]);
-
-  const addDisbursement = () => setDisbursements([...disbursements, { amount: '' }]);
-  const removeDisbursement = (index: number) => setDisbursements(disbursements.filter((_, i) => i !== index));
-  const updateDisbursement = (index: number, value: string) => {
-    const updated = [...disbursements];
-    updated[index] = { amount: value };
-    setDisbursements(updated);
-  };
+  const [disbursements, setDisbursements] = useState<Array<{ amount: string }>>([{ amount: '' }]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       const request: CreateMortgageRequest = {
         name,
@@ -47,11 +37,8 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         wiborFrequency,
         bankMargin: parseFloat(bankMargin) / 100,
         installmentDay: parseInt(installmentDay, 10),
-        disbursements: disbursements.map((disbursement): CreateMortgageDisbursement => ({
-          amount: parseFloat(disbursement.amount)
-        }))
+        disbursements: disbursements.map((d): CreateMortgageDisbursement => ({ amount: parseFloat(d.amount) }))
       };
-
       const createdMortgageId = await createMortgage(request);
       onCreated(createdMortgageId);
     } catch (err) {
@@ -135,7 +122,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
                 onChange={(e) => setBankMargin(e.target.value)}
                 placeholder="e.g. 2.1"
                 required
-                className={inputClass + " pr-8"}
+                className={inputClass + ' pr-8'}
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-light-500 dark:text-gray-500 font-bold">%</span>
             </div>
@@ -155,57 +142,16 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-bold text-dark-900 dark:text-primary-400">
-                {t('mortgage.create.tranchesTitle')}
-              </h3>
-              <p className="text-sm text-light-600 dark:text-gray-400 mt-0.5">
-                {t('mortgage.create.tranchesHint')}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={addDisbursement}
-              className="flex items-center gap-1 text-sm font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-              </svg>
-              {t('mortgage.create.addTranche')}
-            </button>
-          </div>
-
-          {disbursements.map((disbursement, index) => (
-            <div key={index} className="flex gap-4 items-end p-4 bg-light-100/50 dark:bg-black/20 rounded-xl border border-light-300/50 dark:border-dark-600/50">
-              <div className="flex-1">
-                <label className={labelClass}>{t('mortgage.create.trancheAmountLabel')}</label>
-                <input
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  value={disbursement.amount}
-                  onChange={(e) => updateDisbursement(index, e.target.value)}
-                  placeholder="500000"
-                  required
-                  className={inputClass}
-                />
-              </div>
-              {disbursements.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeDisbursement(index)}
-                  className="h-12 w-10 flex items-center justify-center rounded-xl text-red-500 hover:bg-red-100/50 dark:hover:bg-red-500/10 transition-colors"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <MortgageDisbursementsSection
+          disbursements={disbursements}
+          onAdd={() => setDisbursements([...disbursements, { amount: '' }])}
+          onRemove={(index) => setDisbursements(disbursements.filter((_, i) => i !== index))}
+          onChange={(index, value) => {
+            const updated = [...disbursements];
+            updated[index] = { amount: value };
+            setDisbursements(updated);
+          }}
+        />
 
         <ErrorAlert message={error} />
 
