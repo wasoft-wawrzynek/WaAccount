@@ -7,6 +7,7 @@ import type {
   DisbursementTimelineEvent,
   RateChangeTimelineEvent,
 } from '../../../api/mortgage/models';
+import { ShowMoreButton, ShowLessButton } from '../../../components/ui/ShowMoreLessButtons';
 import { InstallmentRow } from './InstallmentRow';
 import { RateChangeRow } from './RateChangeRow';
 import { OverpaymentRow } from './OverpaymentRow';
@@ -29,26 +30,16 @@ interface EventRowProps {
 }
 
 function EventRow({ event, isNext, today }: EventRowProps) {
-  if (event.type === 'rateChange') {
-    return <RateChangeRow event={event as RateChangeTimelineEvent} />;
-  }
+  if (event.type === 'rateChange') return <RateChangeRow event={event as RateChangeTimelineEvent} />;
   if (event.type === 'overpayment') {
     const isPast = new Date(event.date) < today;
     return <OverpaymentRow event={event as OverpaymentTimelineEvent} isPast={isPast} />;
   }
-  if (event.type === 'disbursement') {
-    return <DisbursementRow event={event as DisbursementTimelineEvent} />;
-  }
+  if (event.type === 'disbursement') return <DisbursementRow event={event as DisbursementTimelineEvent} />;
   const e = event as InstallmentTimelineEvent;
   const isPast = new Date(e.date) < today;
   return <InstallmentRow event={e} isPast={isPast} isNext={isNext} />;
 }
-
-const showMoreBtnClass =
-  'w-full py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-500 bg-slate-50/30 dark:bg-slate-900/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 transition-all rounded-xl border border-dashed border-slate-300/60 dark:border-slate-700/60 hover:border-slate-400/80 dark:hover:border-slate-600/80';
-
-const showLessBtnClass =
-  'w-full py-2 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-300 transition-colors rounded-xl hover:bg-slate-100/40 dark:hover:bg-slate-800/30';
 
 interface Props {
   events: MortgageTimelineEvent[];
@@ -86,32 +77,18 @@ export function TimelineList({ events }: Props) {
         <div className="space-y-1.5">
           <div className="flex flex-col sm:flex-row gap-2">
             {nextPastChunkCount > 0 && (
-              <button
-                type="button"
+              <ShowMoreButton
+                label={t('mortgage.timeline.showOlderPastEvents', { count: nextPastChunkCount })}
                 onClick={() => setRevealedPastCount((v) => Math.min(v + REVEAL_STEP, olderPastEvents.length))}
-                className={showMoreBtnClass}
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
-                </svg>
-                {t('mortgage.timeline.showOlderPastEvents', { count: nextPastChunkCount })}
-              </button>
+              />
             )}
-
             {revealedPastCount > 0 && (
-              <button
-                type="button"
+              <ShowLessButton
+                label={t('mortgage.timeline.showLess')}
                 onClick={() => setRevealedPastCount(0)}
-                className={showLessBtnClass}
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 15l6-6 6 6" />
-                </svg>
-                {t('mortgage.timeline.showLess')}
-              </button>
+              />
             )}
           </div>
-
           {visibleOlderPastEvents.map((event, idx) => (
             <EventRow key={`older-past-${idx}`} event={event} isNext={false} today={today} />
           ))}
@@ -131,32 +108,18 @@ export function TimelineList({ events }: Props) {
           {visibleDistantFutureEvents.map((event, idx) => (
             <EventRow key={`distant-future-${idx}`} event={event} isNext={event === firstUpcomingInstallment} today={today} />
           ))}
-
           <div className="flex flex-col sm:flex-row gap-2">
             {nextFutureChunkCount > 0 && (
-              <button
-                type="button"
+              <ShowMoreButton
+                label={t('mortgage.timeline.showMoreFutureEvents', { count: nextFutureChunkCount })}
                 onClick={() => setRevealedFutureCount((v) => Math.min(v + REVEAL_STEP, distantFutureEvents.length))}
-                className={showMoreBtnClass}
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
-                </svg>
-                {t('mortgage.timeline.showMoreFutureEvents', { count: nextFutureChunkCount })}
-              </button>
+              />
             )}
-
             {revealedFutureCount > 0 && (
-              <button
-                type="button"
+              <ShowLessButton
+                label={t('mortgage.timeline.showLess')}
                 onClick={() => setRevealedFutureCount(0)}
-                className={showLessBtnClass}
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 15l6-6 6 6" />
-                </svg>
-                {t('mortgage.timeline.showLess')}
-              </button>
+              />
             )}
           </div>
         </div>

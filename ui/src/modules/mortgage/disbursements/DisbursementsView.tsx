@@ -127,7 +127,55 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess }: Props) {
         onSave={handleSave}
       />
 
-      <div className="overflow-x-auto">
+      {/* Mobile card layout */}
+      <div className="md:hidden space-y-3">
+        {draftRows.map((row) => (
+          <div key={row.id} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.trancheDisbursement.history.amount')}
+              </span>
+              <span className="font-semibold text-dark-900 dark:text-white">{formatCurrency(row.amount)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                {t('mortgage.trancheDisbursement.history.disbursementDate')}
+              </span>
+              {isEditMode ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="date"
+                    value={row.draftDate}
+                    onChange={(e) => handleDateChange(row.id, e.target.value)}
+                    className={`${compactInputClass} w-auto`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleClearDate(row.id)}
+                    disabled={!row.draftDate}
+                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl text-red-500 hover:bg-red-100/50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                    aria-label={t('mortgage.trancheDisbursement.clearDateButton')}
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              ) : (
+                <span className="text-dark-700 dark:text-gray-300 font-medium">{formatDate(row.draftDate)}</span>
+              )}
+            </div>
+          </div>
+        ))}
+        {draftRows.length === 0 && (
+          <div className="px-4 py-8 text-center text-dark-500 dark:text-gray-400 font-semibold">
+            {t('mortgage.trancheDisbursement.empty')}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop table layout */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm table-fixed">
           <colgroup>
             <col className="w-[210px]" />

@@ -29,7 +29,7 @@ export function InstallmentRow({ event, isPast, isNext }: Props) {
   return (
     <div className={containerClass}>
       <div className={timelineRowGridClass}>
-        <div className="flex items-center gap-3 md:block">
+        <div className="flex items-center gap-3 md:block col-span-2 md:col-span-1">
           {event.isGracePeriod ? (
             <span
               className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-300 text-amber-900 text-[11px] font-black uppercase tracking-[0.04em]"
@@ -44,7 +44,7 @@ export function InstallmentRow({ event, isPast, isNext }: Props) {
           )}
         </div>
 
-        <div className="text-sm font-medium text-dark-600 dark:text-gray-300 whitespace-nowrap">
+        <div className="text-sm font-medium text-dark-600 dark:text-gray-300 whitespace-nowrap col-span-2 md:col-span-1">
           {formatDate(event.date)}
         </div>
 
