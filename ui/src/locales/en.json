@@ -284,6 +284,11 @@
         "overpayment": "Overpayment",
         "mainOnly": "main only",
         "altOnly": "alt only"
+      },
+      "summary": {
+        "currentInstallment": "Current Installment",
+        "currentCost": "Current Cost",
+        "estimatedFinalCost": "Estimated Final Cost"
       }
     },
     "scenarios": {

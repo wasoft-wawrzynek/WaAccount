@@ -9,6 +9,7 @@ import { ShowMoreButton, ShowLessButton } from '../../../components/ui/ShowMoreL
 import { ComparisonInstallmentRow } from './ComparisonInstallmentRow';
 import { ComparisonEventRow } from './ComparisonEventRow';
 import { ComparisonScenarioHeader } from './ComparisonScenarioHeader';
+import { ComparisonSummaryCard } from './ComparisonSummaryCard';
 
 const VISIBLE_PAST_COUNT = 4;
 const VISIBLE_FUTURE_COUNT = 6;
@@ -157,6 +158,7 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
       ) : (
         <>
           {error && <ErrorAlert message={error} />}
+          {comparison && <ComparisonSummaryCard comparison={comparison} />}
           {comparison && (
             <div className="space-y-1.5">
               {olderPastItems.length > 0 && (

@@ -284,6 +284,11 @@
         "overpayment": "Nadpłata",
         "mainOnly": "tylko główny",
         "altOnly": "tylko alternatywny"
+      },
+      "summary": {
+        "currentInstallment": "Bieżąca rata",
+        "currentCost": "Aktualny koszt",
+        "estimatedFinalCost": "Szacowany koszt końcowy"
       }
     },
     "scenarios": {
