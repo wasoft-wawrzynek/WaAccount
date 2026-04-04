@@ -63,19 +63,6 @@ export function ComparisonScenarioHeader({
           </div>
         </div>
       )}
-
-      {comparison && (
-        <div className="px-3 md:px-4 flex items-center gap-4 text-xs">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-dark-800 dark:bg-white" />
-            <span className="font-semibold text-dark-800 dark:text-white">{t('mortgage.comparison.mainScenario')}</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-dark-400 dark:bg-gray-500" />
-            <span className="font-semibold text-dark-500 dark:text-gray-400">{comparison.altScenarioName}</span>
-          </span>
-        </div>
-      )}
     </>
   );
 }

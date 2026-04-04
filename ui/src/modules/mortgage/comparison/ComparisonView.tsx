@@ -43,6 +43,7 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
   const [error, setError] = useState('');
   const [revealedPastCount, setRevealedPastCount] = useState(0);
   const [revealedFutureCount, setRevealedFutureCount] = useState(0);
+  const [expandedInstallment, setExpandedInstallment] = useState<number | null>(null);
 
   const loadScenarios = useCallback(async () => {
     try {
@@ -130,7 +131,16 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
 
   const renderItem = (item: TimelineItem, key: string) => {
     if (item.kind === 'event') return <ComparisonEventRow key={key} event={item.event} />;
-    return <ComparisonInstallmentRow key={key} row={item.row} costDifferenceChange={costDifferenceChanges.get(item.row.installmentNumber) ?? 0} />;
+    const num = item.row.installmentNumber;
+    return (
+      <ComparisonInstallmentRow
+        key={key}
+        row={item.row}
+        costDifferenceChange={costDifferenceChanges.get(num) ?? 0}
+        isExpanded={expandedInstallment === num}
+        onToggle={() => setExpandedInstallment((prev) => (prev === num ? null : num))}
+      />
+    );
   };
 
   return (
@@ -158,8 +168,15 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
       ) : (
         <>
           {error && <ErrorAlert message={error} />}
-          {comparison && <ComparisonSummaryCard comparison={comparison} />}
           {comparison && (
+            <>
+            <h3 className="text-xl md:text-2xl font-black text-center text-dark-800 dark:text-slate-200">
+              {t('mortgage.comparison.comparedAgainst', { name: comparison.altScenarioName })}
+            </h3>
+            <ComparisonSummaryCard comparison={comparison} />
+            <h4 className="text-sm font-semibold text-center text-dark-500 dark:text-gray-400 uppercase tracking-wider">
+              {t('mortgage.comparison.installments')}
+            </h4>
             <div className="space-y-1.5">
               {olderPastItems.length > 0 && (
                 <div className="space-y-1.5">
@@ -204,6 +221,7 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
                 </div>
               )}
             </div>
+            </>
           )}
         </>
       )}
