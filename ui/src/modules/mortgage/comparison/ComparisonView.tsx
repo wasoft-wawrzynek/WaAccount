@@ -170,9 +170,16 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
           {error && <ErrorAlert message={error} />}
           {comparison && (
             <>
-            <h3 className="text-xl md:text-2xl font-black text-center text-dark-800 dark:text-slate-200">
-              {t('mortgage.comparison.comparedAgainst', { name: comparison.altScenarioName })}
-            </h3>
+            <div className="text-center">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-dark-500 dark:text-gray-400">
+                {t('mortgage.comparison.title')}
+              </h3>
+              <p className="text-xl md:text-2xl font-black mt-1">
+                <span className="text-dark-800 dark:text-white">{t('mortgage.comparison.mainScenario')}</span>
+                <span className="text-dark-400 dark:text-slate-500"> {t('mortgage.comparison.vs')} </span>
+                <span className="text-dark-500 dark:text-gray-400">{comparison.altScenarioName}</span>
+              </p>
+            </div>
             <ComparisonSummaryCard comparison={comparison} />
             <h4 className="text-sm font-semibold text-center text-dark-500 dark:text-gray-400 uppercase tracking-wider">
               {t('mortgage.comparison.installments')}
