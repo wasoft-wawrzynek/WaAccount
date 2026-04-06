@@ -338,7 +338,9 @@
         "payoffDate": "Estimated payoff",
         "totalInterest": "Total future interest",
         "totalCost": "Total future cost",
-        "currentBaseline": "current"
+        "currentBaseline": "current",
+        "balanceMilestones": "Balance milestones",
+        "balanceBelow": "Below {{amount}}"
       },
       "table": {
         "date": "Date",

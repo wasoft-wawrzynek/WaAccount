@@ -338,7 +338,9 @@
         "payoffDate": "Szacowana data spłaty",
         "totalInterest": "Łączne przyszłe odsetki",
         "totalCost": "Łączny przyszły koszt",
-        "currentBaseline": "obecnie"
+        "currentBaseline": "obecnie",
+        "balanceMilestones": "Progi salda",
+        "balanceBelow": "Poniżej {{amount}}"
       },
       "table": {
         "date": "Data",

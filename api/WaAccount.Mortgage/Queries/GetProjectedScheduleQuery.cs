@@ -9,6 +9,8 @@ public record GetProjectedScheduleQuery(int MortgageId, string UserId, decimal M
 
 public class GetProjectedScheduleQueryHandler(IMortgageRepository mortgageRepository) : IRequestHandler<GetProjectedScheduleQuery, ProjectedScheduleResult?>
 {
+    private const decimal BalanceMilestoneStep = 100_000m;
+
     public async Task<ProjectedScheduleResult?> Handle(GetProjectedScheduleQuery query, CancellationToken cancellationToken)
     {
         var mortgage = await mortgageRepository.GetByIdAsync(query.MortgageId, query.UserId, cancellationToken);
@@ -62,12 +64,79 @@ public class GetProjectedScheduleQueryHandler(IMortgageRepository mortgageReposi
             ? futureInstallments[^1].PaymentDate
             : (DateTime?)null;
 
+        var currentBalance = CalculateCurrentBalance(mortgage, result.Entries, today);
+        var balanceMilestones = BuildBalanceMilestones(currentBalance, futureInstallments, futureOverpayments);
+
         return new ProjectedScheduleResult(
             FutureInstallments: futureInstallments,
             FutureOverpayments: futureOverpayments,
+            BalanceMilestones: balanceMilestones,
             EstimatedPayoffDate: estimatedPayoffDate,
             TotalFutureInstallmentCost: futureInstallments.Sum(e => e.InstallmentAmount),
             TotalFutureOverpaymentCost: futureOverpayments.Sum(o => o.Amount),
             TotalFutureInterest: futureInstallments.Sum(e => e.InterestAmount));
     }
+
+    private static decimal CalculateCurrentBalance(Database.Models.Mortgage mortgage, IEnumerable<Domain.Models.Installment> generatedEntries, DateTime today)
+    {
+        var disbursedAsOfToday = mortgage.Disbursements
+            .Where(disbursement => disbursement.DisbursementDate.HasValue && disbursement.DisbursementDate.Value.Date <= today)
+            .Sum(disbursement => disbursement.Amount);
+
+        var principalPaidFromInstallments = generatedEntries
+            .Where(entry => entry.PaymentDate.Date <= today)
+            .Sum(entry => entry.Payment.PrincipalAmount);
+
+        var principalPaidFromOverpayments = mortgage.Overpayments
+            .Where(overpayment => overpayment.PaymentDate.Date <= today)
+            .Sum(overpayment => overpayment.PrincipalReduction);
+
+        return Math.Max(0m, disbursedAsOfToday - principalPaidFromInstallments - principalPaidFromOverpayments);
+    }
+
+    private static List<BalanceMilestone> BuildBalanceMilestones(decimal currentBalance, IEnumerable<Installment> futureInstallments, IEnumerable<Overpayment> futureOverpayments)
+    {
+        var nextThreshold = Math.Floor(currentBalance / BalanceMilestoneStep) * BalanceMilestoneStep;
+        if (nextThreshold <= 0)
+        {
+            return [];
+        }
+
+        var repaymentEvents = futureInstallments
+            .Select(installment => new BalanceReductionEvent(installment.PaymentDate, 0, installment.PrincipalAmount))
+            .Concat(futureOverpayments.Select(overpayment => new BalanceReductionEvent(overpayment.PaymentDate, 1, overpayment.PrincipalReduction)))
+            .OrderBy(repaymentEvent => repaymentEvent.PaymentDate)
+            .ThenBy(repaymentEvent => repaymentEvent.Order)
+            .ToList();
+
+        var milestones = new List<BalanceMilestone>();
+        var remainingBalance = currentBalance;
+
+        foreach (var repaymentEvent in repaymentEvents)
+        {
+            if (remainingBalance <= 0m || nextThreshold <= 0m)
+            {
+                break;
+            }
+
+            if (repaymentEvent.PrincipalReduction <= 0m)
+            {
+                continue;
+            }
+
+            var nextBalance = Math.Max(0m, Math.Round(remainingBalance - repaymentEvent.PrincipalReduction, 2, MidpointRounding.AwayFromZero));
+
+            while (nextThreshold > 0m && remainingBalance >= nextThreshold && nextBalance < nextThreshold)
+            {
+                milestones.Add(new BalanceMilestone(nextThreshold, repaymentEvent.PaymentDate));
+                nextThreshold -= BalanceMilestoneStep;
+            }
+
+            remainingBalance = nextBalance;
+        }
+
+        return milestones;
+    }
+
+    private sealed record BalanceReductionEvent(DateTime PaymentDate, int Order, decimal PrincipalReduction);
 }

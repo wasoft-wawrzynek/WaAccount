@@ -222,9 +222,15 @@ export interface ProjectedScheduleRequest {
   monthlyPayment: number;
 }
 
+export interface BalanceMilestone {
+  thresholdAmount: number;
+  crossedOn: string;
+}
+
 export interface ProjectedScheduleResult {
   futureInstallments: Installment[];
   futureOverpayments: Overpayment[];
+  balanceMilestones: BalanceMilestone[];
   estimatedPayoffDate: string | null;
   totalFutureInstallmentCost: number;
   totalFutureOverpaymentCost: number;
