@@ -32,6 +32,7 @@ export const CACHE_KEYS = {
   rateChanges: (id: number) => `mortgage:rate-changes:${id}`,
   mortgageTimeline: (id: number) => `mortgage:timeline:${id}`,
   mortgageStats: (id: number) => `mortgage:stats:${id}`,
+  overpaymentStats: (id: number) => `mortgage:overpayment-stats:${id}`,
   scenarios: (id: number) => `mortgage:scenarios:${id}`,
   scenarioComparison: (mortgageId: number, scenarioId: number) => `mortgage:comparison:${mortgageId}:${scenarioId}`,
 };

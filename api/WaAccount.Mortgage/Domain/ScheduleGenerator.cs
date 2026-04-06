@@ -88,6 +88,11 @@ public class ScheduleGenerator
                 events.Add(new GracePeriodEndedEvent(paymentDate));
             }
 
+            if (context.Projection is not null && paymentDate > context.Projection.StartDate)
+            {
+                events.Add(new ProjectedOverpaymentEvent(paymentDate, context.Projection.MonthlyPayment));
+            }
+
             previousPaymentDate = paymentDate;
         }
 

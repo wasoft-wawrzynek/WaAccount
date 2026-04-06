@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
@@ -183,7 +183,8 @@
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
         "disbursements": "Disbursements",
-        "comparison": "Comparison"
+        "comparison": "Comparison",
+        "projection": "Projection"
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
@@ -317,6 +318,35 @@
         "overpaymentsLabel": "Overpayments",
         "overpaymentsHint": "Select which overpayments are included in this scenario. Leave all unchecked to model the mortgage without any overpayments.",
         "noOverpayments": "No overpayments recorded yet."
+      }
+    },
+    "projection": {
+      "title": "Overpayment Projection",
+      "statsHint": "Based on your overpayment history, choose a monthly payment target:",
+      "inputHint": "Enter the amount you plan to pay per month (installment + overpayment):",
+      "monthlyPaymentLabel": "Monthly payment (PLN)",
+      "generateButton": "Generate projection",
+      "avgOverpayment": "Avg. monthly overpayment",
+      "avgTotal": "Avg. total monthly payment",
+      "useAsTarget": "Use as target",
+      "period": {
+        "lastSixMonths": "Last 6 months",
+        "lastYear": "Last 12 months",
+        "allTime": "All time"
+      },
+      "summary": {
+        "payoffDate": "Estimated payoff",
+        "totalInterest": "Total future interest",
+        "totalCost": "Total future cost",
+        "currentBaseline": "current"
+      },
+      "table": {
+        "date": "Date",
+        "type": "Type",
+        "balance": "Balance before",
+        "principal": "Principal",
+        "interest": "Interest",
+        "total": "Total"
       }
     }
   }

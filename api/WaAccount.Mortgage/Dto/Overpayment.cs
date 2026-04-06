@@ -7,5 +7,4 @@ public class Overpayment
     public DateTime PaymentDate { get; set; }
     public decimal AccruedInterest { get; set; }
     public decimal PrincipalReduction { get; set; }
-    public DateTime CreatedAt { get; set; }
 }

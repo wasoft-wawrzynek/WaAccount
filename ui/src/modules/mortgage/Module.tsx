@@ -7,9 +7,10 @@ import { OverpaymentsView } from './overpayments/OverpaymentsView';
 import { DisbursementsView } from './disbursements/DisbursementsView';
 import { ComparisonView } from './comparison/ComparisonView';
 import { ScenariosView } from './scenarios/ScenariosView';
+import { OverpaymentProjectionView } from './projection/OverpaymentProjectionView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement' | 'comparison' | 'manageScenarios';
+type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement' | 'comparison' | 'manageScenarios' | 'overpaymentProjection';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
@@ -31,6 +32,7 @@ export function MortgageModule() {
   const handleBackToSchedule = () => setActiveView('schedule');
   const handleOpenComparison = () => setActiveView('comparison');
   const handleManageScenarios = () => setActiveView('manageScenarios');
+  const handleOpenProjection = () => setActiveView('overpaymentProjection');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
     setActiveView('list');
@@ -58,6 +60,7 @@ export function MortgageModule() {
           onAddOverpayment={handleAddOverpayment}
           onRecordDisbursement={handleRecordDisbursement}
           onOpenComparison={handleOpenComparison}
+          onOpenProjection={handleOpenProjection}
         />
       )}
       {activeView === 'addRateChange' && selectedMortgageId !== null && (
@@ -92,6 +95,12 @@ export function MortgageModule() {
         <ScenariosView
           mortgageId={selectedMortgageId}
           onBack={() => setActiveView('comparison')}
+        />
+      )}
+      {activeView === 'overpaymentProjection' && selectedMortgageId !== null && (
+        <OverpaymentProjectionView
+          mortgageId={selectedMortgageId}
+          onBack={handleBackToSchedule}
         />
       )}
     </div>
