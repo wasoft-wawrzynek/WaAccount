@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { ErrorAlert } from '../shared/components/EditorCommon';
-import { AppButton } from '../../../components/ui/AppButton';
 
 export function ProjectionPaymentForm({
   monthlyPayment,

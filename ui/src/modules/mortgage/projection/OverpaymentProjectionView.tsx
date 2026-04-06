@@ -1,17 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { getMortgageTimeline, getOverpaymentStats, getProjectedSchedule } from '../../../api/mortgage/endpoints';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  getMortgageTimeline,
+  getOverpaymentStats,
+  getProjectedSchedule,
+} from "../../../api/mortgage/endpoints";
 import type {
   OverpaymentStats,
   ProjectedScheduleResult,
-} from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { BackButton, ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
-import { ProjectionPaymentForm } from './ProjectionPaymentForm';
-import { ProjectionStatsSection } from './ProjectionStatsSection';
-import { ProjectionSummaryCards } from './ProjectionSummaryCards';
-import { ProjectionTimelineTable } from './ProjectionTimelineTable';
-import { buildCurrentBaselineSummary, buildProjectionTimeline, type CurrentBaselineSummary } from './types';
+} from "../../../api/mortgage/models";
+import type { ApiError } from "../../../api";
+import {
+  BackButton,
+  ErrorAlert,
+  LoadingSpinner,
+} from "../shared/components/EditorCommon";
+import { ProjectionPaymentForm } from "./ProjectionPaymentForm";
+import { ProjectionStatsSection } from "./ProjectionStatsSection";
+import { ProjectionSummaryCards } from "./ProjectionSummaryCards";
+import { ProjectionTimelineTable } from "./ProjectionTimelineTable";
+import {
+  buildCurrentBaselineSummary,
+  buildProjectionTimeline,
+  type CurrentBaselineSummary,
+} from "./types";
 
 interface Props {
   mortgageId: number;
@@ -24,13 +36,14 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
   tRef.current = t;
 
   const [stats, setStats] = useState<OverpaymentStats | null>(null);
-  const [currentBaseline, setCurrentBaseline] = useState<CurrentBaselineSummary | null>(null);
+  const [currentBaseline, setCurrentBaseline] =
+    useState<CurrentBaselineSummary | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
-  const [statsError, setStatsError] = useState('');
+  const [statsError, setStatsError] = useState("");
 
-  const [monthlyPayment, setMonthlyPayment] = useState('');
+  const [monthlyPayment, setMonthlyPayment] = useState("");
   const [generating, setGenerating] = useState(false);
-  const [generateError, setGenerateError] = useState('');
+  const [generateError, setGenerateError] = useState("");
   const [result, setResult] = useState<ProjectedScheduleResult | null>(null);
 
   const [showAll, setShowAll] = useState(false);
@@ -40,7 +53,7 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
     let active = true;
     const load = async () => {
       setStatsLoading(true);
-      setStatsError('');
+      setStatsError("");
       try {
         const [statsData, timelineData] = await Promise.all([
           getOverpaymentStats(mortgageId),
@@ -50,13 +63,18 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
         setStats(statsData);
         setCurrentBaseline(buildCurrentBaselineSummary(timelineData));
       } catch (err) {
-        if (active) setStatsError((err as ApiError).message || tRef.current('common.error'));
+        if (active)
+          setStatsError(
+            (err as ApiError).message || tRef.current("common.error"),
+          );
       } finally {
         if (active) setStatsLoading(false);
       }
     };
     void load();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [mortgageId]);
 
   const handleSetPayment = (value: number) => {
@@ -67,13 +85,17 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
     const amount = parseFloat(monthlyPayment);
     if (!amount || amount <= 0) return;
     setGenerating(true);
-    setGenerateError('');
+    setGenerateError("");
     try {
-      const data = await getProjectedSchedule(mortgageId, { monthlyPayment: amount });
+      const data = await getProjectedSchedule(mortgageId, {
+        monthlyPayment: amount,
+      });
       setResult(data);
       setShowAll(false);
     } catch (err) {
-      setGenerateError((err as ApiError).message || tRef.current('common.error'));
+      setGenerateError(
+        (err as ApiError).message || tRef.current("common.error"),
+      );
     } finally {
       setGenerating(false);
     }
@@ -87,7 +109,7 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
       <div className="flex items-center gap-3">
         <BackButton onClick={onBack} />
         <h2 className="text-xl sm:text-2xl font-black text-dark-900 dark:text-primary-400">
-          {t('mortgage.projection.title')}
+          {t("mortgage.projection.title")}
         </h2>
       </div>
 
@@ -95,16 +117,20 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
       {statsLoading && <LoadingSpinner />}
       {statsError && <ErrorAlert message={statsError} />}
       {stats && !statsLoading && (
-        <ProjectionStatsSection stats={stats} onUseTotal={handleSetPayment} />
-      )}
+        <>
+          <ProjectionStatsSection stats={stats} onUseTotal={handleSetPayment} />
 
-      <ProjectionPaymentForm
-        monthlyPayment={monthlyPayment}
-        generating={generating}
-        generateError={generateError}
-        onChange={setMonthlyPayment}
-        onGenerate={() => { void handleGenerate(); }}
-      />
+          <ProjectionPaymentForm
+            monthlyPayment={monthlyPayment}
+            generating={generating}
+            generateError={generateError}
+            onChange={setMonthlyPayment}
+            onGenerate={() => {
+              void handleGenerate();
+            }}
+          />
+        </>
+      )}
 
       {/* Result */}
       {result && (

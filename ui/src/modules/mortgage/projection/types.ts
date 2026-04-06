@@ -1,4 +1,10 @@
-import type { MortgageTimeline, OverpaymentStats, ProjectedScheduleResult } from '../../../api/mortgage/models';
+import type {
+  InstallmentTimelineEvent,
+  MortgageTimeline,
+  MortgageTimelineEvent,
+  OverpaymentStats,
+  ProjectedScheduleResult,
+} from '../../../api/mortgage/models';
 
 export const SUGGESTION_KEYS = ['lastSixMonths', 'lastYear', 'allTime'] as const;
 export type SuggestionKey = (typeof SUGGESTION_KEYS)[number];
@@ -26,13 +32,18 @@ export type CurrentBaselineSummary = {
   futureCost: number;
 };
 
+const isInstallmentTimelineEvent = (
+  event: MortgageTimelineEvent,
+): event is InstallmentTimelineEvent => event.type === 'installment';
+
 export const buildCurrentBaselineSummary = (timeline: MortgageTimeline): CurrentBaselineSummary => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayIso = today.toISOString();
 
   const futureInstallments = timeline.events
-    .filter((event) => event.type === 'installment' && event.date > todayIso)
+    .filter(isInstallmentTimelineEvent)
+    .filter((event) => event.date > todayIso)
     .sort((left, right) => left.date.localeCompare(right.date));
 
   return {
