@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { AppButton } from '../../../components/ui/AppButton';
 import { ErrorAlert } from '../shared/components/EditorCommon';
 
 export function ProjectionPaymentForm({
@@ -43,14 +44,16 @@ export function ProjectionPaymentForm({
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-dark-400 dark:text-gray-500 pointer-events-none">PLN</span>
           </div>
         </div>
-        <button
+        <AppButton
           type="button"
+          variant="primary"
           onClick={onGenerate}
-          disabled={!monthlyPayment || parseFloat(monthlyPayment) <= 0 || generating}
-          className="inline-flex h-[46px] w-full items-center justify-center rounded-xl px-5 text-sm font-bold text-black transition-colors bg-primary-600 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40 sm:w-56 sm:flex-none"
+          isLoading={generating}
+          disabled={!monthlyPayment || parseFloat(monthlyPayment) <= 0}
+          className="h-[46px] w-full sm:w-56 sm:flex-none"
         >
           {generating ? t('common.processing') : t('mortgage.projection.generateButton')}
-        </button>
+        </AppButton>
       </div>
       {generateError && <ErrorAlert message={generateError} />}
     </div>

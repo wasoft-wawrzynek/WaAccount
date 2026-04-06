@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { AppButton } from '../../../components/ui/AppButton';
 import type { OverpaymentPeriodStats } from '../../../api/mortgage/models';
 import { formatCurrency } from '../shared/helpers';
 import { SUGGESTION_KEYS, type ProjectionStats, type SuggestionKey } from './types';
@@ -27,13 +28,9 @@ function StatCard({
             <p className="text-xs text-dark-400 dark:text-gray-500">{t('mortgage.projection.avgTotal')}</p>
             <p className="text-lg font-black text-dark-900 dark:text-gray-200">{formatCurrency(stats.avgTotal)}</p>
           </div>
-          <button
-            type="button"
-            onClick={onUseTotal}
-            className="shrink-0 px-2 py-1 text-xs font-bold rounded-lg bg-primary-600/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 hover:bg-primary-600/20 dark:hover:bg-primary-500/25 transition-colors border border-primary-600/20 dark:border-primary-500/20"
-          >
+          <AppButton type="button" variant="softPrimary" size="sm" onClick={onUseTotal} className="shrink-0 rounded-lg">
             {t('mortgage.projection.useAsTarget')}
-          </button>
+          </AppButton>
         </div>
       </div>
     </div>
