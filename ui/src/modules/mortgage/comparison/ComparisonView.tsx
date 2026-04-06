@@ -94,8 +94,6 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
     return map;
   }, [comparison]);
 
-  if (loading) return <LoadingSpinner />;
-
   const buildTimeline = (): TimelineItem[] => {
     if (!comparison) return [];
     const items: TimelineItem[] = [];
@@ -146,7 +144,6 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
   return (
     <div className="space-y-6">
       <ComparisonScenarioHeader
-        comparison={comparison}
         scenarios={scenarios}
         selectedScenarioId={selectedScenarioId}
         onBack={onBack}
@@ -154,7 +151,11 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
         onSelectScenario={setSelectedScenarioId}
       />
 
-      {scenarios.length === 0 ? (
+      {loading ? (
+        <LoadingSpinner />
+      ) : error && scenarios.length === 0 ? (
+        <ErrorAlert message={error} />
+      ) : scenarios.length === 0 ? (
         <div className="p-8 text-center">
           <svg className="w-12 h-12 mx-auto mb-3 text-light-400 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -171,9 +172,6 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
           {comparison && (
             <>
             <div className="text-center">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-dark-500 dark:text-gray-400">
-                {t('mortgage.comparison.title')}
-              </h3>
               <p className="text-xl md:text-2xl font-black mt-1">
                 <span className="text-dark-800 dark:text-white">{t('mortgage.comparison.mainScenario')}</span>
                 <span className="text-dark-400 dark:text-slate-500"> {t('mortgage.comparison.vs')} </span>

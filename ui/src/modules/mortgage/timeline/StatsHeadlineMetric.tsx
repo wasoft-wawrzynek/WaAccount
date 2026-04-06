@@ -15,9 +15,9 @@ export function StatsHeadlineMetric({ label, value, detail, progress }: Props) {
       <p className="text-[11px] uppercase tracking-[0.14em] text-dark-400 dark:text-slate-500">{label}</p>
       <p className="mt-2 text-xl md:text-2xl font-black text-dark-900 dark:text-slate-100">{value}</p>
       {normalizedProgress !== undefined && (
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800/90">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary-100/80 dark:bg-primary-900/45">
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#0f766e_0%,#3b82f6_52%,#7c3aed_100%)] transition-[width] duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-primary-700 via-primary-500 to-primary-400 transition-[width] duration-500"
             style={{ width: `${normalizedProgress}%` }}
           />
         </div>
