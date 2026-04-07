@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
 using WiborFrequency = WaAccount.Mortgage.Database.Models.WiborFrequency;
 
@@ -7,96 +8,104 @@ namespace WaAccount.Mortgage.Tests.Integration;
 public class GetProjectedScheduleTests
 {
     [Fact]
-    public async Task GetProjectedSchedule_ReturnsBalanceMilestonesForFutureThresholds()
+    public async Task GetProjectedSchedule_WhenUserIsUnauthorized_ReturnsUnauthorized()
+    {
+        await using var context = TestContext.Create();
+        var functions = context.CreateMortgageFunctions(null);
+
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
+
+        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
+
+        result.Should().BeOfType<UnauthorizedResult>();
+    }
+
+    [Fact]
+    public async Task GetProjectedSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
+    {
+        await using var context = TestContext.Create();
+
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
+        var functions = context.CreateMortgageFunctions("another-user");
+
+        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
+
+        result.Should().BeOfType<NotFoundResult>();
+    }
+
+    [Fact]
+    public async Task GetProjectedSchedule_WhenMortgageDoesNotExist_ReturnsNotFound()
+    {
+        await using var context = TestContext.Create();
+        var functions = context.CreateMortgageFunctions("owner-user");
+
+        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), 999_999);
+
+        result.Should().BeOfType<NotFoundResult>();
+    }
+
+    [Fact]
+    public async Task GetProjectedSchedule_WhenMonthlyPaymentIsNotPositive_ReturnsBadRequest()
+    {
+        await using var context = TestContext.Create();
+        var functions = context.CreateMortgageFunctions("owner-user");
+
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
+
+        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(0m)), mortgageId);
+
+        var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
+        badRequest.Value.Should().Be("Monthly payment must be greater than 0.");
+    }
+
+    [Fact]
+    public async Task GetProjectedSchedule_WithSimpleFutureData_ReturnsHardcodedExpectedValues()
     {
         await using var context = TestContext.Create();
         var client = context.CreateClient("projection-user");
 
-        var today = DateTime.UtcNow.Date;
-        var disbursementDate = new DateTime(today.AddMonths(-2).Year, today.AddMonths(-2).Month, 5, 0, 0, 0, DateTimeKind.Utc);
-        var firstRateDate = disbursementDate;
+        var disbursementDate = new DateTime(2099, 1, 20, 0, 0, 0, DateTimeKind.Utc);
+        var firstRateDate = new DateTime(2099, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         var mortgageId = await client.CreateMortgageAsync(new CreateMortgageRequest
         {
-            Name = "Projection milestones test",
-            TotalInstallments = 120,
+            Name = "Projection hardcoded values test",
+            TotalInstallments = 4,
             GracePeriodMonths = 0,
             WiborFrequency = WiborFrequency.Wibor6M,
-            BankMargin = 0.02m,
+            BankMargin = 0m,
             InstallmentDay = 15,
             Disbursements =
             [
-                new CreateMortgageDisbursement { Amount = 650000m }
+                new CreateMortgageDisbursement { Amount = 120000m }
             ]
         });
 
         var disbursementId = (await client.GetDisbursementsAsync(mortgageId)).Single().Id;
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, disbursementDate);
-        await client.SetInterestRatesAsync(mortgageId, firstRateDate, [0.06m]);
+        await client.SetInterestRatesAsync(mortgageId, firstRateDate, [0m]);
 
-        var stats = await client.GetMortgageStatsAsync(mortgageId);
-        var projectedSchedule = await client.GetProjectedScheduleAsync(mortgageId, 25000m);
+        var projectedSchedule = await client.GetProjectedScheduleAsync(mortgageId, 30000m);
 
-        projectedSchedule.BalanceMilestones.Should().NotBeEmpty();
+        projectedSchedule.EstimatedPayoffDate.Should().Be(new DateTime(2099, 5, 15, 0, 0, 0, DateTimeKind.Utc));
+        projectedSchedule.TotalFutureInstallmentCost.Should().Be(120000m);
+        projectedSchedule.TotalFutureOverpaymentCost.Should().Be(0m);
+        projectedSchedule.TotalFutureInterest.Should().Be(0m);
 
-        var milestones = projectedSchedule.BalanceMilestones;
-        milestones.Select(milestone => milestone.ThresholdAmount).Should().BeInDescendingOrder();
-        milestones.Should().OnlyContain(milestone => milestone.ThresholdAmount > 0m);
-        milestones.Should().OnlyContain(milestone => milestone.ThresholdAmount % 100000m == 0m);
+        projectedSchedule.FutureOverpayments.Should().BeEmpty();
+        projectedSchedule.BalanceMilestones.Should().BeEmpty();
 
-        var expectedFirstThreshold = Math.Floor(stats.Costs.CurrentBalance / 100000m) * 100000m;
-        milestones[0].ThresholdAmount.Should().Be(expectedFirstThreshold);
-        milestones[0].ThresholdAmount.Should().Be(600000m);
+        projectedSchedule.FutureInstallments.Should().HaveCount(4);
+        projectedSchedule.FutureInstallments.Select(i => i.InstallmentNumber).Should().Equal([1, 2, 3, 4]);
+        projectedSchedule.FutureInstallments.Select(i => i.PaymentDate).Should().Equal(
+            new DateTime(2099, 2, 15, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2099, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2099, 4, 15, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2099, 5, 15, 0, 0, 0, DateTimeKind.Utc));
 
-        for (var i = 1; i < milestones.Count; i++)
-        {
-            (milestones[i - 1].ThresholdAmount - milestones[i].ThresholdAmount).Should().Be(100000m);
-        }
-
-        var balanceByDate = BuildBalanceByDate(
-            stats.Costs.CurrentBalance,
-            projectedSchedule.FutureInstallments,
-            projectedSchedule.FutureOverpayments);
-
-        milestones.Should().OnlyContain(milestone => balanceByDate.ContainsKey(milestone.CrossedOn.Date));
-
-        foreach (var milestone in milestones)
-        {
-            var dayBalance = balanceByDate[milestone.CrossedOn.Date];
-            dayBalance.BalanceBefore.Should().BeGreaterThanOrEqualTo(milestone.ThresholdAmount);
-            dayBalance.BalanceAfter.Should().BeLessThan(milestone.ThresholdAmount);
-        }
+        projectedSchedule.FutureInstallments.Select(i => i.BalanceBefore).Should().Equal([120000m, 90000m, 60000m, 30000m]);
+        projectedSchedule.FutureInstallments.Select(i => i.InstallmentAmount).Should().Equal([30000m, 30000m, 30000m, 30000m]);
+        projectedSchedule.FutureInstallments.Select(i => i.InterestAmount).Should().Equal([0m, 0m, 0m, 0m]);
+        projectedSchedule.FutureInstallments.Select(i => i.PrincipalAmount).Should().Equal([30000m, 30000m, 30000m, 30000m]);
     }
-
-    private static Dictionary<DateTime, BalanceChangeForDate> BuildBalanceByDate(
-        decimal currentBalance,
-        IEnumerable<Installment> futureInstallments,
-        IEnumerable<Overpayment> futureOverpayments)
-    {
-        var principalByDate = futureInstallments
-            .GroupBy(installment => installment.PaymentDate.Date)
-            .ToDictionary(group => group.Key, group => group.Sum(installment => installment.PrincipalAmount));
-
-        foreach (var group in futureOverpayments.GroupBy(overpayment => overpayment.PaymentDate.Date))
-        {
-            principalByDate.TryGetValue(group.Key, out var existing);
-            principalByDate[group.Key] = existing + group.Sum(overpayment => overpayment.PrincipalReduction);
-        }
-
-        var orderedDates = principalByDate.Keys.OrderBy(date => date).ToList();
-        var result = new Dictionary<DateTime, BalanceChangeForDate>();
-        var remainingBalance = currentBalance;
-
-        foreach (var date in orderedDates)
-        {
-            var balanceBefore = remainingBalance;
-            var balanceAfter = Math.Max(0m, Math.Round(balanceBefore - principalByDate[date], 2, MidpointRounding.AwayFromZero));
-            result[date] = new BalanceChangeForDate(balanceBefore, balanceAfter);
-            remainingBalance = balanceAfter;
-        }
-
-        return result;
-    }
-
-    private sealed record BalanceChangeForDate(decimal BalanceBefore, decimal BalanceAfter);
 }

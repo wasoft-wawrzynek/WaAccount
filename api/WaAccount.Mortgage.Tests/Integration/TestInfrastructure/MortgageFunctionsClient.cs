@@ -61,6 +61,13 @@ internal sealed class MortgageFunctionsClient(MortgageFunctions functions)
         return (MortgageStats)result.Value!;
     }
 
+    public async Task<OverpaymentStats> GetOverpaymentStatsAsync(int mortgageId)
+    {
+        var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), mortgageId) as OkObjectResult
+            ?? throw new InvalidOperationException($"Overpayment stats for mortgage {mortgageId} were not found.");
+        return (OverpaymentStats)result.Value!;
+    }
+
     public async Task<ProjectedScheduleResult> GetProjectedScheduleAsync(int mortgageId, decimal monthlyPayment)
     {
         var request = new ProjectedScheduleRequest(monthlyPayment);
