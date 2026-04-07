@@ -11,7 +11,6 @@ export function ProjectionSummaryCards({
   baseline: CurrentBaselineSummary | null;
 }) {
   const { t } = useTranslation();
-  const [nextMilestone] = result.balanceMilestones;
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

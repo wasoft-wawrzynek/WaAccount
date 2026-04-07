@@ -166,12 +166,7 @@ export const getScenarioComparison = async (id: number, scenarioId: number): Pro
 };
 
 export const getOverpaymentStats = async (id: number): Promise<OverpaymentStats> => {
-  const key = CACHE_KEYS.overpaymentStats(id);
-  const cached = mortgageCache.get<OverpaymentStats>(key);
-  if (cached) return cached;
-  const data = await apiClient.get<OverpaymentStats>(`/mortgage/${id}/overpayment-stats`);
-  mortgageCache.set(key, data);
-  return data;
+  return apiClient.get<OverpaymentStats>(`/mortgage/${id}/overpayment-stats`);
 };
 
 export const getProjectedSchedule = async (id: number, request: ProjectedScheduleRequest): Promise<ProjectedScheduleResult> => {

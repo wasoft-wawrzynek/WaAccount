@@ -15,7 +15,7 @@ public class OverpaymentHandler : ILoanEventHandler<OverpaymentEvent>
         var principalReduction = Math.Round(loanEvent.Amount - accruedInterest, 2, MidpointRounding.AwayFromZero);
         if (principalReduction <= 0)
         {
-            return;
+            throw new InvalidOperationException("Overpayment amount must exceed accrued interest to reduce principal.");
         }
 
         var overpaymentBreakdown = new OverpaymentBreakdown(loanEvent.Date, accruedInterest, principalReduction);
