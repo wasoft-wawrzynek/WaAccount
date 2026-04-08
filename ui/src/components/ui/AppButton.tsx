@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { BusySpinnerIcon } from '../../modules/mortgage/shared/components/EditorCommon';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'softPrimary' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -13,6 +13,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-white/40 dark:bg-dark-800/50 border border-primary-600/30 dark:border-primary-500/20 hover:border-primary-600/60 dark:hover:border-primary-500/40 text-dark-700 dark:text-gray-300',
   danger:
     'text-red-600 dark:text-red-400 hover:bg-red-100/50 dark:hover:bg-red-500/10 border border-red-400/40 dark:border-red-500/40 hover:border-red-400/70 dark:hover:border-red-500/70',
+  softPrimary:
+    'bg-primary-600/10 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 hover:bg-primary-600/20 dark:hover:bg-primary-500/25 border border-primary-600/20 dark:border-primary-500/20',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -54,4 +54,11 @@ public static class ScheduleHelper
         firstDisbursementDate.Day < installmentDay
             ? totalInstallments - 1
             : totalInstallments;
+
+    public static DateTime GetNearestBusinessDay(DateTime date) => date.DayOfWeek switch
+    {
+        DayOfWeek.Saturday => date.AddDays(2),
+        DayOfWeek.Sunday => date.AddDays(1),
+        _ => date,
+    };
 }

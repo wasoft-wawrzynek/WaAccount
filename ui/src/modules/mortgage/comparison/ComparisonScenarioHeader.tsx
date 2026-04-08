@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import type { ScenarioComparison, ScenarioSummary } from '../../../api/mortgage/models';
+import type { ScenarioSummary } from '../../../api/mortgage/models';
 import { BackButton } from '../shared/components/EditorCommon';
 import { AppButton } from '../../../components/ui/AppButton';
 
 interface Props {
-  comparison: ScenarioComparison | null;
   scenarios: ScenarioSummary[];
   selectedScenarioId: number | null;
   onBack: () => void;
@@ -13,7 +12,6 @@ interface Props {
 }
 
 export function ComparisonScenarioHeader({
-  comparison,
   scenarios,
   selectedScenarioId,
   onBack,
@@ -27,7 +25,7 @@ export function ComparisonScenarioHeader({
       <div className="flex items-center gap-4 flex-wrap">
         <BackButton onClick={onBack} />
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
-          {comparison?.mortgageName ?? t('mortgage.comparison.title')}
+          {t('mortgage.comparison.title')}
         </h2>
         <div className="flex-1" />
         <AppButton variant="ghost" size="md" onClick={onManageScenarios}>
@@ -61,19 +59,6 @@ export function ComparisonScenarioHeader({
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {comparison && (
-        <div className="px-3 md:px-4 flex items-center gap-4 text-xs">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-dark-800 dark:bg-white" />
-            <span className="font-semibold text-dark-800 dark:text-white">{t('mortgage.comparison.mainScenario')}</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-dark-400 dark:bg-gray-500" />
-            <span className="font-semibold text-dark-500 dark:text-gray-400">{comparison.altScenarioName}</span>
-          </span>
         </div>
       )}
     </>

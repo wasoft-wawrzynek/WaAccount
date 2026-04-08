@@ -134,7 +134,6 @@ export interface Overpayment {
   paymentDate: string;
   accruedInterest: number;
   principalReduction: number;
-  createdAt: string;
 }
 
 export interface RateChangesResult {
@@ -206,5 +205,35 @@ export interface ScenarioComparison {
   altScenarioName: string;
   rows: ComparisonRow[];
   events: ComparisonEvent[];
+}
+
+export interface OverpaymentPeriodStats {
+  avgOverpayment: number;
+  avgTotal: number;
+}
+
+export interface OverpaymentStats {
+  lastSixMonths: OverpaymentPeriodStats;
+  lastYear: OverpaymentPeriodStats;
+  allTime: OverpaymentPeriodStats;
+}
+
+export interface ProjectedScheduleRequest {
+  monthlyPayment: number;
+}
+
+export interface BalanceMilestone {
+  thresholdAmount: number;
+  crossedOn: string;
+}
+
+export interface ProjectedScheduleResult {
+  futureInstallments: Installment[];
+  futureOverpayments: Overpayment[];
+  balanceMilestones: BalanceMilestone[];
+  estimatedPayoffDate: string | null;
+  totalFutureInstallmentCost: number;
+  totalFutureOverpaymentCost: number;
+  totalFutureInterest: number;
 }
 

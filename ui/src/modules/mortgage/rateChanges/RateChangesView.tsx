@@ -168,8 +168,6 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
-
   return (
     <div className="space-y-6">
       <EditorViewHeader
@@ -182,18 +180,22 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
         onDiscard={handleDiscardChanges}
         onSave={handleSave}
       />
-      <RateChangesTable
-        draftRows={draftRows}
-        draftFirstDate={draftFirstDate}
-        cadenceInMonths={cadenceInMonths}
-        bankMargin={bankMargin}
-        isEditMode={isEditMode}
-        onFirstDateChange={setDraftFirstDate}
-        onRateChange={handleRateChange}
-        onRateBlur={handleRateBlur}
-        onRemoveRow={handleRemoveRow}
-        onAddRow={handleAddRow}
-      />
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <RateChangesTable
+          draftRows={draftRows}
+          draftFirstDate={draftFirstDate}
+          cadenceInMonths={cadenceInMonths}
+          bankMargin={bankMargin}
+          isEditMode={isEditMode}
+          onFirstDateChange={setDraftFirstDate}
+          onRateChange={handleRateChange}
+          onRateBlur={handleRateBlur}
+          onRemoveRow={handleRemoveRow}
+          onAddRow={handleAddRow}
+        />
+      )}
       <ErrorAlert message={error} />
     </div>
   );

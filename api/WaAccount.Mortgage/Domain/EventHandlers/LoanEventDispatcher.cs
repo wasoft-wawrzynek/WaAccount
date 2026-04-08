@@ -9,6 +9,7 @@ public class LoanEventDispatcher
     private readonly OverpaymentHandler overpaymentHandler = new();
     private readonly RateChangeHandler rateChangeHandler = new();
     private readonly GracePeriodEndedHandler gracePeriodEndedHandler = new();
+    private readonly ProjectedOverpaymentHandler projectedOverpaymentHandler = new();
 
     public void Dispatch(LoanEvent loanEvent, ScheduleSimulationState state)
     {
@@ -28,6 +29,9 @@ public class LoanEventDispatcher
                 break;
             case GracePeriodEndedEvent gracePeriodEndedEvent:
                 gracePeriodEndedHandler.Handle(gracePeriodEndedEvent, state);
+                break;
+            case ProjectedOverpaymentEvent projectedOverpaymentEvent:
+                projectedOverpaymentHandler.Handle(projectedOverpaymentEvent, state);
                 break;
             default:
                 throw new InvalidOperationException($"Unsupported loan event type: {loanEvent.GetType().Name}");

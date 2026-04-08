@@ -532,4 +532,72 @@ public class MortgageFunctions(ILogger<MortgageFunctions> logger, UserContext us
             return new StatusCodeResult(StatusCodes.Status500InternalServerError);
         }
     }
+
+    [Function("Mortgage_GetOverpaymentStats")]
+    public async Task<IActionResult> GetOverpaymentStats(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/overpayment-stats")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetOverpaymentStats));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var result = await sender.Send(new GetOverpaymentStatsQuery(id, userContext.UserId));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving overpayment stats for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [Function("Mortgage_GetProjectedSchedule")]
+    public async Task<IActionResult> GetProjectedSchedule(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "mortgage/{id:int}/projected-schedule")] HttpRequest request,
+        int id)
+    {
+        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(GetProjectedSchedule));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(userContext.UserId))
+            {
+                return new UnauthorizedResult();
+            }
+
+            var body = await request.ReadFromJsonAsync<ProjectedScheduleRequest>();
+            if (body is null || body.MonthlyPayment <= 0)
+            {
+                return new BadRequestObjectResult("Monthly payment must be greater than 0.");
+            }
+
+            var result = await sender.Send(new GetProjectedScheduleQuery(id, userContext.UserId, body.MonthlyPayment));
+            if (result is null)
+            {
+                return new NotFoundResult();
+            }
+
+            return new OkObjectResult(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error generating projected schedule for mortgage {MortgageId}", id);
+            return new StatusCodeResult(StatusCodes.Status500InternalServerError);
+        }
+    }
 }

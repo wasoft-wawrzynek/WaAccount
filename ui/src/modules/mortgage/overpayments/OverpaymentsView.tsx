@@ -151,8 +151,6 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
-
   return (
     <div className="space-y-5">
       <EditorViewHeader
@@ -165,15 +163,19 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
         onDiscard={handleDiscard}
         onSave={handleSave}
       />
-      <OverpaymentsTable
-        visibleRows={visibleRows}
-        isEditMode={isEditMode}
-        onDateChange={handleDateChange}
-        onAmountChange={handleAmountChange}
-        onAmountBlur={handleAmountBlur}
-        onRemove={handleRemove}
-        onAddRow={handleAddRow}
-      />
+      {loading ? (
+        <LoadingSpinner />
+      ) : (
+        <OverpaymentsTable
+          visibleRows={visibleRows}
+          isEditMode={isEditMode}
+          onDateChange={handleDateChange}
+          onAmountChange={handleAmountChange}
+          onAmountBlur={handleAmountBlur}
+          onRemove={handleRemove}
+          onAddRow={handleAddRow}
+        />
+      )}
       <ErrorAlert message={error} />
     </div>
   );

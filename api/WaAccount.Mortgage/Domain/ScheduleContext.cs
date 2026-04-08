@@ -11,6 +11,7 @@ public class ScheduleContext
     public IReadOnlyList<Disbursement> Disbursements { get; set; } = [];
     public IReadOnlyList<InterestRateChange> InterestRateChanges { get; set; } = [];
     public IReadOnlyList<Overpayment> Overpayments { get; set; } = [];
+    public ProjectionConfig? Projection { get; set; }
 
     /// <summary>
     /// Gets the annual interest rate effective for the specified date.
@@ -26,3 +27,5 @@ public class ScheduleContext
             ?? throw new InvalidOperationException($"No interest rate found for date {asOfDate.Normalize():yyyy-MM-dd}.");
     }
 }
+
+public record ProjectionConfig(decimal MonthlyPayment, DateTime StartDate);

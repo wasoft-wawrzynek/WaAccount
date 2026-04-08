@@ -7,4 +7,5 @@ public enum LoanEventType
     Overpayment = 3,
     InterestRateChange = 4,
     GracePeriodEnded = 5,
+    ProjectedOverpayment = 6,
 }

@@ -1,7 +1,3 @@
-/**
- * Mortgage API Endpoints
- */
-
 import { apiClient } from '../client';
 import { mortgageCache, CACHE_KEYS } from './mortgageCache';
 import type {
@@ -12,6 +8,7 @@ import type {
   Disbursement,
   MortgageTimeline,
   MortgageStats,
+  OverpaymentStats,
   SetInterestRatesRequest,
   AddOverpaymentRequest,
   UpdateOverpaymentRequest,
@@ -20,6 +17,8 @@ import type {
   CreateScenarioRequest,
   UpdateScenarioRequest,
   ScenarioComparison,
+  ProjectedScheduleRequest,
+  ProjectedScheduleResult,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -166,4 +165,10 @@ export const getScenarioComparison = async (id: number, scenarioId: number): Pro
   return data;
 };
 
+export const getOverpaymentStats = async (id: number): Promise<OverpaymentStats> => {
+  return apiClient.get<OverpaymentStats>(`/mortgage/${id}/overpayment-stats`);
+};
 
+export const getProjectedSchedule = async (id: number, request: ProjectedScheduleRequest): Promise<ProjectedScheduleResult> => {
+  return apiClient.post<ProjectedScheduleResult>(`/mortgage/${id}/projected-schedule`, request);
+};

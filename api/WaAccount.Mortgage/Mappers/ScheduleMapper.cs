@@ -77,7 +77,6 @@ public static class ScheduleMapper
             Amount = overpayment.Amount,
             PaymentDate = overpayment.PaymentDate,
             AccruedInterest = overpayment.AccruedInterest,
-            PrincipalReduction = overpayment.PrincipalReduction,
-            CreatedAt = overpayment.CreatedAt
+            PrincipalReduction = overpayment.PrincipalReduction
         };
 }

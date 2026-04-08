@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
@@ -183,7 +183,8 @@
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
         "disbursements": "Disbursements",
-        "comparison": "Comparison"
+        "comparison": "Comparison",
+        "projection": "Projection"
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
@@ -276,6 +277,9 @@
       "installmentLabel": "installment",
       "totalCostLabel": "total",
       "saving": "Difference",
+      "details": "Details",
+      "installments": "Installments",
+      "vs": "vs",
       "noScenarios": "No alternative scenarios defined",
       "noScenariosHint": "Create an alternative scenario to compare your overpayment strategy.",
       "createFirstScenario": "Create first scenario",
@@ -284,6 +288,11 @@
         "overpayment": "Overpayment",
         "mainOnly": "main only",
         "altOnly": "alt only"
+      },
+      "summary": {
+        "currentInstallment": "Current Installment",
+        "currentCost": "Current Cost",
+        "estimatedFinalCost": "Estimated Final Cost"
       }
     },
     "scenarios": {
@@ -309,6 +318,37 @@
         "overpaymentsLabel": "Overpayments",
         "overpaymentsHint": "Select which overpayments are included in this scenario. Leave all unchecked to model the mortgage without any overpayments.",
         "noOverpayments": "No overpayments recorded yet."
+      }
+    },
+    "projection": {
+      "title": "Overpayment Projection",
+      "statsHint": "Based on your overpayment history, choose a monthly payment target:",
+      "inputHint": "Enter the amount you plan to pay per month (installment + overpayment):",
+      "monthlyPaymentLabel": "Monthly payment (PLN)",
+      "generateButton": "Generate projection",
+      "avgOverpayment": "Avg. monthly overpayment",
+      "avgTotal": "Avg. total monthly payment",
+      "useAsTarget": "Use as target",
+      "period": {
+        "lastSixMonths": "Last 6 months",
+        "lastYear": "Last 12 months",
+        "allTime": "All time"
+      },
+      "summary": {
+        "payoffDate": "Estimated payoff",
+        "totalInterest": "Total future interest",
+        "totalCost": "Total future cost",
+        "currentBaseline": "current",
+        "balanceMilestones": "Balance milestones",
+        "balanceBelow": "Below {{amount}}"
+      },
+      "table": {
+        "date": "Date",
+        "type": "Type",
+        "balance": "Balance before",
+        "principal": "Principal",
+        "interest": "Interest",
+        "total": "Total"
       }
     }
   }

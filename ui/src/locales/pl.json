@@ -183,7 +183,8 @@
         "rates": "Oprocentowanie",
         "overpayments": "Nadpłaty",
         "disbursements": "Transze",
-        "comparison": "Porównanie"
+        "comparison": "Porównanie",
+        "projection": "Projekcja"
       },
       "warnings": {
         "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
@@ -276,6 +277,9 @@
       "installmentLabel": "rata",
       "totalCostLabel": "suma",
       "saving": "Różnica",
+      "details": "Szczegóły",
+      "installments": "Raty",
+      "vs": "vs",
       "noScenarios": "Brak zdefiniowanych scenariuszy alternatywnych",
       "noScenariosHint": "Utwórz scenariusz alternatywny, aby porównać strategię nadpłat.",
       "createFirstScenario": "Utwórz pierwszy scenariusz",
@@ -284,6 +288,11 @@
         "overpayment": "Nadpłata",
         "mainOnly": "tylko główny",
         "altOnly": "tylko alternatywny"
+      },
+      "summary": {
+        "currentInstallment": "Bieżąca rata",
+        "currentCost": "Aktualny koszt",
+        "estimatedFinalCost": "Szacowany koszt końcowy"
       }
     },
     "scenarios": {
@@ -309,6 +318,37 @@
         "overpaymentsLabel": "Nadpłaty",
         "overpaymentsHint": "Wybierz, które nadpłaty są uwzględnione w tym scenariuszu. Odznacz wszystkie, aby modelować kredyt bez żadnych nadpłat.",
         "noOverpayments": "Brak zarejestrowanych nadpłat."
+      }
+    },
+    "projection": {
+      "title": "Projekcja Nadpłat",
+      "statsHint": "Na podstawie historii nadpłat wybierz docelową kwotę miesięcznej płatności:",
+      "inputHint": "Podaj kwotę, jaką planujesz płacić miesięcznie (rata + nadpłata):",
+      "monthlyPaymentLabel": "Miesięczna płatność (PLN)",
+      "generateButton": "Generuj projekcję",
+      "avgOverpayment": "Śr. miesięczna nadpłata",
+      "avgTotal": "Śr. łączna miesięczna płatność",
+      "useAsTarget": "Użyj jako celu",
+      "period": {
+        "lastSixMonths": "Ostatnie 6 miesięcy",
+        "lastYear": "Ostatnie 12 miesięcy",
+        "allTime": "Cały czas"
+      },
+      "summary": {
+        "payoffDate": "Szacowana data spłaty",
+        "totalInterest": "Łączne przyszłe odsetki",
+        "totalCost": "Łączny przyszły koszt",
+        "currentBaseline": "obecnie",
+        "balanceMilestones": "Progi salda",
+        "balanceBelow": "Poniżej {{amount}}"
+      },
+      "table": {
+        "date": "Data",
+        "type": "Typ",
+        "balance": "Saldo przed",
+        "principal": "Kapitał",
+        "interest": "Odsetki",
+        "total": "Suma"
       }
     }
   }
