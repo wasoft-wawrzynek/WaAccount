@@ -1,29 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   getMortgageTimeline,
   getOverpaymentStats,
   getProjectedSchedule,
-} from "../../../api/mortgage/endpoints";
+} from '../../../api/mortgage/endpoints';
 import type {
   OverpaymentStats,
   ProjectedScheduleResult,
-} from "../../../api/mortgage/models";
-import type { ApiError } from "../../../api";
+} from '../../../api/mortgage/models';
+import type { ApiError } from '../../../api';
 import {
   BackButton,
   ErrorAlert,
   LoadingSpinner,
-} from "../shared/components/EditorCommon";
-import { ProjectionPaymentForm } from "./ProjectionPaymentForm";
-import { ProjectionStatsSection } from "./ProjectionStatsSection";
-import { ProjectionSummaryCards } from "./ProjectionSummaryCards";
-import { ProjectionTimelineTable } from "./ProjectionTimelineTable";
+} from '../shared/components/EditorCommon';
+import { ProjectionPaymentForm } from './ProjectionPaymentForm';
+import { ProjectionStatsSection } from './ProjectionStatsSection';
+import { ProjectionSummaryCards } from './ProjectionSummaryCards';
+import { ProjectionTimelineTable } from './ProjectionTimelineTable';
 import {
   buildCurrentBaselineSummary,
   buildProjectionTimeline,
   type CurrentBaselineSummary,
-} from "./types";
+} from './types';
 
 interface Props {
   mortgageId: number;
