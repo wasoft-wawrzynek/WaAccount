@@ -21,7 +21,7 @@ public class AddOverpaymentEndpointTests
             PaymentDate = new DateTime(2024, 2, 15, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.AddOverpayment(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -35,7 +35,7 @@ public class AddOverpaymentEndpointTests
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.AddOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Invalid request body.");
@@ -55,7 +55,7 @@ public class AddOverpaymentEndpointTests
             PaymentDate = new DateTime(2024, 2, 15, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.AddOverpayment(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Overpayment amount must be positive.");
@@ -98,10 +98,10 @@ public class AddOverpaymentEndpointTests
             PaymentDate = paymentDate
         });
 
-        var firstResult = await functions.AddOverpayment(firstRequest, mortgageId);
+        var firstResult = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(firstRequest, mortgageId));
         firstResult.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(204);
 
-        var secondResult = await functions.AddOverpayment(secondRequest, mortgageId);
+        var secondResult = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(secondRequest, mortgageId));
 
         var badRequest = secondResult.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"An overpayment for {paymentDate:yyyy-MM-dd} already exists for mortgage {mortgageId}.");

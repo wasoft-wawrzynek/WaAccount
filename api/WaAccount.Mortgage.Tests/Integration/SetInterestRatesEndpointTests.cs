@@ -22,7 +22,7 @@ public class SetInterestRatesEndpointTests
             Rates = [0.06m]
         });
 
-        var result = await functions.SetInterestRates(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -36,7 +36,7 @@ public class SetInterestRatesEndpointTests
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.SetInterestRates(HttpRequestFactory.CreateEmptyJson(), mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Invalid request body.");
@@ -56,7 +56,7 @@ public class SetInterestRatesEndpointTests
             Rates = [0.06m]
         });
 
-        var result = await functions.SetInterestRates(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("First rate date is required when no rates have been set yet.");

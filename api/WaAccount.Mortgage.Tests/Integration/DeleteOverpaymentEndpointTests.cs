@@ -15,7 +15,7 @@ public class DeleteOverpaymentEndpointTests
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("another-user");
 
-        var result = await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -29,7 +29,7 @@ public class DeleteOverpaymentEndpointTests
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, 999_999);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, 999_999));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Overpayment 999999 not found for mortgage {mortgageId}.");

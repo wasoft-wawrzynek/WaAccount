@@ -22,7 +22,7 @@ public class UpdateOverpaymentEndpointTests
             PaymentDate = new DateTime(2024, 3, 15, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.UpdateOverpayment(request, mortgageId, overpaymentId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.UpdateOverpayment(request, mortgageId, overpaymentId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -36,7 +36,7 @@ public class UpdateOverpaymentEndpointTests
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.UpdateOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId, overpaymentId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.UpdateOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId, overpaymentId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Invalid request body.");
@@ -56,7 +56,7 @@ public class UpdateOverpaymentEndpointTests
             PaymentDate = new DateTime(2024, 3, 15, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.UpdateOverpayment(request, mortgageId, overpaymentId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.UpdateOverpayment(request, mortgageId, overpaymentId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Overpayment amount must be positive.");

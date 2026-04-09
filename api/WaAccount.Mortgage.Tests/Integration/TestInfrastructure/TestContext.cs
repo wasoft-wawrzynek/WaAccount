@@ -1,7 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Functions;
 
@@ -54,7 +53,7 @@ internal sealed class TestContext : IAsyncDisposable
             });
         }
 
-        return new MortgageFunctions(NullLogger<MortgageFunctions>.Instance, userContext, _sender);
+        return new MortgageFunctions(userContext, _sender);
     }
 
     public MortgageFunctionsClient CreateClient(string userId)

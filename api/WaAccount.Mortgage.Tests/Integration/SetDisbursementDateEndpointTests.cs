@@ -21,7 +21,7 @@ public class SetDisbursementDateEndpointTests
             DisbursementDate = new DateTime(2024, 2, 10, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.SetDisbursementDate(request, mortgageId, disbursementId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetDisbursementDate(request, mortgageId, disbursementId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -35,7 +35,7 @@ public class SetDisbursementDateEndpointTests
         var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
         var functions = context.CreateMortgageFunctions("owner-user");
 
-        var result = await functions.SetDisbursementDate(HttpRequestFactory.CreateEmptyJson(), mortgageId, disbursementId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetDisbursementDate(HttpRequestFactory.CreateEmptyJson(), mortgageId, disbursementId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Invalid request body.");
@@ -54,7 +54,7 @@ public class SetDisbursementDateEndpointTests
             DisbursementDate = new DateTime(2024, 2, 10, 0, 0, 0, DateTimeKind.Utc)
         });
 
-        var result = await functions.SetDisbursementDate(request, mortgageId, 999_999);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetDisbursementDate(request, mortgageId, 999_999));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Disbursement 999999 not found for mortgage {mortgageId}.");

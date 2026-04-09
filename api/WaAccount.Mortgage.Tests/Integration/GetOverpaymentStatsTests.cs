@@ -44,9 +44,9 @@ public class GetOverpaymentStatsTests
         var overpaymentInLastYearDate = today.AddMonths(-8);
         var futureOverpaymentDate = today.AddMonths(1);
 
-        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastSixMonthsDate, 1000m);
-        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastYearDate, 2500m);
-        await client.AddOverpaymentAsync(mortgageId, futureOverpaymentDate, 9999m);
+        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastSixMonthsDate, 10000m);
+        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastYearDate, 12500m);
+        await client.AddOverpaymentAsync(mortgageId, futureOverpaymentDate, 15000m);
 
         var stats = await client.GetOverpaymentStatsAsync(mortgageId);
         var overpayments = await client.GetOverpaymentsAsync(mortgageId);
