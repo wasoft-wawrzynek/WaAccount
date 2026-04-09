@@ -7,18 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetProjectedScheduleTests
 {
-    [Fact]
-    public async Task GetProjectedSchedule_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()

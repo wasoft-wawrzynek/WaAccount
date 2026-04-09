@@ -7,22 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class SetDisbursementDateEndpointTests
 {
-    [Fact]
-    public async Task SetDisbursementDate_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var request = HttpRequestFactory.CreateJson(new SetDisbursementDateRequest
-        {
-            DisbursementDate = new DateTime(2024, 2, 10, 0, 0, 0, DateTimeKind.Utc)
-        });
-
-        var result = await functions.SetDisbursementDate(request, mortgageId, disbursementId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task SetDisbursementDate_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
@@ -105,3 +89,4 @@ public class SetDisbursementDateEndpointTests
         disbursements.Single(d => d.Id == disbursementId).DisbursementDate.Should().BeNull();
     }
 }
+

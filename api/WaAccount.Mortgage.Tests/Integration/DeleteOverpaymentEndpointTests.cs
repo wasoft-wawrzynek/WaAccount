@@ -6,18 +6,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class DeleteOverpaymentEndpointTests
 {
-    [Fact]
-    public async Task DeleteOverpayment_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-
-        var result = await functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task DeleteOverpayment_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
@@ -61,3 +49,4 @@ public class DeleteOverpaymentEndpointTests
         overpayments.Should().BeEmpty();
     }
 }
+

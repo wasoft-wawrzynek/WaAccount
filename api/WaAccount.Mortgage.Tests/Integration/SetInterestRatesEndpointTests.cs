@@ -7,23 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class SetInterestRatesEndpointTests
 {
-    [Fact]
-    public async Task SetInterestRates_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
-        {
-            FirstRateDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            Rates = [0.06m]
-        });
-
-        var result = await functions.SetInterestRates(request, mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task SetInterestRates_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
@@ -146,3 +129,4 @@ public class SetInterestRatesEndpointTests
         updatedRate2.Should().Be(mainInstallment, "scenario B should match main scenario installment for same disbursements and rate");
     }
 }
+

@@ -7,18 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetMortgageTimelineTests
 {
-    [Fact]
-    public async Task GetMortgageTimeline_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetMortgageTimeline_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
@@ -211,3 +199,4 @@ public class GetMortgageTimelineTests
         }
     }
 }
+

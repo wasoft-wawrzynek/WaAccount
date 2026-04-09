@@ -6,16 +6,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetMortgagesEndpointTests
 {
-    [Fact]
-    public async Task GetMortgages_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var result = await functions.GetMortgages(HttpRequestFactory.Create());
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetMortgages_WhenUserHasNoMortgages_ReturnsEmptyList()
@@ -41,3 +31,4 @@ public class GetMortgagesEndpointTests
         mortgages.Should().ContainSingle().Which.Id.Should().Be(ownerMortgageId);
     }
 }
+

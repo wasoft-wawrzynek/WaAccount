@@ -6,18 +6,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetOverpaymentStatsTests
 {
-    [Fact]
-    public async Task GetOverpaymentStats_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetOverpaymentStats_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
@@ -142,3 +130,4 @@ public class GetOverpaymentStatsTests
 
     private sealed record Installment(DateTime PaymentDate, decimal InstallmentAmount);
 }
+

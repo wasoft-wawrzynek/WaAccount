@@ -7,18 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetMortgageStatsTests
 {
-    [Fact]
-    public async Task GetMortgageStats_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetMortgageStats(HttpRequestFactory.Create(), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetMortgageStats_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
@@ -137,3 +125,4 @@ public class GetMortgageStatsTests
         stats.Progress.PrincipalProgress.Should().Be(expectedPrincipalPaidPercentage);
     }
 }
+

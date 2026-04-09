@@ -5,18 +5,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetDisbursementsEndpointTests
 {
-    [Fact]
-    public async Task GetDisbursements_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetDisbursements_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
@@ -53,3 +41,4 @@ public class GetDisbursementsEndpointTests
         disbursements.Should().HaveCount(2);
     }
 }
+

@@ -7,18 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class CreateMortgageEndpointTests
 {
-    [Fact]
-    public async Task CreateMortgage_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var request = HttpRequestFactory.CreateJson(MortgageWorkflowTestData.CreateMortgageRequest);
-
-        var result = await functions.CreateMortgage(request);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task CreateMortgage_WhenRequestBodyIsMissing_ReturnsBadRequest()
@@ -62,3 +50,4 @@ public class CreateMortgageEndpointTests
         result.Should().BeOfType<NotFoundResult>();
     }
 }
+

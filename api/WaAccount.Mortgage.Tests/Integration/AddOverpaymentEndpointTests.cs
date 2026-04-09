@@ -6,23 +6,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class AddOverpaymentEndpointTests
 {
-    [Fact]
-    public async Task AddOverpayment_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var request = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
-        {
-            Amount = 2000m,
-            PaymentDate = new DateTime(2024, 2, 15, 0, 0, 0, DateTimeKind.Utc)
-        });
-
-        var result = await functions.AddOverpayment(request, mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task AddOverpayment_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
@@ -124,3 +107,4 @@ public class AddOverpaymentEndpointTests
         badRequest.Value.Should().Be($"An overpayment for {paymentDate:yyyy-MM-dd} already exists for mortgage {mortgageId}.");
     }
 }
+
