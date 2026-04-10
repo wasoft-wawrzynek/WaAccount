@@ -7,7 +7,6 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class CreateMortgageEndpointTests
 {
-
     [Fact]
     public async Task CreateMortgage_WhenRequestBodyIsMissing_ReturnsBadRequest()
     {
@@ -33,8 +32,7 @@ public class CreateMortgageEndpointTests
         var createdId = created.Value.Should().BeOfType<int>().Subject;
 
         createdId.Should().BeGreaterThan(0);
-        var client = context.CreateClient("owner-user");
-        var disbursements = await client.GetDisbursementsAsync(createdId);
+        var disbursements = await context.CreateDisbursementClient("owner-user").GetDisbursementsAsync(createdId);
         disbursements.Should().HaveCount(2);
     }
 
@@ -43,9 +41,9 @@ public class CreateMortgageEndpointTests
     {
         await using var context = TestContext.Create();
 
-        var createdId = await context.CreateClient("owner-user").CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var createdId = await context.CreateMortgageClient("owner-user").CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var result = await context.CreateMortgageFunctions("another-user").GetDisbursements(HttpRequestFactory.Create(), createdId);
+        var result = await context.CreateDisbursementFunctions("another-user").GetDisbursements(HttpRequestFactory.Create(), createdId);
 
         result.Should().BeOfType<NotFoundResult>();
     }

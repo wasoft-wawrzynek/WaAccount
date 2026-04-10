@@ -14,7 +14,7 @@ public class UpdateOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateOverpaymentFunctions("another-user");
 
         var request = HttpRequestFactory.CreateJson(new UpdateOverpaymentRequest
         {
@@ -34,7 +34,7 @@ public class UpdateOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.UpdateOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId, overpaymentId));
 
@@ -48,7 +48,7 @@ public class UpdateOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var request = HttpRequestFactory.CreateJson(new UpdateOverpaymentRequest
         {
@@ -68,7 +68,7 @@ public class UpdateOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var client = context.CreateClient("owner-user");
+        var client = context.CreateOverpaymentClient("owner-user");
 
         var newDate = new DateTime(2024, 3, 15, 0, 0, 0, DateTimeKind.Utc);
         await client.UpdateOverpaymentAsync(mortgageId, overpaymentId, newDate, 15000m);

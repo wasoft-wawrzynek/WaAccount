@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
+using WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 using WaAccount.Mortgage.Tests.TestData;
 
 namespace WaAccount.Mortgage.Tests.Integration;
@@ -14,7 +15,7 @@ public class GetMortgageTimelineTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateTimelineFunctions("another-user");
 
         var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), mortgageId);
 
@@ -25,7 +26,7 @@ public class GetMortgageTimelineTests
     public async Task GetMortgageTimeline_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateTimelineFunctions("owner-user");
 
         var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), 999_999);
 
@@ -36,17 +37,21 @@ public class GetMortgageTimelineTests
     public async Task BuildExtendedMortgageTimeline_Chronologically_SetsUpInstallmentsCorrectly()
     {
         await using var testContext = TestContext.Create();
-        var client = testContext.CreateClient("integration-user");
+        var mortgageClient = testContext.CreateMortgageClient("integration-user");
+        var disbursementClient = testContext.CreateDisbursementClient("integration-user");
+        var rateClient = testContext.CreateRateClient("integration-user");
+        var overpaymentClient = testContext.CreateOverpaymentClient("integration-user");
+        var timelineClient = testContext.CreateTimelineClient("integration-user");
 
-        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
-        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var disbursements = await disbursementClient.GetDisbursementsAsync(mortgageId);
 
         foreach (var action in MortgageWorkflowTestData.ChronologicalActions)
         {
-            await ApplyAction(client, mortgageId, disbursements, action);
+            await ApplyAction(disbursementClient, rateClient, overpaymentClient, mortgageId, disbursements, action);
         }
 
-        var timeline = await client.GetMortgageTimelineAsync(mortgageId);
+        var timeline = await timelineClient.GetMortgageTimelineAsync(mortgageId);
         await VerifyTimeline(timeline);
     }
 
@@ -54,26 +59,30 @@ public class GetMortgageTimelineTests
     public async Task BuildExtendedMortgageTimeline_ByType_SetsUpInstallmentsCorrectly()
     {
         await using var testContext = TestContext.Create();
-        var client = testContext.CreateClient("integration-user");
+        var mortgageClient = testContext.CreateMortgageClient("integration-user");
+        var disbursementClient = testContext.CreateDisbursementClient("integration-user");
+        var rateClient = testContext.CreateRateClient("integration-user");
+        var overpaymentClient = testContext.CreateOverpaymentClient("integration-user");
+        var timelineClient = testContext.CreateTimelineClient("integration-user");
 
-        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var trancheIdsByAmount = (await client.GetDisbursementsAsync(mortgageId)).ToDictionary(t => t.Amount, t => t.Id);
+        var trancheIdsByAmount = (await disbursementClient.GetDisbursementsAsync(mortgageId)).ToDictionary(t => t.Amount, t => t.Id);
 
         foreach (var tranche in MortgageWorkflowTestData.Disbursements)
         {
             var trancheId = trancheIdsByAmount[tranche.Amount];
-            await client.SetDisbursementDateAsync(mortgageId, trancheId, tranche.Date);
+            await disbursementClient.SetDisbursementDateAsync(mortgageId, trancheId, tranche.Date);
         }
 
-        await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
+        await rateClient.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
 
         foreach (var overpayment in MortgageWorkflowTestData.Overpayments)
         {
-            await client.AddOverpaymentAsync(mortgageId, overpayment.Date, overpayment.Amount);
+            await overpaymentClient.AddOverpaymentAsync(mortgageId, overpayment.Date, overpayment.Amount);
         }
 
-        var timeline = await client.GetMortgageTimelineAsync(mortgageId);
+        var timeline = await timelineClient.GetMortgageTimelineAsync(mortgageId);
         await VerifyTimeline(timeline);
     }
 
@@ -163,36 +172,36 @@ public class GetMortgageTimelineTests
         }
     }
 
-    private static async Task RecordDisbursement(MortgageFunctionsClient client, int mortgageId, int index, IEnumerable<Dto.Disbursement> disbursementDtos)
+    private static async Task RecordDisbursement(DisbursementClient client, int mortgageId, int index, IEnumerable<Dto.Disbursement> disbursementDtos)
     {
         var disbursement = MortgageWorkflowTestData.Disbursements[index];
         var disbursementId = disbursementDtos.Single(t => t.Amount == disbursement.Amount).Id;
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, disbursement.Date);
     }
 
-    private static async Task AddOverpayment(MortgageFunctionsClient client, int mortgageId, int index)
+    private static async Task AddOverpayment(OverpaymentClient client, int mortgageId, int index)
     {
         await client.AddOverpaymentAsync(mortgageId, MortgageWorkflowTestData.Overpayments[index].Date, MortgageWorkflowTestData.Overpayments[index].Amount);
     }
 
-    private static async Task AddInterestRateChange(MortgageFunctionsClient client, int mortgageId, int index)
+    private static async Task AddInterestRateChange(RateClient client, int mortgageId, int index)
     {
         var rates = MortgageWorkflowTestData.InterestRateChanges.Take(index + 1).ToList();
         await client.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, rates);
     }
 
-    private static async Task ApplyAction(MortgageFunctionsClient client, int mortgageId, IEnumerable<Dto.Disbursement> disbursementDtos, MortgageWorkflowAction action)
+    private static async Task ApplyAction(DisbursementClient disbursementClient, RateClient rateClient, OverpaymentClient overpaymentClient, int mortgageId, IEnumerable<Dto.Disbursement> disbursementDtos, MortgageWorkflowAction action)
     {
         switch (action.Type)
         {
             case MortgageWorkflowActionType.Disbursement:
-                await RecordDisbursement(client, mortgageId, action.Index, disbursementDtos);
+                await RecordDisbursement(disbursementClient, mortgageId, action.Index, disbursementDtos);
                 break;
             case MortgageWorkflowActionType.InterestRateChange:
-                await AddInterestRateChange(client, mortgageId, action.Index);
+                await AddInterestRateChange(rateClient, mortgageId, action.Index);
                 break;
             case MortgageWorkflowActionType.Overpayment:
-                await AddOverpayment(client, mortgageId, action.Index);
+                await AddOverpayment(overpaymentClient, mortgageId, action.Index);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action.Type), action.Type, null);

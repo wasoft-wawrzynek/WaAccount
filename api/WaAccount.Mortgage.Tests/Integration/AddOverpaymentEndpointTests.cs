@@ -13,7 +13,7 @@ public class AddOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateOverpaymentFunctions("another-user");
 
         var request = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
         {
@@ -33,7 +33,7 @@ public class AddOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
@@ -47,7 +47,7 @@ public class AddOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var request = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
         {
@@ -67,7 +67,7 @@ public class AddOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var client = context.CreateClient("owner-user");
+        var client = context.CreateOverpaymentClient("owner-user");
 
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         await client.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
@@ -84,7 +84,7 @@ public class AddOverpaymentEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         var firstRequest = HttpRequestFactory.CreateJson(new AddOverpaymentRequest

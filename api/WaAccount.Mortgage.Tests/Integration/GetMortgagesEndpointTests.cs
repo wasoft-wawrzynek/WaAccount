@@ -11,7 +11,7 @@ public class GetMortgagesEndpointTests
     public async Task GetMortgages_WhenUserHasNoMortgages_ReturnsEmptyList()
     {
         await using var context = TestContext.Create();
-        var client = context.CreateClient("empty-user");
+        var client = context.CreateMortgageClient("empty-user");
 
         var mortgages = await client.GetMortgagesAsync();
 
@@ -26,7 +26,7 @@ public class GetMortgagesEndpointTests
         var ownerMortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
         _ = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "other-user");
 
-        var mortgages = await context.CreateClient("owner-user").GetMortgagesAsync();
+        var mortgages = await context.CreateMortgageClient("owner-user").GetMortgagesAsync();
 
         mortgages.Should().ContainSingle().Which.Id.Should().Be(ownerMortgageId);
     }

@@ -12,7 +12,7 @@ public class GetRateChangesEndpointTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateRateFunctions("another-user");
 
         var result = await functions.GetRateChanges(HttpRequestFactory.Create(), mortgageId);
 
@@ -23,7 +23,7 @@ public class GetRateChangesEndpointTests
     public async Task GetRateChanges_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateRateFunctions("owner-user");
 
         var result = await functions.GetRateChanges(HttpRequestFactory.Create(), 999_999);
 
@@ -36,7 +36,7 @@ public class GetRateChangesEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var result = await context.CreateClient("owner-user").GetRateChangesAsync(mortgageId);
+        var result = await context.CreateRateClient("owner-user").GetRateChangesAsync(mortgageId);
 
         result.BankMargin.Should().BeGreaterThan(0);
         result.RateChanges.Should().HaveCount(1);

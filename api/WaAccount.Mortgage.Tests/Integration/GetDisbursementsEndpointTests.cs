@@ -12,7 +12,7 @@ public class GetDisbursementsEndpointTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateDisbursementFunctions("another-user");
 
         var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
 
@@ -23,7 +23,7 @@ public class GetDisbursementsEndpointTests
     public async Task GetDisbursements_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateDisbursementFunctions("owner-user");
 
         var result = await functions.GetDisbursements(HttpRequestFactory.Create(), 999_999);
 
@@ -36,7 +36,7 @@ public class GetDisbursementsEndpointTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var disbursements = await context.CreateClient("owner-user").GetDisbursementsAsync(mortgageId);
+        var disbursements = await context.CreateDisbursementClient("owner-user").GetDisbursementsAsync(mortgageId);
 
         disbursements.Should().HaveCount(2);
     }

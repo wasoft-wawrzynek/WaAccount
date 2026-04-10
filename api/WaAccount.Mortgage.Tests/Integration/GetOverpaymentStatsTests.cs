@@ -13,7 +13,7 @@ public class GetOverpaymentStatsTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateOverpaymentFunctions("another-user");
 
         var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), mortgageId);
 
@@ -24,7 +24,7 @@ public class GetOverpaymentStatsTests
     public async Task GetOverpaymentStats_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), 999_999);
 
@@ -35,7 +35,9 @@ public class GetOverpaymentStatsTests
     public async Task GetOverpaymentStats_WithValidRequest_ReturnsCalculatedValues()
     {
         await using var context = TestContext.Create();
-        var client = context.CreateClient("owner-user");
+        var overpaymentClient = context.CreateOverpaymentClient("owner-user");
+        var timelineClient = context.CreateTimelineClient("owner-user");
+        var disbursementClient = context.CreateDisbursementClient("owner-user");
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
 
@@ -44,14 +46,14 @@ public class GetOverpaymentStatsTests
         var overpaymentInLastYearDate = today.AddMonths(-8);
         var futureOverpaymentDate = today.AddMonths(1);
 
-        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastSixMonthsDate, 10000m);
-        await client.AddOverpaymentAsync(mortgageId, overpaymentInLastYearDate, 12500m);
-        await client.AddOverpaymentAsync(mortgageId, futureOverpaymentDate, 15000m);
+        await overpaymentClient.AddOverpaymentAsync(mortgageId, overpaymentInLastSixMonthsDate, 10000m);
+        await overpaymentClient.AddOverpaymentAsync(mortgageId, overpaymentInLastYearDate, 12500m);
+        await overpaymentClient.AddOverpaymentAsync(mortgageId, futureOverpaymentDate, 15000m);
 
-        var stats = await client.GetOverpaymentStatsAsync(mortgageId);
-        var overpayments = await client.GetOverpaymentsAsync(mortgageId);
-        var timeline = await client.GetMortgageTimelineAsync(mortgageId);
-        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        var stats = await overpaymentClient.GetOverpaymentStatsAsync(mortgageId);
+        var overpayments = await overpaymentClient.GetOverpaymentsAsync(mortgageId);
+        var timeline = await timelineClient.GetMortgageTimelineAsync(mortgageId);
+        var disbursements = await disbursementClient.GetDisbursementsAsync(mortgageId);
 
         var expected = BuildExpectedStats(overpayments, timeline, disbursements, today);
 
@@ -62,9 +64,10 @@ public class GetOverpaymentStatsTests
     public async Task GetOverpaymentStats_WhenMortgageHasNoDisbursementDateOrInstallments_ReturnsZeroAverages()
     {
         await using var context = TestContext.Create();
-        var client = context.CreateClient("owner-user");
+        var mortgageClient = context.CreateMortgageClient("owner-user");
+        var overpaymentClient = context.CreateOverpaymentClient("owner-user");
 
-        var mortgageId = await client.CreateMortgageAsync(new CreateMortgageRequest
+        var mortgageId = await mortgageClient.CreateMortgageAsync(new CreateMortgageRequest
         {
             Name = "No disbursement overpayment stats test",
             TotalInstallments = 120,
@@ -78,7 +81,7 @@ public class GetOverpaymentStatsTests
             ]
         });
 
-        var stats = await client.GetOverpaymentStatsAsync(mortgageId);
+        var stats = await overpaymentClient.GetOverpaymentStatsAsync(mortgageId);
 
         stats.LastSixMonths.AvgOverpayment.Should().Be(0m);
         stats.LastSixMonths.AvgTotal.Should().Be(0m);

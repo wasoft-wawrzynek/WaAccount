@@ -1,8 +1,8 @@
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Functions;
+using WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
@@ -32,12 +32,31 @@ internal sealed class TestContext : IAsyncDisposable
         return new TestContext(serviceProvider, scope);
     }
 
-    public HttpRequest CreateHttpRequest()
-    {
-        return new DefaultHttpContext().Request;
-    }
+    public MortgageFunctions CreateMortgageFunctions(string? userId) => new(CreateUserContext(userId), _sender);
 
-    public MortgageFunctions CreateMortgageFunctions(string? userId)
+    public DisbursementFunctions CreateDisbursementFunctions(string? userId) => new(CreateUserContext(userId), _sender);
+
+    public OverpaymentFunctions CreateOverpaymentFunctions(string? userId) => new(CreateUserContext(userId), _sender);
+
+    public RateFunctions CreateRateFunctions(string? userId) => new(CreateUserContext(userId), _sender);
+
+    public ScenarioFunctions CreateScenarioFunctions(string? userId) => new(CreateUserContext(userId), _sender);
+
+    public TimelineFunctions CreateTimelineFunctions(string? userId) => new(CreateUserContext(userId), _sender);
+
+    public MortgageClient CreateMortgageClient(string? userId) => new(CreateMortgageFunctions(userId));
+
+    public DisbursementClient CreateDisbursementClient(string? userId) => new(CreateDisbursementFunctions(userId));
+
+    public OverpaymentClient CreateOverpaymentClient(string? userId) => new(CreateOverpaymentFunctions(userId));
+
+    public RateClient CreateRateClient(string? userId) => new(CreateRateFunctions(userId));
+
+    public ScenarioClient CreateScenarioClient(string? userId) => new(CreateScenarioFunctions(userId));
+
+    public TimelineClient CreateTimelineClient(string? userId) => new(CreateTimelineFunctions(userId));
+
+    private static UserContext CreateUserContext(string? userId)
     {
         var userContext = new UserContext();
 
@@ -53,12 +72,7 @@ internal sealed class TestContext : IAsyncDisposable
             });
         }
 
-        return new MortgageFunctions(userContext, _sender);
-    }
-
-    public MortgageFunctionsClient CreateClient(string userId)
-    {
-        return new MortgageFunctionsClient(CreateMortgageFunctions(userId));
+        return userContext;
     }
 
     public async ValueTask DisposeAsync()

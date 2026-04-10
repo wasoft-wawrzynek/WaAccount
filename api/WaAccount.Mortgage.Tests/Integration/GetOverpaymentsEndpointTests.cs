@@ -12,7 +12,7 @@ public class GetOverpaymentsEndpointTests
         await using var context = TestContext.Create();
 
         var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var functions = context.CreateOverpaymentFunctions("another-user");
 
         var result = await functions.GetOverpayments(HttpRequestFactory.Create(), mortgageId);
 
@@ -23,7 +23,7 @@ public class GetOverpaymentsEndpointTests
     public async Task GetOverpayments_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
         await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var functions = context.CreateOverpaymentFunctions("owner-user");
 
         var result = await functions.GetOverpayments(HttpRequestFactory.Create(), 999_999);
 
@@ -36,7 +36,7 @@ public class GetOverpaymentsEndpointTests
         await using var context = TestContext.Create();
 
         var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var overpayments = await context.CreateClient("owner-user").GetOverpaymentsAsync(mortgageId);
+        var overpayments = await context.CreateOverpaymentClient("owner-user").GetOverpaymentsAsync(mortgageId);
 
         overpayments.Should().HaveCount(1);
     }
