@@ -1,4 +1,4 @@
-using WaAccount.Invoices.Contract;
+using WaAccount.Invoices.Dto;
 
 namespace WaAccount.Invoices.Validation;
 

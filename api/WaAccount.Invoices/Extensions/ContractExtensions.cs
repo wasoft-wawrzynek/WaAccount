@@ -1,10 +1,11 @@
-﻿using WaAccount.Invoices.Helpers;
+﻿using WaAccount.Invoices.Dto;
+using WaAccount.Invoices.Helpers;
 
 namespace WaAccount.Invoices.Extensions;
 
 public static class ContractExtensions
 {
-    public static Models.InvoiceData ToModel(this Contract.InvoiceDetails dto, int year, int month)
+    public static Models.InvoiceData ToModel(this InvoiceDetails dto, int year, int month)
     {
         return new Models.InvoiceData(
             InvoiceNumber: $"1/{month}/{year}",

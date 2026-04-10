@@ -4,7 +4,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using WaAccount.Common.Extensions;
-using WaAccount.Invoices.Contract;
+using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Validation;

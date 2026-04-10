@@ -1,4 +1,4 @@
-namespace WaAccount.Invoices.Contract;
+namespace WaAccount.Invoices.Dto;
 
 public class DownloadInvoiceRequest
 {

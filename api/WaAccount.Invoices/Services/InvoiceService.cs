@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
-using WaAccount.Invoices.Contract;
+using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Models;
 using WaAccount.Invoices.Services.Email;

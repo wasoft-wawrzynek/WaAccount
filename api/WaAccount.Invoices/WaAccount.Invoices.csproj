@@ -33,7 +33,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Common\WaAccount.Common.csproj" />
-    <ProjectReference Include="..\WaAccount.Invoices.Contract\WaAccount.Invoices.Contract.csproj" />
   </ItemGroup>
 
   <ItemGroup>
