@@ -9,26 +9,26 @@ namespace WaAccount.Api.Extensions;
 
 internal static class SetupExtensions
 {
-   public static IFunctionsWorkerApplicationBuilder AddAuthentication(this IFunctionsWorkerApplicationBuilder builder, IConfiguration configuration)
-   {
-      var disableAuthentication = configuration.GetValue<bool>("DisableAuthentication");
+    public static IFunctionsWorkerApplicationBuilder AddAuthentication(this IFunctionsWorkerApplicationBuilder builder, IConfiguration configuration)
+    {
+        var disableAuthentication = configuration.GetValue<bool>("DisableAuthentication");
 
-      if (disableAuthentication)
-      {
-         builder.UseMiddleware<DisabledAuthenticationMiddleware>();
-      }
-      else
-      {
-         builder.UseMiddleware<SwaAuthenticationMiddleware>();
-      }
+        if (disableAuthentication)
+        {
+            builder.UseMiddleware<DisabledAuthenticationMiddleware>();
+        }
+        else
+        {
+            builder.UseMiddleware<SwaAuthenticationMiddleware>();
+        }
 
-      builder.Services.AddScoped<UserContext>();
-      return builder;
-   }
+        builder.Services.AddScoped<UserContext>();
+        return builder;
+    }
 
-   public static IFunctionsWorkerApplicationBuilder AddExceptionHandling(this IFunctionsWorkerApplicationBuilder builder)
-   {
-      builder.UseMiddleware<ExceptionHandlingMiddleware>();
-      return builder;
-   }
+    public static IFunctionsWorkerApplicationBuilder AddExceptionHandling(this IFunctionsWorkerApplicationBuilder builder)
+    {
+        builder.UseMiddleware<ExceptionHandlingMiddleware>();
+        return builder;
+    }
 }

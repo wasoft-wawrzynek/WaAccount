@@ -19,14 +19,19 @@ public class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> lo
         catch (InvalidOperationException ex)
         {
             logger.LogWarning(ex, "Bad request in function {FunctionName}", context.FunctionDefinition.Name);
+            if (!IsHttpTrigger(context)) throw;
             await WriteResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unhandled exception in function {FunctionName}", context.FunctionDefinition.Name);
+            if (!IsHttpTrigger(context)) throw;
             await WriteResponseAsync(context, HttpStatusCode.InternalServerError);
         }
     }
+
+    private static bool IsHttpTrigger(FunctionContext context) =>
+        context.FunctionDefinition.InputBindings.Values.Any(b => b.Type == "httpTrigger");
 
     private static async Task WriteResponseAsync(FunctionContext context, HttpStatusCode statusCode, string? body = null)
     {
