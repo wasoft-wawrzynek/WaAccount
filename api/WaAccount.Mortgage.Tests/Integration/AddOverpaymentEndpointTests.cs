@@ -10,10 +10,12 @@ public class AddOverpaymentEndpointTests
     [Fact]
     public async Task AddOverpayment_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("another-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Overpayments.Functions;
 
         var request = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
         {
@@ -30,10 +32,11 @@ public class AddOverpaymentEndpointTests
     [Fact]
     public async Task AddOverpayment_WhenRequestBodyIsMissing_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var functions = ownerContext.Overpayments.Functions;
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.AddOverpayment(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
@@ -44,10 +47,11 @@ public class AddOverpaymentEndpointTests
     [Fact]
     public async Task AddOverpayment_WhenAmountIsNotPositive_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var functions = ownerContext.Overpayments.Functions;
 
         var request = HttpRequestFactory.CreateJson(new AddOverpaymentRequest
         {
@@ -64,10 +68,11 @@ public class AddOverpaymentEndpointTests
     [Fact]
     public async Task AddOverpayment_WithValidRequest_AddsOverpayment()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var client = context.CreateOverpaymentClient("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var client = ownerContext.Overpayments;
 
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         await client.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
@@ -81,10 +86,11 @@ public class AddOverpaymentEndpointTests
     [Fact]
     public async Task AddOverpayment_WhenAnotherOverpaymentExistsOnSameDay_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var functions = ownerContext.Overpayments.Functions;
 
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
         var firstRequest = HttpRequestFactory.CreateJson(new AddOverpaymentRequest

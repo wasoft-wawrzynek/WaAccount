@@ -11,10 +11,12 @@ public class SetDisbursementDateEndpointTests
     [Fact]
     public async Task SetDisbursementDate_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateDisbursementFunctions("another-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Disbursements.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetDisbursementDateRequest
         {
@@ -30,10 +32,11 @@ public class SetDisbursementDateEndpointTests
     [Fact]
     public async Task SetDisbursementDate_WhenRequestBodyIsMissing_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var functions = context.CreateDisbursementFunctions("owner-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var functions = ownerContext.Disbursements.Functions;
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.SetDisbursementDate(HttpRequestFactory.CreateEmptyJson(), mortgageId, disbursementId));
 
@@ -44,10 +47,11 @@ public class SetDisbursementDateEndpointTests
     [Fact]
     public async Task SetDisbursementDate_WhenDisbursementDoesNotExist_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateDisbursementFunctions("owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var functions = ownerContext.Disbursements.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetDisbursementDateRequest
         {
@@ -63,10 +67,11 @@ public class SetDisbursementDateEndpointTests
     [Fact]
     public async Task SetDisbursementDate_WithValidRequest_UpdatesSchedule()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var client = context.CreateDisbursementClient("owner-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var client = ownerContext.Disbursements;
 
         var newDate = new DateTime(2024, 3, 5, 0, 0, 0, DateTimeKind.Utc);
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, newDate);
@@ -78,10 +83,11 @@ public class SetDisbursementDateEndpointTests
     [Fact]
     public async Task SetDisbursementDate_WhenClearingDate_ClearsDisbursementDate()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var client = context.CreateDisbursementClient("owner-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var client = ownerContext.Disbursements;
 
         await client.SetDisbursementDateAsync(mortgageId, disbursementId, null);
 

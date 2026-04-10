@@ -10,10 +10,12 @@ public class GetOverpaymentStatsTests
     [Fact]
     public async Task GetOverpaymentStats_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Overpayments.Functions;
 
         var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), mortgageId);
 
@@ -23,8 +25,9 @@ public class GetOverpaymentStatsTests
     [Fact]
     public async Task GetOverpaymentStats_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Overpayments.Functions;
 
         var result = await functions.GetOverpaymentStats(HttpRequestFactory.Create(), 999_999);
 
@@ -34,12 +37,13 @@ public class GetOverpaymentStatsTests
     [Fact]
     public async Task GetOverpaymentStats_WithValidRequest_ReturnsCalculatedValues()
     {
-        await using var context = TestContext.Create();
-        var overpaymentClient = context.CreateOverpaymentClient("owner-user");
-        var timelineClient = context.CreateTimelineClient("owner-user");
-        var disbursementClient = context.CreateDisbursementClient("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var overpaymentClient = ownerContext.Overpayments;
+        var timelineClient = ownerContext.Timeline;
+        var disbursementClient = ownerContext.Disbursements;
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
 
         var today = DateTime.UtcNow.Date;
         var overpaymentInLastSixMonthsDate = today.AddMonths(-2);
@@ -63,9 +67,10 @@ public class GetOverpaymentStatsTests
     [Fact]
     public async Task GetOverpaymentStats_WhenMortgageHasNoDisbursementDateOrInstallments_ReturnsZeroAverages()
     {
-        await using var context = TestContext.Create();
-        var mortgageClient = context.CreateMortgageClient("owner-user");
-        var overpaymentClient = context.CreateOverpaymentClient("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var overpaymentClient = ownerContext.Overpayments;
 
         var mortgageId = await mortgageClient.CreateMortgageAsync(new CreateMortgageRequest
         {

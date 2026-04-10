@@ -11,10 +11,12 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateRateFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Rates.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
         {
@@ -31,10 +33,11 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WhenRequestBodyIsMissing_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateRateFunctions("owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var functions = ownerContext.Rates.Functions;
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
@@ -45,10 +48,11 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WhenFirstRateDateIsMissingForInitialSetup_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateRateFunctions("owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var functions = ownerContext.Rates.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
         {
@@ -65,10 +69,11 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WithValidRequest_StoresRateChanges()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var rateClient = context.CreateRateClient("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var rateClient = ownerContext.Rates;
 
         await rateClient.SetInterestRatesAsync(mortgageId, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), [0.055m, 0.0525m]);
 
@@ -81,12 +86,13 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WithAlternativeScenarios_RecalculatesAllScenarioSchedules()
     {
-        await using var context = TestContext.Create();
-        var rateClient = context.CreateRateClient("owner-user");
-        var disbursementClient = context.CreateDisbursementClient("owner-user");
-        var scenarioClient = context.CreateScenarioClient("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var rateClient = ownerContext.Rates;
+        var disbursementClient = ownerContext.Disbursements;
+        var scenarioClient = ownerContext.Scenarios;
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
 
         var disbursements = await disbursementClient.GetDisbursementsAsync(mortgageId);
         var allDisbursementIds = disbursements.Select(d => d.Id).ToList();

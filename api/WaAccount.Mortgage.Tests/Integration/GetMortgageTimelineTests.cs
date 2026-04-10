@@ -12,10 +12,12 @@ public class GetMortgageTimelineTests
     [Fact]
     public async Task GetMortgageTimeline_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateTimelineFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Timeline.Functions;
 
         var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), mortgageId);
 
@@ -25,8 +27,9 @@ public class GetMortgageTimelineTests
     [Fact]
     public async Task GetMortgageTimeline_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateTimelineFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Timeline.Functions;
 
         var result = await functions.GetMortgageTimeline(HttpRequestFactory.Create(), 999_999);
 
@@ -36,12 +39,13 @@ public class GetMortgageTimelineTests
     [Fact]
     public async Task BuildExtendedMortgageTimeline_Chronologically_SetsUpInstallmentsCorrectly()
     {
-        await using var testContext = TestContext.Create();
-        var mortgageClient = testContext.CreateMortgageClient("integration-user");
-        var disbursementClient = testContext.CreateDisbursementClient("integration-user");
-        var rateClient = testContext.CreateRateClient("integration-user");
-        var overpaymentClient = testContext.CreateOverpaymentClient("integration-user");
-        var timelineClient = testContext.CreateTimelineClient("integration-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("integration-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var overpaymentClient = ownerContext.Overpayments;
+        var timelineClient = ownerContext.Timeline;
 
         var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
         var disbursements = await disbursementClient.GetDisbursementsAsync(mortgageId);
@@ -58,12 +62,13 @@ public class GetMortgageTimelineTests
     [Fact]
     public async Task BuildExtendedMortgageTimeline_ByType_SetsUpInstallmentsCorrectly()
     {
-        await using var testContext = TestContext.Create();
-        var mortgageClient = testContext.CreateMortgageClient("integration-user");
-        var disbursementClient = testContext.CreateDisbursementClient("integration-user");
-        var rateClient = testContext.CreateRateClient("integration-user");
-        var overpaymentClient = testContext.CreateOverpaymentClient("integration-user");
-        var timelineClient = testContext.CreateTimelineClient("integration-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("integration-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var overpaymentClient = ownerContext.Overpayments;
+        var timelineClient = ownerContext.Timeline;
 
         var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 

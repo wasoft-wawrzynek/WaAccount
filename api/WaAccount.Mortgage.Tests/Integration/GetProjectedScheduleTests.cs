@@ -11,10 +11,12 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateTimelineFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Timeline.Functions;
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
 
@@ -24,8 +26,9 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateTimelineFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Timeline.Functions;
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), 999_999);
 
@@ -35,10 +38,11 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WhenMonthlyPaymentIsNotPositive_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateTimelineFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Timeline.Functions;
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(0m)), mortgageId);
 
@@ -49,11 +53,12 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WithSimpleFutureData_ReturnsHardcodedExpectedValues()
     {
-        await using var context = TestContext.Create();
-        var mortgageClient = context.CreateMortgageClient("projection-user");
-        var disbursementClient = context.CreateDisbursementClient("projection-user");
-        var rateClient = context.CreateRateClient("projection-user");
-        var timelineClient = context.CreateTimelineClient("projection-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("projection-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var timelineClient = ownerContext.Timeline;
 
         var disbursementDate = new DateTime(2099, 1, 20, 0, 0, 0, DateTimeKind.Utc);
         var firstRateDate = new DateTime(2099, 1, 1, 0, 0, 0, DateTimeKind.Utc);

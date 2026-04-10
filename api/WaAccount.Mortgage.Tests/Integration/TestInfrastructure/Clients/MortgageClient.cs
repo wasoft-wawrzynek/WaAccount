@@ -1,15 +1,19 @@
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Functions;
 
 namespace WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 
-internal sealed class MortgageClient(MortgageFunctions functions)
+internal sealed class MortgageClient(UserContext userContext, ISender sender)
 {
+    public MortgageFunctions Functions { get; } = new(userContext, sender);
+
     public async Task<int> CreateMortgageAsync(CreateMortgageRequest request)
     {
-        var result = await functions.CreateMortgage(HttpRequestFactory.CreateJson(request)) as ObjectResult
+        var result = await Functions.CreateMortgage(HttpRequestFactory.CreateJson(request)) as ObjectResult
             ?? throw new InvalidOperationException("CreateMortgage did not return an object payload.");
 
         if (result.StatusCode != StatusCodes.Status201Created)
@@ -22,7 +26,7 @@ internal sealed class MortgageClient(MortgageFunctions functions)
 
     public async Task<List<MortgageListItem>> GetMortgagesAsync()
     {
-        var result = (OkObjectResult)await functions.GetMortgages(HttpRequestFactory.Create());
+        var result = (OkObjectResult)await Functions.GetMortgages(HttpRequestFactory.Create());
         return (List<MortgageListItem>)result.Value!;
     }
 }

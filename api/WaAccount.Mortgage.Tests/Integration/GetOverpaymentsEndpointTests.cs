@@ -9,10 +9,12 @@ public class GetOverpaymentsEndpointTests
     [Fact]
     public async Task GetOverpayments_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Overpayments.Functions;
 
         var result = await functions.GetOverpayments(HttpRequestFactory.Create(), mortgageId);
 
@@ -22,8 +24,9 @@ public class GetOverpaymentsEndpointTests
     [Fact]
     public async Task GetOverpayments_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Overpayments.Functions;
 
         var result = await functions.GetOverpayments(HttpRequestFactory.Create(), 999_999);
 
@@ -33,10 +36,11 @@ public class GetOverpaymentsEndpointTests
     [Fact]
     public async Task GetOverpayments_WithValidRequest_ReturnsOverpayments()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var overpayments = await context.CreateOverpaymentClient("owner-user").GetOverpaymentsAsync(mortgageId);
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(ownerContext);
+        var overpayments = await ownerContext.Overpayments.GetOverpaymentsAsync(mortgageId);
 
         overpayments.Should().HaveCount(1);
     }

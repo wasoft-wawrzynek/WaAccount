@@ -10,10 +10,12 @@ public class DeleteOverpaymentEndpointTests
     [Fact]
     public async Task DeleteOverpayment_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("another-user");
+        var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Overpayments.Functions;
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, overpaymentId));
 
@@ -24,10 +26,11 @@ public class DeleteOverpaymentEndpointTests
     [Fact]
     public async Task DeleteOverpayment_WhenOverpaymentDoesNotExist_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var functions = context.CreateOverpaymentFunctions("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(ownerContext);
+        var functions = ownerContext.Overpayments.Functions;
 
         var result = await FunctionResultHelper.InvokeAsync(() => functions.DeleteOverpayment(HttpRequestFactory.Create(), mortgageId, 999_999));
 
@@ -38,10 +41,11 @@ public class DeleteOverpaymentEndpointTests
     [Fact]
     public async Task DeleteOverpayment_WithValidRequest_RemovesOverpayment()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(context, "owner-user");
-        var client = context.CreateOverpaymentClient("owner-user");
+        var (mortgageId, overpaymentId) = await MortgageEndpointTestHelper.CreateMortgageWithOverpaymentAsync(ownerContext);
+        var client = ownerContext.Overpayments;
 
         await client.DeleteOverpaymentAsync(mortgageId, overpaymentId);
 
