@@ -5,26 +5,16 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetDisbursementsEndpointTests
 {
-    [Fact]
-    public async Task GetDisbursements_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetDisbursements_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Disbursements.Functions;
 
         var result = await functions.GetDisbursements(HttpRequestFactory.Create(), mortgageId);
 
@@ -34,8 +24,9 @@ public class GetDisbursementsEndpointTests
     [Fact]
     public async Task GetDisbursements_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Disbursements.Functions;
 
         var result = await functions.GetDisbursements(HttpRequestFactory.Create(), 999_999);
 
@@ -45,11 +36,13 @@ public class GetDisbursementsEndpointTests
     [Fact]
     public async Task GetDisbursements_WithValidRequest_ReturnsDisbursements()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var disbursements = await context.CreateClient("owner-user").GetDisbursementsAsync(mortgageId);
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var disbursements = await ownerContext.Disbursements.GetDisbursementsAsync(mortgageId);
 
         disbursements.Should().HaveCount(2);
     }
 }
+

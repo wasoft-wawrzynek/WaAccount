@@ -1,3 +1,4 @@
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Mortgage.Database;
@@ -7,9 +8,16 @@ using WaAccount.Mortgage.Services;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
-internal static class ServiceProviderFactory
+internal sealed class TestContextFactory : IAsyncDisposable
 {
-    public static ServiceProvider Create(string? databaseName = null)
+    private readonly ServiceProvider _serviceProvider;
+
+    private TestContextFactory(ServiceProvider serviceProvider)
+    {
+        _serviceProvider = serviceProvider;
+    }
+
+    public static TestContextFactory Create(string? databaseName = null)
     {
         var services = new ServiceCollection();
 
@@ -24,6 +32,18 @@ internal static class ServiceProviderFactory
         services.AddScoped<IMortgageProjectionService, MortgageProjectionService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetMortgagesQuery>());
 
-        return services.BuildServiceProvider();
+        return new TestContextFactory(services.BuildServiceProvider());
+    }
+
+    public TestContext CreateContext(string userId)
+    {
+        var scope = _serviceProvider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        return new TestContext(sender, userId);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _serviceProvider.DisposeAsync();
     }
 }

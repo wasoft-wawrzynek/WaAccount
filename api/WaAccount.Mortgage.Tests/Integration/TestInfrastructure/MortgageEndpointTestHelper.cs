@@ -4,26 +4,24 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 internal static class MortgageEndpointTestHelper
 {
-    public static async Task<int> CreateMortgageAsync(TestContext context, string userId)
+    public static async Task<int> CreateMortgageAsync(TestContext context)
     {
-        var client = context.CreateClient(userId);
-        return await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        return await context.Mortgages.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
     }
 
-    public static async Task<(int MortgageId, int DisbursementId)> CreatePreparedMortgageAsync(TestContext context, string userId)
+    public static async Task<(int MortgageId, int DisbursementId)> CreatePreparedMortgageAsync(TestContext context)
     {
-        var client = context.CreateClient(userId);
-        var mortgageId = await client.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+        var mortgageId = await context.Mortgages.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
 
-        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        var disbursements = await context.Disbursements.GetDisbursementsAsync(mortgageId);
         var disbursementId = disbursements.First().Id;
 
-        await client.SetDisbursementDateAsync(
+        await context.Disbursements.SetDisbursementDateAsync(
             mortgageId,
             disbursementId,
             new DateTime(2024, 1, 10, 0, 0, 0, DateTimeKind.Utc));
 
-        await client.SetInterestRatesAsync(
+        await context.Rates.SetInterestRatesAsync(
             mortgageId,
             new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
             [0.06m]);
@@ -31,15 +29,14 @@ internal static class MortgageEndpointTestHelper
         return (mortgageId, disbursementId);
     }
 
-    public static async Task<(int MortgageId, int OverpaymentId)> CreateMortgageWithOverpaymentAsync(TestContext context, string userId)
+    public static async Task<(int MortgageId, int OverpaymentId)> CreateMortgageWithOverpaymentAsync(TestContext context)
     {
-        var client = context.CreateClient(userId);
-        var (mortgageId, _) = await CreatePreparedMortgageAsync(context, userId);
+        var (mortgageId, _) = await CreatePreparedMortgageAsync(context);
 
         var paymentDate = new DateTime(2024, 6, 10, 0, 0, 0, DateTimeKind.Utc);
-        await client.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
+        await context.Overpayments.AddOverpaymentAsync(mortgageId, paymentDate, 12000m);
 
-        var overpayments = await client.GetOverpaymentsAsync(mortgageId);
+        var overpayments = await context.Overpayments.GetOverpaymentsAsync(mortgageId);
         var overpaymentId = overpayments.Single().Id;
 
         return (mortgageId, overpaymentId);

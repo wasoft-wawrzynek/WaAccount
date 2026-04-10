@@ -10,13 +10,17 @@ var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
 
-builder.AddAuthentication(builder.Configuration);
+builder
+    .AddAuthentication(builder.Configuration)
+    .AddExceptionHandling();
 
-builder.Services.AddInvoices(builder.Configuration);
-builder.Services.AddDegiro(builder.Configuration);
-builder.Services.AddMortgage(builder.Configuration);
+builder.Services
+    .AddInvoices(builder.Configuration)
+    .AddDegiro(builder.Configuration)
+    .AddMortgage(builder.Configuration);
 
 var host = builder.Build();
-host.Services.RunDegiro();
-host.Services.RunMortgage();
+host.Services
+    .RunDegiro()
+    .RunMortgage();
 host.Run();

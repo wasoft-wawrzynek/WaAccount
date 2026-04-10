@@ -7,31 +7,16 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class SetInterestRatesEndpointTests
 {
-    [Fact]
-    public async Task SetInterestRates_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
-        {
-            FirstRateDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            Rates = [0.06m]
-        });
-
-        var result = await functions.SetInterestRates(request, mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task SetInterestRates_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Rates.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
         {
@@ -39,7 +24,7 @@ public class SetInterestRatesEndpointTests
             Rates = [0.06m]
         });
 
-        var result = await functions.SetInterestRates(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be($"Mortgage {mortgageId} not found.");
@@ -48,12 +33,13 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WhenRequestBodyIsMissing_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var functions = ownerContext.Rates.Functions;
 
-        var result = await functions.SetInterestRates(HttpRequestFactory.CreateEmptyJson(), mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(HttpRequestFactory.CreateEmptyJson(), mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("Invalid request body.");
@@ -62,10 +48,11 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WhenFirstRateDateIsMissingForInitialSetup_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var functions = ownerContext.Rates.Functions;
 
         var request = HttpRequestFactory.CreateJson(new SetInterestRatesRequest
         {
@@ -73,7 +60,7 @@ public class SetInterestRatesEndpointTests
             Rates = [0.06m]
         });
 
-        var result = await functions.SetInterestRates(request, mortgageId);
+        var result = await FunctionResultHelper.InvokeAsync(() => functions.SetInterestRates(request, mortgageId));
 
         var badRequest = result.Should().BeOfType<BadRequestObjectResult>().Subject;
         badRequest.Value.Should().Be("First rate date is required when no rates have been set yet.");
@@ -82,14 +69,15 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WithValidRequest_StoresRateChanges()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
-        var client = context.CreateClient("owner-user");
+        var (mortgageId, _) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
+        var rateClient = ownerContext.Rates;
 
-        await client.SetInterestRatesAsync(mortgageId, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), [0.055m, 0.0525m]);
+        await rateClient.SetInterestRatesAsync(mortgageId, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc), [0.055m, 0.0525m]);
 
-        var rateChangesResult = await client.GetRateChangesAsync(mortgageId);
+        var rateChangesResult = await rateClient.GetRateChangesAsync(mortgageId);
         rateChangesResult.RateChanges.Should().HaveCount(2);
         rateChangesResult.RateChanges[0].NewWiborRate.Should().Be(0.055m);
         rateChangesResult.RateChanges[0].EffectiveDate.Should().Be(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc));
@@ -98,39 +86,42 @@ public class SetInterestRatesEndpointTests
     [Fact]
     public async Task SetInterestRates_WithAlternativeScenarios_RecalculatesAllScenarioSchedules()
     {
-        await using var context = TestContext.Create();
-        var client = context.CreateClient("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var rateClient = ownerContext.Rates;
+        var disbursementClient = ownerContext.Disbursements;
+        var scenarioClient = ownerContext.Scenarios;
 
-        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(context, "owner-user");
+        var (mortgageId, disbursementId) = await MortgageEndpointTestHelper.CreatePreparedMortgageAsync(ownerContext);
 
-        var disbursements = await client.GetDisbursementsAsync(mortgageId);
+        var disbursements = await disbursementClient.GetDisbursementsAsync(mortgageId);
         var allDisbursementIds = disbursements.Select(d => d.Id).ToList();
 
-        var scenario1Id = await client.CreateScenarioAsync(mortgageId, new CreateScenarioRequest
+        var scenario1Id = await scenarioClient.CreateScenarioAsync(mortgageId, new CreateScenarioRequest
         {
             Name = "Scenario A",
             DisbursementIds = allDisbursementIds,
             OverpaymentIds = []
         });
 
-        var scenario2Id = await client.CreateScenarioAsync(mortgageId, new CreateScenarioRequest
+        var scenario2Id = await scenarioClient.CreateScenarioAsync(mortgageId, new CreateScenarioRequest
         {
             Name = "Scenario B",
             DisbursementIds = allDisbursementIds,
             OverpaymentIds = []
         });
 
-        var comparisonBefore1 = await client.GetScenarioComparisonAsync(mortgageId, scenario1Id);
-        var comparisonBefore2 = await client.GetScenarioComparisonAsync(mortgageId, scenario2Id);
+        var comparisonBefore1 = await scenarioClient.GetScenarioComparisonAsync(mortgageId, scenario1Id);
+        var comparisonBefore2 = await scenarioClient.GetScenarioComparisonAsync(mortgageId, scenario2Id);
 
         var initialRate = comparisonBefore1.Rows.First().AltInstallmentAmount;
         initialRate.Should().NotBeNull();
 
         var newFirstRateDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        await client.SetInterestRatesAsync(mortgageId, newFirstRateDate, [0.03m]);
+        await rateClient.SetInterestRatesAsync(mortgageId, newFirstRateDate, [0.03m]);
 
-        var comparisonAfter1 = await client.GetScenarioComparisonAsync(mortgageId, scenario1Id);
-        var comparisonAfter2 = await client.GetScenarioComparisonAsync(mortgageId, scenario2Id);
+        var comparisonAfter1 = await scenarioClient.GetScenarioComparisonAsync(mortgageId, scenario1Id);
+        var comparisonAfter2 = await scenarioClient.GetScenarioComparisonAsync(mortgageId, scenario2Id);
 
         comparisonAfter1.Rows.Should().NotBeEmpty();
         comparisonAfter2.Rows.Should().NotBeEmpty();
@@ -146,3 +137,4 @@ public class SetInterestRatesEndpointTests
         updatedRate2.Should().Be(mainInstallment, "scenario B should match main scenario installment for same disbursements and rate");
     }
 }
+

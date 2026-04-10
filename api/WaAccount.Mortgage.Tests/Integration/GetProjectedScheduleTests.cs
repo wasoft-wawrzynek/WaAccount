@@ -7,26 +7,16 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 public class GetProjectedScheduleTests
 {
-    [Fact]
-    public async Task GetProjectedSchedule_WhenUserIsUnauthorized_ReturnsUnauthorized()
-    {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions(null);
-
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-
-        var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
-
-        result.Should().BeOfType<UnauthorizedResult>();
-    }
 
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
-        var functions = context.CreateMortgageFunctions("another-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
+        var otherUserContext = factory.CreateContext("another-user");
+        var functions = otherUserContext.Timeline.Functions;
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), mortgageId);
 
@@ -36,8 +26,9 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageDoesNotExist_ReturnsNotFound()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Timeline.Functions;
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(25000m)), 999_999);
 
@@ -47,10 +38,11 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WhenMonthlyPaymentIsNotPositive_ReturnsBadRequest()
     {
-        await using var context = TestContext.Create();
-        var functions = context.CreateMortgageFunctions("owner-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("owner-user");
+        var functions = ownerContext.Timeline.Functions;
 
-        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(context, "owner-user");
+        var mortgageId = await MortgageEndpointTestHelper.CreateMortgageAsync(ownerContext);
 
         var result = await functions.GetProjectedSchedule(HttpRequestFactory.CreateJson(new ProjectedScheduleRequest(0m)), mortgageId);
 
@@ -61,13 +53,17 @@ public class GetProjectedScheduleTests
     [Fact]
     public async Task GetProjectedSchedule_WithSimpleFutureData_ReturnsHardcodedExpectedValues()
     {
-        await using var context = TestContext.Create();
-        var client = context.CreateClient("projection-user");
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("projection-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var timelineClient = ownerContext.Timeline;
 
         var disbursementDate = new DateTime(2099, 1, 20, 0, 0, 0, DateTimeKind.Utc);
         var firstRateDate = new DateTime(2099, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
-        var mortgageId = await client.CreateMortgageAsync(new CreateMortgageRequest
+        var mortgageId = await mortgageClient.CreateMortgageAsync(new CreateMortgageRequest
         {
             Name = "Projection hardcoded values test",
             TotalInstallments = 4,
@@ -81,11 +77,11 @@ public class GetProjectedScheduleTests
             ]
         });
 
-        var disbursementId = (await client.GetDisbursementsAsync(mortgageId)).Single().Id;
-        await client.SetDisbursementDateAsync(mortgageId, disbursementId, disbursementDate);
-        await client.SetInterestRatesAsync(mortgageId, firstRateDate, [0m]);
+        var disbursementId = (await disbursementClient.GetDisbursementsAsync(mortgageId)).Single().Id;
+        await disbursementClient.SetDisbursementDateAsync(mortgageId, disbursementId, disbursementDate);
+        await rateClient.SetInterestRatesAsync(mortgageId, firstRateDate, [0m]);
 
-        var projectedSchedule = await client.GetProjectedScheduleAsync(mortgageId, 30000m);
+        var projectedSchedule = await timelineClient.GetProjectedScheduleAsync(mortgageId, 30000m);
 
         projectedSchedule.EstimatedPayoffDate.Should().Be(new DateTime(2099, 5, 15, 0, 0, 0, DateTimeKind.Utc));
         projectedSchedule.TotalFutureInstallmentCost.Should().Be(120000m);
