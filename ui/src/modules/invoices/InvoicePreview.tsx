@@ -20,8 +20,6 @@ export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {
         <InfoBlock label={t('invoices.status.purchaseNumber')} value={invoice.purchaseNumber} />
       </div>
 
-      <hr className="border-light-300/50 dark:border-dark-600/50" />
-
       {/* Amount table: title / net / gross */}
       <div className="text-sm space-y-1">
         <div className="grid grid-cols-3 gap-4 pb-1 border-b border-light-300/50 dark:border-dark-600/50">
