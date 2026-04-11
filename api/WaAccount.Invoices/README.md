@@ -23,17 +23,17 @@ For local development, configure the following settings in the API project's `lo
     "Invoices__Resend__ApiKey": "your-resend-api-key",
     "Invoices__Resend__FromEmail": "invoices@yourdomain.com",
     "Invoices__Resend__FromName": "Your Name",
-    "Invoices__Resend__InvoiceTemplateId": "your-resend-invoice-template-id",
-    "Invoices__Resend__ReminderTemplateId": "your-resend-reminder-template-id",
+    "Invoices__Resend__InvoiceTemplateId": "invoice-template-id-guid",
+    "Invoices__Resend__ReminderTemplateId": "reminder-template-id-guid",
     "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
     "Invoices__GoogleApi__Drive__BaseFolderId": "your-google-drive-base-folder-id",
     "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-google-sheets-spreadsheet-id",
     "Invoices__GoogleApi__OAuth__ClientId": "your-client-id.apps.googleusercontent.com",
     "Invoices__GoogleApi__OAuth__ClientSecret": "your-client-secret",
     "Invoices__GoogleApi__OAuth__RefreshToken": "your-refresh-token",
-    "Invoices__Default__PurchaseNumber": "your-purchase-number",
-    "Invoices__Default__RecipientEmail": "recipient@example.com",
-    "Invoices__Default__RecipientName": "Recipient Name"
+    "Invoices__PurchaseNumber": "your-purchase-number",
+    "Invoices__RecipientEmail": "recipient@example.com",
+    "Invoices__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -57,9 +57,9 @@ For production, set these environment variables in your Azure Function App:
 | `Invoices__GoogleApi__OAuth__RefreshToken` | OAuth refresh token (if using OAuth) | `1//09...` |
 | `Invoices__GoogleApi__ServiceAccountJson__KeyJson` | Service account JSON (if using service account) | `{"type": "service_account"...}` |
 | `Invoices__GoogleApi__ServiceAccountFile__KeyPath` | Service account file path (dev only) | `/path/to/key.json` |
-| `Invoices__Default__PurchaseNumber` | Default purchase order number | `6430 0000 0507` |
-| `Invoices__Default__RecipientEmail` | Default recipient email | `recipient@example.com` |
-| `Invoices__Default__RecipientName` | Default recipient name | `Recipient Name` |
+| `Invoices__PurchaseNumber` | Default purchase order number | `6430 0000 0507` |
+| `Invoices__RecipientEmail` | Default recipient email | `recipient@example.com` |
+| `Invoices__RecipientName` | Default recipient name | `Recipient Name` |
 
 **Note**: Configure only ONE authentication method (OAuth, ServiceAccountJson, or ServiceAccountFile). The system uses them in this priority order.
 
@@ -87,9 +87,9 @@ az functionapp config appsettings set --name your-function-app --resource-group 
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__ServiceAccountJson__KeyJson={\"type\":\"service_account\",...}"
 
 # Set default invoice settings
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__PurchaseNumber=6430 0000 0507"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientEmail=recipient@example.com"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientName=Recipient Name"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__PurchaseNumber=6430 0000 0507"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__RecipientEmail=recipient@example.com"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__RecipientName=Recipient Name"
 ```
 
 ## Resend Setup
@@ -101,7 +101,7 @@ az functionapp config appsettings set --name your-function-app --resource-group 
 4. Note your API key for configuration
 
 ### 2. Email Templates
-Email templates are defined and managed inside Resend's dashboard. Each template defines its own subject line and HTML body. The sender address and name are configured via `Invoices__Resend__FromEmail` and `Invoices__Resend__FromName`. The following template variable is passed from the application:
+Email templates are defined and managed inside Resend's dashboard. The application uses these templates for the email body and passes template variables at send time. The sender address and name are configured via `Invoices__Resend__FromEmail` and `Invoices__Resend__FromName`, while the email subject is currently set by `ResendEmailService` in code when sending invoice and reminder emails. The following template variable is passed from the application:
 - `{{month}}` - Month name (e.g., "January")
 
 Two templates are required:
