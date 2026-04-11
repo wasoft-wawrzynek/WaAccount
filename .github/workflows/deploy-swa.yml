@@ -76,11 +76,11 @@ jobs:
                 "Invoices__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \
                 "Invoices__BaseFolderId=${{ vars.INVOICES_BASE_FOLDER_ID }}" \
                 "Invoices__SpreadsheetId=${{ vars.INVOICES_SPREADSHEET_ID }}" \
-                "Invoices__SendGrid__ApiKey=${{ secrets.SENDGRID_API_KEY }}" \
-                "Invoices__SendGrid__FromEmail=${{ vars.SENDGRID_FROM_EMAIL }}" \
-                "Invoices__SendGrid__FromName=WaAccount Invoices" \
-                "Invoices__SendGrid__InvoiceTemplateId=${{ vars.SENDGRID_INVOICE_TEMPLATE_ID }}" \
-                "Invoices__SendGrid__ReminderTemplateId=${{ vars.SENDGRID_REMINDER_TEMPLATE_ID }}" \
+                "Invoices__Resend__ApiKey=${{ secrets.RESEND_API_KEY }}" \
+                "Invoices__Resend__FromEmail=${{ vars.RESEND_FROM_EMAIL }}" \
+                "Invoices__Resend__FromName=${{ vars.RESEND_FROM_NAME }}" \
+                "Invoices__Resend__InvoiceTemplateId=${{ vars.RESEND_INVOICE_TEMPLATE_ID }}" \
+                "Invoices__Resend__ReminderTemplateId=${{ vars.RESEND_REMINDER_TEMPLATE_ID }}" \
                 "Degiro__ConnectionString=${{ secrets.DEGIRO_CONNECTION_STRING }}" \
                 "Degiro__BaseFolderId=${{ vars.DEGIRO_BASE_FOLDER_ID }}" \
                 "Mortgage__ConnectionString=${{ secrets.MORTGAGE_CONNECTION_STRING }}" \

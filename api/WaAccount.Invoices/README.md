@@ -5,7 +5,7 @@ This module provides invoice generation and email functionality for the WaAccoun
 ## Features
 
 - **PDF Invoice Generation**: Create professional PDF invoices using QuestPDF
-- **Email Integration**: Send invoices via SendGrid with template support
+- **Email Integration**: Send invoices via Resend with template support
 - **Google Drive Storage**: Automatically upload invoices to Google Drive with organized folder structure
 - **Google Sheets Integration**: Read invoice data directly from Google Sheets
 - **Strongly-typed Configuration**: Type-safe configuration management
@@ -20,19 +20,20 @@ For local development, configure the following settings in the API project's `lo
 ```json
 {
   "Values": {
-    "Invoices__SendGrid__ApiKey": "your-sendgrid-api-key",
-    "Invoices__SendGrid__TemplateId": "your-sendgrid-template-id",
-    "Invoices__SendGrid__FromEmail": "noreply@yourdomain.com",
-    "Invoices__SendGrid__FromName": "Your Company Name",
+    "Invoices__Resend__ApiKey": "your-resend-api-key",
+    "Invoices__Resend__FromEmail": "invoices@yourdomain.com",
+    "Invoices__Resend__FromName": "Your Name",
+    "Invoices__Resend__InvoiceTemplateId": "invoice-template-id-guid",
+    "Invoices__Resend__ReminderTemplateId": "reminder-template-id-guid",
     "Invoices__GoogleApi__ApplicationName": "WaAccount Invoices",
     "Invoices__GoogleApi__Drive__BaseFolderId": "your-google-drive-base-folder-id",
     "Invoices__GoogleApi__Sheet__SpreadsheetId": "your-google-sheets-spreadsheet-id",
     "Invoices__GoogleApi__OAuth__ClientId": "your-client-id.apps.googleusercontent.com",
     "Invoices__GoogleApi__OAuth__ClientSecret": "your-client-secret",
     "Invoices__GoogleApi__OAuth__RefreshToken": "your-refresh-token",
-    "Invoices__Default__PurchaseNumber": "your-purchase-number",
-    "Invoices__Default__RecipientEmail": "recipient@example.com",
-    "Invoices__Default__RecipientName": "Recipient Name"
+    "Invoices__PurchaseNumber": "your-purchase-number",
+    "Invoices__RecipientEmail": "recipient@example.com",
+    "Invoices__RecipientName": "Recipient Name"
   }
 }
 ```
@@ -43,10 +44,11 @@ For production, set these environment variables in your Azure Function App:
 
 | Setting Name | Description | Example Value |
 |--------------|-------------|---------------|
-| `Invoices__SendGrid__ApiKey` | SendGrid API key | `SG.xyz123...` |
-| `Invoices__SendGrid__TemplateId` | SendGrid template ID | `d-1234567890abcdef` |
-| `Invoices__SendGrid__FromEmail` | Sender email address | `noreply@yourcompany.com` |
-| `Invoices__SendGrid__FromName` | Sender display name | `Your Company Name` |
+| `Invoices__Resend__ApiKey` | Resend API key | `re_xyz123...` |
+| `Invoices__Resend__FromEmail` | Sender email address | `invoices@yourdomain.com` |
+| `Invoices__Resend__FromName` | Sender display name | `Your Company` |
+| `Invoices__Resend__InvoiceTemplateId` | Resend invoice template ID | `a1b2c3d4-...` |
+| `Invoices__Resend__ReminderTemplateId` | Resend reminder template ID | `e5f6g7h8-...` |
 | `Invoices__GoogleApi__ApplicationName` | Google API application name | `WaAccount Invoices` |
 | `Invoices__GoogleApi__Drive__BaseFolderId` | Base Google Drive folder ID | `1a2b3c4d5e6f7g8h9i0j` |
 | `Invoices__GoogleApi__Sheet__SpreadsheetId` | Google Sheets spreadsheet ID | `1ABC123def456GHI789jkl` |
@@ -55,20 +57,21 @@ For production, set these environment variables in your Azure Function App:
 | `Invoices__GoogleApi__OAuth__RefreshToken` | OAuth refresh token (if using OAuth) | `1//09...` |
 | `Invoices__GoogleApi__ServiceAccountJson__KeyJson` | Service account JSON (if using service account) | `{"type": "service_account"...}` |
 | `Invoices__GoogleApi__ServiceAccountFile__KeyPath` | Service account file path (dev only) | `/path/to/key.json` |
-| `Invoices__Default__PurchaseNumber` | Default purchase order number | `6430 0000 0507` |
-| `Invoices__Default__RecipientEmail` | Default recipient email | `recipient@example.com` |
-| `Invoices__Default__RecipientName` | Default recipient name | `Recipient Name` |
+| `Invoices__PurchaseNumber` | Default purchase order number | `6430 0000 0507` |
+| `Invoices__RecipientEmail` | Default recipient email | `recipient@example.com` |
+| `Invoices__RecipientName` | Default recipient name | `Recipient Name` |
 
 **Note**: Configure only ONE authentication method (OAuth, ServiceAccountJson, or ServiceAccountFile). The system uses them in this priority order.
 
 ### Azure CLI Configuration Commands
 
 ```bash
-# Set SendGrid configuration
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__ApiKey=your-api-key"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__TemplateId=your-template-id"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__FromEmail=noreply@yourcompany.com"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__SendGrid__FromName=Your Company Name"
+# Set Resend configuration
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Resend__ApiKey=your-api-key"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Resend__FromEmail=invoices@yourdomain.com"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Resend__FromName=Your Name"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Resend__InvoiceTemplateId=your-invoice-template-id"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Resend__ReminderTemplateId=your-reminder-template-id"
 
 # Set Google API configuration (unified for Drive and Sheets)
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__ApplicationName=WaAccount Invoices"
@@ -84,32 +87,28 @@ az functionapp config appsettings set --name your-function-app --resource-group 
 az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__GoogleApi__ServiceAccountJson__KeyJson={\"type\":\"service_account\",...}"
 
 # Set default invoice settings
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__PurchaseNumber=6430 0000 0507"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientEmail=recipient@example.com"
-az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__Default__RecipientName=Recipient Name"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__PurchaseNumber=6430 0000 0507"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__RecipientEmail=recipient@example.com"
+az functionapp config appsettings set --name your-function-app --resource-group your-resource-group --settings "Invoices__RecipientName=Recipient Name"
 ```
 
-## SendGrid Setup
+## Resend Setup
 
-### 1. Create SendGrid Account
-1. Sign up at [SendGrid](https://sendgrid.com/)
-2. Generate an API key with "Mail Send" permissions
-3. Note your API key for configuration
+### 1. Create Resend Account
+1. Sign up at [Resend](https://resend.com/)
+2. Generate an API key
+3. Verify your sending domain
+4. Note your API key for configuration
 
-### 2. Create Email Template
-Create a dynamic template in SendGrid with the following template variables:
-- `{{recipient_name}}` - Recipient's name
-- `{{invoice_number}}` - Invoice number
-- `{{invoice_date}}` - Invoice date (YYYY-MM-DD format)
-- `{{amount}}` - Invoice amount
+### 2. Email Templates
+Email templates are defined and managed inside Resend's dashboard. The application uses these templates for the email body and passes template variables at send time. The sender address and name are configured via `Invoices__Resend__FromEmail` and `Invoices__Resend__FromName`, while the email subject is currently set by `ResendEmailService` in code when sending invoice and reminder emails. The following template variable is passed from the application:
+- `{{month}}` - Month name (e.g., "January")
 
-### 3. Template Example
-```html
-<h2>Invoice {{invoice_number}}</h2>
-<p>Dear {{recipient_name}},</p>
-<p>Please find attached your invoice dated {{invoice_date}} for the amount of {{amount}}.</p>
-<p>Thank you for your business!</p>
-```
+Two templates are required:
+- **Invoice template** - Used when sending an invoice with a PDF attachment
+- **Reminder template** - Used when the time log is not yet ready
+
+Configure the published template IDs via `Invoices__Resend__InvoiceTemplateId` and `Invoices__Resend__ReminderTemplateId`.
 
 ## Google API Setup (Drive & Sheets)
 
@@ -300,7 +299,7 @@ public class MyFunction
 ```
 WaAccount.Invoices/
 ├── Configuration/          # Configuration classes
-│   └── InvoicesOptions.cs  # Main configuration with SendGrid settings
+│   └── InvoicesOptions.cs  # Main configuration with Resend settings
 ├── Extensions/            # Dependency injection extensions
 │   └── ServiceCollectionExtensions.cs
 ├── Models/               # Data models
@@ -309,14 +308,14 @@ WaAccount.Invoices/
 ├── Services/            # Business logic
 │   ├── Email/
 │   │   ├── IEmailService.cs
-│   │   └── SendGridEmailService.cs
+│   │   └── ResendEmailService.cs
 │   └── FileGenerator.cs
 └── Resources/           # Embedded resources (templates, etc.)
 ```
 
 ### Dependencies
 - **QuestPDF**: PDF generation
-- **SendGrid**: Email delivery
+- **Resend**: Email delivery
 - **Microsoft.Extensions.Options**: Configuration binding
 - **Microsoft.Extensions.Logging**: Logging
 
@@ -324,7 +323,7 @@ WaAccount.Invoices/
 
 1. **API Key Security**: Never commit API keys to source control
 2. **Azure Key Vault**: Consider using Key Vault for production secrets
-3. **Rate Limiting**: Monitor SendGrid usage to avoid unexpected costs
+3. **Rate Limiting**: Monitor Resend usage to avoid unexpected costs
 4. **Template Validation**: Validate email templates before deployment
 5. **Error Handling**: Implement proper error handling for email failures
 
@@ -332,18 +331,19 @@ WaAccount.Invoices/
 
 ### Common Issues
 
-1. **"SendGrid API key is not configured"**
-   - Ensure `Invoices__SendGrid__ApiKey` is set in configuration
+1. **"Resend API key is not configured"**
+   - Ensure `Invoices__Resend__ApiKey` is set in configuration
    - Verify the configuration path matches exactly
 
 2. **Email not sending**
-   - Check SendGrid API key permissions
-   - Verify template ID exists in SendGrid
+   - Check Resend API key permissions
+   - Verify your sending domain is configured in Resend
    - Check logs for detailed error messages
 
 3. **Template not rendering**
-   - Ensure template variables match exactly (case-sensitive)
-   - Verify template is published in SendGrid
+   - Ensure the template is published in Resend
+   - Verify template IDs in configuration match the published templates
+   - Verify template variable `{{month}}` is used correctly
 
 ### Logging
 
@@ -356,17 +356,17 @@ The module uses structured logging. Key log events:
 
 ### Adding New Email Templates
 
-1. Create template in SendGrid
-2. Add template ID to configuration
+1. Create and publish a new template in Resend dashboard
+2. Add the template ID to `ResendSettings` configuration
 3. Create new method in `IEmailService`
-4. Implement in `SendGridEmailService`
+4. Implement in `ResendEmailService`
 
 ### Testing
 
 For local testing:
-1. Set up a test SendGrid account
+1. Set up a Resend account with a test domain
 2. Use test email addresses
-3. Monitor SendGrid activity dashboard
+3. Monitor Resend activity dashboard
 
 ## License
 
