@@ -12,6 +12,13 @@ namespace WaAccount.Invoices.Functions;
 
 public class InvoicesFunctions(ISender sender)
 {
+    [Function("Invoices_GetInvoiceStatus")]
+    public async Task<IActionResult> GetInvoiceStatus([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "invoices/status/{year:int}/{month:int}")] HttpRequest request, int year, int month)
+    {
+        var result = await sender.Send(new GetInvoiceStatusQuery(year, month));
+        return new OkObjectResult(result);
+    }
+
     [Function("Invoices_DownloadInvoice")]
     public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
     {

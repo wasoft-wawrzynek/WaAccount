@@ -29,11 +29,24 @@
   },
   "invoices": {
     "form": {
-      "monthLabel": "Month",
-      "monthPlaceholder": "1-12",
-      "yearLabel": "Year",
-      "yearPlaceholder": "e.g., 2025",
+      "periodLabel": "Period",
+      "periodPlaceholder": "Select month...",
       "processButton": "Process Invoice"
+    },
+    "status": {
+      "loading": "Loading invoice status...",
+      "timeLogReady": "Time log filled",
+      "timeLogNotReady": "Time log not filled yet",
+      "alreadyGenerated": "Invoice already generated",
+      "notGenerated": "Invoice not yet generated",
+      "invoiceNumber": "Invoice number",
+      "baseAmountNet": "Base amount (net)",
+      "managementNet": "Management (net)",
+      "codingNet": "Coding (net)",
+      "additionalServicesNet": "Additional services (net)",
+      "totalNet": "Total (net)",
+      "totalGross": "Total (gross)",
+      "purchaseNumber": "Purchase number"
     },
     "result": {
       "title": "Result"

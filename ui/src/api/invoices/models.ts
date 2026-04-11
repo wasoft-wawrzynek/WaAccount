@@ -44,3 +44,28 @@ export interface ProcessInvoiceResponse {
   data?: any;
   [key: string]: any;
 }
+
+/**
+ * Invoice status/preview response
+ */
+export interface InvoiceStatusResponse {
+  year: number;
+  month: number;
+  isTimeLogReady: boolean;
+  isAlreadyGenerated: boolean;
+  invoice?: InvoicePreview;
+}
+
+/**
+ * Invoice preview with calculated amounts
+ */
+export interface InvoicePreview {
+  invoiceNumber: string;
+  baseAmountNet: number;
+  managementNet: number;
+  codingNet: number;
+  additionalServicesNet?: number | null;
+  totalNet: number;
+  totalGross: number;
+  purchaseNumber: string;
+}

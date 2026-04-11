@@ -29,11 +29,24 @@
   },
   "invoices": {
     "form": {
-      "monthLabel": "Miesiąc",
-      "monthPlaceholder": "1-12",
-      "yearLabel": "Rok",
-      "yearPlaceholder": "np. 2025",
+      "periodLabel": "Okres",
+      "periodPlaceholder": "Wybierz miesiąc...",
       "processButton": "Przetwórz Fakturę"
+    },
+    "status": {
+      "loading": "Ładowanie statusu faktury...",
+      "timeLogReady": "Ewidencja godzin wypełniona",
+      "timeLogNotReady": "Ewidencja godzin nie jest jeszcze wypełniona",
+      "alreadyGenerated": "Faktura już wygenerowana",
+      "notGenerated": "Faktura jeszcze nie wygenerowana",
+      "invoiceNumber": "Numer faktury",
+      "baseAmountNet": "Kwota bazowa (netto)",
+      "managementNet": "Zarządzanie (netto)",
+      "codingNet": "Programowanie (netto)",
+      "additionalServicesNet": "Usługi dodatkowe (netto)",
+      "totalNet": "Suma (netto)",
+      "totalGross": "Suma (brutto)",
+      "purchaseNumber": "Numer zamówienia"
     },
     "result": {
       "title": "Wynik"

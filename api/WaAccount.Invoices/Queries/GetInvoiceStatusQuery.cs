@@ -1,0 +1,61 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using WaAccount.Invoices.Configuration;
+using WaAccount.Invoices.Dto;
+using WaAccount.Invoices.Services;
+using WaAccount.Invoices.Services.Google.Drive;
+
+namespace WaAccount.Invoices.Queries;
+
+public record GetInvoiceStatusQuery(int Year, int Month) : IRequest<InvoiceStatusResponse>;
+
+public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> logger, IInvoiceDataProvider invoiceDataProvider, IGoogleDriveService cloudStorageService, IOptions<InvoicesOptions> options)
+    : IRequestHandler<GetInvoiceStatusQuery, InvoiceStatusResponse>
+{
+    public async Task<InvoiceStatusResponse> Handle(GetInvoiceStatusQuery query, CancellationToken cancellationToken)
+    {
+        if (query.Year <= 0) throw new InvalidOperationException("Missing required field: year");
+        if (query.Month is <= 0 or > 12) throw new InvalidOperationException("Missing required field: month");
+
+        var baseFolderId = options.Value.BaseFolderId;
+
+        var isAlreadyGenerated = await cloudStorageService.InvoiceFileExistsAsync(query.Year, query.Month, baseFolderId);
+        var isTimeLogReady = await invoiceDataProvider.IsTimeLogReady(query.Year, query.Month);
+
+        var response = new InvoiceStatusResponse
+        {
+            Year = query.Year,
+            Month = query.Month,
+            IsTimeLogReady = isTimeLogReady,
+            IsAlreadyGenerated = isAlreadyGenerated
+        };
+
+        if (!isTimeLogReady)
+        {
+            return response;
+        }
+
+        try
+        {
+            var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(query.Year, query.Month, options.Value.PurchaseNumber);
+            response.Invoice = new InvoicePreview
+            {
+                InvoiceNumber = invoiceData.InvoiceNumber,
+                BaseAmountNet = invoiceData.Coding.Net + invoiceData.Management.Net,
+                ManagementNet = invoiceData.Management.Net,
+                CodingNet = invoiceData.Coding.Net,
+                AdditionalServicesNet = invoiceData.AdditionalServices?.Net,
+                TotalNet = invoiceData.Total.Net,
+                TotalGross = invoiceData.Total.Gross,
+                PurchaseNumber = invoiceData.PurchaseNumber
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to read invoice data for {Year}/{Month}", query.Year, query.Month);
+        }
+
+        return response;
+    }
+}
