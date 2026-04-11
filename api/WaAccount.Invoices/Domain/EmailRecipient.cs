@@ -1,4 +1,4 @@
-namespace WaAccount.Invoices.Models;
+namespace WaAccount.Invoices.Domain;
 
 public class EmailRecipient
 {

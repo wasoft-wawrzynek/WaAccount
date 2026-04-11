@@ -6,9 +6,20 @@
 import { apiClient } from '../client';
 import type {
   DownloadInvoiceRequest,
+  InvoiceStatusResponse,
   ProcessInvoiceRequest,
   ProcessInvoiceResponse,
 } from './models';
+
+/**
+ * Get invoice status and preview for given month and year
+ */
+export const getInvoiceStatus = async (
+  year: number,
+  month: number
+): Promise<InvoiceStatusResponse> => {
+  return apiClient.get<InvoiceStatusResponse>(`/invoices/status/${year}/${month}`);
+};
 
 /**
  * Download invoice PDF for given month and year

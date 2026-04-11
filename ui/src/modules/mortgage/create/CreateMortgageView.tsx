@@ -4,6 +4,7 @@ import { createMortgage } from '../../../api/mortgage/endpoints';
 import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency } from '../../../api/mortgage/models';
 import type { ApiError } from '../../../api';
 import { BusySpinnerIcon, BackButton, ErrorAlert } from '../shared/components/EditorCommon';
+import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, labelClass } from '../shared/styles';
 import { MortgageDisbursementsSection } from './MortgageDisbursementsSection';
 
@@ -130,15 +131,15 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
           <div className="sm:col-span-2">
             <label className={labelClass}>{t('mortgage.create.wiborFrequencyLabel')}</label>
-            <select
+            <AppSelect
               value={wiborFrequency}
-              onChange={(e) => setWiborFrequency(parseInt(e.target.value, 10) as WiborFrequency)}
-              className={inputClass}
-            >
-              <option value={1}>{t('mortgage.create.wiborFrequency.wibor1m')}</option>
-              <option value={3}>{t('mortgage.create.wiborFrequency.wibor3m')}</option>
-              <option value={6}>{t('mortgage.create.wiborFrequency.wibor6m')}</option>
-            </select>
+              onChange={(val) => setWiborFrequency(parseInt(val, 10) as WiborFrequency)}
+              options={[
+                { value: 1, label: t('mortgage.create.wiborFrequency.wibor1m') },
+                { value: 3, label: t('mortgage.create.wiborFrequency.wibor3m') },
+                { value: 6, label: t('mortgage.create.wiborFrequency.wibor6m') },
+              ]}
+            />
           </div>
         </div>
 

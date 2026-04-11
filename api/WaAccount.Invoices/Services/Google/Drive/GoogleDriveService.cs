@@ -1,7 +1,7 @@
 using Google.Apis.Drive.v3;
 using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Google.Drive;
@@ -43,32 +43,27 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         }
     }
 
-    public async Task<bool> InvoiceFileExistsAsync(int year, int month, string baseFolderId)
+    public async Task<string?> GetInvoiceFileUrlAsync(int year, int month, string baseFolderId)
     {
         var fileName = $"Faktura_1_{month}_{year}.pdf";
         var folderPath = GetInvoiceFolderPath(year, month);
-
-        logger.LogInformation("Checking if invoice file {FileName} exists in Google Drive path: /{FolderPath}", fileName, string.Join("/", folderPath));
 
         try
         {
             var targetFolderId = await FindFolderPathAsync(baseFolderId, folderPath, false);
             if (string.IsNullOrEmpty(targetFolderId))
-            {
-                logger.LogInformation("Folder path does not exist, invoice file not found");
-                return false;
-            }
+                return null;
 
             var fileId = await FindFileAsync(fileName, targetFolderId);
-            var exists = !string.IsNullOrEmpty(fileId);
-            
-            logger.LogInformation("Invoice file {FileName} {Status} in Google Drive", fileName, exists ? "exists" : "does not exist");
-            return exists;
+            if (string.IsNullOrEmpty(fileId))
+                return null;
+
+            return await GetFileUrlAsync(fileId);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error checking if invoice file {FileName} exists", fileName);
-            return false;
+            logger.LogWarning(ex, "Error getting invoice file URL for {Year}/{Month}", year, month);
+            return null;
         }
     }
 

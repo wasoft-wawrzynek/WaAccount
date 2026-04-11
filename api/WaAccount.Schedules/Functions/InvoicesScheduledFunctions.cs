@@ -1,10 +1,11 @@
+using MediatR;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
-using WaAccount.Invoices.Services;
+using WaAccount.Invoices.Commands;
 
 namespace WaAccount.Schedules.Functions;
 
-public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, IInvoiceService invoiceService)
+public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, ISender sender)
 {
     [Function("Invoices_ProcessInvoiceScheduled")]
     public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
@@ -16,22 +17,13 @@ public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logg
 
         logger.LogInformation("Scheduled invoice generation triggered...");
 
-        try
-        {
-            var result = await invoiceService.ProcessInvoiceAsync();
-            if (result.IsSuccess)
-            {
-                logger.LogInformation("Scheduled invoice processed successfully.");
-            }
-            else
-            {
-                logger.LogError("Scheduled invoice processing failed.");
-            }
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing scheduled invoice");
-        }
+        var now = DateTime.UtcNow;
+        var result = await sender.Send(new ProcessInvoiceCommand(now.Year, now.Month));
+
+        if (result.IsSuccess)
+            logger.LogInformation("Scheduled invoice processed successfully.");
+        else
+            logger.LogError("Scheduled invoice processing failed.");
     }
 
     private static IEnumerable<DateOnly> GetScheduledDates()

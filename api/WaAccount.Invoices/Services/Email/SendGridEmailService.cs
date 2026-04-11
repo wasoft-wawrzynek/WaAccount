@@ -4,7 +4,7 @@ using SendGrid;
 using SendGrid.Helpers.Mail;
 using System.Globalization;
 using WaAccount.Invoices.Configuration;
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 
 namespace WaAccount.Invoices.Services.Email;
 

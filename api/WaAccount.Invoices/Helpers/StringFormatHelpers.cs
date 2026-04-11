@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 
 namespace WaAccount.Invoices.Helpers;
 

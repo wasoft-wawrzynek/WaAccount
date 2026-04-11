@@ -29,11 +29,26 @@
   },
   "invoices": {
     "form": {
-      "monthLabel": "Month",
-      "monthPlaceholder": "1-12",
-      "yearLabel": "Year",
-      "yearPlaceholder": "e.g., 2025",
+      "periodLabel": "Period",
+      "periodPlaceholder": "Select month...",
       "processButton": "Process Invoice"
+    },
+    "status": {
+      "loading": "Loading invoice status...",
+      "timeLogReady": "Time log filled",
+      "timeLogNotReady": "Time log not filled yet",
+      "open": "Open",
+      "alreadyGenerated": "Invoice already generated",
+      "notGenerated": "Invoice not yet generated",
+      "invoiceNumber": "Invoice number",
+      "invoiceDate": "Issue date",
+      "paymentDueBy": "Payment due",
+      "purchaseNumber": "Purchase order",
+      "net": "Net",
+      "gross": "Gross",
+      "management": "Management",
+      "coding": "Coding",
+      "total": "Total"
     },
     "result": {
       "title": "Result"

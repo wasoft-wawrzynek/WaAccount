@@ -8,6 +8,7 @@ import {
   type PitYearSummary,
   type YearExportResult,
 } from '../../../api';
+import { AppSelect } from '../../../components/ui/AppSelect';
 import { getErrorMessage } from '../shared/helpers';
 import { PitValuesSection } from './components/PitValuesSection';
 import { ReportExportSection } from './components/ReportExportSection';
@@ -147,24 +148,20 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
           >
             {t('degiro.reports.yearLabel')}
           </label>
-          <select
+          <AppSelect
             id="degiro-report-year"
             value={selectedYear ?? ''}
             disabled={loading || yearSummaries.length === 0}
-            onChange={(event) => {
-              setSelectedYear(Number.parseInt(event.target.value, 10));
+            onChange={(val) => {
+              setSelectedYear(Number.parseInt(val, 10));
               setError('');
               setSuccessMessage('');
               setGoogleResult(null);
             }}
-            className="w-full sm:max-w-xs px-5 py-3 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white transition-all duration-300 font-semibold disabled:opacity-50"
-          >
-            {yearSummaries.map((summary) => (
-              <option key={summary.year} value={summary.year}>
-                {summary.year}
-              </option>
-            ))}
-          </select>
+            options={yearSummaries.map((summary) => ({ value: summary.year, label: String(summary.year) }))}
+            fullWidth={false}
+            className="sm:max-w-xs"
+          />
         </div>
 
         <PitValuesSection
