@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
-using SendGrid.Extensions.DependencyInjection;
+using Resend;
 using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
         var googleApiOptions = configuration.GetSection(GoogleApiOptions.SectionName).Get<GoogleApiOptions>();
 
-        services.AddSendGrid(invoicesOptions);
+        services.AddResend(invoicesOptions);
         services.AddGoogleApi(googleApiOptions);
         services.AddQuestPdf();
 
@@ -36,17 +36,19 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static IServiceCollection AddSendGrid(this IServiceCollection services, InvoicesOptions? options)
+    private static IServiceCollection AddResend(this IServiceCollection services, InvoicesOptions? options)
     {
-        var sendGridConfig = options?.SendGrid;
-        if (string.IsNullOrEmpty(sendGridConfig?.ApiKey))
+        var resendConfig = options?.Resend;
+        if (string.IsNullOrEmpty(resendConfig?.ApiKey))
         {
-            throw new InvalidOperationException("SendGrid configuration is missing or incomplete. Please provide a valid API key.");
+            throw new InvalidOperationException("Resend configuration is missing or incomplete. Please provide a valid API key.");
         }
 
-        services.AddSendGrid(options => options.ApiKey = sendGridConfig.ApiKey);
-
-        services.AddScoped<IEmailService, SendGridEmailService>();
+        services.AddOptions();
+        services.AddHttpClient<ResendClient>();
+        services.Configure<ResendClientOptions>(o => o.ApiToken = resendConfig.ApiKey);
+        services.AddTransient<IResend, ResendClient>();
+        services.AddScoped<IEmailService, ResendEmailService>();
 
         return services;
     }
