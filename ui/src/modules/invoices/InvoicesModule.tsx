@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getInvoiceStatus, processInvoice } from '../../api/index';
 import type { InvoiceStatusResponse, ProcessInvoiceResponse, ApiError } from '../../api/index';
+import { AppSelect } from '../../components/ui/AppSelect';
 import { buildPeriodOptions, parsePeriod } from './helpers';
 import { InvoiceStatusCards } from './InvoiceStatusCards';
 import { InvoicePreview } from './InvoicePreview';
@@ -59,7 +60,20 @@ export function InvoicesModule() {
   return (
     <div className="p-8 sm:p-12">
       <form onSubmit={handleSubmit} className="space-y-8">
-        <PeriodSelect value={selectedPeriod} options={periodOptions} onChange={setSelectedPeriod} />
+        <div className="space-y-2">
+          <label htmlFor="period" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
+            {t('invoices.form.periodLabel')}
+          </label>
+          <AppSelect
+            id="period"
+            value={selectedPeriod}
+            options={periodOptions}
+            placeholder={t('invoices.form.periodPlaceholder')}
+            onChange={setSelectedPeriod}
+            size="lg"
+            required
+          />
+        </div>
 
         {loading && <StatusLoading />}
 
@@ -75,29 +89,6 @@ export function InvoicesModule() {
 
       {error && <ErrorBanner message={error} />}
       {result && <ResultPanel result={result} />}
-    </div>
-  );
-}
-
-function PeriodSelect({ value, options, onChange }: { value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="space-y-2">
-      <label htmlFor="period" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-        {t('invoices.form.periodLabel')}
-      </label>
-      <select
-        id="period"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-        className="w-full px-6 py-4 bg-light-100/50 dark:bg-black/40 border-2 border-light-300 dark:border-dark-600 rounded-xl focus:ring-4 focus:ring-primary-600/30 dark:focus:ring-primary-500/50 focus:border-primary-600 dark:focus:border-primary-500 text-dark-900 dark:text-white transition-all duration-300 font-medium text-lg hover:border-light-400 dark:hover:border-dark-500 appearance-none cursor-pointer"
-      >
-        <option value="">{t('invoices.form.periodPlaceholder')}</option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
     </div>
   );
 }
