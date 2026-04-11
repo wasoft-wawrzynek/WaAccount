@@ -22,23 +22,19 @@ export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {
 
       <hr className="border-light-300/50 dark:border-dark-600/50" />
 
-      {/* Amount rows */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-        <AmountRow label={t('invoices.status.managementNet')} net={invoice.managementNet} gross={invoice.managementGross} />
-        <AmountRow label={t('invoices.status.codingNet')} net={invoice.codingNet} gross={invoice.codingGross} />
-      </div>
-
-      <hr className="border-light-300/50 dark:border-dark-600/50" />
-
-      {/* Totals */}
-      <div className="flex flex-wrap gap-x-10 gap-y-2 text-sm">
-        <div>
-          <span className="text-dark-500 dark:text-gray-400">{t('invoices.status.totalNet')}</span>
-          <span className="ml-2 font-bold text-dark-900 dark:text-white">{formatPln(invoice.totalNet)}</span>
+      {/* Amount table: title / net / gross */}
+      <div className="text-sm space-y-1">
+        <div className="grid grid-cols-3 gap-4 pb-1 border-b border-light-300/50 dark:border-dark-600/50">
+          <span></span>
+          <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.net')}</span>
+          <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.gross')}</span>
         </div>
-        <div>
-          <span className="text-dark-500 dark:text-gray-400">{t('invoices.status.totalGross')}</span>
-          <span className="ml-2 font-black text-primary-600 dark:text-primary-400 text-base">{formatPln(invoice.totalGross)}</span>
+        <AmountRow label={t('invoices.status.management')} net={invoice.managementNet} gross={invoice.managementGross} />
+        <AmountRow label={t('invoices.status.coding')} net={invoice.codingNet} gross={invoice.codingGross} />
+        <div className="grid grid-cols-3 gap-4 py-1 border-t border-light-300/50 dark:border-dark-600/50">
+          <span className="font-bold text-dark-900 dark:text-white">{t('invoices.status.total')}</span>
+          <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(invoice.totalNet)}</span>
+          <span className="font-black text-primary-600 dark:text-primary-400 text-right">{formatPln(invoice.totalGross)}</span>
         </div>
       </div>
     </div>
@@ -56,11 +52,10 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
 
 function AmountRow({ label, net, gross }: { label: string; net: number; gross: number }) {
   return (
-    <div className="flex justify-between py-1">
+    <div className="grid grid-cols-3 gap-4 py-1">
       <span className="text-dark-500 dark:text-gray-400">{label}</span>
-      <span className="font-bold text-dark-900 dark:text-white">
-        {formatPln(net)} / {formatPln(gross)}
-      </span>
+      <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(net)}</span>
+      <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(gross)}</span>
     </div>
   );
 }

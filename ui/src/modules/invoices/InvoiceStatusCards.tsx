@@ -13,16 +13,16 @@ export function InvoiceStatusCards({ status }: { status: InvoiceStatusResponse }
         activeColor="green"
         inactiveColor="amber"
         linkUrl={status.timeLogSheetUrl}
-        linkLabel={t('invoices.status.openSheet')}
+        linkLabel={t('invoices.status.open')}
       />
       <StatusCard
         active={status.isAlreadyGenerated}
         activeLabel={t('invoices.status.alreadyGenerated')}
         inactiveLabel={t('invoices.status.notGenerated')}
-        activeColor="blue"
+        activeColor="green"
         inactiveColor="neutral"
         linkUrl={status.driveFileUrl}
-        linkLabel={t('invoices.status.openInDrive')}
+        linkLabel={t('invoices.status.open')}
       />
     </div>
   );
@@ -38,11 +38,6 @@ const colorMap = {
     container: 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-400/50 dark:border-amber-500/40',
     icon: 'text-amber-600 dark:text-amber-400',
     text: 'text-amber-700 dark:text-amber-300',
-  },
-  blue: {
-    container: 'bg-blue-50/60 dark:bg-blue-500/10 border-blue-400/50 dark:border-blue-500/40',
-    icon: 'text-blue-600 dark:text-blue-400',
-    text: 'text-blue-700 dark:text-blue-300',
   },
   neutral: {
     container: 'bg-light-100/50 dark:bg-black/40 border-light-300 dark:border-dark-600',

@@ -37,18 +37,18 @@
       "loading": "Ładowanie statusu faktury...",
       "timeLogReady": "Ewidencja godzin wypełniona",
       "timeLogNotReady": "Ewidencja godzin nie jest jeszcze wypełniona",
-      "openSheet": "Otwórz",
+      "open": "Otwórz",
       "alreadyGenerated": "Faktura już wygenerowana",
       "notGenerated": "Faktura jeszcze nie wygenerowana",
-      "openInDrive": "Otwórz",
       "invoiceNumber": "Numer faktury",
       "invoiceDate": "Data wystawienia",
       "paymentDueBy": "Termin płatności",
       "purchaseNumber": "Numer zamówienia",
-      "managementNet": "Zarządzanie (netto / brutto)",
-      "codingNet": "Programowanie (netto / brutto)",
-      "totalNet": "Suma (netto)",
-      "totalGross": "Suma (brutto)"
+      "net": "Netto",
+      "gross": "Brutto",
+      "management": "Zarządzanie",
+      "coding": "Programowanie",
+      "total": "Suma"
     },
     "result": {
       "title": "Wynik"

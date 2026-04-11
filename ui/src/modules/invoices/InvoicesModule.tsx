@@ -60,19 +60,22 @@ export function InvoicesModule() {
   return (
     <div className="p-8 sm:p-12">
       <form onSubmit={handleSubmit} className="space-y-8">
-        <div className="space-y-2">
-          <label htmlFor="period" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
-            {t('invoices.form.periodLabel')}
-          </label>
-          <AppSelect
-            id="period"
-            value={selectedPeriod}
-            options={periodOptions}
-            placeholder={t('invoices.form.periodPlaceholder')}
-            onChange={setSelectedPeriod}
-            size="lg"
-            required
-          />
+        <div className="flex items-end gap-4">
+          <div className="flex-1 space-y-2">
+            <label htmlFor="period" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
+              {t('invoices.form.periodLabel')}
+            </label>
+            <AppSelect
+              id="period"
+              value={selectedPeriod}
+              options={periodOptions}
+              placeholder={t('invoices.form.periodPlaceholder')}
+              onChange={setSelectedPeriod}
+              size="lg"
+              required
+            />
+          </div>
+          <SubmitButton processing={processing} disabled={!selectedPeriod} />
         </div>
 
         {loading && <StatusLoading />}
@@ -83,8 +86,6 @@ export function InvoicesModule() {
             {status.invoice && <InvoicePreview invoice={status.invoice} />}
           </div>
         )}
-
-        <SubmitButton processing={processing} disabled={!selectedPeriod} />
       </form>
 
       {error && <ErrorBanner message={error} />}
@@ -112,23 +113,22 @@ function SubmitButton({ processing, disabled }: { processing: boolean; disabled:
     <button
       type="submit"
       disabled={processing || disabled}
-      className="w-full relative group overflow-hidden bg-gradient-to-r from-primary-500 via-primary-400 to-primary-500 hover:from-primary-400 hover:via-primary-500 hover:to-primary-400 text-black font-black py-5 px-8 rounded-xl shadow-2xl shadow-primary-500/30 hover:shadow-primary-500/50 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-3 text-lg"
+      className="relative group overflow-hidden bg-primary-500 hover:bg-primary-400 text-black font-bold py-2.5 px-6 border-2 border-primary-500 hover:border-primary-400 rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 whitespace-nowrap text-lg"
     >
-      <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></span>
       {processing ? (
         <>
-          <svg className="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <span className="relative">{t('common.processing')}</span>
+          {t('common.processing')}
         </>
       ) : (
         <>
-          <svg className="w-6 h-6 relative group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          <span className="relative">{t('invoices.form.processButton')}</span>
+          {t('invoices.form.processButton')}
         </>
       )}
     </button>
