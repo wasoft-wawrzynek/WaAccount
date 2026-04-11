@@ -33,7 +33,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         }
 
         return new InvoiceData(
-            InvoiceNumber: $"1/{month}/{year}",
+            InvoiceNumber: $"1/{month:D2}/{year}",
             InvoiceDate: StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),

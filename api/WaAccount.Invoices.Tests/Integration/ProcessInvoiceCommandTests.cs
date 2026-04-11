@@ -205,7 +205,7 @@ public class ProcessInvoiceCommandTests
     private static InvoiceData CreateTestInvoiceData()
     {
         return new InvoiceData(
-            InvoiceNumber: $"1/{Month}/{Year}",
+            InvoiceNumber: $"1/{Month:D2}/{Year}",
             InvoiceDate: new DateTime(Year, Month, 31),
             SaleDate: new DateTime(Year, Month, 31),
             PaymentDueBy: new DateTime(Year, Month + 1, 14),
