@@ -72,6 +72,30 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         }
     }
 
+    public async Task<string?> GetInvoiceFileUrlAsync(int year, int month, string baseFolderId)
+    {
+        var fileName = $"Faktura_1_{month}_{year}.pdf";
+        var folderPath = GetInvoiceFolderPath(year, month);
+
+        try
+        {
+            var targetFolderId = await FindFolderPathAsync(baseFolderId, folderPath, false);
+            if (string.IsNullOrEmpty(targetFolderId))
+                return null;
+
+            var fileId = await FindFileAsync(fileName, targetFolderId);
+            if (string.IsNullOrEmpty(fileId))
+                return null;
+
+            return await GetFileUrlAsync(fileId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Error getting invoice file URL for {Year}/{Month}", year, month);
+            return null;
+        }
+    }
+
     public void Dispose()
     {
         if (_driveService.IsValueCreated)

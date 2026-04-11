@@ -12,6 +12,8 @@ export function InvoiceStatusCards({ status }: { status: InvoiceStatusResponse }
         inactiveLabel={t('invoices.status.timeLogNotReady')}
         activeColor="green"
         inactiveColor="amber"
+        linkUrl={status.timeLogSheetUrl}
+        linkLabel={t('invoices.status.openSheet')}
       />
       <StatusCard
         active={status.isAlreadyGenerated}
@@ -19,6 +21,8 @@ export function InvoiceStatusCards({ status }: { status: InvoiceStatusResponse }
         inactiveLabel={t('invoices.status.notGenerated')}
         activeColor="blue"
         inactiveColor="neutral"
+        linkUrl={status.driveFileUrl}
+        linkLabel={t('invoices.status.openInDrive')}
       />
     </div>
   );
@@ -49,12 +53,14 @@ const colorMap = {
 
 type ColorVariant = keyof typeof colorMap;
 
-function StatusCard({ active, activeLabel, inactiveLabel, activeColor, inactiveColor }: {
+function StatusCard({ active, activeLabel, inactiveLabel, activeColor, inactiveColor, linkUrl, linkLabel }: {
   active: boolean;
   activeLabel: string;
   inactiveLabel: string;
   activeColor: ColorVariant;
   inactiveColor: ColorVariant;
+  linkUrl?: string | null;
+  linkLabel?: string;
 }) {
   const colors = active ? colorMap[activeColor] : colorMap[inactiveColor];
 
@@ -69,6 +75,11 @@ function StatusCard({ active, activeLabel, inactiveLabel, activeColor, inactiveC
       <span className={`font-semibold ${colors.text}`}>
         {active ? activeLabel : inactiveLabel}
       </span>
+      {linkUrl && (
+        <a href={linkUrl} target="_blank" rel="noopener noreferrer" className={`ml-auto text-sm font-medium underline underline-offset-2 hover:no-underline ${colors.text}`}>
+          {linkLabel}
+        </a>
+      )}
     </div>
   );
 }

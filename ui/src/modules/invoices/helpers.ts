@@ -20,6 +20,10 @@ export function formatPln(value: number): string {
   return value.toLocaleString('pl-PL', { style: 'currency', currency: 'PLN', minimumFractionDigits: 2 });
 }
 
+export function formatDate(isoDate: string, locale: string): string {
+  return new Date(isoDate).toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+
 export function parsePeriod(period: string): { year: number; month: number } {
   const [yearStr, monthStr] = period.split('-');
   return { year: parseInt(yearStr, 10), month: parseInt(monthStr, 10) };

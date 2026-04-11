@@ -53,6 +53,8 @@ export interface InvoiceStatusResponse {
   month: number;
   isTimeLogReady: boolean;
   isAlreadyGenerated: boolean;
+  timeLogSheetUrl?: string | null;
+  driveFileUrl?: string | null;
   invoice?: InvoicePreview;
 }
 
@@ -61,9 +63,13 @@ export interface InvoiceStatusResponse {
  */
 export interface InvoicePreview {
   invoiceNumber: string;
+  invoiceDate: string;
+  paymentDueBy: string;
   baseAmountNet: number;
   managementNet: number;
+  managementGross: number;
   codingNet: number;
+  codingGross: number;
   additionalServicesNet?: number | null;
   totalNet: number;
   totalGross: number;

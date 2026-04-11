@@ -28,8 +28,14 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
             Year = query.Year,
             Month = query.Month,
             IsTimeLogReady = isTimeLogReady,
-            IsAlreadyGenerated = isAlreadyGenerated
+            IsAlreadyGenerated = isAlreadyGenerated,
+            TimeLogSheetUrl = $"https://docs.google.com/spreadsheets/d/{options.Value.SpreadsheetId}"
         };
+
+        if (isAlreadyGenerated)
+        {
+            response.DriveFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
+        }
 
         if (!isTimeLogReady)
         {
@@ -42,9 +48,13 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
             response.Invoice = new InvoicePreview
             {
                 InvoiceNumber = invoiceData.InvoiceNumber,
+                InvoiceDate = invoiceData.InvoiceDate,
+                PaymentDueBy = invoiceData.PaymentDueBy,
                 BaseAmountNet = invoiceData.Coding.Net + invoiceData.Management.Net,
                 ManagementNet = invoiceData.Management.Net,
+                ManagementGross = invoiceData.Management.Gross,
                 CodingNet = invoiceData.Coding.Net,
+                CodingGross = invoiceData.Coding.Gross,
                 AdditionalServicesNet = invoiceData.AdditionalServices?.Net,
                 TotalNet = invoiceData.Total.Net,
                 TotalGross = invoiceData.Total.Gross,

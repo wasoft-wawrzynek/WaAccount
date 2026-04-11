@@ -37,16 +37,18 @@
       "loading": "Loading invoice status...",
       "timeLogReady": "Time log filled",
       "timeLogNotReady": "Time log not filled yet",
+      "openSheet": "Open",
       "alreadyGenerated": "Invoice already generated",
       "notGenerated": "Invoice not yet generated",
+      "openInDrive": "Open",
       "invoiceNumber": "Invoice number",
-      "baseAmountNet": "Base amount (net)",
-      "managementNet": "Management (net)",
-      "codingNet": "Coding (net)",
-      "additionalServicesNet": "Additional services (net)",
+      "invoiceDate": "Issue date",
+      "paymentDueBy": "Payment due",
+      "purchaseNumber": "Purchase order",
+      "managementNet": "Management (net / gross)",
+      "codingNet": "Coding (net / gross)",
       "totalNet": "Total (net)",
-      "totalGross": "Total (gross)",
-      "purchaseNumber": "Purchase number"
+      "totalGross": "Total (gross)"
     },
     "result": {
       "title": "Result"
