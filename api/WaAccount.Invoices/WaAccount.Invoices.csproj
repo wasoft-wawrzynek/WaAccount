@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="WaAccount.Invoices.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Resources\Invoice_template.svg" />
   </ItemGroup>
 
