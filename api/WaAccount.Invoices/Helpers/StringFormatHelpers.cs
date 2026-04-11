@@ -11,27 +11,31 @@ internal static class StringFormatHelpers
 
     public static bool TryParseNumber(string? input, out double value)
     {
-        // Try current culture first (handles comma or dot depending on system)
-        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out value))
-        {
-            return true;
-        }
-
-        // Try a culture with comma decimal separator explicitly
-        var pl = CultureInfo.GetCultureInfo("pl-PL");
-        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, pl, out value))
-        {
-            return true;
-        }
-
-        // Fallback to invariant (dot decimal)
-        if (double.TryParse(input, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out value))
-        {
-            return true;
-        }
-
         value = 0d;
-        return false;
+
+        if (string.IsNullOrWhiteSpace(input))
+            return false;
+
+        var s = input.Trim()
+            .Replace('\u00A0', ' ')
+            .Replace('\u202F', ' ')
+            .Trim();
+
+        s = s.Replace(" ", "");
+
+        int lastComma = s.LastIndexOf(',');
+        int lastDot = s.LastIndexOf('.');
+
+        if (lastComma > lastDot)
+        {
+            s = s.Replace(".", "").Replace(",", ".");
+        }
+        else if (lastDot > lastComma)
+        {
+            s = s.Replace(",", "");
+        }
+
+        return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 
     public static bool TryParsePercent(string? input, out double value)
@@ -60,46 +64,19 @@ internal static class StringFormatHelpers
         return true;
     }
 
-    public static bool TryParsePln(string amountString, out Amount amount)
+    public static bool TryParsePln(string? amountString, out Amount amount)
     {
         amount = new Amount(0d);
-        
+
         if (string.IsNullOrWhiteSpace(amountString))
             return false;
 
-        // Remove currency symbol and normalize spaces
-        var s = amountString.Trim()
-            .Replace("zł", "", StringComparison.OrdinalIgnoreCase)
-            .Replace('\u00A0', ' ')   // non-breaking space
-            .Replace('\u202F', ' ')   // narrow no-break space
-            .Trim();
+        var s = amountString.Replace("zł", "", StringComparison.OrdinalIgnoreCase);
 
-        // Remove all spaces (used as thousands separators)
-        s = s.Replace(" ", "");
+        if (!TryParseNumber(s, out var net))
+            return false;
 
-        // Determine decimal separator: the rightmost comma or dot
-        int lastComma = s.LastIndexOf(',');
-        int lastDot = s.LastIndexOf('.');
-        
-        // Normalize to use dot as decimal separator
-        if (lastComma > lastDot)
-        {
-            // Comma is decimal separator, dots are thousands separators
-            s = s.Replace(".", "").Replace(",", ".");
-        }
-        else if (lastDot > lastComma)
-        {
-            // Dot is decimal separator, commas are thousands separators
-            s = s.Replace(",", "");
-        }
-        // If both are -1 or equal, no replacement needed
-
-        if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var net))
-        {
-            amount = new Amount(net);
-            return true;
-        }
-
-        return false;
+        amount = new Amount(net);
+        return true;
     }
 }
