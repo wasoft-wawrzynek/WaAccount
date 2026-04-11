@@ -1,7 +1,7 @@
 using Google.Apis.Drive.v3;
 using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Google.Drive;

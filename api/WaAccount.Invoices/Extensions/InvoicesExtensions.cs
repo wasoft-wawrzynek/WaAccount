@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 
 namespace WaAccount.Invoices.Extensions;
 

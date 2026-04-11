@@ -1,4 +1,4 @@
-﻿namespace WaAccount.Invoices.Models;
+﻿namespace WaAccount.Invoices.Domain;
 
 /// <summary>
 /// Base class for invoice processing results. Use pattern matching to handle different outcomes.

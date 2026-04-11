@@ -2,8 +2,8 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using System.Text.RegularExpressions;
+using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Extensions;
-using WaAccount.Invoices.Models;
 
 namespace WaAccount.Invoices.Services;
 

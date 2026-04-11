@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
 using SendGrid.Extensions.DependencyInjection;
+using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Services.Email;
@@ -29,7 +30,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
-        services.AddScoped<IInvoiceService, InvoiceService>();
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<ProcessInvoiceCommand>());
 
         return services;
     }

@@ -1,4 +1,4 @@
-using WaAccount.Invoices.Models;
+using WaAccount.Invoices.Domain;
 
 namespace WaAccount.Invoices.Services.Google.Drive;
 

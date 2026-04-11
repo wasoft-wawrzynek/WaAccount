@@ -1,72 +1,34 @@
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
-using Microsoft.Extensions.Logging;
-using System.Text.Json;
 using WaAccount.Common.Extensions;
+using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Extensions;
-using WaAccount.Invoices.Services;
-using WaAccount.Invoices.Validation;
+using WaAccount.Invoices.Queries;
 
 namespace WaAccount.Invoices.Functions;
 
-public class InvoicesFunctions(ILogger<InvoicesFunctions> logger, IInvoiceService invoiceService)
+public class InvoicesFunctions(ISender sender)
 {
     [Function("Invoices_DownloadInvoice")]
     public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(DownloadInvoice));
-
-        try
-        {
-            var input = await request.ToDto<DownloadInvoiceRequest>();
-            var errors = InvoiceRequestValidator.Validate(input!);
-            if (errors.Count > 0)
-            {
-                return new BadRequestObjectResult(new { message = "Validation failed.", errors });
-            }
-
-            var invoiceModel = input!.Invoice!.ToModel(input.Year, input.Month);
-            var pdfBytes = await invoiceService.GenerateInvoicePdfAsync(invoiceModel);
-
-            return new FileContentResult(pdfBytes, "application/pdf") { FileDownloadName = invoiceModel.FileName };
-        }
-        catch (JsonException jsonEx)
-        {
-            logger.LogWarning(jsonEx, "Invalid request payload for DownloadInvoice");
-            return new BadRequestObjectResult(new { message = "Invalid request payload.", detail = jsonEx.Message });
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error generating invoice PDF");
-            return new ObjectResult(new { message = "Internal server error occurred while generating invoice" }) { StatusCode = 500 };
-        }
+        var input = await request.ToDto<DownloadInvoiceRequest>() ?? throw new InvalidOperationException("Request body is required.");
+        var result = await sender.Send(new DownloadInvoiceQuery(input.Year, input.Month, input.Invoice));
+        return new FileContentResult(result.PdfBytes, "application/pdf") { FileDownloadName = result.FileName };
     }
 
     [Function("Invoices_ProcessInvoice")]
     public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
-        logger.LogInformation("{FunctionName} was triggered by HTTP request.", nameof(ProcessInvoice));
-
-        try
-        {
-            var invoiceRequest = await request.ToDto<ProcessInvoiceRequest>();
-            var errors = InvoiceRequestValidator.Validate(invoiceRequest!);
-            if (errors.Count > 0)
-            {
-                return new BadRequestObjectResult(new { message = "Validation failed.", errors });
-            }
-
-            var result = invoiceRequest == null
-                ? await invoiceService.ProcessInvoiceAsync()
-                : await invoiceService.ProcessInvoiceAsync(invoiceRequest);
-            return result.ToActionResult();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error processing invoice process request");
-            return new ObjectResult(new { message = "Internal server error occurred while processing invoice" }) { StatusCode = 500 };
-        }
+        var input = await request.ToDto<ProcessInvoiceRequest>();
+        var now = DateTime.UtcNow;
+        var command = input != null
+            ? new ProcessInvoiceCommand(input.Year, input.Month, input.Invoice, input.RecipientEmail, input.RecipientName, input.BaseFolderId)
+            : new ProcessInvoiceCommand(now.Year, now.Month);
+        var result = await sender.Send(command);
+        return result.ToActionResult();
     }
 }

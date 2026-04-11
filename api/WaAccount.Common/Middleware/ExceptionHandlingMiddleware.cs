@@ -3,6 +3,7 @@ using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Azure.Functions.Worker.Middleware;
 using Microsoft.Extensions.Logging;
 using System.Net;
+using System.Text.Json;
 
 namespace WaAccount.Common.Middleware;
 
@@ -19,6 +20,12 @@ public class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> lo
         catch (InvalidOperationException ex)
         {
             logger.LogWarning(ex, "Bad request in function {FunctionName}", context.FunctionDefinition.Name);
+            if (!IsHttpTrigger(context)) throw;
+            await WriteResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogWarning(ex, "Invalid request payload in function {FunctionName}", context.FunctionDefinition.Name);
             if (!IsHttpTrigger(context)) throw;
             await WriteResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
         }
