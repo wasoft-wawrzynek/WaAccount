@@ -54,14 +54,21 @@ export function AppSelect({
   const listRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
+  const [touched, setTouched] = useState(false);
+  const instanceId = useRef(id ?? `app-select-${Math.random().toString(36).slice(2, 9)}`);
+  const listboxId = `${instanceId.current}-listbox`;
+  const getOptionId = (index: number) => `${instanceId.current}-option-${index}`;
 
   const stringValue = value !== undefined ? String(value) : '';
   const hasValue = stringValue !== '';
   const selectedOption = options.find((o) => String(o.value) === stringValue);
+  const showInvalid = required && touched && !hasValue;
+  const errorId = `${instanceId.current}-error`;
 
   const close = useCallback(() => {
     setOpen(false);
     setHighlightIndex(-1);
+    setTouched(true);
   }, []);
 
   useEffect(() => {
@@ -120,23 +127,17 @@ export function AppSelect({
 
   return (
     <div ref={containerRef} className={`relative ${fullWidth ? 'w-full' : 'inline-block'}`}>
-      {required && (
-        <input
-          tabIndex={-1}
-          value={stringValue}
-          required
-          onChange={() => {}}
-          className="absolute inset-0 opacity-0 pointer-events-none"
-          aria-hidden="true"
-        />
-      )}
-
       <button
         type="button"
         id={id}
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-controls={listboxId}
+        aria-activedescendant={open && highlightIndex >= 0 ? getOptionId(highlightIndex) : undefined}
+        aria-required={required || undefined}
+        aria-invalid={showInvalid || undefined}
+        aria-describedby={showInvalid ? errorId : undefined}
         disabled={disabled}
         onClick={() => !disabled && setOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
@@ -162,10 +163,17 @@ export function AppSelect({
         </svg>
       </div>
 
+      {showInvalid && (
+        <span id={errorId} className="block mt-1 text-sm text-red-600 dark:text-red-400">
+          This field is required
+        </span>
+      )}
+
       {open && (
         <ul
           ref={listRef}
           role="listbox"
+          id={listboxId}
           className="absolute z-50 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border-2 border-primary-600/20 dark:border-primary-500/20 bg-white/95 dark:bg-dark-800/95 backdrop-blur-xl shadow-2xl shadow-black/20 dark:shadow-black/50 py-1 scrollbar-thin"
         >
           {options.map((opt, i) => {
@@ -175,6 +183,7 @@ export function AppSelect({
             return (
               <li
                 key={opt.value}
+                id={getOptionId(i)}
                 role="option"
                 aria-selected={isSelected}
                 onMouseEnter={() => setHighlightIndex(i)}
