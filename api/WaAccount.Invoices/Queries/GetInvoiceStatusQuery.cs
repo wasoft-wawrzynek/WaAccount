@@ -16,11 +16,12 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
     public async Task<InvoiceStatusResponse> Handle(GetInvoiceStatusQuery query, CancellationToken cancellationToken)
     {
         if (query.Year <= 0) throw new InvalidOperationException("Missing required field: year");
-        if (query.Month is <= 0 or > 12) throw new InvalidOperationException("Missing required field: month");
+        if (query.Month <= 0) throw new InvalidOperationException("Missing required field: month");
+        if (query.Month > 12) throw new InvalidOperationException("Invalid month: Month must be between 1 and 12");
 
         var baseFolderId = options.Value.BaseFolderId;
 
-        var isAlreadyGenerated = await cloudStorageService.InvoiceFileExistsAsync(query.Year, query.Month, baseFolderId);
+        var driveFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
         var isTimeLogReady = await invoiceDataProvider.IsTimeLogReady(query.Year, query.Month);
 
         var response = new InvoiceStatusResponse
@@ -28,14 +29,10 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
             Year = query.Year,
             Month = query.Month,
             IsTimeLogReady = isTimeLogReady,
-            IsAlreadyGenerated = isAlreadyGenerated,
+            IsAlreadyGenerated = driveFileUrl is not null,
+            DriveFileUrl = driveFileUrl,
             TimeLogSheetUrl = $"https://docs.google.com/spreadsheets/d/{options.Value.SpreadsheetId}"
         };
-
-        if (isAlreadyGenerated)
-        {
-            response.DriveFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
-        }
 
         if (!isTimeLogReady)
         {

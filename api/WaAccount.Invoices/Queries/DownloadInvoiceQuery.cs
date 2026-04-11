@@ -15,7 +15,6 @@ public class DownloadInvoiceQueryHandler(IFileGenerator fileGenerator) : IReques
     {
         if (query.Year <= 0) throw new InvalidOperationException("Missing required field: year");
         if (query.Month is <= 0 or > 12) throw new InvalidOperationException("Missing required field: month");
-        ArgumentNullException.ThrowIfNull(query.Invoice, "invoice");
 
         var invoiceModel = query.Invoice.ToModel(query.Year, query.Month);
         var pdfBytes = await fileGenerator.GenerateInvoicePdfAsync(invoiceModel);

@@ -25,8 +25,8 @@ public class GenerateInvoiceCommandHandler(
 
         var baseFolderId = command.BaseFolderId ?? options.Value.BaseFolderId;
 
-        var invoiceExists = await cloudStorageService.InvoiceFileExistsAsync(command.Year, command.Month, baseFolderId);
-        if (invoiceExists)
+        var existingFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(command.Year, command.Month, baseFolderId);
+        if (existingFileUrl is not null)
         {
             logger.LogInformation("Invoice has already been processed for this month.");
             return new ProcessInvoiceResult.AlreadyProcessed();
