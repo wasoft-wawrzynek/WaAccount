@@ -20,14 +20,21 @@ public class InvoicesFunctions(ISender sender)
         return new FileContentResult(result.PdfBytes, "application/pdf") { FileDownloadName = result.FileName };
     }
 
+    [Function("Invoices_GenerateInvoice")]
+    public async Task<IActionResult> GenerateInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/generate")] HttpRequest request)
+    {
+        var input = await request.ToDto<GenerateInvoiceRequest>() ?? throw new InvalidOperationException("Request body is required.");
+        var command = new GenerateInvoiceCommand(input.Year, input.Month, input.Invoice, input.RecipientEmail, input.RecipientName, input.BaseFolderId);
+        var result = await sender.Send(command);
+        return result.ToActionResult();
+    }
+
     [Function("Invoices_ProcessInvoice")]
     public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
         var input = await request.ToDto<ProcessInvoiceRequest>();
         var now = DateTime.UtcNow;
-        var command = input != null
-            ? new ProcessInvoiceCommand(input.Year, input.Month, input.Invoice, input.RecipientEmail, input.RecipientName, input.BaseFolderId)
-            : new ProcessInvoiceCommand(now.Year, now.Month);
+        var command = new ProcessInvoiceCommand(input?.Year ?? now.Year, input?.Month ?? now.Month);
         var result = await sender.Send(command);
         return result.ToActionResult();
     }

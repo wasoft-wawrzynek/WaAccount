@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IFileGenerator, FileGenerator>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
+        services.AddScoped<IInvoiceDeliveryService, InvoiceDeliveryService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<ProcessInvoiceCommand>());
 
         return services;
