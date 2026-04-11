@@ -19,21 +19,21 @@ public class ResendEmailService(IResend resendClient, IOptions<InvoicesOptions> 
             var message = new EmailMessage
             {
                 From = new EmailAddress() { DisplayName = resendSettings.FromName, Email = resendSettings.FromEmail },
-                Subject = $"KRK B2B Payment - {monthName}"
+                Subject = $"KRK B2B Payment - {monthName}",
+                To = [new EmailAddress { DisplayName = recipientName, Email = recipientEmail }],
+                Template = new EmailMessageTemplate
+                {
+                    TemplateId = resendSettings.InvoiceTemplateId,
+                    Variables = new Dictionary<string, object> { ["month"] = monthName }
+                },
+                Headers = new Dictionary<string, string>
+                {
+                    ["X-Priority"] = "1",
+                    ["Importance"] = "high",
+                    ["X-MSMail-Priority"] = "High"
+                },
+                Tags = [new EmailTag { Name = "category", Value = "WaAccount" }, new EmailTag { Name = "type", Value = "Invoice" }]
             };
-            message.To.Add(recipientEmail);
-            message.Template = new EmailMessageTemplate
-            {
-                TemplateId = resendSettings.InvoiceTemplateId,
-                Variables = new Dictionary<string, object> { ["month"] = monthName }
-            };
-            message.Headers = new Dictionary<string, string>
-            {
-                ["X-Priority"] = "1",
-                ["Importance"] = "high",
-                ["X-MSMail-Priority"] = "High"
-            };
-            message.Tags = [new EmailTag { Name = "category", Value = "WaAccount" }, new EmailTag { Name = "type", Value = "Invoice" }];
 
             if (invoicePdf.Length > 0)
             {
@@ -70,20 +70,20 @@ public class ResendEmailService(IResend resendClient, IOptions<InvoicesOptions> 
             var message = new EmailMessage
             {
                 From = new EmailAddress() { DisplayName = resendSettings.FromName, Email = resendSettings.FromEmail },
-                Subject = $"Time log for {monthName} needs completing"
+                Subject = $"Time log for {monthName} needs completing",
+                To = [new EmailAddress { DisplayName = recipientName, Email = recipientEmail }],
+                Template = new EmailMessageTemplate
+                {
+                    TemplateId = resendSettings.ReminderTemplateId,
+                    Variables = new Dictionary<string, object> { ["month"] = monthName }
+                },
+                Headers = new Dictionary<string, string>
+                {
+                    ["X-Priority"] = "2",
+                    ["Importance"] = "normal"
+                },
+                Tags = [new EmailTag { Name = "category", Value = "WaAccount" }, new EmailTag { Name = "type", Value = "Reminder" }]
             };
-            message.To.Add(recipientEmail);
-            message.Template = new EmailMessageTemplate
-            {
-                TemplateId = resendSettings.ReminderTemplateId,
-                Variables = new Dictionary<string, object> { ["month"] = monthName }
-            };
-            message.Headers = new Dictionary<string, string>
-            {
-                ["X-Priority"] = "2",
-                ["Importance"] = "normal"
-            };
-            message.Tags = [new EmailTag { Name = "category", Value = "WaAccount" }, new EmailTag { Name = "type", Value = "Reminder" }];
 
             await resendClient.EmailSendAsync(message);
 
