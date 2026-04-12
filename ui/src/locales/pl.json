@@ -154,6 +154,13 @@
         "dividendTaxTitle": "Podatek od dywidend",
         "dividendTaxField": "Sekcja G, pole 45"
       },
+      "lossCarryforward": {
+        "title": "Straty z poprzednich lat",
+        "hint": "Straty z ostatnich 5 lat, które można odliczyć (do 50% rocznie).",
+        "year": "Rok",
+        "lossAmount": "Kwota straty",
+        "noLosses": "Brak strat w ciągu ostatnich 5 lat."
+      },
       "types": {
         "google": "Google Sheet",
         "googleDescription": "Utwórz sformatowany arkusz w Google Drive.",

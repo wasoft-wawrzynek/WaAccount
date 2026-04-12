@@ -125,6 +125,14 @@ export interface YearExportResult {
 }
 
 /**
+ * Loss from a previous year eligible for tax deduction
+ */
+export interface PreviousYearLoss {
+  year: number;
+  lossAmountPln: number;
+}
+
+/**
  * Yearly PIT values derived from Degiro transactions
  */
 export interface PitYearSummary {
@@ -135,4 +143,5 @@ export interface PitYearSummary {
   dividendsTotalPln: number;
   taxDeductibleCostsPln: number;
   dividendTaxPln: number;
+  previousYearLosses: PreviousYearLoss[];
 }

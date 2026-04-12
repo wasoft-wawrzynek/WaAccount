@@ -127,6 +127,43 @@ export function PitValuesSection({
               </p>
             </div>
           </div>
+
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400">
+              {t('degiro.reports.lossCarryforward.title')}
+            </p>
+            <p className="text-xs text-light-700 dark:text-gray-400">
+              {t('degiro.reports.lossCarryforward.hint')}
+            </p>
+            {summary.previousYearLosses.length === 0 ? (
+              <p className="text-sm text-light-700 dark:text-gray-400">
+                {t('degiro.reports.lossCarryforward.noLosses')}
+              </p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-light-300 dark:border-dark-700">
+                    <th className="py-1 text-left font-semibold text-dark-900 dark:text-gray-200">
+                      {t('degiro.reports.lossCarryforward.year')}
+                    </th>
+                    <th className="py-1 text-right font-semibold text-dark-900 dark:text-gray-200">
+                      {t('degiro.reports.lossCarryforward.lossAmount')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-light-300 dark:divide-dark-700">
+                  {summary.previousYearLosses.map((loss) => (
+                    <tr key={loss.year}>
+                      <td className="py-1.5 text-light-700 dark:text-gray-300">{loss.year}</td>
+                      <td className="py-1.5 text-right font-bold text-red-600 dark:text-red-400">
+                        {formatCurrency(loss.lossAmountPln, 'PLN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       ) : (
         <p className="text-sm font-semibold text-dark-800 dark:text-gray-300">{t('degiro.reports.noTaxData')}</p>

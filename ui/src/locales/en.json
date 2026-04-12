@@ -154,6 +154,13 @@
         "dividendTaxTitle": "Dividend Tax",
         "dividendTaxField": "Section G, field 45"
       },
+      "lossCarryforward": {
+        "title": "Previous Year Losses",
+        "hint": "Losses from the past 5 years that may be deducted (up to 50% per year).",
+        "year": "Year",
+        "lossAmount": "Loss Amount",
+        "noLosses": "No losses in the previous 5 years."
+      },
       "types": {
         "google": "Google Sheet",
         "googleDescription": "Create a formatted spreadsheet in Google Drive.",

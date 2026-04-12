@@ -51,6 +51,10 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
             aggregation.DividendsPln += ConvertAmountToPln(dividend.Amount, dividend.CurrencyCode, dividend.ExchangeRate?.Rate);
         }
 
+        var lossLookup = yearlyValues.ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value.SalesRevenuePln - (entry.Value.SoldUnitsCostPln + entry.Value.FeesPln));
+
         return yearlyValues
             .OrderByDescending(entry => entry.Key)
             .Select(entry => new PitYearSummary
@@ -61,7 +65,16 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
                 TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
                 DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
                 TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero),
+                PreviousYearLosses = Enumerable.Range(1, 5)
+                    .Select(offset => entry.Key - offset)
+                    .Where(year => lossLookup.TryGetValue(year, out var result) && result < 0)
+                    .Select(year => new PreviousYearLoss
+                    {
+                        Year = year,
+                        LossAmountPln = Decimal.Round(Math.Abs(lossLookup[year]), 2, MidpointRounding.AwayFromZero)
+                    })
+                    .ToList()
             })
             .ToList();
     }
