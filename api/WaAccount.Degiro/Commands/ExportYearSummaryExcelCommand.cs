@@ -30,12 +30,14 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 		var sales = (await sender.Send(new GetSalesQuery(request.UserId), cancellationToken)).Where(sale => sale.TransactionDate.Year == request.Year).OrderBy(sale => sale.TransactionDate).ToList();
 		var dividends = (await sender.Send(new GetDividendHistoryQuery(request.UserId), cancellationToken)).Where(dividend => dividend.TransactionDate.Year == request.Year).OrderBy(dividend => dividend.TransactionDate).ToList();
 		var fees = (await sender.Send(new GetFeeHistoryQuery(request.UserId), cancellationToken)).Where(fee => fee.TransactionDate.Year == request.Year).OrderBy(fee => fee.TransactionDate).ToList();
+		var pitSummaries = await sender.Send(new GetPitYearSummariesQuery(request.UserId), cancellationToken);
 
 		using var workbook = new XLWorkbook();
 
 		WriteSalesWorksheet(workbook.Worksheets.Add("Sprzedaże"), sales);
 		WriteDividendsWorksheet(workbook.Worksheets.Add("Dywidendy"), dividends);
 		WriteFeesWorksheet(workbook.Worksheets.Add("Opłaty"), fees);
+		WriteLossCarryforwardWorksheet(workbook.Worksheets.Add("Straty z lat ubiegłych"), request.Year, pitSummaries);
 
 		using var stream = new MemoryStream();
 		workbook.SaveAs(stream);
@@ -218,6 +220,55 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 		ApplyBaseStyles(worksheet, sumRow, 10, 1);
 		worksheet.Range(2, 10, sumRow, 10).Style.NumberFormat.Format = "0.00";
 		worksheet.Columns(1, 10).AdjustToContents();
+	}
+
+	private static void WriteLossCarryforwardWorksheet(IXLWorksheet worksheet, int year, IReadOnlyList<PitYearSummary> pitSummaries)
+	{
+		var headers = new[] { "Rok", "Wynik netto PLN", "Kwota straty PLN", "Już rozliczone PLN", "Rozliczone w tym roku PLN" };
+		for (var col = 1; col <= headers.Length; col++)
+		{
+			worksheet.Cell(1, col).Value = headers[col - 1];
+		}
+
+		var currentYearSummary = pitSummaries.FirstOrDefault(s => s.Year == year);
+		var currentSettlements = currentYearSummary?.CapitalGains.PreviousYearLosses ?? [];
+
+		var currentRow = 2;
+		for (var priorYear = year - 1; priorYear >= year - 5; priorYear--)
+		{
+			var priorSummary = pitSummaries.FirstOrDefault(s => s.Year == priorYear);
+			var netResult = priorSummary != null ? priorSummary.CapitalGains.SalesRevenuePln - priorSummary.CapitalGains.TaxDeductibleCostsPln : 0m;
+
+			worksheet.Cell(currentRow, 1).Value = priorYear;
+			worksheet.Cell(currentRow, 2).Value = netResult;
+
+			if (netResult >= 0)
+			{
+				worksheet.Cell(currentRow, 3).Value = 0m;
+				worksheet.Cell(currentRow, 4).Value = 0m;
+				worksheet.Cell(currentRow, 5).Value = 0m;
+			}
+			else
+			{
+				var settlement = currentSettlements.FirstOrDefault(l => l.Year == priorYear);
+				var lossAmount = settlement?.LossAmountPln ?? pitSummaries.SelectMany(s => s.CapitalGains.PreviousYearLosses).FirstOrDefault(l => l.Year == priorYear)?.LossAmountPln ?? Math.Abs(netResult);
+				var alreadySettled = settlement?.AlreadySettledPln ?? pitSummaries.Where(s => s.Year > priorYear && s.Year < year).SelectMany(s => s.CapitalGains.PreviousYearLosses).Where(l => l.Year == priorYear).Sum(l => l.SettledThisYearPln);
+				var settledThisYear = settlement?.SettledThisYearPln ?? 0m;
+
+				worksheet.Cell(currentRow, 3).Value = lossAmount;
+				worksheet.Cell(currentRow, 4).Value = alreadySettled;
+				worksheet.Cell(currentRow, 5).Value = settledThisYear;
+			}
+
+			currentRow++;
+		}
+
+		var sumRow = currentRow;
+		worksheet.Cell(sumRow, 5).FormulaA1 = $"SUM(E2:E{sumRow - 1})";
+
+		ApplyBaseStyles(worksheet, sumRow, 5, 1);
+		worksheet.Range(2, 2, sumRow, 5).Style.NumberFormat.Format = "0.00";
+		worksheet.Columns(1, 5).AdjustToContents();
 	}
 
 	private static void ApplyBaseStyles(IXLWorksheet worksheet, int lastRow, int lastColumn, int headerRows)

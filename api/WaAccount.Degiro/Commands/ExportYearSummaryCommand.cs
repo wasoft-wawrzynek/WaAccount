@@ -42,6 +42,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		var sales = (await sender.Send(new GetSalesQuery(request.UserId), cancellationToken)).Where(sale => sale.TransactionDate.Year == request.Year).OrderBy(sale => sale.TransactionDate).ToList();
 		var dividends = (await sender.Send(new GetDividendHistoryQuery(request.UserId), cancellationToken)).Where(dividend => dividend.TransactionDate.Year == request.Year).OrderBy(dividend => dividend.TransactionDate).ToList();
 		var fees = (await sender.Send(new GetFeeHistoryQuery(request.UserId), cancellationToken)).Where(fee => fee.TransactionDate.Year == request.Year).OrderBy(fee => fee.TransactionDate).ToList();
+		var pitSummaries = await sender.Send(new GetPitYearSummariesQuery(request.UserId), cancellationToken);
 
 		var credential = CreateCredential(googleApi, [DriveService.Scope.Drive, SheetsService.Scope.Spreadsheets]);
 		using var driveService = new DriveService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = googleApi.ApplicationName });
@@ -66,7 +67,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			throw new InvalidOperationException("Could not access or create target spreadsheet.");
 		}
 
-		await PrepareAndFormatSheetsAsync(sheetsService, spreadsheetId, sales, dividends, fees, cancellationToken);
+		await PrepareAndFormatSheetsAsync(sheetsService, spreadsheetId, request.Year, pitSummaries, sales, dividends, fees, cancellationToken);
 
 		logger.LogInformation("Degiro export completed for user {UserId}, year {Year}, spreadsheet {SpreadsheetId}", request.UserId, request.Year, spreadsheetId);
 
@@ -129,7 +130,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		return spreadsheet.Id;
 	}
 
-	private static async Task PrepareAndFormatSheetsAsync(SheetsService sheetsService, string spreadsheetId, IReadOnlyCollection<SaleDetails> sales, IReadOnlyCollection<Dividend> dividends, IReadOnlyCollection<Fee> fees, CancellationToken cancellationToken)
+	private static async Task PrepareAndFormatSheetsAsync(SheetsService sheetsService, string spreadsheetId, int year, IReadOnlyList<PitYearSummary> pitSummaries, IReadOnlyCollection<SaleDetails> sales, IReadOnlyCollection<Dividend> dividends, IReadOnlyCollection<Fee> fees, CancellationToken cancellationToken)
 	{
 		var getRequest = sheetsService.Spreadsheets.Get(spreadsheetId);
 		getRequest.Fields = "sheets(properties(sheetId,title))";
@@ -141,7 +142,8 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		{
 			new() { UpdateSheetProperties = new UpdateSheetPropertiesRequest { Properties = new SheetProperties { SheetId = defaultSheetId, Title = "Sprzedaże" }, Fields = "title" } },
 			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Dywidendy" } } },
-			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } }
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } },
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Straty z lat ubiegłych" } } }
 		};
 
 		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = requests };
@@ -152,10 +154,12 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		var spreadsheetAfter = await getRequestAfter.ExecuteAsync(cancellationToken);
 		var dividendsSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Dywidendy")?.Properties?.SheetId ?? 0;
 		var feesSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Opłaty")?.Properties?.SheetId ?? 0;
+		var lossSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Straty z lat ubiegłych")?.Properties?.SheetId ?? 0;
 
 		await WriteSalesSheetAsync(sheetsService, spreadsheetId, defaultSheetId, sales, cancellationToken);
 		await WriteDividendsSheetAsync(sheetsService, spreadsheetId, dividendsSheetId, dividends, cancellationToken);
 		await WriteFeesSheetAsync(sheetsService, spreadsheetId, feesSheetId, fees, cancellationToken);
+		await WriteLossCarryforwardSheetAsync(sheetsService, spreadsheetId, lossSheetId, year, pitSummaries, cancellationToken);
 	}
 
 	private static async Task WriteSalesSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<SaleDetails> sales, CancellationToken cancellationToken)
@@ -491,6 +495,110 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		}
 
 		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(J2:J{rows.Count})" });
+
+		return rows;
+	}
+
+	private static async Task WriteLossCarryforwardSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, int year, IReadOnlyList<PitYearSummary> pitSummaries, CancellationToken cancellationToken)
+	{
+		var values = BuildLossCarryforwardRows(year, pitSummaries);
+
+		var valueRange = new ValueRange { Values = values };
+		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "'Straty z lat ubiegłych'!A1");
+		updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+		await updateRequest.ExecuteAsync(cancellationToken);
+
+		var formatRequests = new List<Request>
+		{
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 5 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { TextFormat = new TextFormat { FontFamily = SpreadsheetFontFamily } } },
+					Fields = "userEnteredFormat.textFormat.fontFamily"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 5 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.56f, Green = 0.77f, Blue = 0.49f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE",
+							WrapStrategy = "WRAP"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment,wrapStrategy)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 0, EndColumnIndex = 5 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 1, EndRowIndex = values.Count, StartColumnIndex = 1, EndColumnIndex = 5 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" } } },
+					Fields = "userEnteredFormat.numberFormat"
+				}
+			}
+		};
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = formatRequests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+	}
+
+	private static IList<IList<object>> BuildLossCarryforwardRows(int year, IReadOnlyList<PitYearSummary> pitSummaries)
+	{
+		var rows = new List<IList<object>>
+		{
+			new List<object> { "Rok", "Wynik netto PLN", "Kwota straty PLN", "Już rozliczone PLN", "Rozliczone w tym roku PLN" }
+		};
+
+		var currentYearSummary = pitSummaries.FirstOrDefault(s => s.Year == year);
+		var currentSettlements = currentYearSummary?.CapitalGains.PreviousYearLosses ?? [];
+
+		for (var priorYear = year - 1; priorYear >= year - 5; priorYear--)
+		{
+			var priorSummary = pitSummaries.FirstOrDefault(s => s.Year == priorYear);
+			var netResult = priorSummary != null ? priorSummary.CapitalGains.SalesRevenuePln - priorSummary.CapitalGains.TaxDeductibleCostsPln : 0m;
+
+			if (netResult >= 0)
+			{
+				rows.Add(new List<object> { priorYear, netResult, 0m, 0m, 0m });
+				continue;
+			}
+
+			var settlement = currentSettlements.FirstOrDefault(l => l.Year == priorYear);
+			var lossAmount = settlement?.LossAmountPln ?? pitSummaries.SelectMany(s => s.CapitalGains.PreviousYearLosses).FirstOrDefault(l => l.Year == priorYear)?.LossAmountPln ?? Math.Abs(netResult);
+			var alreadySettled = settlement?.AlreadySettledPln ?? pitSummaries.Where(s => s.Year > priorYear && s.Year < year).SelectMany(s => s.CapitalGains.PreviousYearLosses).Where(l => l.Year == priorYear).Sum(l => l.SettledThisYearPln);
+			var settledThisYear = settlement?.SettledThisYearPln ?? 0m;
+
+			rows.Add(new List<object> { priorYear, netResult, lossAmount, alreadySettled, settledThisYear });
+		}
+
+		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, "Łącznie:", $"=SUM(E2:E{rows.Count})" });
 
 		return rows;
 	}
