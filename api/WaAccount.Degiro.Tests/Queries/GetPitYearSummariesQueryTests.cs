@@ -4,7 +4,7 @@ using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Queries;
 
-namespace WaAccount.Degiro.Tests;
+namespace WaAccount.Degiro.Tests.Queries;
 
 public class GetPitYearSummariesQueryTests
 {
