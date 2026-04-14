@@ -136,10 +136,19 @@
       "excelSuccess": "Pobrano raport Excel: {{fileName}}",
       "openGoogleSheet": "Otwórz Google Sheet",
       "breakdownTitle": "Rachunek wyliczenia",
+      "sectionC": {
+        "title": "Sekcja C — Zyski kapitałowe",
+        "hint": "Przychód z kupna i sprzedaży aktywów, uwzględniający opłaty transakcyjne."
+      },
+      "sectionG": {
+        "title": "Sekcja G — Dywidendy",
+        "hint": "Przychód z dywidend, opodatkowany stawką 19%."
+      },
       "components": {
         "salesRevenue": "Przychód ze sprzedaży",
         "salesCost": "Koszt sprzedaży",
         "transactionFees": "Opłaty transakcyjne",
+        "netResult": "Wynik netto (zysk / strata)",
         "dividendsTotal": "Suma dywidend"
       },
       "formulas": {

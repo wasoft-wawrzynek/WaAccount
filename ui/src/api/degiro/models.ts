@@ -133,15 +133,29 @@ export interface PreviousYearLoss {
 }
 
 /**
+ * PIT-38 Section C: capital gains from buying/selling assets and transaction fees
+ */
+export interface PitCapitalGainsSummary {
+  salesRevenuePln: number;
+  salesCostPln: number;
+  transactionFeesPln: number;
+  taxDeductibleCostsPln: number;
+  previousYearLosses: PreviousYearLoss[];
+}
+
+/**
+ * PIT-38 Section G: dividends
+ */
+export interface PitDividendsSummary {
+  dividendsTotalPln: number;
+  dividendTaxPln: number;
+}
+
+/**
  * Yearly PIT values derived from Degiro transactions
  */
 export interface PitYearSummary {
   year: number;
-  salesRevenuePln: number;
-  salesCostPln: number;
-  transactionFeesPln: number;
-  dividendsTotalPln: number;
-  taxDeductibleCostsPln: number;
-  dividendTaxPln: number;
-  previousYearLosses: PreviousYearLoss[];
+  capitalGains: PitCapitalGainsSummary;
+  dividends: PitDividendsSummary;
 }

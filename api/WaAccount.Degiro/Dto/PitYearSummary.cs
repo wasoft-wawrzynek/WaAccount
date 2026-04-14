@@ -6,14 +6,24 @@ public class PreviousYearLoss
     public decimal LossAmountPln { get; set; }
 }
 
-public class PitYearSummary
+public class PitCapitalGainsSummary
 {
-    public int Year { get; set; }
     public decimal SalesRevenuePln { get; set; }
     public decimal SalesCostPln { get; set; }
     public decimal TransactionFeesPln { get; set; }
-    public decimal DividendsTotalPln { get; set; }
     public decimal TaxDeductibleCostsPln { get; set; }
-    public decimal DividendTaxPln { get; set; }
     public IReadOnlyList<PreviousYearLoss> PreviousYearLosses { get; set; } = [];
+}
+
+public class PitDividendsSummary
+{
+    public decimal DividendsTotalPln { get; set; }
+    public decimal DividendTaxPln { get; set; }
+}
+
+public class PitYearSummary
+{
+    public int Year { get; set; }
+    public PitCapitalGainsSummary CapitalGains { get; set; } = new();
+    public PitDividendsSummary Dividends { get; set; } = new();
 }

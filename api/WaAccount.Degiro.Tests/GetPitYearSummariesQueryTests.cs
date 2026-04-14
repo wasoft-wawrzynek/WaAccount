@@ -57,9 +57,9 @@ public class GetPitYearSummariesQueryTests
         result.Should().ContainSingle();
         PitYearSummary summary = result.Single();
         summary.Year.Should().Be(2026);
-        summary.SalesRevenuePln.Should().Be(80m);
-        summary.SalesCostPln.Should().Be(30m);
-        summary.TaxDeductibleCostsPln.Should().Be(30m);
+        summary.CapitalGains.SalesRevenuePln.Should().Be(80m);
+        summary.CapitalGains.SalesCostPln.Should().Be(30m);
+        summary.CapitalGains.TaxDeductibleCostsPln.Should().Be(30m);
     }
 
     private sealed class StubLotAllocationRepository(IReadOnlyList<LotAllocation> allocations) : ILotAllocationRepository

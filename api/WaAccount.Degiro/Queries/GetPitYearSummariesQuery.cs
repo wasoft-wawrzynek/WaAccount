@@ -60,21 +60,27 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
             .Select(entry => new PitYearSummary
             {
                 Year = entry.Key,
-                SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
-                SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
-                TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
-                TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero),
-                PreviousYearLosses = Enumerable.Range(1, 5)
-                    .Select(offset => entry.Key - offset)
-                    .Where(year => lossLookup.TryGetValue(year, out var result) && result < 0)
-                    .Select(year => new PreviousYearLoss
-                    {
-                        Year = year,
-                        LossAmountPln = Decimal.Round(Math.Abs(lossLookup[year]), 2, MidpointRounding.AwayFromZero)
-                    })
-                    .ToList()
+                CapitalGains = new PitCapitalGainsSummary
+                {
+                    SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
+                    SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
+                    TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                    TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                    PreviousYearLosses = Enumerable.Range(1, 5)
+                        .Select(offset => entry.Key - offset)
+                        .Where(year => lossLookup.TryGetValue(year, out var result) && result < 0)
+                        .Select(year => new PreviousYearLoss
+                        {
+                            Year = year,
+                            LossAmountPln = Decimal.Round(Math.Abs(lossLookup[year]), 2, MidpointRounding.AwayFromZero)
+                        })
+                        .ToList()
+                },
+                Dividends = new PitDividendsSummary
+                {
+                    DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
+                    DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                }
             })
             .ToList();
     }

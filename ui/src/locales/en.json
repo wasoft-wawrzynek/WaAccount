@@ -136,10 +136,19 @@
       "excelSuccess": "Excel report downloaded: {{fileName}}",
       "openGoogleSheet": "Open Google Sheet",
       "breakdownTitle": "Calculation Breakdown",
+      "sectionC": {
+        "title": "Section C — Capital Gains",
+        "hint": "Income from buying and selling assets, including transaction fees."
+      },
+      "sectionG": {
+        "title": "Section G — Dividends",
+        "hint": "Income from dividends taxed at a flat 19% rate."
+      },
       "components": {
         "salesRevenue": "Sales revenue",
         "salesCost": "Sales cost",
         "transactionFees": "Transaction fees",
+        "netResult": "Net result (profit / loss)",
         "dividendsTotal": "Total dividends"
       },
       "formulas": {
