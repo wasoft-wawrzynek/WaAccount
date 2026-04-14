@@ -154,6 +154,14 @@ function LossCarryforwardTable({
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-light-400 dark:border-dark-600">
+                <td colSpan={3} />
+                <td className="py-1.5 text-right font-black text-amber-600 dark:text-amber-400">
+                  {formatCurrency(capitalGains.totalLossToDeductPln, "PLN")}
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </>
       )}
