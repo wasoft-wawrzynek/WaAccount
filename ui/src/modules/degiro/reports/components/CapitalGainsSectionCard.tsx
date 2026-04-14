@@ -61,8 +61,8 @@ function CapitalGainsBreakdown({
         : "text-dark-900 dark:text-white";
 
   return (
-    <dl className="divide-y divide-light-300 dark:divide-dark-700">
-      <div className="py-2 flex items-center justify-between gap-3">
+    <dl>
+      <div className="py-2 flex items-center justify-between gap-3 border-b border-light-300 dark:border-dark-700">
         <dt className="text-sm text-light-700 dark:text-gray-300">
           {t("degiro.reports.components.salesRevenue")}
         </dt>
@@ -70,19 +70,27 @@ function CapitalGainsBreakdown({
           {formatCurrency(capitalGains.salesRevenuePln, "PLN")}
         </dd>
       </div>
-      <div className="py-2 flex items-center justify-between gap-3">
+      <div className="py-2 flex items-center justify-between gap-3 border-b border-light-300 dark:border-dark-700">
         <dt className="text-sm text-light-700 dark:text-gray-300">
-          {t("degiro.reports.components.salesCost")}
+          {t("degiro.reports.components.totalCosts")}
         </dt>
         <dd className="text-sm font-bold text-dark-900 dark:text-white">
+          {formatCurrency(capitalGains.taxDeductibleCostsPln, "PLN")}
+        </dd>
+      </div>
+      <div className="py-1.5 flex items-center justify-between gap-3 pl-4 border-b border-light-300 dark:border-dark-700">
+        <dt className="text-xs text-light-600 dark:text-gray-400">
+          {t("degiro.reports.components.salesCost")}
+        </dt>
+        <dd className="text-xs text-light-600 dark:text-gray-400">
           {formatCurrency(capitalGains.salesCostPln, "PLN")}
         </dd>
       </div>
-      <div className="py-2 flex items-center justify-between gap-3">
-        <dt className="text-sm text-light-700 dark:text-gray-300">
+      <div className="py-1.5 flex items-center justify-between gap-3 pl-4 border-b-2 border-light-400 dark:border-dark-500">
+        <dt className="text-xs text-light-600 dark:text-gray-400">
           {t("degiro.reports.components.transactionFees")}
         </dt>
-        <dd className="text-sm font-bold text-dark-900 dark:text-white">
+        <dd className="text-xs text-light-600 dark:text-gray-400">
           {formatCurrency(capitalGains.transactionFeesPln, "PLN")}
         </dd>
       </div>

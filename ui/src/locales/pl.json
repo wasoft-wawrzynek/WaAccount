@@ -148,6 +148,7 @@
         "salesRevenue": "Przychód ze sprzedaży",
         "salesCost": "Koszt sprzedaży",
         "transactionFees": "Opłaty transakcyjne",
+        "totalCosts": "Łączny koszt uzyskania przychodów",
         "netResult": "Wynik netto (zysk / strata)",
         "dividendsTotal": "Suma dywidend"
       },

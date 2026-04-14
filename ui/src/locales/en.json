@@ -148,6 +148,7 @@
         "salesRevenue": "Sales revenue",
         "salesCost": "Sales cost",
         "transactionFees": "Transaction fees",
+        "totalCosts": "Total tax deductible costs",
         "netResult": "Net result (profit / loss)",
         "dividendsTotal": "Total dividends"
       },
