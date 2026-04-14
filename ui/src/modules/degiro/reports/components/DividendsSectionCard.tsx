@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { PitDividendsSummary } from "../../../../api";
 import { formatCurrency } from "../../shared/helpers";
+import { PitFieldBox } from "./PitFieldBox";
 
 type Props = {
   dividends: PitDividendsSummary;
@@ -39,17 +40,11 @@ export function DividendsSectionCard({ dividends }: Props) {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="p-4 rounded-xl bg-primary-500/10">
-          <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
-            {t("degiro.reports.pitFields.dividendTaxTitle")}
-          </p>
-          <p className="text-sm text-light-700 dark:text-gray-300 mt-1">
-            {t("degiro.reports.pitFields.dividendTaxField")}
-          </p>
-          <p className="text-lg font-black text-dark-900 dark:text-white mt-2">
-            {formatCurrency(dividends.dividendTaxPln, "PLN")}
-          </p>
-        </div>
+        <PitFieldBox
+          title={t("degiro.reports.pitFields.dividendTaxTitle")}
+          field={t("degiro.reports.pitFields.dividendTaxField")}
+          value={formatCurrency(dividends.dividendTaxPln, "PLN")}
+        />
       </div>
     </div>
   );

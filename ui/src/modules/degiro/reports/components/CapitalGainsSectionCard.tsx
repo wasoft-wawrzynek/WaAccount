@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { PitCapitalGainsSummary } from "../../../../api";
 import { formatCurrency } from "../../shared/helpers";
+import { PitFieldBox } from "./PitFieldBox";
 
 type Props = {
   capitalGains: PitCapitalGainsSummary;
@@ -24,39 +25,21 @@ export function CapitalGainsSectionCard({ capitalGains }: Props) {
       <LossCarryforwardTable capitalGains={capitalGains} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div className="p-4 rounded-xl bg-primary-500/10">
-          <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
-            {t("degiro.reports.pitFields.revenueTitle")}
-          </p>
-          <p className="text-sm text-light-700 dark:text-gray-300 mt-1">
-            {t("degiro.reports.pitFields.revenueField")}
-          </p>
-          <p className="text-lg font-black text-dark-900 dark:text-white mt-2">
-            {formatCurrency(capitalGains.salesRevenuePln, "PLN")}
-          </p>
-        </div>
-        <div className="p-4 rounded-xl bg-primary-500/10">
-          <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
-            {t("degiro.reports.pitFields.costsTitle")}
-          </p>
-          <p className="text-sm text-light-700 dark:text-gray-300 mt-1">
-            {t("degiro.reports.pitFields.costsField")}
-          </p>
-          <p className="text-lg font-black text-dark-900 dark:text-white mt-2">
-            {formatCurrency(capitalGains.taxDeductibleCostsPln, "PLN")}
-          </p>
-        </div>
-        <div className="p-4 rounded-xl bg-primary-500/10">
-          <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
-            {t("degiro.reports.lossCarryforward.field28Title")}
-          </p>
-          <p className="text-sm text-light-700 dark:text-gray-300 mt-1">
-            {t("degiro.reports.lossCarryforward.field28Field")}
-          </p>
-          <p className="text-lg font-black text-dark-900 dark:text-white mt-2">
-            {formatCurrency(capitalGains.totalLossToDeductPln, "PLN")}
-          </p>
-        </div>
+        <PitFieldBox
+          title={t("degiro.reports.pitFields.revenueTitle")}
+          field={t("degiro.reports.pitFields.revenueField")}
+          value={formatCurrency(capitalGains.salesRevenuePln, "PLN")}
+        />
+        <PitFieldBox
+          title={t("degiro.reports.pitFields.costsTitle")}
+          field={t("degiro.reports.pitFields.costsField")}
+          value={formatCurrency(capitalGains.taxDeductibleCostsPln, "PLN")}
+        />
+        <PitFieldBox
+          title={t("degiro.reports.lossCarryforward.field28Title")}
+          field={t("degiro.reports.lossCarryforward.field28Field")}
+          value={formatCurrency(capitalGains.totalLossToDeductPln, "PLN")}
+        />
       </div>
     </div>
   );
