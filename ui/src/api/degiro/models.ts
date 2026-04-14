@@ -130,6 +130,8 @@ export interface YearExportResult {
 export interface PreviousYearLoss {
   year: number;
   lossAmountPln: number;
+  alreadySettledPln: number;
+  settledThisYearPln: number;
 }
 
 /**
@@ -141,6 +143,7 @@ export interface PitCapitalGainsSummary {
   transactionFeesPln: number;
   taxDeductibleCostsPln: number;
   previousYearLosses: PreviousYearLoss[];
+  totalLossToDeductPln: number;
 }
 
 /**

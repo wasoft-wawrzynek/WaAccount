@@ -21,16 +21,9 @@ export function CapitalGainsSectionCard({ capitalGains }: Props) {
       </div>
 
       <CapitalGainsBreakdown capitalGains={capitalGains} />
+      <LossCarryforwardTable capitalGains={capitalGains} />
 
-      <p className="text-xs text-light-700 dark:text-gray-400">
-        {t("degiro.reports.formulas.taxDeductibleCosts", {
-          salesCost: formatCurrency(capitalGains.salesCostPln, "PLN"),
-          fees: formatCurrency(capitalGains.transactionFeesPln, "PLN"),
-          total: formatCurrency(capitalGains.taxDeductibleCostsPln, "PLN"),
-        })}
-      </p>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="p-4 rounded-xl bg-primary-500/10">
           <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
             {t("degiro.reports.pitFields.revenueTitle")}
@@ -53,16 +46,30 @@ export function CapitalGainsSectionCard({ capitalGains }: Props) {
             {formatCurrency(capitalGains.taxDeductibleCostsPln, "PLN")}
           </p>
         </div>
+        <div className="p-4 rounded-xl bg-primary-500/10">
+          <p className="text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-300">
+            {t("degiro.reports.lossCarryforward.field28Title")}
+          </p>
+          <p className="text-sm text-light-700 dark:text-gray-300 mt-1">
+            {t("degiro.reports.lossCarryforward.field28Field")}
+          </p>
+          <p className="text-lg font-black text-dark-900 dark:text-white mt-2">
+            {formatCurrency(capitalGains.totalLossToDeductPln, "PLN")}
+          </p>
+        </div>
       </div>
-
-      <LossCarryforwardTable capitalGains={capitalGains} />
     </div>
   );
 }
 
-function CapitalGainsBreakdown({ capitalGains }: { capitalGains: PitCapitalGainsSummary }) {
+function CapitalGainsBreakdown({
+  capitalGains,
+}: {
+  capitalGains: PitCapitalGainsSummary;
+}) {
   const { t } = useTranslation();
-  const netResult = capitalGains.salesRevenuePln - capitalGains.taxDeductibleCostsPln;
+  const netResult =
+    capitalGains.salesRevenuePln - capitalGains.taxDeductibleCostsPln;
   const netResultColor =
     netResult > 0
       ? "text-green-600 dark:text-green-400"
@@ -108,7 +115,11 @@ function CapitalGainsBreakdown({ capitalGains }: { capitalGains: PitCapitalGains
   );
 }
 
-function LossCarryforwardTable({ capitalGains }: { capitalGains: PitCapitalGainsSummary }) {
+function LossCarryforwardTable({
+  capitalGains,
+}: {
+  capitalGains: PitCapitalGainsSummary;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -124,30 +135,44 @@ function LossCarryforwardTable({ capitalGains }: { capitalGains: PitCapitalGains
           {t("degiro.reports.lossCarryforward.noLosses")}
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-light-300 dark:border-dark-700">
-              <th className="py-1 text-left font-semibold text-dark-900 dark:text-gray-200">
-                {t("degiro.reports.lossCarryforward.year")}
-              </th>
-              <th className="py-1 text-right font-semibold text-dark-900 dark:text-gray-200">
-                {t("degiro.reports.lossCarryforward.lossAmount")}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-light-300 dark:divide-dark-700">
-            {capitalGains.previousYearLosses.map((loss) => (
-              <tr key={loss.year}>
-                <td className="py-1.5 text-light-700 dark:text-gray-300">
-                  {loss.year}
-                </td>
-                <td className="py-1.5 text-right font-bold text-red-600 dark:text-red-400">
-                  {formatCurrency(loss.lossAmountPln, "PLN")}
-                </td>
+        <>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-light-300 dark:border-dark-700">
+                <th className="py-1 text-left font-semibold text-dark-900 dark:text-gray-200">
+                  {t("degiro.reports.lossCarryforward.year")}
+                </th>
+                <th className="py-1 text-right font-semibold text-dark-900 dark:text-gray-200">
+                  {t("degiro.reports.lossCarryforward.lossAmount")}
+                </th>
+                <th className="py-1 text-right font-semibold text-dark-900 dark:text-gray-200">
+                  {t("degiro.reports.lossCarryforward.alreadySettled")}
+                </th>
+                <th className="py-1 text-right font-semibold text-dark-900 dark:text-gray-200">
+                  {t("degiro.reports.lossCarryforward.settledThisYear")}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-light-300 dark:divide-dark-700">
+              {capitalGains.previousYearLosses.map((loss) => (
+                <tr key={loss.year}>
+                  <td className="py-1.5 text-light-700 dark:text-gray-300">
+                    {loss.year}
+                  </td>
+                  <td className="py-1.5 text-right font-bold text-red-600 dark:text-red-400">
+                    {formatCurrency(loss.lossAmountPln, "PLN")}
+                  </td>
+                  <td className="py-1.5 text-right text-light-700 dark:text-gray-400">
+                    {formatCurrency(loss.alreadySettledPln, "PLN")}
+                  </td>
+                  <td className="py-1.5 text-right font-bold text-amber-600 dark:text-amber-400">
+                    {formatCurrency(loss.settledThisYearPln, "PLN")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </div>
   );

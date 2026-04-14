@@ -152,14 +152,13 @@
         "dividendsTotal": "Suma dywidend"
       },
       "formulas": {
-        "taxDeductibleCosts": "Koszt uzyskania przychodów = {{salesCost}} + {{fees}} = {{total}}",
         "dividendTax": "Podatek od dywidend = 19% × {{dividends}} = {{tax}}"
       },
       "pitFields": {
         "revenueTitle": "Przychód ze sprzedaży",
-        "revenueField": "Sekcja C.2, pole 22 (przychód)",
+        "revenueField": "Sekcja C.2, pole 22",
         "costsTitle": "Koszt uzyskania przychodów",
-        "costsField": "Sekcja C.2, pole 23 (koszty)",
+        "costsField": "Sekcja C.2, pole 23",
         "dividendTaxTitle": "Podatek od dywidend",
         "dividendTaxField": "Sekcja G, pole 45"
       },
@@ -168,7 +167,12 @@
         "hint": "Straty z ostatnich 5 lat, które można odliczyć (do 50% rocznie).",
         "year": "Rok",
         "lossAmount": "Kwota straty",
-        "noLosses": "Brak strat w ciągu ostatnich 5 lat."
+        "alreadySettled": "Już rozliczone",
+        "settledThisYear": "Rozliczane w tym roku",
+        "noLosses": "Brak strat w ciągu ostatnich 5 lat.",
+        "field28Title": "Straty z lat ubiegłych",
+        "field28Field": "Sekcja C.2, pole 28",
+        "field28Hint": "Suma strat z lat poprzednich rozliczanych w bieżącym roku."
       },
       "types": {
         "google": "Google Sheet",

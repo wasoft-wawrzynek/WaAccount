@@ -152,14 +152,13 @@
         "dividendsTotal": "Total dividends"
       },
       "formulas": {
-        "taxDeductibleCosts": "Tax deductible costs = {{salesCost}} + {{fees}} = {{total}}",
         "dividendTax": "Dividend tax = 19% × {{dividends}} = {{tax}}"
       },
       "pitFields": {
         "revenueTitle": "Sales Revenue",
-        "revenueField": "Section C.2, field 22 (revenue)",
+        "revenueField": "Section C.2, field 22",
         "costsTitle": "Tax Deductible Costs",
-        "costsField": "Section C.2, field 23 (costs)",
+        "costsField": "Section C.2, field 23",
         "dividendTaxTitle": "Dividend Tax",
         "dividendTaxField": "Section G, field 45"
       },
@@ -168,7 +167,12 @@
         "hint": "Losses from the past 5 years that may be deducted (up to 50% per year).",
         "year": "Year",
         "lossAmount": "Loss Amount",
-        "noLosses": "No losses in the previous 5 years."
+        "alreadySettled": "Already Settled",
+        "settledThisYear": "Settled This Year",
+        "noLosses": "No losses in the previous 5 years.",
+        "field28Title": "Prior-Year Losses",
+        "field28Field": "Section C.2, field 28",
+        "field28Hint": "Sum of prior-year losses being deducted in the current year."
       },
       "types": {
         "google": "Google Sheet",

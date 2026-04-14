@@ -4,6 +4,8 @@ public class PreviousYearLoss
 {
     public int Year { get; set; }
     public decimal LossAmountPln { get; set; }
+    public decimal AlreadySettledPln { get; set; }
+    public decimal SettledThisYearPln { get; set; }
 }
 
 public class PitCapitalGainsSummary
@@ -13,6 +15,7 @@ public class PitCapitalGainsSummary
     public decimal TransactionFeesPln { get; set; }
     public decimal TaxDeductibleCostsPln { get; set; }
     public IReadOnlyList<PreviousYearLoss> PreviousYearLosses { get; set; } = [];
+    public decimal TotalLossToDeductPln { get; set; }
 }
 
 public class PitDividendsSummary

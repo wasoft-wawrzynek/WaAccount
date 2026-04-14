@@ -1,5 +1,6 @@
 using MediatR;
 using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Domain;
 using WaAccount.Degiro.Dto;
 
 namespace WaAccount.Degiro.Queries;
@@ -55,32 +56,41 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
             entry => entry.Key,
             entry => entry.Value.SalesRevenuePln - (entry.Value.SoldUnitsCostPln + entry.Value.FeesPln));
 
+        var carryforwards = LossCarryforwardCalculator.Calculate(lossLookup);
+
         return yearlyValues
             .OrderByDescending(entry => entry.Key)
-            .Select(entry => new PitYearSummary
+            .Select(entry =>
             {
-                Year = entry.Key,
-                CapitalGains = new PitCapitalGainsSummary
+                var settlementEntries = carryforwards.TryGetValue(entry.Key, out var cf) ? cf : [];
+                var previousYearLosses = settlementEntries
+                    .Select(s => new PreviousYearLoss
+                    {
+                        Year = s.LossYear,
+                        LossAmountPln = Decimal.Round(s.LossAmountPln, 2, MidpointRounding.AwayFromZero),
+                        AlreadySettledPln = Decimal.Round(s.AlreadySettledPln, 2, MidpointRounding.AwayFromZero),
+                        SettledThisYearPln = Decimal.Round(s.SettledThisYearPln, 2, MidpointRounding.AwayFromZero)
+                    })
+                    .ToList();
+
+                return new PitYearSummary
                 {
-                    SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
-                    SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
-                    TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                    TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                    PreviousYearLosses = Enumerable.Range(1, 5)
-                        .Select(offset => entry.Key - offset)
-                        .Where(year => lossLookup.TryGetValue(year, out var result) && result < 0)
-                        .Select(year => new PreviousYearLoss
-                        {
-                            Year = year,
-                            LossAmountPln = Decimal.Round(Math.Abs(lossLookup[year]), 2, MidpointRounding.AwayFromZero)
-                        })
-                        .ToList()
-                },
-                Dividends = new PitDividendsSummary
-                {
-                    DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
-                    DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
-                }
+                    Year = entry.Key,
+                    CapitalGains = new PitCapitalGainsSummary
+                    {
+                        SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
+                        SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
+                        TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        PreviousYearLosses = previousYearLosses,
+                        TotalLossToDeductPln = previousYearLosses.Sum(l => l.SettledThisYearPln)
+                    },
+                    Dividends = new PitDividendsSummary
+                    {
+                        DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
+                        DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                    }
+                };
             })
             .ToList();
     }
