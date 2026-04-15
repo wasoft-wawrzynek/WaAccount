@@ -396,9 +396,9 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			new List<object>
 			{
 				"Data sprzedaży", "Produkt", "ISIN",
-				"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu PLN",
-				"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży PLN",
-				"Wynik/jedn.", "Wynik/jedn. PLN", "Wynik całkowity", "Wynik całkowity PLN"
+				"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu [PLN]",
+				"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży [PLN]",
+				"Wynik/jedn.", "Wynik/jedn. [PLN]", "Wynik całkowity", "Wynik całkowity [PLN]"
 			}
 		};
 
@@ -450,7 +450,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			}
 		}
 
-		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(U3:U{rows.Count})" });
+		rows.Add(new List<object> { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(J3:J{rows.Count})", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, $"=SUM(Q3:Q{rows.Count})", string.Empty, string.Empty, string.Empty, $"=SUM(U3:U{rows.Count})" });
 
 		return (rows, mergeRanges);
 	}
@@ -459,7 +459,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 	{
 		var rows = new List<IList<object>>
 		{
-			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" }
+			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota [PLN]" }
 		};
 
 		foreach (var dividend in dividends)
@@ -481,7 +481,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 	{
 		var rows = new List<IList<object>>
 		{
-			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" }
+			new List<object> { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota [PLN]" }
 		};
 
 		foreach (var fee in fees)
@@ -573,7 +573,7 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 	{
 		var rows = new List<IList<object>>
 		{
-			new List<object> { "Rok", "Wynik netto PLN", "Kwota straty PLN", "Już rozliczone PLN", "Rozliczone w tym roku PLN" }
+			new List<object> { "Rok", "Wynik netto [PLN]", "Kwota straty [PLN]", "Już rozliczone [PLN]", "Rozliczone w tym roku [PLN]" }
 		};
 
 		var currentYearSummary = pitSummaries.FirstOrDefault(s => s.Year == year);

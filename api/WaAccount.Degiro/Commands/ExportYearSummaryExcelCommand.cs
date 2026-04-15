@@ -67,9 +67,9 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 		var headers = new[]
 		{
 			"Data sprzedaży", "Produkt", "ISIN",
-			"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu PLN",
-			"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży PLN",
-			"Wynik/jedn.", "Wynik/jedn. PLN", "Wynik całkowity", "Wynik całkowity PLN"
+			"Data zakupu lota", "Ilość z lota", "Cena zakupu/jedn.", "Waluta zakupu", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość zakupu [PLN]",
+			"Ilość sprzedana", "Cena sprzedaży/jedn.", "Waluta sprzedaży", "Kurs wymiany", "Data kursu wymiany NBP", "Wartość sprzedaży", "Wartość sprzedaży [PLN]",
+			"Wynik/jedn.", "Wynik/jedn. [PLN]", "Wynik całkowity", "Wynik całkowity [PLN]"
 		};
 
 		for (var col = 1; col <= headers.Length; col++)
@@ -147,6 +147,8 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 		}
 
 		var sumRow = currentRow;
+		worksheet.Cell(sumRow, 10).FormulaA1 = $"SUM(J3:J{sumRow - 1})";
+		worksheet.Cell(sumRow, 17).FormulaA1 = $"SUM(Q3:Q{sumRow - 1})";
 		worksheet.Cell(sumRow, 21).FormulaA1 = $"SUM(U3:U{sumRow - 1})";
 
 		ApplyBaseStyles(worksheet, sumRow, 21, 2);
@@ -158,7 +160,7 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 
 	private static void WriteDividendsWorksheet(IXLWorksheet worksheet, IReadOnlyCollection<Dividend> dividends)
 	{
-		var headers = new[] { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" };
+		var headers = new[] { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota [PLN]" };
 
 		for (var col = 1; col <= headers.Length; col++)
 		{
@@ -191,7 +193,7 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 
 	private static void WriteFeesWorksheet(IXLWorksheet worksheet, IReadOnlyCollection<Fee> fees)
 	{
-		var headers = new[] { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota PLN" };
+		var headers = new[] { "Data", "Produkt", "ISIN", "Opis", "Waluta", "Kwota", "Kurs FX", "Data kursu FX", "Data publikacji FX", "Kwota [PLN]" };
 
 		for (var col = 1; col <= headers.Length; col++)
 		{
@@ -224,7 +226,7 @@ public class ExportYearSummaryExcelCommandHandler(ILogger<ExportYearSummaryExcel
 
 	private static void WriteLossCarryforwardWorksheet(IXLWorksheet worksheet, int year, IReadOnlyList<PitYearSummary> pitSummaries)
 	{
-		var headers = new[] { "Rok", "Wynik netto PLN", "Kwota straty PLN", "Już rozliczone PLN", "Rozliczone w tym roku PLN" };
+		var headers = new[] { "Rok", "Wynik netto [PLN]", "Kwota straty [PLN]", "Już rozliczone [PLN]", "Rozliczone w tym roku [PLN]" };
 		for (var col = 1; col <= headers.Length; col++)
 		{
 			worksheet.Cell(1, col).Value = headers[col - 1];

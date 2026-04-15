@@ -122,10 +122,10 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
       <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.reports.hint')}</p>
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div className="space-y-1.5">
+        <div className="flex flex-row items-center gap-4">
           <label
             htmlFor="degiro-report-year"
-            className="block text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
+            className="block font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
           >
             {t('degiro.reports.yearLabel')}
           </label>
