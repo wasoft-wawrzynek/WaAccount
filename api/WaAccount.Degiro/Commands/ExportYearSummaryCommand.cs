@@ -143,7 +143,8 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 			new() { UpdateSheetProperties = new UpdateSheetPropertiesRequest { Properties = new SheetProperties { SheetId = defaultSheetId, Title = "Sprzedaże" }, Fields = "title" } },
 			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Dywidendy" } } },
 			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Opłaty" } } },
-			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Straty z lat ubiegłych" } } }
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Straty z lat ubiegłych" } } },
+			new() { AddSheet = new AddSheetRequest { Properties = new SheetProperties { Title = "Rozliczenie PIT-38" } } }
 		};
 
 		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = requests };
@@ -155,11 +156,19 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 		var dividendsSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Dywidendy")?.Properties?.SheetId ?? 0;
 		var feesSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Opłaty")?.Properties?.SheetId ?? 0;
 		var lossSheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Straty z lat ubiegłych")?.Properties?.SheetId ?? 0;
+		var pit38SheetId = spreadsheetAfter.Sheets?.FirstOrDefault(s => s.Properties?.Title == "Rozliczenie PIT-38")?.Properties?.SheetId ?? 0;
+
+		var salesDataRows = sales.Sum(s => s.Allocations.Count > 0 ? s.Allocations.Count : 1);
+		var salesSumRow = salesDataRows + 3;
+		var dividendsSumRow = dividends.Count + 2;
+		var feesSumRow = fees.Count + 2;
+		const int lossSumRow = 7;
 
 		await WriteSalesSheetAsync(sheetsService, spreadsheetId, defaultSheetId, sales, cancellationToken);
 		await WriteDividendsSheetAsync(sheetsService, spreadsheetId, dividendsSheetId, dividends, cancellationToken);
 		await WriteFeesSheetAsync(sheetsService, spreadsheetId, feesSheetId, fees, cancellationToken);
 		await WriteLossCarryforwardSheetAsync(sheetsService, spreadsheetId, lossSheetId, year, pitSummaries, cancellationToken);
+		await WritePit38SheetAsync(sheetsService, spreadsheetId, pit38SheetId, year, salesSumRow, dividendsSumRow, feesSumRow, lossSumRow, cancellationToken);
 	}
 
 	private static async Task WriteSalesSheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, IReadOnlyCollection<SaleDetails> sales, CancellationToken cancellationToken)
@@ -604,6 +613,190 @@ public class ExportYearSummaryCommandHandler(ILogger<ExportYearSummaryCommandHan
 	}
 
 	private static string EscapeForQuery(string value) => value.Replace("'", "\\'");
+
+	private static async Task WritePit38SheetAsync(SheetsService sheetsService, string spreadsheetId, int sheetId, int year, int salesSumRow, int dividendsSumRow, int feesSumRow, int lossSumRow, CancellationToken cancellationToken)
+	{
+		var values = new List<IList<object>>
+		{
+			new List<object> { $"Rozliczenie PIT-38 {year}", string.Empty },
+			new List<object> { string.Empty, string.Empty },
+			new List<object> { "Zestawienie składowych", string.Empty },
+			new List<object> { "Przychód ze sprzedaży [PLN]", $"='Sprzedaże'!Q{salesSumRow}" },
+			new List<object> { "Koszt sprzedaży [PLN]", $"='Sprzedaże'!J{salesSumRow}" },
+			new List<object> { "Opłaty transakcyjne [PLN]", $"=-'Opłaty'!J{feesSumRow}" },
+			new List<object> { "Dywidendy [PLN]", $"='Dywidendy'!J{dividendsSumRow}" },
+			new List<object> { "Straty z lat ubiegłych rozliczane w tym roku [PLN]", $"='Straty z lat ubiegłych'!E{lossSumRow}" },
+			new List<object> { string.Empty, string.Empty },
+			new List<object> { "Wartości do wpisania w PIT-38", string.Empty },
+			new List<object> { "Sekcja C.2, pole 22 — Przychód ze sprzedaży", "=B4" },
+			new List<object> { "Sekcja C.2, pole 23 — Koszt uzyskania przychodu", "=B5+B6" },
+			new List<object> { "Sekcja C.2, pole 28 — Straty z lat ubiegłych", "=B8" },
+			new List<object> { "Sekcja G, pole 45 — Podatek od dywidend (19%)", "=B7*0.19" },
+			new List<object> { string.Empty, string.Empty },
+			new List<object> { "Wynik netto ze sprzedaży", string.Empty },
+			new List<object> { "Wynik netto ze sprzedaży [PLN]", "=B11-B12-B13" }
+		};
+
+		var valueRange = new ValueRange { Values = values };
+		var updateRequest = sheetsService.Spreadsheets.Values.Update(valueRange, spreadsheetId, "'Rozliczenie PIT-38'!A1");
+		updateRequest.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+		await updateRequest.ExecuteAsync(cancellationToken);
+
+		var formatRequests = new List<Request>
+		{
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 17, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { TextFormat = new TextFormat { FontFamily = SpreadsheetFontFamily } } },
+					Fields = "userEnteredFormat.textFormat.fontFamily"
+				}
+			},
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 2 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 2, EndRowIndex = 3, StartColumnIndex = 0, EndColumnIndex = 2 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 9, EndRowIndex = 10, StartColumnIndex = 0, EndColumnIndex = 2 }, MergeType = "MERGE_ALL" } },
+			new() { MergeCells = new MergeCellsRequest { Range = new GridRange { SheetId = sheetId, StartRowIndex = 15, EndRowIndex = 16, StartColumnIndex = 0, EndColumnIndex = 2 }, MergeType = "MERGE_ALL" } },
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 0, EndRowIndex = 1, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.56f, Green = 0.77f, Blue = 0.49f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 2, EndRowIndex = 3, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.85f, Green = 0.92f, Blue = 0.83f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 9, EndRowIndex = 10, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.85f, Green = 0.92f, Blue = 0.83f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 15, EndRowIndex = 16, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.85f, Green = 0.92f, Blue = 0.83f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "CENTER",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 3, EndRowIndex = 8, StartColumnIndex = 0, EndColumnIndex = 1 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { HorizontalAlignment = "LEFT", VerticalAlignment = "MIDDLE" } },
+					Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 3, EndRowIndex = 8, StartColumnIndex = 1, EndColumnIndex = 2 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" }, HorizontalAlignment = "RIGHT", VerticalAlignment = "MIDDLE" } },
+					Fields = "userEnteredFormat(numberFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 10, EndRowIndex = 14, StartColumnIndex = 0, EndColumnIndex = 2 },
+					Cell = new CellData
+					{
+						UserEnteredFormat = new CellFormat
+						{
+							BackgroundColor = new Color { Red = 0.81f, Green = 0.89f, Blue = 1.0f },
+							TextFormat = new TextFormat { Bold = true, FontFamily = SpreadsheetFontFamily },
+							HorizontalAlignment = "LEFT",
+							VerticalAlignment = "MIDDLE"
+						}
+					},
+					Fields = "userEnteredFormat(backgroundColor,textFormat,horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 10, EndRowIndex = 14, StartColumnIndex = 1, EndColumnIndex = 2 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" }, HorizontalAlignment = "RIGHT" } },
+					Fields = "userEnteredFormat(numberFormat,horizontalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 16, EndRowIndex = 17, StartColumnIndex = 0, EndColumnIndex = 1 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { HorizontalAlignment = "LEFT", VerticalAlignment = "MIDDLE" } },
+					Fields = "userEnteredFormat(horizontalAlignment,verticalAlignment)"
+				}
+			},
+			new()
+			{
+				RepeatCell = new RepeatCellRequest
+				{
+					Range = new GridRange { SheetId = sheetId, StartRowIndex = 16, EndRowIndex = 17, StartColumnIndex = 1, EndColumnIndex = 2 },
+					Cell = new CellData { UserEnteredFormat = new CellFormat { NumberFormat = new NumberFormat { Type = "NUMBER", Pattern = "0.00" }, HorizontalAlignment = "RIGHT", VerticalAlignment = "MIDDLE" } },
+					Fields = "userEnteredFormat(numberFormat,horizontalAlignment,verticalAlignment)"
+				}
+			}
+		};
+
+		var batchUpdateRequest = new BatchUpdateSpreadsheetRequest { Requests = formatRequests };
+		await sheetsService.Spreadsheets.BatchUpdate(batchUpdateRequest, spreadsheetId).ExecuteAsync(cancellationToken);
+	}
 
 	private static string FormatDate(DateTime? date) => date?.ToString("yyyy-MM-dd") ?? string.Empty;
 
