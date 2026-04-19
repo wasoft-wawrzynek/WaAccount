@@ -67,9 +67,9 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
                     .Select(s => new PreviousYearLoss
                     {
                         Year = s.LossYear,
-                        LossAmountPln = Decimal.Round(s.LossAmountPln, 2, MidpointRounding.AwayFromZero),
-                        AlreadySettledPln = Decimal.Round(s.AlreadySettledPln, 2, MidpointRounding.AwayFromZero),
-                        SettledThisYearPln = Decimal.Round(s.SettledThisYearPln, 2, MidpointRounding.AwayFromZero)
+                        LossAmountPln = decimal.Round(s.LossAmountPln, 2, MidpointRounding.AwayFromZero),
+                        AlreadySettledPln = decimal.Round(s.AlreadySettledPln, 2, MidpointRounding.AwayFromZero),
+                        SettledThisYearPln = decimal.Round(s.SettledThisYearPln, 2, MidpointRounding.AwayFromZero)
                     })
                     .ToList();
 
@@ -78,17 +78,17 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
                     Year = entry.Key,
                     CapitalGains = new PitCapitalGainsSummary
                     {
-                        SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
-                        SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
-                        TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                        TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        SalesRevenuePln = decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
+                        SalesCostPln = decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
+                        TransactionFeesPln = decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        TaxDeductibleCostsPln = decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
                         PreviousYearLosses = previousYearLosses,
                         TotalLossToDeductPln = previousYearLosses.Sum(l => l.SettledThisYearPln)
                     },
                     Dividends = new PitDividendsSummary
                     {
-                        DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
-                        DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                        DividendsTotalPln = decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
+                        DividendTaxPln = decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
                     }
                 };
             })

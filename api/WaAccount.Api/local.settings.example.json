@@ -20,6 +20,7 @@
     "Invoices__Resend__ReminderTemplateId": "00000000-0000-0000-0000-000000000002",
     "Degiro__ConnectionString": "<secret>",
     "Degiro__BaseFolderId": "<google-drive-base-folder-id>",
+    "Degiro__PitExportPathFormat": "/{year}/Degiro/Degiro_rozliczenie_{year}",
     "Mortgage__ConnectionString": "<secret>",
     // Shared module settings
     "GoogleApi__ApplicationName": "WaAccount",
