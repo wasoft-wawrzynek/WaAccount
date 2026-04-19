@@ -3,8 +3,9 @@ using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Azure.Functions.Worker.Middleware;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
+using WaAccount.Common.Auth;
 
-namespace WaAccount.Common.Auth;
+namespace WaAccount.Common.Middleware;
 
 public class SwaAuthenticationMiddleware : IFunctionsWorkerMiddleware
 {
