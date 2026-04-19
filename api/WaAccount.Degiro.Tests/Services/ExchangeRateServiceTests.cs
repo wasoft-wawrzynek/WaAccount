@@ -6,9 +6,9 @@ using WaAccount.Degiro.Database.Repositories;
 using WaAccount.Degiro.Services;
 using WaAccount.Degiro.Tests.TestSupport;
 
-namespace WaAccount.Degiro.Tests;
+namespace WaAccount.Degiro.Tests.Services;
 
-public class ExchangeRateLogicTests
+public class ExchangeRateServiceTests
 {
     [Fact]
     public async Task GetTransactionExchangeRateAsync_ReturnsNullForPln()

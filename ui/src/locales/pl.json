@@ -126,33 +126,62 @@
       "taxValuesHint": "Poniższe kwoty są wyliczone dla wybranego roku i gotowe do przeniesienia do deklaracji.",
       "typeLabel": "Typ raportu",
       "yearLabel": "Rok podatkowy",
+      "exportButton": "Eksportuj raport",
       "generateButton": "Generuj raport",
       "generating": "Generowanie...",
       "loadingTaxValues": "Ładowanie wartości PIT...",
       "noTaxData": "Brak danych do wyliczenia wartości PIT dla wybranego roku.",
       "noYearsAvailable": "Brak lat z dostępnymi transakcjami.",
-      "processingNotice": "Trwa generowanie raportu. Pozostaw ten widok otwarty.",
+      "processingNotice": "Trwa generowanie raportu.",
       "googleSuccess": "Raport Google Sheet został wygenerowany.",
       "excelSuccess": "Pobrano raport Excel: {{fileName}}",
       "openGoogleSheet": "Otwórz Google Sheet",
+      "exportDialog": {
+        "eyebrow": "Eksport raportu",
+        "title": "Eksport za rok {{year}}",
+        "close": "Zamknij",
+        "start": "Rozpocznij",
+        "methodLabel": "Wybierz metodę eksportu"
+      },
       "breakdownTitle": "Rachunek wyliczenia",
+      "sectionC": {
+        "title": "Sekcja C — Zyski kapitałowe",
+        "hint": "Przychód z kupna i sprzedaży aktywów, uwzględniający opłaty transakcyjne."
+      },
+      "sectionG": {
+        "title": "Sekcja G — Dywidendy",
+        "hint": "Przychód z dywidend, opodatkowany stawką 19%."
+      },
       "components": {
         "salesRevenue": "Przychód ze sprzedaży",
         "salesCost": "Koszt sprzedaży",
         "transactionFees": "Opłaty transakcyjne",
+        "totalCosts": "Łączny koszt uzyskania przychodów",
+        "netResult": "Wynik netto (zysk / strata)",
         "dividendsTotal": "Suma dywidend"
       },
       "formulas": {
-        "taxDeductibleCosts": "Koszt uzyskania przychodów = {{salesCost}} + {{fees}} = {{total}}",
         "dividendTax": "Podatek od dywidend = 19% × {{dividends}} = {{tax}}"
       },
       "pitFields": {
         "revenueTitle": "Przychód ze sprzedaży",
-        "revenueField": "Sekcja C.2, pole 22 (przychód)",
+        "revenueField": "Sekcja C.2, pole 22",
         "costsTitle": "Koszt uzyskania przychodów",
-        "costsField": "Sekcja C.2, pole 23 (koszty)",
+        "costsField": "Sekcja C.2, pole 23",
         "dividendTaxTitle": "Podatek od dywidend",
         "dividendTaxField": "Sekcja G, pole 45"
+      },
+      "lossCarryforward": {
+        "title": "Straty z poprzednich lat",
+        "hint": "Straty z ostatnich 5 lat, które można odliczyć (do 50% rocznie).",
+        "year": "Rok",
+        "lossAmount": "Kwota straty",
+        "alreadySettled": "Już rozliczone",
+        "settledThisYear": "Rozliczane w tym roku",
+        "noLosses": "Brak strat w ciągu ostatnich 5 lat.",
+        "field28Title": "Straty z lat ubiegłych",
+        "field28Field": "Sekcja C.2, pole 28",
+        "field28Hint": "Suma strat z lat poprzednich rozliczanych w bieżącym roku."
       },
       "types": {
         "google": "Google Sheet",

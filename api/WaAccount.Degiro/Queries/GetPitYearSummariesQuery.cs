@@ -1,5 +1,6 @@
 using MediatR;
 using WaAccount.Degiro.Database.Repositories;
+using WaAccount.Degiro.Domain;
 using WaAccount.Degiro.Dto;
 
 namespace WaAccount.Degiro.Queries;
@@ -51,17 +52,45 @@ public class GetPitYearSummariesQueryHandler(ILotAllocationRepository lotAllocat
             aggregation.DividendsPln += ConvertAmountToPln(dividend.Amount, dividend.CurrencyCode, dividend.ExchangeRate?.Rate);
         }
 
+        var lossLookup = yearlyValues.ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value.SalesRevenuePln - (entry.Value.SoldUnitsCostPln + entry.Value.FeesPln));
+
+        var carryforwards = LossCarryforwardCalculator.Calculate(lossLookup);
+
         return yearlyValues
             .OrderByDescending(entry => entry.Key)
-            .Select(entry => new PitYearSummary
+            .Select(entry =>
             {
-                Year = entry.Key,
-                SalesRevenuePln = Decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
-                SalesCostPln = Decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
-                TransactionFeesPln = Decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                DividendsTotalPln = Decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
-                TaxDeductibleCostsPln = Decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
-                DividendTaxPln = Decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                var settlementEntries = carryforwards.TryGetValue(entry.Key, out var cf) ? cf : [];
+                var previousYearLosses = settlementEntries
+                    .Select(s => new PreviousYearLoss
+                    {
+                        Year = s.LossYear,
+                        LossAmountPln = decimal.Round(s.LossAmountPln, 2, MidpointRounding.AwayFromZero),
+                        AlreadySettledPln = decimal.Round(s.AlreadySettledPln, 2, MidpointRounding.AwayFromZero),
+                        SettledThisYearPln = decimal.Round(s.SettledThisYearPln, 2, MidpointRounding.AwayFromZero)
+                    })
+                    .ToList();
+
+                return new PitYearSummary
+                {
+                    Year = entry.Key,
+                    CapitalGains = new PitCapitalGainsSummary
+                    {
+                        SalesRevenuePln = decimal.Round(entry.Value.SalesRevenuePln, 2, MidpointRounding.AwayFromZero),
+                        SalesCostPln = decimal.Round(entry.Value.SoldUnitsCostPln, 2, MidpointRounding.AwayFromZero),
+                        TransactionFeesPln = decimal.Round(entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        TaxDeductibleCostsPln = decimal.Round(entry.Value.SoldUnitsCostPln + entry.Value.FeesPln, 2, MidpointRounding.AwayFromZero),
+                        PreviousYearLosses = previousYearLosses,
+                        TotalLossToDeductPln = previousYearLosses.Sum(l => l.SettledThisYearPln)
+                    },
+                    Dividends = new PitDividendsSummary
+                    {
+                        DividendsTotalPln = decimal.Round(entry.Value.DividendsPln, 2, MidpointRounding.AwayFromZero),
+                        DividendTaxPln = decimal.Round(entry.Value.DividendsPln * DividendTaxRate, 2, MidpointRounding.AwayFromZero)
+                    }
+                };
             })
             .ToList();
     }

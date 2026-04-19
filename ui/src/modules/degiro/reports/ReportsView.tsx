@@ -1,43 +1,26 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  exportDegiroYearSummaryExcel,
-  exportDegiroYearSummaryGoogle,
-  getDegiroPitYearSummaries,
-  type PitYearSummary,
-  type YearExportResult,
-} from '../../../api';
+import { getDegiroPitYearSummaries, type PitYearSummary } from '../../../api';
 import { AppSelect } from '../../../components/ui/AppSelect';
 import { getErrorMessage } from '../shared/helpers';
 import { PitValuesSection } from './components/PitValuesSection';
-import { ReportExportSection } from './components/ReportExportSection';
+import { ReportExportModal } from './components/ReportExportModal';
 
 type ReportsViewProps = {
   onBack: () => void;
   onBusyChange: (busy: boolean) => void;
 };
 
-type ReportType = 'google' | 'excel';
-
 export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
   const { t } = useTranslation();
-  const [reportType, setReportType] = useState<ReportType>('google');
   const [yearSummaries, setYearSummaries] = useState<PitYearSummary[]>([]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [loadingSummaries, setLoadingSummaries] = useState(true);
-  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-  const [googleResult, setGoogleResult] = useState<YearExportResult | null>(null);
 
-  const loading = loadingSummaries || exporting;
+  const loading = loadingSummaries;
   const selectedYearSummary =
-    selectedYear === null ? null : yearSummaries.find((summary) => summary.year === selectedYear) ?? null;
-  const calculatedTaxDeductibleCosts =
-    selectedYearSummary === null
-      ? null
-      : selectedYearSummary.salesCostPln + selectedYearSummary.transactionFeesPln;
+    selectedYear === null ? null : yearSummaries.find((s) => s.year === selectedYear) ?? null;
 
   useEffect(() => {
     let isMounted = true;
@@ -83,39 +66,6 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
     };
   }, [loading, onBusyChange]);
 
-  const handleGenerate = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (selectedYear === null) {
-      setError(t('degiro.reports.noYearsAvailable'));
-      return;
-    }
-
-    setExporting(true);
-    setError('');
-    setSuccessMessage('');
-    setGoogleResult(null);
-
-    try {
-      if (reportType === 'google') {
-        const result = await exportDegiroYearSummaryGoogle(selectedYear);
-        setGoogleResult(result);
-        setSuccessMessage(t('degiro.reports.googleSuccess'));
-      } else {
-        const result = await exportDegiroYearSummaryExcel(selectedYear);
-        setSuccessMessage(
-          t('degiro.reports.excelSuccess', {
-            fileName: result.fileName,
-          })
-        );
-      }
-    } catch (err) {
-      setError(getErrorMessage(err, t));
-    } finally {
-      setExporting(false);
-    }
-  };
-
   return (
     <div className="space-y-6" aria-busy={loading}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -137,14 +87,11 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
 
       <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.reports.hint')}</p>
 
-      <form
-        className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 p-5 bg-white/70 dark:bg-dark-900/60 space-y-6"
-        onSubmit={handleGenerate}
-      >
-        <div className="space-y-2">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div className="flex flex-row items-center gap-4">
           <label
             htmlFor="degiro-report-year"
-            className="block text-xs font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
+            className="block font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
           >
             {t('degiro.reports.yearLabel')}
           </label>
@@ -155,37 +102,23 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
             onChange={(val) => {
               setSelectedYear(Number.parseInt(val, 10));
               setError('');
-              setSuccessMessage('');
-              setGoogleResult(null);
             }}
-            options={yearSummaries.map((summary) => ({ value: summary.year, label: String(summary.year) }))}
+            options={yearSummaries.map((s) => ({ value: s.year, label: String(s.year) }))}
             fullWidth={false}
             className="sm:max-w-xs"
           />
         </div>
 
-        <PitValuesSection
-          loading={loadingSummaries}
-          summary={selectedYearSummary}
-          calculatedTaxDeductibleCosts={calculatedTaxDeductibleCosts}
-        />
+        <ReportExportModal selectedYear={selectedYear} disabled={loading} />
+      </div>
 
-        <ReportExportSection
-          reportType={reportType}
-          loading={loading}
-          exporting={exporting}
-          selectedYear={selectedYear}
-          successMessage={successMessage}
-          googleResult={googleResult}
-          onReportTypeChange={setReportType}
-        />
+      {error && (
+        <div className="p-4 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-xl text-sm font-semibold text-red-700 dark:text-red-300">
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="p-4 bg-red-100/60 dark:bg-red-500/10 border-2 border-red-400/50 dark:border-red-500/50 rounded-xl text-sm font-semibold text-red-700 dark:text-red-300">
-            {error}
-          </div>
-        )}
-      </form>
+      <PitValuesSection loading={loadingSummaries} summary={selectedYearSummary} />
     </div>
   );
 }

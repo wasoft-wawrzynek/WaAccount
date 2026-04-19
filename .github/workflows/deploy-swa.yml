@@ -83,6 +83,7 @@ jobs:
                 "Invoices__Resend__ReminderTemplateId=${{ vars.RESEND_REMINDER_TEMPLATE_ID }}" \
                 "Degiro__ConnectionString=${{ secrets.DEGIRO_CONNECTION_STRING }}" \
                 "Degiro__BaseFolderId=${{ vars.DEGIRO_BASE_FOLDER_ID }}" \
+                "Degiro__PitExportPathFormat=${{ vars.DEGIRO_PIT_EXPORT_PATH_FORMAT }}" \
                 "Mortgage__ConnectionString=${{ secrets.MORTGAGE_CONNECTION_STRING }}" \
                 "GoogleApi__ApplicationName=WaAccount" \
                 "GoogleApi__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \

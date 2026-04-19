@@ -23,6 +23,12 @@ public class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> lo
             if (!IsHttpTrigger(context)) throw;
             await WriteResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
         }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            logger.LogWarning(ex, "Bad request (out of range) in function {FunctionName}", context.FunctionDefinition.Name);
+            if (!IsHttpTrigger(context)) throw;
+            await WriteResponseAsync(context, HttpStatusCode.BadRequest, ex.Message);
+        }
         catch (JsonException ex)
         {
             logger.LogWarning(ex, "Invalid request payload in function {FunctionName}", context.FunctionDefinition.Name);

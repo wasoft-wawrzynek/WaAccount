@@ -126,33 +126,62 @@
       "taxValuesHint": "The amounts below are calculated for the selected year and ready to copy to your tax return.",
       "typeLabel": "Report type",
       "yearLabel": "Tax year",
+      "exportButton": "Export report",
       "generateButton": "Generate report",
       "generating": "Generating...",
       "loadingTaxValues": "Loading PIT values...",
       "noTaxData": "No data available to calculate PIT values for the selected year.",
       "noYearsAvailable": "No years with available transactions.",
-      "processingNotice": "Report generation is in progress. Please keep this view open.",
+      "processingNotice": "Report generation is in progress.",
       "googleSuccess": "Google Sheet report generated successfully.",
       "excelSuccess": "Excel report downloaded: {{fileName}}",
       "openGoogleSheet": "Open Google Sheet",
+      "exportDialog": {
+        "eyebrow": "Report export",
+        "title": "Export for {{year}}",
+        "close": "Close",
+        "start": "Start",
+        "methodLabel": "Choose export method"
+      },
       "breakdownTitle": "Calculation Breakdown",
+      "sectionC": {
+        "title": "Section C — Capital Gains",
+        "hint": "Income from buying and selling assets, including transaction fees."
+      },
+      "sectionG": {
+        "title": "Section G — Dividends",
+        "hint": "Income from dividends taxed at a flat 19% rate."
+      },
       "components": {
         "salesRevenue": "Sales revenue",
         "salesCost": "Sales cost",
         "transactionFees": "Transaction fees",
+        "totalCosts": "Total tax deductible costs",
+        "netResult": "Net result (profit / loss)",
         "dividendsTotal": "Total dividends"
       },
       "formulas": {
-        "taxDeductibleCosts": "Tax deductible costs = {{salesCost}} + {{fees}} = {{total}}",
         "dividendTax": "Dividend tax = 19% × {{dividends}} = {{tax}}"
       },
       "pitFields": {
         "revenueTitle": "Sales Revenue",
-        "revenueField": "Section C.2, field 22 (revenue)",
+        "revenueField": "Section C.2, field 22",
         "costsTitle": "Tax Deductible Costs",
-        "costsField": "Section C.2, field 23 (costs)",
+        "costsField": "Section C.2, field 23",
         "dividendTaxTitle": "Dividend Tax",
         "dividendTaxField": "Section G, field 45"
+      },
+      "lossCarryforward": {
+        "title": "Previous Year Losses",
+        "hint": "Losses from the past 5 years that may be deducted (up to 50% per year).",
+        "year": "Year",
+        "lossAmount": "Loss Amount",
+        "alreadySettled": "Already Settled",
+        "settledThisYear": "Settled This Year",
+        "noLosses": "No losses in the previous 5 years.",
+        "field28Title": "Prior-Year Losses",
+        "field28Field": "Section C.2, field 28",
+        "field28Hint": "Sum of prior-year losses being deducted in the current year."
       },
       "types": {
         "google": "Google Sheet",
