@@ -52,13 +52,13 @@ export function MainTopBar() {
   };
 
   return (
-    <div className="mb-12">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">
-        <div className="flex items-center gap-4">
+    <div className="mb-8 sm:mb-12">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6 mb-6 sm:mb-8">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
             <WasoftLogo />
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight flex items-center gap-2 sm:gap-3 flex-wrap">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
             <span className="bg-gradient-to-r from-dark-700 via-dark-900 to-black dark:from-primary-400 dark:via-primary-500 dark:to-primary-600 bg-clip-text text-transparent drop-shadow-lg">
               WaAccount
             </span>
@@ -102,9 +102,9 @@ export function MainTopBar() {
           </h1>
         </div>
 
-        <div className="flex gap-3">
-          <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20">
-            <span className="text-sm text-gray-700 dark:text-gray-300">
+        <div className="flex flex-wrap sm:flex-nowrap gap-3 w-full sm:w-auto">
+          <div className="flex items-center justify-between sm:justify-start gap-3 px-4 py-2 rounded-xl bg-white/40 dark:bg-dark-800/50 backdrop-blur-sm shadow-lg border border-primary-600/30 dark:border-primary-500/20 w-full sm:w-auto min-w-0">
+            <span className="text-sm text-gray-700 dark:text-gray-300 truncate">
               {user?.userDetails}
             </span>
             <button

@@ -88,7 +88,7 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
       <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.reports.hint')}</p>
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div className="flex flex-row items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
           <label
             htmlFor="degiro-report-year"
             className="block font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
@@ -105,7 +105,7 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
             }}
             options={yearSummaries.map((s) => ({ value: s.year, label: String(s.year) }))}
             fullWidth={false}
-            className="sm:max-w-xs"
+            className="w-full sm:w-auto sm:max-w-xs"
           />
         </div>
 

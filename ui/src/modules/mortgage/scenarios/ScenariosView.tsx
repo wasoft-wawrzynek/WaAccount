@@ -127,7 +127,7 @@ export function ScenariosView({ mortgageId, onBack }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
         <BackButton onClick={onBack} />
         <h2 className="text-xl font-black text-dark-900 dark:text-primary-400">
           {t('mortgage.scenarios.list.title')}
@@ -167,7 +167,7 @@ export function ScenariosView({ mortgageId, onBack }: Props) {
             return (
               <div
                 key={s.id}
-                className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-dark-800/40 border border-primary-600/15 dark:border-primary-500/15 flex items-center gap-4"
+                className="px-4 py-3 rounded-2xl bg-white/40 dark:bg-dark-800/40 border border-primary-600/15 dark:border-primary-500/15 flex items-center gap-2 sm:gap-4"
               >
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-dark-900 dark:text-white">{s.name}</div>

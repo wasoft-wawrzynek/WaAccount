@@ -45,7 +45,7 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t('mortgage.list.title')}
         </h2>
@@ -89,12 +89,12 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
               onClick={() => onSelectMortgage(mortgage)}
               className="w-full text-left p-6 bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl hover:border-primary-600/50 dark:hover:border-primary-500/50 hover:shadow-lg transition-all duration-300 group"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-dark-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                     {mortgage.name}
                   </h3>
-                  <div className="flex items-center gap-4 text-sm text-light-600 dark:text-gray-400">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-light-600 dark:text-gray-400">
                     <span>{t('mortgage.list.installments', { count: mortgage.totalInstallments })}</span>
                     <span>•</span>
                     <span>{formatCurrency(mortgage.totalLoanAmount)}</span>

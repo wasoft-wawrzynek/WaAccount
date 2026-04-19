@@ -15,9 +15,9 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500 flex items-center justify-center">
-      <div className="container mx-auto px-4 py-12 max-w-5xl">
+      <div className="container mx-auto px-4 py-6 sm:py-12 max-w-5xl">
         {/* Header Controls */}
-        <div className="fixed top-0 right-0 m-4 flex gap-3 z-50">
+        <div className="fixed top-0 right-0 m-3 sm:m-4 flex gap-2 sm:gap-3 z-50">
           {/* Language Switcher */}
           <LanguageSwitcher />
           <ThemeToggle />
@@ -26,7 +26,7 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
         {/* Login Card */}
         <div className="flex items-center justify-center min-h-screen">
           <div className="w-full max-w-md">
-            <div className="bg-gradient-to-br from-white/80 to-light-50/80 dark:from-dark-800/90 dark:to-dark-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-primary-600/20 dark:border-primary-500/20 overflow-hidden transition-all duration-500 p-8 sm:p-12">
+            <div className="bg-gradient-to-br from-white/80 to-light-50/80 dark:from-dark-800/90 dark:to-dark-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-primary-600/20 dark:border-primary-500/20 overflow-hidden transition-all duration-500 p-6 sm:p-10 md:p-12">
               {/* Logo and Title */}
               <div className="text-center mb-8">
                 <div className="flex justify-center mb-6">
