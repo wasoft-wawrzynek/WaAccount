@@ -18,7 +18,6 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
       <div className="container mx-auto px-4 py-6 sm:py-12 max-w-5xl">
         {/* Header Controls */}
         <div className="fixed top-0 right-0 m-3 sm:m-4 flex gap-2 sm:gap-3 z-50">
-          {/* Language Switcher */}
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
@@ -42,13 +41,6 @@ export function LoginScreen({ onLogin, loading = false }: LoginScreenProps) {
                 <p className="text-gray-600 dark:text-gray-400 font-medium">
                   {t('auth.login.subtitle')}
                 </p>
-              </div>
-
-              {/* Divider */}
-              <div className="relative mb-8">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t-2 border-light-300 dark:border-dark-600"></div>
-                </div>
               </div>
 
               {/* Sign In Buttons */}
