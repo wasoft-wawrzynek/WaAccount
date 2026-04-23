@@ -31,27 +31,27 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
       <button
         type="button"
         onClick={onToggle}
-        className="w-full text-left p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex items-center justify-between gap-4"
+        className="w-full text-left p-3 sm:p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
       >
-        <div className="flex-1">
-          <h3 className="text-xl font-black text-dark-900 dark:text-primary-300">
+        <div className="flex-1 min-w-0">
+          <h3 className="truncate text-lg sm:text-xl font-black text-dark-900 dark:text-primary-300">
             {sale.productName || t('degiro.common.unknownProduct')}
           </h3>
-          <p className="text-sm text-light-700 dark:text-gray-400">{sale.productIsin || '—'}</p>
+          <p className="text-xs sm:text-sm text-light-700 dark:text-gray-400 truncate">{sale.productIsin || '—'}</p>
         </div>
-        <div className="text-right w-fit flex flex-col items-end gap-1">
-          <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.sales.soldOn')}</p>
-          <p className="text-base font-bold text-dark-900 dark:text-white">{formatDateTime(sale.transactionDate)}</p>
-        </div>
-        <div className="text-right w-fit flex flex-col items-end gap-1">
-          <div className={`px-2.5 py-1 rounded-lg border ${gainLossIndicatorClass}`}>
-            <p className="text-sm font-bold leading-tight">{originalGainLoss}</p>
-            <p className="text-xs font-semibold leading-tight mt-0.5">{plnGainLoss}</p>
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+          <div className="text-left sm:text-right">
+            <p className="text-xs font-semibold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.soldOn')}</p>
+            <p className="text-xs sm:text-base font-bold text-dark-900 dark:text-white truncate">{formatDateTime(sale.transactionDate)}</p>
+          </div>
+          <div className={`px-2 sm:px-2.5 py-1 rounded-lg border ${gainLossIndicatorClass} text-right`}>
+            <p className="text-xs sm:text-sm font-bold leading-tight">{originalGainLoss}</p>
+            <p className="text-[10px] sm:text-xs font-semibold leading-tight mt-0.5">{plnGainLoss}</p>
           </div>
         </div>
-        <div className="flex items-center self-center">
+        <div className="hidden sm:flex items-center">
           <svg
-            className={`w-7 h-7 text-primary-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+            className={`w-5 h-5 sm:w-7 sm:h-7 text-primary-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -62,32 +62,32 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
       </button>
 
       {isExpanded && (
-        <div className="px-6 pb-6 space-y-5 border-t border-primary-600/20 dark:border-primary-500/20 pt-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.soldQuantity')}</p>
-              <p className="text-lg font-bold text-dark-900 dark:text-white">{sale.quantity ?? '—'}</p>
+        <div className="px-3 sm:px-6 pb-3 sm:pb-6 space-y-3 sm:space-y-5 border-t border-primary-600/20 dark:border-primary-500/20 pt-3 sm:pt-5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.soldQuantity')}</p>
+              <p className="text-base sm:text-lg font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{sale.quantity ?? '—'}</p>
             </div>
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.sellPricePerUnit')}</p>
-              <p className="text-sm font-bold text-dark-900 dark:text-white">{originalPrice}</p>
+            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.sellPricePerUnit')}</p>
+              <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalPrice}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnPrice}</p>
             </div>
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.saleTotalAmount')}</p>
-              <p className="text-sm font-bold text-dark-900 dark:text-white">{originalAmount}</p>
+            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.saleTotalAmount')}</p>
+              <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalAmount}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnAmount}</p>
             </div>
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
-              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.totalGainLoss')}</p>
-              <p className="text-sm font-bold text-dark-900 dark:text-white">{originalGainLoss}</p>
+            <div className={`rounded-xl border ${gainLossIndicatorClass.split(' ').slice(0, 4).join(' ')} p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40`}>
+              <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.totalGainLoss')}</p>
+              <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalGainLoss}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnGainLoss}</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
+          <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
             <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
-            <p className="text-sm font-semibold text-dark-900 dark:text-white">
+            <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1 sm:mt-2">
               {sale.exchangeRate && sale.exchangeRate.rate
                 ? `${sale.exchangeRate.currencyCode}/PLN: ${sale.exchangeRate.rate}`
                 : '—'}
@@ -98,9 +98,9 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-lg font-black text-dark-900 dark:text-primary-300">{t('degiro.sales.purchaseLots.title')}</h4>
+            <h4 className="text-base sm:text-lg font-black text-dark-900 dark:text-primary-300">{t('degiro.sales.purchaseLots.title')}</h4>
             {sale.allocations.length === 0 && (
-              <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40 text-sm text-light-700 dark:text-gray-300">
+              <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40 text-sm text-light-700 dark:text-gray-300">
                 {t('degiro.sales.purchaseLots.empty')}
               </div>
             )}
@@ -126,30 +126,30 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
               return (
                 <div
                   key={`${sale.transactionDate}-${allocation.purchaseDate}-${allocationIndex}`}
-                  className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40"
+                  className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40"
                 >
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-4">
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.purchasedOn')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{formatDateTime(allocation.purchaseDate)}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{formatDateTime(allocation.purchaseDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.allocatedQuantity')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{allocation.quantitySold}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{allocation.quantitySold}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.purchasePricePerUnit')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalPurchasePrice}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{originalPurchasePrice}</p>
                       <p className="text-xs text-light-700 dark:text-gray-400">{plnPurchasePrice}</p>
                     </div>
-                    <div>
+                    <div className="hidden xl:block">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{purchaseExchangeRateValue}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{purchaseExchangeRateValue}</p>
                       <p className="text-xs text-light-700 dark:text-gray-400">{t('degiro.common.rateDate')}: {purchaseExchangeRateDate}</p>
                     </div>
                     <div>
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.sales.purchaseLots.lotGainLoss')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{originalLotGainLoss}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1">{originalLotGainLoss}</p>
                       <p className="text-xs text-light-700 dark:text-gray-400">{plnLotGainLoss}</p>
                     </div>
                   </div>
