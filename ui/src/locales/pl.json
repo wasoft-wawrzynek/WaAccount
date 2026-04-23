@@ -12,6 +12,20 @@
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
+    "navigation": {
+      "menu": "Menu",
+      "openMenu": "Otwórz menu nawigacji",
+      "closeMenu": "Zamknij menu nawigacji",
+      "panelTitle": "Przestrzeń pracy",
+      "account": "Konto",
+      "modulesLabel": "Moduły",
+      "currentModule": "Aktualny moduł",
+      "openModule": "Otwórz moduł",
+      "language": "Język",
+      "languageHint": "Zmień język interfejsu.",
+      "theme": "Motyw",
+      "themeHint": "Dostosuj jasny lub ciemny wygląd."
+    },
     "modules": {
       "invoices": "Faktury",
       "degiro": "Degiro",
