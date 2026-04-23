@@ -87,7 +87,7 @@ export function ImportView({ onBack }: ImportViewProps) {
 
   return (
     <div className="space-y-6" aria-busy={importLoading}>
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="flex items-start sm:items-center justify-between gap-3">
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t("degiro.import.title")}
         </h2>
@@ -95,12 +95,13 @@ export function ImportView({ onBack }: ImportViewProps) {
           type="button"
           onClick={onBack}
           disabled={importLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60 transition-colors disabled:opacity-50"
+          aria-label={t("degiro.common.backToHistory")}
+          className="shrink-0 inline-flex items-center justify-center gap-2 h-10 px-3 sm:px-4 rounded-lg border border-light-400/80 dark:border-dark-500 text-dark-700 dark:text-gray-200 bg-white/80 dark:bg-dark-800/80 hover:bg-light-100 dark:hover:bg-dark-700 transition-colors disabled:opacity-50"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
-          {t("degiro.common.backToHistory")}
+          <span className="hidden sm:inline text-sm font-bold">{t("degiro.common.backToHistory")}</span>
         </button>
       </div>
 

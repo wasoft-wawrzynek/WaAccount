@@ -308,25 +308,29 @@ export function MainTopBar() {
 
             <section className="rounded-[1.5rem] border border-primary-600/15 bg-white/80 p-4 shadow-lg shadow-dark-900/5 backdrop-blur-xl dark:border-primary-500/15 dark:bg-dark-800/80 dark:shadow-black/20">
               <div className="flex items-center justify-between gap-4">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-black uppercase tracking-[0.28em] text-light-500 dark:text-gray-500">
                     {t('app.navigation.language')}
                   </p>
                   <p className="mt-1 text-sm text-light-600 dark:text-gray-400">{t('app.navigation.languageHint')}</p>
                 </div>
-                <LanguageSwitcher />
+                <div className="shrink-0">
+                  <LanguageSwitcher />
+                </div>
               </div>
 
               <div className="mt-4 h-px bg-gradient-to-r from-transparent via-primary-600/20 to-transparent dark:via-primary-500/20" />
 
               <div className="mt-4 flex items-center justify-between gap-4">
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-black uppercase tracking-[0.28em] text-light-500 dark:text-gray-500">
                     {t('app.navigation.theme')}
                   </p>
                   <p className="mt-1 text-sm text-light-600 dark:text-gray-400">{t('app.navigation.themeHint')}</p>
                 </div>
-                <ThemeToggle />
+                <div className="shrink-0">
+                  <ThemeToggle />
+                </div>
               </div>
             </section>
           </div>
