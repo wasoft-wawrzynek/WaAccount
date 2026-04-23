@@ -97,8 +97,7 @@
       "noDescription": "No description",
       "unknownProduct": "Unknown product",
       "exchangeRate": "Exchange rate",
-      "rateDate": "Rate date",
-      "backToHistory": "Back to History"
+      "rateDate": "Rate date"
     },
     "summary": {
       "count": "Items",
