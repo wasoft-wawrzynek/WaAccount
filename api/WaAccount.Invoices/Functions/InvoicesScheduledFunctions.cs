@@ -3,7 +3,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using WaAccount.Invoices.Commands;
 
-namespace WaAccount.Schedules.Functions;
+namespace WaAccount.Invoices.Functions;
 
 public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, ISender sender)
 {
