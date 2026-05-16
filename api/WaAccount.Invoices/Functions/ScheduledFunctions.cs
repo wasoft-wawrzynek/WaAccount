@@ -5,7 +5,7 @@ using WaAccount.Invoices.Commands;
 
 namespace WaAccount.Invoices.Functions;
 
-public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, ISender sender)
+public class ScheduledFunctions(ILogger<ScheduledFunctions> logger, ISender sender)
 {
     [Function("Invoices_ProcessInvoiceScheduled")]
     public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)
