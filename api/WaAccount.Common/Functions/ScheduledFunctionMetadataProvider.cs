@@ -17,10 +17,15 @@ public class ScheduledFunctionMetadataProvider(IServiceProvider serviceProvider,
             .Where(p => p.GetType() != typeof(ScheduledFunctionMetadataProvider))
             .ToList();
 
-        var metadataProvider = providers.LastOrDefault()
-            ?? throw new InvalidOperationException("Default function metadata provider is not registered.");
+        if (providers.Count == 0)
+        {
+            throw new InvalidOperationException("Default function metadata provider is not registered.");
+        }
 
-        var metadata = await metadataProvider.GetFunctionMetadataAsync(directory);
+        var metadataResults = await Task.WhenAll(providers.Select(provider => provider.GetFunctionMetadataAsync(directory)));
+        var metadata = metadataResults
+            .SelectMany(result => result)
+            .ToImmutableArray();
 
         // Collect all function names to exclude
         var excludedFunctionNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
