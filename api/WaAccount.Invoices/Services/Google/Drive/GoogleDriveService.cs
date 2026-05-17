@@ -2,6 +2,7 @@ using Google.Apis.Drive.v3;
 using Google.Apis.Upload;
 using Microsoft.Extensions.Logging;
 using WaAccount.Invoices.Domain;
+using WaAccount.Invoices.Extensions;
 using File = Google.Apis.Drive.v3.Data.File;
 
 namespace WaAccount.Invoices.Services.Google.Drive;
@@ -45,7 +46,7 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
 
     public async Task<string?> GetInvoiceFileUrlAsync(int year, int month, string baseFolderId)
     {
-        var fileName = $"Faktura_1_{month}_{year}.pdf";
+        var fileNames = GetInvoiceFileNameCandidates(year, month);
         var folderPath = GetInvoiceFolderPath(year, month);
 
         try
@@ -54,7 +55,7 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
             if (string.IsNullOrEmpty(targetFolderId))
                 return null;
 
-            var fileId = await FindFileAsync(fileName, targetFolderId);
+            var fileId = await FindFileByNamesAsync(fileNames, targetFolderId);
             if (string.IsNullOrEmpty(fileId))
                 return null;
 
@@ -65,6 +66,17 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
             logger.LogWarning(ex, "Error getting invoice file URL for {Year}/{Month}", year, month);
             return null;
         }
+    }
+
+    private static string[] GetInvoiceFileNameCandidates(int year, int month)
+    {
+        var currentName = InvoiceExtensions.BuildFileName(year, month);
+        var legacyName = $"Faktura_1_{month}_{year}.pdf";
+
+        if (string.Equals(currentName, legacyName, StringComparison.Ordinal))
+            return [currentName];
+
+        return [currentName, legacyName];
     }
 
     public void Dispose()
@@ -154,6 +166,18 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
     private async Task<string?> FindFolderAsync(string folderName, string parentId) => await FindItemAsync(parentId, folderName, "application/vnd.google-apps.folder");
 
     private async Task<string?> FindFileAsync(string fileName, string parentId) => await FindItemAsync(parentId, fileName, "application/pdf");
+
+    private async Task<string?> FindFileByNamesAsync(IEnumerable<string> fileNames, string parentId)
+    {
+        foreach (var fileName in fileNames)
+        {
+            var fileId = await FindFileAsync(fileName, parentId);
+            if (!string.IsNullOrEmpty(fileId))
+                return fileId;
+        }
+
+        return null;
+    }
 
     private async Task<string?> CreateFolderAsync(string folderName, string parentId)
     {

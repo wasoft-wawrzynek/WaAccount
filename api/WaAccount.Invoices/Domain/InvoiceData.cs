@@ -1,4 +1,6 @@
-﻿namespace WaAccount.Invoices.Domain;
+﻿using WaAccount.Invoices.Extensions;
+
+namespace WaAccount.Invoices.Domain;
 
 public record InvoiceData(
     string InvoiceNumber, 
@@ -12,5 +14,5 @@ public record InvoiceData(
 {
     public Amount Total => Management + Coding + (AdditionalServices ?? new Amount(0));
 
-    public string FileName => $"Faktura_{InvoiceNumber.Replace("/", "_")}.pdf";
+    public string FileName => InvoiceExtensions.BuildFileName(InvoiceNumber);
 }

@@ -1,9 +1,23 @@
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.Hosting;
+using WaAccount.Common.Extensions;
+using WaAccount.Degiro.Extensions;
 using WaAccount.Invoices.Extensions;
+using WaAccount.Mortgage.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
-builder.Services.AddInvoices(builder.Configuration);
+builder.ConfigureFunctions(useScheduled: true, useHttp: false);
 
-builder.Build().Run();
+builder.Services
+	.AddInvoices(builder.Configuration)
+	.AddDegiro(builder.Configuration)
+	.AddMortgage(builder.Configuration);
+
+var host = builder.Build();
+
+host.Services
+	.RunDegiro()
+	.RunMortgage();
+
+host.Run();

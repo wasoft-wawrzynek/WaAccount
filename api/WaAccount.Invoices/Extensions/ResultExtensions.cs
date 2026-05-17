@@ -3,7 +3,7 @@ using WaAccount.Invoices.Domain;
 
 namespace WaAccount.Invoices.Extensions;
 
-public static class InvoicesExtensions
+public static class ResultExtensions
 {
     public static IActionResult ToActionResult(this ProcessInvoiceResult result)
     {
