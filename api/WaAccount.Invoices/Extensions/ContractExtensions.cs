@@ -9,7 +9,7 @@ public static class ContractExtensions
     public static InvoiceData ToModel(this InvoiceDetails dto, int year, int month)
     {
         return new InvoiceData(
-            InvoiceNumber: $"1/{month:D2}/{year}",
+            InvoiceNumber: InvoiceExtensions.BuildInvoiceNumber(year, month),
             InvoiceDate: StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
