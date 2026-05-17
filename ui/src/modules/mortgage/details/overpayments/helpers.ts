@@ -1,5 +1,5 @@
-import type { Overpayment } from '../../../api/mortgage/models';
-import { toInputDate } from '../shared/helpers';
+import type { Overpayment } from '../../../../api/mortgage/models';
+import { toInputDate } from '../../shared/helpers';
 
 export interface EditableOverpayment {
   key: string;

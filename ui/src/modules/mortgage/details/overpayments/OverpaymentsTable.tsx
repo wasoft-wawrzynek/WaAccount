@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { compactInputClass, tableCellClass, tableHeaderClass } from '../shared/styles';
-import { IconButton } from '../../../components/ui/IconButton';
-import { formatCurrency, formatDate } from '../shared/helpers';
+import { compactInputClass, tableCellClass, tableHeaderClass } from '../../shared/styles';
+import { IconButton } from '../../../../components/ui/IconButton';
+import { formatCurrency, formatDate } from '../../shared/helpers';
 import type { EditableOverpayment } from './helpers';
 
 interface Props {

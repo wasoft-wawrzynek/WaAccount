@@ -237,6 +237,7 @@
     },
     "timeline": {
       "navigation": {
+        "details": "Szczegóły",
         "rates": "Oprocentowanie",
         "overpayments": "Nadpłaty",
         "disbursements": "Transze",
@@ -245,7 +246,8 @@
       },
       "warnings": {
         "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
-        "recordNow": "Zarejestruj"
+        "recordNow": "Zarejestruj",
+        "openDetails": "Otwórz szczegóły"
       },
       "balanceBefore": "Saldo przed ratą",
       "gracePeriod": "Karencja",
@@ -278,6 +280,9 @@
         "interest": "Odsetki",
         "total": "Suma"
       }
+    },
+    "details": {
+      "title": "Szczegóły kredytu"
     },
     "rateChange": {
       "title": "Zmiana oprocentowania",

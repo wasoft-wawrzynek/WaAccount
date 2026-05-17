@@ -237,6 +237,7 @@
     },
     "timeline": {
       "navigation": {
+        "details": "Details",
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
         "disbursements": "Disbursements",
@@ -245,7 +246,8 @@
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
-        "recordNow": "Record now"
+        "recordNow": "Record now",
+        "openDetails": "Open details"
       },
       "balanceBefore": "Balance Before",
       "gracePeriod": "Grace",
@@ -278,6 +280,9 @@
         "interest": "Interest",
         "total": "Total"
       }
+    },
+    "details": {
+      "title": "Mortgage Details"
     },
     "rateChange": {
       "title": "Add Rate Change",

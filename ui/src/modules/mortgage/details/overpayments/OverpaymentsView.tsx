@@ -5,12 +5,12 @@ import {
   deleteOverpayment,
   getOverpayments,
   updateOverpayment
-} from '../../../api/mortgage/endpoints';
-import type { Overpayment } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { EditorViewHeader } from '../shared/components/EditorViewHeader';
-import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
-import { fromInputDateToIso } from '../shared/helpers';
+} from '../../../../api/mortgage/endpoints';
+import type { Overpayment } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { EditorViewHeader } from '../../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../../shared/components/EditorCommon';
+import { fromInputDateToIso } from '../../shared/helpers';
 import {
   cloneOverpaymentDraft,
   createNewOverpaymentDraft,
@@ -24,9 +24,10 @@ interface Props {
   mortgageId: number;
   onBack: () => void;
   onSuccess: () => void;
+  hideBackButton?: boolean;
 }
 
-export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
+export function OverpaymentsView({ mortgageId, onBack, onSuccess, hideBackButton = false }: Props) {
   const { t } = useTranslation();
   const [overpayments, setOverpayments] = useState<Overpayment[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -156,6 +157,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess }: Props) {
       <EditorViewHeader
         title={t('mortgage.overpayment.title')}
         onBack={onBack}
+        hideBackButton={hideBackButton}
         isEditMode={isEditMode}
         saving={saving}
         hasUnsavedChanges={hasUnsavedChanges}

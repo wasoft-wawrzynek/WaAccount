@@ -5,6 +5,7 @@ import { BackButton } from './EditorCommon';
 interface Props {
   title: string;
   onBack: () => void;
+  hideBackButton?: boolean;
   isEditMode: boolean;
   saving: boolean;
   hasUnsavedChanges: boolean;
@@ -16,6 +17,7 @@ interface Props {
 export function EditorViewHeader({
   title,
   onBack,
+  hideBackButton = false,
   isEditMode,
   saving,
   hasUnsavedChanges,
@@ -27,7 +29,7 @@ export function EditorViewHeader({
 
   return (
     <div className="flex items-center gap-4 flex-wrap">
-      <BackButton onClick={onBack} label={t('mortgage.shared.back')} />
+      {!hideBackButton && <BackButton onClick={onBack} label={t('mortgage.shared.back')} />}
       <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{title}</h2>
       <div className="flex-1" />
       <EditorModeActions

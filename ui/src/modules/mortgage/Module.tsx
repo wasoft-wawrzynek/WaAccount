@@ -2,19 +2,18 @@ import { useState } from 'react';
 import { MortgageListView } from './list/MortgageListView';
 import { CreateMortgageView } from './create/CreateMortgageView';
 import { TimelineView } from './timeline/TimelineView';
-import { RateChangesView } from './rateChanges/RateChangesView';
-import { OverpaymentsView } from './overpayments/OverpaymentsView';
-import { DisbursementsView } from './disbursements/DisbursementsView';
+import { MortgageDetailsView, type MortgageDetailsTab } from './details/MortgageDetailsView';
 import { ComparisonView } from './comparison/ComparisonView';
 import { ScenariosView } from './scenarios/ScenariosView';
 import { OverpaymentProjectionView } from './projection/OverpaymentProjectionView';
 import type { MortgageListItem } from '../../api/mortgage/models';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement' | 'comparison' | 'manageScenarios' | 'overpaymentProjection';
+type View = 'list' | 'create' | 'schedule' | 'details' | 'comparison' | 'manageScenarios' | 'overpaymentProjection';
 
 export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
+  const [detailsTab, setDetailsTab] = useState<MortgageDetailsTab>('disbursements');
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
     setSelectedMortgageId(mortgage.id);
@@ -26,15 +25,17 @@ export function MortgageModule() {
     setActiveView('schedule');
   };
 
-  const handleAddRateChange = () => setActiveView('addRateChange');
-  const handleAddOverpayment = () => setActiveView('addOverpayment');
-  const handleRecordDisbursement = () => setActiveView('recordDisbursement');
+  const handleOpenDetails = (tab: MortgageDetailsTab = 'disbursements') => {
+    setDetailsTab(tab);
+    setActiveView('details');
+  };
   const handleBackToSchedule = () => setActiveView('schedule');
   const handleOpenComparison = () => setActiveView('comparison');
   const handleManageScenarios = () => setActiveView('manageScenarios');
   const handleOpenProjection = () => setActiveView('overpaymentProjection');
   const handleBackToList = () => {
     setSelectedMortgageId(null);
+    setDetailsTab('disbursements');
     setActiveView('list');
   };
 
@@ -56,32 +57,17 @@ export function MortgageModule() {
         <TimelineView
           mortgageId={selectedMortgageId}
           onBack={handleBackToList}
-          onAddRateChange={handleAddRateChange}
-          onAddOverpayment={handleAddOverpayment}
-          onRecordDisbursement={handleRecordDisbursement}
+          onOpenDetails={handleOpenDetails}
           onOpenComparison={handleOpenComparison}
           onOpenProjection={handleOpenProjection}
         />
       )}
-      {activeView === 'addRateChange' && selectedMortgageId !== null && (
-        <RateChangesView
+      {activeView === 'details' && selectedMortgageId !== null && (
+        <MortgageDetailsView
           mortgageId={selectedMortgageId}
+          initialTab={detailsTab}
           onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
-        />
-      )}
-      {activeView === 'addOverpayment' && selectedMortgageId !== null && (
-        <OverpaymentsView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
-        />
-      )}
-      {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
-        <DisbursementsView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
+          onTabChange={setDetailsTab}
         />
       )}
       {activeView === 'comparison' && selectedMortgageId !== null && (

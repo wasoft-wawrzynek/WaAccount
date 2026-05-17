@@ -1,18 +1,19 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getRateChanges, setInterestRates } from '../../../api/mortgage/endpoints';
-import type { RateChangesResult, InterestRateChange } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { EditorViewHeader } from '../shared/components/EditorViewHeader';
-import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
-import { toInputDate, fromInputDateToIso } from '../shared/helpers';
+import { getRateChanges, setInterestRates } from '../../../../api/mortgage/endpoints';
+import type { RateChangesResult, InterestRateChange } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { EditorViewHeader } from '../../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../../shared/components/EditorCommon';
+import { toInputDate, fromInputDateToIso } from '../../shared/helpers';
 import { RateChangesTable } from './RateChangesTable';
 
 interface Props {
   mortgageId: number;
   onBack: () => void;
   onSuccess: () => void;
+  hideBackButton?: boolean;
 }
 
 interface EditableRateRow {
@@ -54,7 +55,7 @@ const toComparableNumber = (value: string): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
+export function RateChangesView({ mortgageId, onBack, onSuccess, hideBackButton = false }: Props) {
   const { t } = useTranslation();
   const [rateChangesResult, setRateChangesResult] = useState<RateChangesResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,6 +174,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess }: Props) {
       <EditorViewHeader
         title={t('mortgage.rateChange.title')}
         onBack={onBack}
+        hideBackButton={hideBackButton}
         isEditMode={isEditMode}
         saving={saving}
         hasUnsavedChanges={hasUnsavedChanges}

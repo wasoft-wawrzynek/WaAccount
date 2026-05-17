@@ -10,9 +10,7 @@ import { TimelineList } from './TimelineList';
 interface Props {
   mortgageId: number;
   onBack: () => void;
-  onAddRateChange: () => void;
-  onAddOverpayment: () => void;
-  onRecordDisbursement: () => void;
+  onOpenDetails: (tab?: 'disbursements' | 'rateChanges' | 'overpayments') => void;
   onOpenComparison: () => void;
   onOpenProjection: () => void;
 }
@@ -20,9 +18,7 @@ interface Props {
 export function TimelineView({
   mortgageId,
   onBack,
-  onAddRateChange,
-  onAddOverpayment,
-  onRecordDisbursement,
+  onOpenDetails,
   onOpenComparison,
   onOpenProjection,
 }: Props) {
@@ -54,8 +50,6 @@ export function TimelineView({
   if (error) return <ErrorAlert message={error} />;
   if (!timeline) return null;
 
-  const hasDisbursements =
-    timeline.pendingDisbursements.length > 0 || timeline.events.some((e) => e.type === 'disbursement');
   const pendingCount = timeline.pendingDisbursements.length;
 
   const actionBtnClass =
@@ -70,30 +64,16 @@ export function TimelineView({
           <h2 className="text-xl sm:text-2xl font-black text-dark-900 dark:text-primary-400 min-w-0 truncate">{timeline.name}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {hasDisbursements && (
-            <button type="button" onClick={onRecordDisbursement} className={actionBtnClass}>
-              <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-              </svg>
-              <span className="whitespace-nowrap">{t('mortgage.timeline.navigation.disbursements')}</span>
-              {pendingCount > 0 && (
-                <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-black rounded-full bg-amber-400 text-black flex-shrink-0">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          )}
-          <button type="button" onClick={onAddRateChange} className={actionBtnClass}>
-            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <span className="whitespace-nowrap">{t('mortgage.timeline.navigation.rates')}</span>
-          </button>
-          <button type="button" onClick={onAddOverpayment} className={actionBtnClass}>
+          <button type="button" onClick={() => onOpenDetails('disbursements')} className={actionBtnClass}>
             <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            <span className="whitespace-nowrap">{t('mortgage.timeline.navigation.overpayments')}</span>
+            <span className="whitespace-nowrap">{t('mortgage.timeline.navigation.details')}</span>
+            {pendingCount > 0 && (
+              <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-black rounded-full bg-amber-400 text-black flex-shrink-0">
+                {pendingCount}
+              </span>
+            )}
           </button>
           <button type="button" onClick={onOpenComparison} className={actionBtnClass}>
             <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -119,10 +99,10 @@ export function TimelineView({
           </p>
           <button
             type="button"
-            onClick={onRecordDisbursement}
+            onClick={() => onOpenDetails('disbursements')}
             className="ml-auto text-sm font-bold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 underline underline-offset-2 transition-colors whitespace-nowrap"
           >
-            {t('mortgage.timeline.warnings.recordNow')}
+            {t('mortgage.timeline.warnings.openDetails')}
           </button>
         </div>
       )}

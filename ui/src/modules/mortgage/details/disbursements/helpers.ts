@@ -1,5 +1,5 @@
-import type { Disbursement } from '../../../api/mortgage/models';
-import { toInputDate } from '../shared/helpers';
+import type { Disbursement } from '../../../../api/mortgage/models';
+import { toInputDate } from '../../shared/helpers';
 
 export interface EditableDisbursement {
   id: number;

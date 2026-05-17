@@ -3,26 +3,27 @@ import { useTranslation } from 'react-i18next';
 import {
   getDisbursements,
   setDisbursementDate
-} from '../../../api/mortgage/endpoints';
-import type { ApiError } from '../../../api';
-import { EditorViewHeader } from '../shared/components/EditorViewHeader';
-import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
-import { formatCurrency, formatDate, fromInputDateToIso } from '../shared/helpers';
+} from '../../../../api/mortgage/endpoints';
+import type { ApiError } from '../../../../api';
+import { EditorViewHeader } from '../../shared/components/EditorViewHeader';
+import { ErrorAlert, LoadingSpinner } from '../../shared/components/EditorCommon';
+import { formatCurrency, formatDate, fromInputDateToIso } from '../../shared/helpers';
 import {
   cloneDisbursementDraft,
   hasDisbursementDraftChanges,
   mapDisbursementsToDraftRows,
   type EditableDisbursement
 } from './helpers';
-import { compactInputClass, tableCellClass, tableHeaderClass } from '../shared/styles';
+import { compactInputClass, tableCellClass, tableHeaderClass } from '../../shared/styles';
 
 interface Props {
   mortgageId: number;
   onBack: () => void;
   onSuccess: () => void;
+  hideBackButton?: boolean;
 }
 
-export function DisbursementsView({ mortgageId, onBack, onSuccess }: Props) {
+export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButton = false }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -117,6 +118,7 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess }: Props) {
       <EditorViewHeader
         title={t('mortgage.trancheDisbursement.title')}
         onBack={onBack}
+        hideBackButton={hideBackButton}
         isEditMode={isEditMode}
         saving={saving}
         hasUnsavedChanges={hasUnsavedChanges}
