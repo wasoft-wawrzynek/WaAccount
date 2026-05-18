@@ -235,6 +235,17 @@
       "submitButton": "Utwórz kredyt",
       "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
+    "workspace": {
+      "currentMortgage": "Kredyt",
+      "sections": {
+        "timeline": "Harmonogram",
+        "disbursements": "Transze",
+        "rateChanges": "Oprocentowanie",
+        "overpayments": "Nadpłaty",
+        "projection": "Projekcja",
+        "comparison": "Porównanie"
+      }
+    },
     "timeline": {
       "navigation": {
         "details": "Szczegóły",

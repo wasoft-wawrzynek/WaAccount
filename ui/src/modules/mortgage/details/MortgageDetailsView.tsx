@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SegmentedSwitcher } from '../../../components/SegmentedSwitcher';
-import { BackButton } from '../shared/components/EditorCommon';
 import { DisbursementsView } from './disbursements/DisbursementsView';
 import { OverpaymentsView } from './overpayments/OverpaymentsView';
 import { RateChangesView } from './rateChanges/RateChangesView';
@@ -11,11 +10,10 @@ export type MortgageDetailsTab = 'disbursements' | 'rateChanges' | 'overpayments
 interface Props {
   mortgageId: number;
   initialTab?: MortgageDetailsTab;
-  onBack: () => void;
   onTabChange?: (tab: MortgageDetailsTab) => void;
 }
 
-export function MortgageDetailsView({ mortgageId, initialTab = 'disbursements', onBack, onTabChange }: Props) {
+export function MortgageDetailsView({ mortgageId, initialTab = 'disbursements', onTabChange }: Props) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<MortgageDetailsTab>(initialTab);
 
@@ -36,25 +34,16 @@ export function MortgageDetailsView({ mortgageId, initialTab = 'disbursements', 
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <BackButton onClick={onBack} />
-          <h2 className="text-xl sm:text-2xl font-black text-dark-900 dark:text-primary-400 min-w-0 truncate">
-            {t('mortgage.details.title')}
-          </h2>
-        </div>
-
-        <SegmentedSwitcher value={activeTab} onChange={handleTabChange} options={tabs} />
-      </div>
+      <SegmentedSwitcher value={activeTab} onChange={handleTabChange} options={tabs} />
 
       {activeTab === 'disbursements' && (
-        <DisbursementsView mortgageId={mortgageId} onBack={onBack} onSuccess={() => {}} hideBackButton />
+        <DisbursementsView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
       )}
       {activeTab === 'rateChanges' && (
-        <RateChangesView mortgageId={mortgageId} onBack={onBack} onSuccess={() => {}} hideBackButton />
+        <RateChangesView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
       )}
       {activeTab === 'overpayments' && (
-        <OverpaymentsView mortgageId={mortgageId} onBack={onBack} onSuccess={() => {}} hideBackButton />
+        <OverpaymentsView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
       )}
     </div>
   );

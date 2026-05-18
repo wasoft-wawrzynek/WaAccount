@@ -235,6 +235,17 @@
       "submitButton": "Create Mortgage",
       "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
     },
+    "workspace": {
+      "currentMortgage": "Mortgage",
+      "sections": {
+        "timeline": "Timeline",
+        "disbursements": "Disbursements",
+        "rateChanges": "Rate Changes",
+        "overpayments": "Overpayments",
+        "projection": "Projection",
+        "comparison": "Comparison"
+      }
+    },
     "timeline": {
       "navigation": {
         "details": "Details",

@@ -23,7 +23,6 @@ const getToday = (): Date => {
 
 interface Props {
   mortgageId: number;
-  onBack: () => void;
   onManageScenarios: () => void;
 }
 
@@ -31,7 +30,7 @@ type TimelineItem =
   | { kind: 'row'; row: ComparisonRow }
   | { kind: 'event'; event: ComparisonEvent };
 
-export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props) {
+export function ComparisonView({ mortgageId, onManageScenarios }: Props) {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
@@ -146,7 +145,6 @@ export function ComparisonView({ mortgageId, onBack, onManageScenarios }: Props)
       <ComparisonScenarioHeader
         scenarios={scenarios}
         selectedScenarioId={selectedScenarioId}
-        onBack={onBack}
         onManageScenarios={onManageScenarios}
         onSelectScenario={setSelectedScenarioId}
       />

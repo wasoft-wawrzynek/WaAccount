@@ -10,11 +10,7 @@ import type {
   ProjectedScheduleResult,
 } from '../../../api/mortgage/models';
 import type { ApiError } from '../../../api';
-import {
-  BackButton,
-  ErrorAlert,
-  LoadingSpinner,
-} from '../shared/components/EditorCommon';
+import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
 import { ProjectionPaymentForm } from './ProjectionPaymentForm';
 import { ProjectionStatsSection } from './ProjectionStatsSection';
 import { ProjectionSummaryCards } from './ProjectionSummaryCards';
@@ -27,10 +23,9 @@ import {
 
 interface Props {
   mortgageId: number;
-  onBack: () => void;
 }
 
-export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
+export function OverpaymentProjectionView({ mortgageId }: Props) {
   const { t } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
@@ -105,14 +100,6 @@ export function OverpaymentProjectionView({ mortgageId, onBack }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <BackButton onClick={onBack} />
-        <h2 className="text-xl sm:text-2xl font-black text-dark-900 dark:text-primary-400">
-          {t("mortgage.projection.title")}
-        </h2>
-      </div>
-
       {/* Stats section */}
       {statsLoading && <LoadingSpinner />}
       {statsError && <ErrorAlert message={statsError} />}

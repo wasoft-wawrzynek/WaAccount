@@ -9,7 +9,7 @@ import { inputClass, labelClass } from '../shared/styles';
 import { MortgageDisbursementsSection } from './MortgageDisbursementsSection';
 
 interface Props {
-  onCreated: (id: number) => void;
+  onCreated: (id: number, name: string) => void;
   onBack: () => void;
 }
 
@@ -41,7 +41,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
         disbursements: disbursements.map((d): CreateMortgageDisbursement => ({ amount: parseFloat(d.amount) }))
       };
       const createdMortgageId = await createMortgage(request);
-      onCreated(createdMortgageId);
+      onCreated(createdMortgageId, name);
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
     } finally {
