@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { ProjectedScheduleResult } from '../../../api/mortgage/models';
-import { formatCurrency, formatDate } from '../shared/helpers';
+import type { ProjectedScheduleResult } from '../../../../api/mortgage/models';
+import { formatCurrency, formatDate } from '../../shared/helpers';
 import type { CurrentBaselineSummary } from './types';
 
 export function ProjectionSummaryCards({

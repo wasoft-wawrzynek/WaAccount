@@ -1,4 +1,4 @@
-import { formatCurrency } from '../shared/helpers';
+import { formatCurrency } from '../../shared/helpers';
 
 interface Props {
   value: number;

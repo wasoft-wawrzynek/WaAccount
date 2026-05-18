@@ -237,6 +237,10 @@
     },
     "workspace": {
       "currentMortgage": "Mortgage",
+      "mode": {
+        "analysis": "Analysis",
+        "setup": "Setup"
+      },
       "sections": {
         "timeline": "Timeline",
         "disbursements": "Disbursements",

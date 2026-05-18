@@ -4,13 +4,13 @@ import {
   getMortgageTimeline,
   getOverpaymentStats,
   getProjectedSchedule,
-} from '../../../api/mortgage/endpoints';
+} from '../../../../api/mortgage/endpoints';
 import type {
   OverpaymentStats,
   ProjectedScheduleResult,
-} from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
+} from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { ErrorAlert, LoadingSpinner } from '../../shared/components/EditorCommon';
 import { ProjectionPaymentForm } from './ProjectionPaymentForm';
 import { ProjectionStatsSection } from './ProjectionStatsSection';
 import { ProjectionSummaryCards } from './ProjectionSummaryCards';

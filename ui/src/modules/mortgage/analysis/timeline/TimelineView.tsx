@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageTimeline } from '../../../api/mortgage/endpoints';
-import type { MortgageTimeline } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
+import { getMortgageTimeline } from '../../../../api/mortgage/endpoints';
+import type { MortgageTimeline } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { LoadingSpinner, ErrorAlert } from '../../shared/components/EditorCommon';
 import { StatsPanel } from './StatsPanel';
 import { TimelineList } from './TimelineList';
 

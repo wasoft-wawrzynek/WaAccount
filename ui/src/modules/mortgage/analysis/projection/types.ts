@@ -4,7 +4,7 @@ import type {
   MortgageTimelineEvent,
   OverpaymentStats,
   ProjectedScheduleResult,
-} from '../../../api/mortgage/models';
+} from '../../../../api/mortgage/models';
 
 export const SUGGESTION_KEYS = ['lastSixMonths', 'lastYear', 'allTime'] as const;
 export type SuggestionKey = (typeof SUGGESTION_KEYS)[number];

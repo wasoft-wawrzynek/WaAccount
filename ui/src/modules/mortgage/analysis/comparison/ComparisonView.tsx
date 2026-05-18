@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getScenarioComparison, getScenarios } from '../../../api/mortgage/endpoints';
-import type { ScenarioComparison, ScenarioSummary, ComparisonEvent, ComparisonRow } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
-import { AppButton } from '../../../components/ui/AppButton';
-import { ShowMoreButton, ShowLessButton } from '../../../components/ui/ShowMoreLessButtons';
+import { getScenarioComparison, getScenarios } from '../../../../api/mortgage/endpoints';
+import type { ScenarioComparison, ScenarioSummary, ComparisonEvent, ComparisonRow } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { LoadingSpinner, ErrorAlert } from '../../shared/components/EditorCommon';
+import { AppButton } from '../../../../components/ui/AppButton';
+import { ShowMoreButton, ShowLessButton } from '../../../../components/ui/ShowMoreLessButtons';
 import { ComparisonInstallmentRow } from './ComparisonInstallmentRow';
 import { ComparisonEventRow } from './ComparisonEventRow';
 import { ComparisonScenarioHeader } from './ComparisonScenarioHeader';

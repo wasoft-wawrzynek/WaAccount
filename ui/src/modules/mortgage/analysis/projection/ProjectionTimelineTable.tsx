@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatCurrency, formatDate } from '../shared/helpers';
+import { formatCurrency, formatDate } from '../../shared/helpers';
 import type { TimelineItem } from './types';
 
 export function ProjectionTimelineTable({

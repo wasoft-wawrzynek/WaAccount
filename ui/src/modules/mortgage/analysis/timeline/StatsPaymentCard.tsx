@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { PaymentStats } from '../../../api/mortgage/models';
-import { formatCurrency } from '../shared/helpers';
+import type { PaymentStats } from '../../../../api/mortgage/models';
+import { formatCurrency } from '../../shared/helpers';
 
 interface Props {
   title: string;

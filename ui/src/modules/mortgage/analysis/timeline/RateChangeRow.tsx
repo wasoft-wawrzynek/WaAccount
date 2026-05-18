@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { RateChangeTimelineEvent } from '../../../api/mortgage/models';
-import { formatDate, formatPercent } from '../shared/helpers';
+import type { RateChangeTimelineEvent } from '../../../../api/mortgage/models';
+import { formatDate, formatPercent } from '../../shared/helpers';
 
 interface Props {
   event: RateChangeTimelineEvent;

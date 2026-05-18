@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getMortgageStats } from '../../../api/mortgage/endpoints';
-import type { MortgageStats } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { formatCurrency } from '../shared/helpers';
+import { getMortgageStats } from '../../../../api/mortgage/endpoints';
+import type { MortgageStats } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { formatCurrency } from '../../shared/helpers';
 import { StatsHeadlineMetric } from './StatsHeadlineMetric';
 import { StatsPaymentCard } from './StatsPaymentCard';
 

@@ -7,12 +7,12 @@ import {
   createScenario,
   updateScenario,
   deleteScenario,
-} from '../../../api/mortgage/endpoints';
-import type { Disbursement, Overpayment, ScenarioSummary, CreateScenarioRequest, UpdateScenarioRequest } from '../../../api/mortgage/models';
-import type { ApiError } from '../../../api';
-import { BackButton, ErrorAlert, LoadingSpinner } from '../shared/components/EditorCommon';
+} from '../../../../api/mortgage/endpoints';
+import type { Disbursement, Overpayment, ScenarioSummary, CreateScenarioRequest, UpdateScenarioRequest } from '../../../../api/mortgage/models';
+import type { ApiError } from '../../../../api';
+import { BackButton, ErrorAlert, LoadingSpinner } from '../../shared/components/EditorCommon';
 import { ScenarioEditorView } from './ScenarioEditorView';
-import { formatCurrency } from '../shared/helpers';
+import { formatCurrency } from '../../shared/helpers';
 
 interface Props {
   mortgageId: number;

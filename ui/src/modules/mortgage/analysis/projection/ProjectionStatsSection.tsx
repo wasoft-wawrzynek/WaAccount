@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { AppButton } from '../../../components/ui/AppButton';
-import type { OverpaymentPeriodStats } from '../../../api/mortgage/models';
-import { formatCurrency } from '../shared/helpers';
+import { AppButton } from '../../../../components/ui/AppButton';
+import type { OverpaymentPeriodStats } from '../../../../api/mortgage/models';
+import { formatCurrency } from '../../shared/helpers';
 import { SUGGESTION_KEYS, type ProjectionStats, type SuggestionKey } from './types';
 
 function StatCard({

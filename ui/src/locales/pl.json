@@ -237,6 +237,10 @@
     },
     "workspace": {
       "currentMortgage": "Kredyt",
+      "mode": {
+        "analysis": "Analiza",
+        "setup": "Konfiguracja"
+      },
       "sections": {
         "timeline": "Harmonogram",
         "disbursements": "Transze",

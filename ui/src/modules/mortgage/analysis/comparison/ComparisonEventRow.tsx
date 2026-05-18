@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { ComparisonEvent } from '../../../api/mortgage/models';
-import { formatCurrency, formatDate } from '../shared/helpers';
+import type { ComparisonEvent } from '../../../../api/mortgage/models';
+import { formatCurrency, formatDate } from '../../shared/helpers';
 
 interface Props {
   event: ComparisonEvent;

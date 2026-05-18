@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { ComparisonRow } from '../../../api/mortgage/models';
-import { formatCurrency, formatDate } from '../shared/helpers';
+import type { ComparisonRow } from '../../../../api/mortgage/models';
+import { formatCurrency, formatDate } from '../../shared/helpers';
 import { DiffBadge } from './DiffBadge';
 import { DualValueCell } from './DualValueCell';
 

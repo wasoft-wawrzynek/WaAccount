@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScenarioComparison } from '../../../api/mortgage/models';
-import { formatCurrency } from '../shared/helpers';
+import type { ScenarioComparison } from '../../../../api/mortgage/models';
+import { formatCurrency } from '../../shared/helpers';
 
 interface Props {
   comparison: ScenarioComparison;

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { ScenarioSummary } from '../../../api/mortgage/models';
-import { AppButton } from '../../../components/ui/AppButton';
+import type { ScenarioSummary } from '../../../../api/mortgage/models';
+import { AppButton } from '../../../../components/ui/AppButton';
 
 interface Props {
   scenarios: ScenarioSummary[];
