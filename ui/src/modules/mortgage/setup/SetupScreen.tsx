@@ -27,17 +27,21 @@ export function SetupScreen({ mortgageId }: Props) {
     { value: 'overpayments' as SetupTab, label: t('mortgage.workspace.sections.overpayments') },
   ];
 
+  const handleSuccess = () => {
+    navigate(`/mortgage/${mortgageId}/setup/${activeTab}`);
+  };
+
   return (
     <div className="space-y-6">
       <TabStrip value={activeTab} onChange={(tab) => navigate(`/mortgage/${mortgageId}/setup/${tab}`)} options={tabs} />
       {activeTab === 'disbursements' && (
-        <DisbursementsView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
+        <DisbursementsView mortgageId={mortgageId} onBack={handleSuccess} onSuccess={handleSuccess} hideBackButton />
       )}
       {activeTab === 'rateChanges' && (
-        <RateChangesView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
+        <RateChangesView mortgageId={mortgageId} onBack={handleSuccess} onSuccess={handleSuccess} hideBackButton />
       )}
       {activeTab === 'overpayments' && (
-        <OverpaymentsView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
+        <OverpaymentsView mortgageId={mortgageId} onBack={handleSuccess} onSuccess={handleSuccess} hideBackButton />
       )}
     </div>
   );

@@ -1,10 +1,10 @@
 {
-  "auth": {
-    "rolesSource": "/api/auth/roles"
-  },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/images/*.{png,jpg,gif}", "/css/*"]
+    "exclude": [
+      "/images/*.{png,jpg,gif}",
+      "/css/*"
+    ]
   },
   "routes": [
     {
@@ -17,7 +17,9 @@
     },
     {
       "route": "/api/*",
-      "allowedRoles": ["authenticated"]
+      "allowedRoles": [
+        "authenticated"
+      ]
     }
   ],
   "responseOverrides": {
@@ -31,5 +33,16 @@
   },
   "mimeTypes": {
     ".json": "application/json"
+  },
+  "auth": {
+    "rolesSource": "/api/auth/roles",
+    "identityProviders": {
+      "github": {
+        "registration": {
+          "clientIdSettingName": "GITHUB_CLIENT_ID",
+          "clientSecretSettingName": "GITHUB_CLIENT_SECRET_APP_SETTING_NAME"
+        }
+      }
+    }
   }
 }

@@ -54,6 +54,20 @@ export function MortgageModule() {
 
   const activeMode: MortgageMode | null =
     view === 'analysis' || view === 'setup' ? view : null;
+  
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (mortgageId === null) {
+      setIsLoading(false);
+      return;
+    }
+    if (activeMode !== null && !mortgageName) {
+      setIsLoading(true);
+    } else {
+      setIsLoading(false);
+    }
+  }, [mortgageId, activeMode, mortgageName]);
 
   return (
     <div className="space-y-8">
@@ -70,10 +84,10 @@ export function MortgageModule() {
           onBack={handleBackToList}
         />
       )}
-      {activeMode !== null && mortgageId !== null && mortgageName && (
+      {activeMode !== null && mortgageId !== null && (
         <div className="space-y-6">
           <MortgageWorkspaceHeader
-            mortgageName={mortgageName}
+            mortgageName={mortgageName || (isLoading ? 'Loading...' : '')}
             activeMode={activeMode}
             onModeChange={(mode) => navigate(`/mortgage/${mortgageId}/${mode}`)}
             onBackToList={handleBackToList}

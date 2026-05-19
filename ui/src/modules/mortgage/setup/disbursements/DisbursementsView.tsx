@@ -122,6 +122,14 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
         });
       }
 
+      // Update baseline to reflect saved state
+      const updatedBaseline = draftRows.map(row => ({
+        ...row,
+        baselineDate: row.draftDate
+      }));
+      setBaselineRows(updatedBaseline);
+      setDraftRows(cloneDisbursementDraft(updatedBaseline));
+      setIsEditMode(false);
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
