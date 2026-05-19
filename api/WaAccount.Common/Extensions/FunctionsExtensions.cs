@@ -11,7 +11,6 @@ public static class FunctionsExtensions
     /// Filters out HTTP-triggered functions from the function metadata, allowing only scheduled functions to be registered in the Azure Functions host.
     /// </summary>
     /// <param name="builder">The host application builder.</param>
-    /// <param name="useHttp">If false, excludes HTTP-triggered functions from the function metadata.</param>
     public static IFunctionsWorkerApplicationBuilder DisableHttpFunctions(this IFunctionsWorkerApplicationBuilder builder)
     {
         builder.Services.AddSingleton<IFunctionMetadataProvider, ScheduledFunctionsFilter>();
