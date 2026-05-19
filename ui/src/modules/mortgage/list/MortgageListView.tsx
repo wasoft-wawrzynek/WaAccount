@@ -9,9 +9,10 @@ import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;
   onCreateNew: () => void;
+  autoSelect?: boolean;
 }
 
-export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
+export function MortgageListView({ onSelectMortgage, onCreateNew, autoSelect = false }: Props) {
   const { t } = useTranslation();
   const [mortgages, setMortgages] = useState<MortgageListItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +25,10 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
       try {
         setLoading(true);
         const data = await getMortgages();
+        if (autoSelect && data.length === 1) {
+          onSelectMortgage(data[0]);
+          return;
+        }
         setMortgages(data);
       } catch (err) {
         setError((err as ApiError).message || tRef.current('common.error'));

@@ -12,6 +12,7 @@ export function MortgageModule() {
   const [activeView, setActiveView] = useState<View>('list');
   const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
   const [selectedMortgageName, setSelectedMortgageName] = useState('');
+  const [autoSelect, setAutoSelect] = useState(true);
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
     setSelectedMortgageId(mortgage.id);
@@ -28,6 +29,7 @@ export function MortgageModule() {
   const handleBackToList = () => {
     setSelectedMortgageId(null);
     setSelectedMortgageName('');
+    setAutoSelect(false);
     setActiveView('list');
   };
 
@@ -40,6 +42,7 @@ export function MortgageModule() {
         <MortgageListView
           onSelectMortgage={handleSelectMortgage}
           onCreateNew={() => setActiveView('create')}
+          autoSelect={autoSelect}
         />
       )}
       {activeView === 'create' && (
