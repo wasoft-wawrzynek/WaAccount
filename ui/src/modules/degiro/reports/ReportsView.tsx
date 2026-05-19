@@ -68,30 +68,36 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
 
   return (
     <div className="space-y-6" aria-busy={loading}>
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
-          {t('degiro.reports.title')}
-        </h2>
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-dark-700 dark:text-gray-300 hover:bg-light-200/70 dark:hover:bg-dark-700/60 transition-colors disabled:opacity-50"
+          className="shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-lg border border-light-400/80 dark:border-dark-500 text-dark-700 dark:text-gray-200 bg-white/80 dark:bg-dark-800/80 hover:bg-light-100 dark:hover:bg-dark-700 transition-colors disabled:opacity-50"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
-          {t('degiro.common.backToHistory')}
         </button>
+        <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
+          {t('degiro.reports.title')}
+        </h2>
       </div>
 
       <p className="text-sm text-light-700 dark:text-gray-400">{t('degiro.reports.hint')}</p>
 
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div className="flex flex-row items-center gap-4">
+      <div className="flex flex-col gap-3">
+        <label
+          htmlFor="degiro-report-year"
+          className="block font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
+        >
+          {t('degiro.reports.yearLabel')}
+        </label>
+
+        <div className="flex w-full items-stretch justify-between gap-3">
           <label
             htmlFor="degiro-report-year"
-            className="block font-bold uppercase tracking-wide text-dark-900 dark:text-primary-400"
+            className="sr-only"
           >
             {t('degiro.reports.yearLabel')}
           </label>
@@ -105,11 +111,15 @@ export function ReportsView({ onBack, onBusyChange }: ReportsViewProps) {
             }}
             options={yearSummaries.map((s) => ({ value: s.year, label: String(s.year) }))}
             fullWidth={false}
-            className="sm:max-w-xs"
+            className="w-28"
+          />
+
+          <ReportExportModal
+            selectedYear={selectedYear}
+            disabled={loading}
+            triggerClassName="h-11"
           />
         </div>
-
-        <ReportExportModal selectedYear={selectedYear} disabled={loading} />
       </div>
 
       {error && (

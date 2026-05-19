@@ -36,9 +36,11 @@ export function ImportSuccessCard({ importResult, onBack }: SuccessCardProps) {
       <div className="p-4 bg-green-100/60 dark:bg-green-500/10 border-2 border-green-400/50 dark:border-green-500/50 rounded-xl text-green-800 dark:text-green-300 font-semibold">
         {importResult}
       </div>
-      <AppButton variant="primary" size="lg" fullWidth onClick={onBack}>
-        {t('degiro.import.goToHistory')}
-      </AppButton>
+      <div className="flex justify-end">
+        <AppButton variant="primary" size="lg" onClick={onBack}>
+          {t('degiro.import.goToHistory')}
+        </AppButton>
+      </div>
     </div>
   );
 }

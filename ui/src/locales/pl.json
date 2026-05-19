@@ -12,6 +12,20 @@
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
+    "navigation": {
+      "menu": "Menu",
+      "openMenu": "Otwórz menu nawigacji",
+      "closeMenu": "Zamknij menu nawigacji",
+      "panelTitle": "Przestrzeń pracy",
+      "account": "Konto",
+      "modulesLabel": "Moduły",
+      "currentModule": "Aktualny moduł",
+      "openModule": "Otwórz moduł",
+      "language": "Język",
+      "languageHint": "Zmień język interfejsu.",
+      "theme": "Motyw",
+      "themeHint": "Dostosuj jasny lub ciemny wygląd."
+    },
     "modules": {
       "invoices": "Faktury",
       "degiro": "Degiro",
@@ -83,8 +97,7 @@
       "noDescription": "Brak opisu",
       "unknownProduct": "Nieznany instrument",
       "exchangeRate": "Kurs waluty",
-      "rateDate": "Data kursu",
-      "backToHistory": "Wróć do Historii"
+      "rateDate": "Data kursu"
     },
     "summary": {
       "count": "Pozycje",
@@ -222,8 +235,24 @@
       "submitButton": "Utwórz kredyt",
       "tranchesHint": "Daty wypłaty zostaną zapisane oddzielnie po utworzeniu kredytu."
     },
+    "workspace": {
+      "currentMortgage": "Kredyt",
+      "mode": {
+        "analysis": "Analiza",
+        "setup": "Konfiguracja"
+      },
+      "sections": {
+        "timeline": "Harmonogram",
+        "disbursements": "Transze",
+        "rateChanges": "Oprocentowanie",
+        "overpayments": "Nadpłaty",
+        "projection": "Projekcja",
+        "comparison": "Porównanie"
+      }
+    },
     "timeline": {
       "navigation": {
+        "details": "Szczegóły",
         "rates": "Oprocentowanie",
         "overpayments": "Nadpłaty",
         "disbursements": "Transze",
@@ -232,7 +261,8 @@
       },
       "warnings": {
         "pendingTranches": "{{count}} transza(-e) oczekuje na rejestrację wypłaty.",
-        "recordNow": "Zarejestruj"
+        "recordNow": "Zarejestruj",
+        "openDetails": "Otwórz szczegóły"
       },
       "balanceBefore": "Saldo przed ratą",
       "gracePeriod": "Karencja",
@@ -266,8 +296,11 @@
         "total": "Suma"
       }
     },
+    "details": {
+      "title": "Szczegóły kredytu"
+    },
     "rateChange": {
-      "title": "Zmiana oprocentowania",
+      "title": "Zmiany oprocentowania",
       "addRowButton": "Dodaj wiersz",
       "removeRowButton": "Usuń wiersz",
       "empty": "Brak zarejestrowanych stawek WIBOR.",

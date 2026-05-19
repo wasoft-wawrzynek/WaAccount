@@ -9,9 +9,10 @@ import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;
   onCreateNew: () => void;
+  autoSelect?: boolean;
 }
 
-export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
+export function MortgageListView({ onSelectMortgage, onCreateNew, autoSelect = false }: Props) {
   const { t } = useTranslation();
   const [mortgages, setMortgages] = useState<MortgageListItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +25,10 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
       try {
         setLoading(true);
         const data = await getMortgages();
+        if (autoSelect && data.length === 1) {
+          onSelectMortgage(data[0]);
+          return;
+        }
         setMortgages(data);
       } catch (err) {
         setError((err as ApiError).message || tRef.current('common.error'));
@@ -45,7 +50,7 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t('mortgage.list.title')}
         </h2>
@@ -57,7 +62,7 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
           </svg>
-          {t('mortgage.list.createButton')}
+          <span className="hidden sm:inline">{t('mortgage.list.createButton')}</span>
         </button>
       </div>
 
@@ -89,12 +94,12 @@ export function MortgageListView({ onSelectMortgage, onCreateNew }: Props) {
               onClick={() => onSelectMortgage(mortgage)}
               className="w-full text-left p-6 bg-white/50 dark:bg-dark-800/50 backdrop-blur-sm border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl hover:border-primary-600/50 dark:hover:border-primary-500/50 hover:shadow-lg transition-all duration-300 group"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-dark-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
                     {mortgage.name}
                   </h3>
-                  <div className="flex items-center gap-4 text-sm text-light-600 dark:text-gray-400">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-light-600 dark:text-gray-400">
                     <span>{t('mortgage.list.installments', { count: mortgage.totalInstallments })}</span>
                     <span>•</span>
                     <span>{formatCurrency(mortgage.totalLoanAmount)}</span>

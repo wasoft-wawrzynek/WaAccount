@@ -17,4 +17,29 @@ public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userCo
         await response.WriteStringAsync("Alive!");
         return response;
     }
+
+    [Function("Common_GetUserRoles")]
+    public async Task<HttpResponseData> GetUserRoles([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post", Route = "auth/roles")] HttpRequestData request)
+    {
+        var principal = request.GetClientPrincipal();
+        if (principal == null)
+        {
+            logger.LogWarning("{FunctionName} was called without x-ms-client-principal header. Returning no roles.", nameof(GetUserRoles));
+
+            var unauthorizedResponse = request.CreateResponse(HttpStatusCode.OK);
+            await unauthorizedResponse.WriteAsJsonAsync(Array.Empty<string>());
+            return unauthorizedResponse;
+        }
+
+        // TODO: Just the simplest possible implementation for demo purposes. In real world, roles should be stored in a database and fetched based on the user id or email.
+        var roles = new List<string> { "degiro", "invoices", "mortgage" };
+        if (principal.UserDetails == "pawel.wawrzynek@gmail.com")
+        {
+            roles.Add("admin");
+        }
+
+        var response = request.CreateResponse(HttpStatusCode.OK);
+        await response.WriteAsJsonAsync(roles.ToArray());
+        return response;
+    }
 }

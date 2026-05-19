@@ -93,27 +93,27 @@ export function FeesTab() {
                 <button
                   type="button"
                   onClick={() => setExpandedFeeKey(isExpanded ? null : feeKey)}
-                  className="w-full text-left p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex items-center justify-between gap-4"
+                  className="w-full text-left p-3 sm:p-6 hover:bg-light-100/70 dark:hover:bg-black/70 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
                 >
-                  <div className="flex-1">
-                    <h3 className="text-xl font-black text-dark-900 dark:text-primary-300">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="truncate text-lg sm:text-xl font-black text-dark-900 dark:text-primary-300">
                       {fee.productName || t('degiro.common.unknownProduct')}
                     </h3>
-                    <p className="text-sm text-light-700 dark:text-gray-400">{fee.productIsin || '—'}</p>
+                    <p className="text-xs sm:text-sm text-light-700 dark:text-gray-400 truncate">{fee.productIsin || '—'}</p>
                   </div>
-                  <div className="text-right w-fit flex flex-col items-end gap-1">
-                    <p className="text-sm font-semibold text-light-700 dark:text-gray-400">{t('degiro.fees.chargedOn')}</p>
-                    <p className="text-base font-bold text-dark-900 dark:text-white">{formatDateTime(fee.transactionDate)}</p>
-                  </div>
-                  <div className="text-right w-fit flex flex-col items-end gap-1">
-                    <div className="px-2.5 py-1 rounded-lg border border-primary-600/30 dark:border-primary-500/30 bg-white/30 dark:bg-dark-900/40">
-                      <p className="text-sm font-bold text-dark-900 dark:text-white leading-tight">{originalAmount}</p>
-                      <p className="text-xs font-semibold text-light-700 dark:text-gray-400 leading-tight mt-0.5">{plnAmount}</p>
+                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs font-semibold text-light-700 dark:text-gray-400 truncate">{t('degiro.fees.chargedOn')}</p>
+                      <p className="text-xs sm:text-base font-bold text-dark-900 dark:text-white truncate">{formatDateTime(fee.transactionDate)}</p>
+                    </div>
+                    <div className="px-2 sm:px-2.5 py-1 rounded-lg border border-primary-600/30 dark:border-primary-500/30 bg-white/30 dark:bg-dark-900/40 text-right">
+                      <p className="text-xs sm:text-sm font-bold text-dark-900 dark:text-white leading-tight">{originalAmount}</p>
+                      <p className="text-[10px] sm:text-xs font-semibold text-light-700 dark:text-gray-400 leading-tight mt-0.5">{plnAmount}</p>
                     </div>
                   </div>
-                  <div className="flex items-center self-center">
+                  <div className="hidden sm:flex items-center">
                     <svg
-                      className={`w-7 h-7 text-primary-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      className={`w-5 h-5 sm:w-7 sm:h-7 text-primary-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -124,15 +124,15 @@ export function FeesTab() {
                 </button>
 
                 {isExpanded && (
-                  <div className="px-6 pb-6 space-y-4 border-t border-primary-600/20 dark:border-primary-500/20 pt-5">
-                    <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
+                  <div className="px-3 sm:px-6 pb-3 sm:pb-6 space-y-3 sm:space-y-4 border-t border-primary-600/20 dark:border-primary-500/20 pt-3 sm:pt-5">
+                    <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.description')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">{fee.description || t('degiro.common.noDescription')}</p>
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1 sm:mt-2">{fee.description || t('degiro.common.noDescription')}</p>
                     </div>
 
-                    <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-4 bg-white/30 dark:bg-dark-900/40">
+                    <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
                       <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
-                      <p className="text-sm font-semibold text-dark-900 dark:text-white">
+                      <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1 sm:mt-2">
                         {fee.exchangeRate && fee.exchangeRate.rate
                           ? `${fee.exchangeRate.currencyCode}/PLN: ${fee.exchangeRate.rate}`
                           : '—'}

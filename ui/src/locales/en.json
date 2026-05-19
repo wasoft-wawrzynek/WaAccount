@@ -12,6 +12,20 @@
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
+    "navigation": {
+      "menu": "Menu",
+      "openMenu": "Open navigation menu",
+      "closeMenu": "Close navigation menu",
+      "panelTitle": "Workspace",
+      "account": "Account",
+      "modulesLabel": "Modules",
+      "currentModule": "Current module",
+      "openModule": "Open module",
+      "language": "Language",
+      "languageHint": "Switch the interface language.",
+      "theme": "Theme",
+      "themeHint": "Adjust light and dark appearance."
+    },
     "modules": {
       "invoices": "Invoices",
       "degiro": "Degiro",
@@ -83,8 +97,7 @@
       "noDescription": "No description",
       "unknownProduct": "Unknown product",
       "exchangeRate": "Exchange rate",
-      "rateDate": "Rate date",
-      "backToHistory": "Back to History"
+      "rateDate": "Rate date"
     },
     "summary": {
       "count": "Items",
@@ -222,8 +235,24 @@
       "submitButton": "Create Mortgage",
       "tranchesHint": "Disbursement dates will be recorded separately after loan creation."
     },
+    "workspace": {
+      "currentMortgage": "Mortgage",
+      "mode": {
+        "analysis": "Analysis",
+        "setup": "Setup"
+      },
+      "sections": {
+        "timeline": "Timeline",
+        "disbursements": "Disbursements",
+        "rateChanges": "Rate Changes",
+        "overpayments": "Overpayments",
+        "projection": "Projection",
+        "comparison": "Comparison"
+      }
+    },
     "timeline": {
       "navigation": {
+        "details": "Details",
         "rates": "Rate Changes",
         "overpayments": "Overpayments",
         "disbursements": "Disbursements",
@@ -232,7 +261,8 @@
       },
       "warnings": {
         "pendingTranches": "{{count}} tranche(s) are pending disbursement recording.",
-        "recordNow": "Record now"
+        "recordNow": "Record now",
+        "openDetails": "Open details"
       },
       "balanceBefore": "Balance Before",
       "gracePeriod": "Grace",
@@ -266,8 +296,11 @@
         "total": "Total"
       }
     },
+    "details": {
+      "title": "Mortgage Details"
+    },
     "rateChange": {
-      "title": "Add Rate Change",
+      "title": "Rate Change Updates",
       "addRowButton": "Add Row",
       "removeRowButton": "Remove Row",
       "empty": "No WIBOR rates registered yet.",

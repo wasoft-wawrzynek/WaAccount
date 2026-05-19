@@ -58,9 +58,9 @@ export function InvoicesModule() {
   };
 
   return (
-    <div className="p-8 sm:p-12">
+    <div className="p-3 sm:p-8 md:p-12">
       <form onSubmit={handleSubmit} className="space-y-8">
-        <div className="flex items-end gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="flex-1 space-y-2">
             <label htmlFor="period" className="block text-sm font-bold text-dark-900 dark:text-primary-500 uppercase tracking-wide">
               {t('invoices.form.periodLabel')}
@@ -113,7 +113,7 @@ function SubmitButton({ processing, disabled }: { processing: boolean; disabled:
     <button
       type="submit"
       disabled={processing || disabled}
-      className="relative group overflow-hidden bg-primary-500 hover:bg-primary-400 text-black font-bold py-2.5 px-6 border-2 border-primary-500 hover:border-primary-400 rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 whitespace-nowrap text-lg"
+      className="w-full sm:w-auto relative group overflow-hidden bg-primary-500 hover:bg-primary-400 text-black font-bold py-2.5 px-6 border-2 border-primary-500 hover:border-primary-400 rounded-xl shadow-md shadow-primary-500/20 hover:shadow-primary-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap text-lg"
     >
       {processing ? (
         <>

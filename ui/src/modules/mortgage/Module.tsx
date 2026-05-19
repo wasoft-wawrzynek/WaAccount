@@ -1,108 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { MortgageListView } from './list/MortgageListView';
 import { CreateMortgageView } from './create/CreateMortgageView';
-import { TimelineView } from './timeline/TimelineView';
-import { RateChangesView } from './rateChanges/RateChangesView';
-import { OverpaymentsView } from './overpayments/OverpaymentsView';
-import { DisbursementsView } from './disbursements/DisbursementsView';
-import { ComparisonView } from './comparison/ComparisonView';
-import { ScenariosView } from './scenarios/ScenariosView';
-import { OverpaymentProjectionView } from './projection/OverpaymentProjectionView';
+import { AnalysisScreen } from './analysis/AnalysisScreen';
+import { SetupScreen } from './setup/SetupScreen';
 import type { MortgageListItem } from '../../api/mortgage/models';
+import { getMortgages } from '../../api/mortgage/endpoints';
+import { MortgageWorkspaceHeader, type MortgageMode } from './MortgageWorkspaceHeader';
 
-type View = 'list' | 'create' | 'schedule' | 'addRateChange' | 'addOverpayment' | 'recordDisbursement' | 'comparison' | 'manageScenarios' | 'overpaymentProjection';
+type View = 'list' | 'create' | 'analysis' | 'setup';
+
+function parseMortgagePath(pathname: string): { view: View; mortgageId: number | null } {
+  if (pathname === '/mortgage/new') return { view: 'create', mortgageId: null };
+  const match = pathname.match(/^\/mortgage\/(\d+)\/(analysis|setup)/);
+  if (match) return { view: match[2] as 'analysis' | 'setup', mortgageId: parseInt(match[1]) };
+  return { view: 'list', mortgageId: null };
+}
 
 export function MortgageModule() {
-  const [activeView, setActiveView] = useState<View>('list');
-  const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const { view, mortgageId } = parseMortgagePath(location.pathname);
+  const [mortgageName, setMortgageName] = useState('');
+
+  useEffect(() => {
+    if (mortgageId === null) {
+      setMortgageName('');
+      return;
+    }
+    getMortgages()
+      .then(list => {
+        const found = list.find(m => m.id === mortgageId);
+        if (found) setMortgageName(found.name);
+        else navigate('/mortgage', { replace: true });
+      })
+      .catch(() => navigate('/mortgage', { replace: true }));
+  }, [mortgageId, navigate]);
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
-    setSelectedMortgageId(mortgage.id);
-    setActiveView('schedule');
+    setMortgageName(mortgage.name);
+    navigate(`/mortgage/${mortgage.id}/analysis/timeline`);
   };
 
-  const handleMortgageCreated = (id: number) => {
-    setSelectedMortgageId(id);
-    setActiveView('schedule');
+  const handleMortgageCreated = (id: number, name: string) => {
+    setMortgageName(name);
+    navigate(`/mortgage/${id}/analysis/timeline`);
   };
 
-  const handleAddRateChange = () => setActiveView('addRateChange');
-  const handleAddOverpayment = () => setActiveView('addOverpayment');
-  const handleRecordDisbursement = () => setActiveView('recordDisbursement');
-  const handleBackToSchedule = () => setActiveView('schedule');
-  const handleOpenComparison = () => setActiveView('comparison');
-  const handleManageScenarios = () => setActiveView('manageScenarios');
-  const handleOpenProjection = () => setActiveView('overpaymentProjection');
   const handleBackToList = () => {
-    setSelectedMortgageId(null);
-    setActiveView('list');
+    navigate('/mortgage', { state: { skipAutoSelect: true } });
   };
+
+  const activeMode: MortgageMode | null =
+    view === 'analysis' || view === 'setup' ? view : null;
+  
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (mortgageId === null) {
+      setIsLoading(false);
+      return;
+    }
+    if (activeMode !== null && !mortgageName) {
+      setIsLoading(true);
+    } else {
+      setIsLoading(false);
+    }
+  }, [mortgageId, activeMode, mortgageName]);
 
   return (
     <div className="space-y-8">
-      {activeView === 'list' && (
+      {view === 'list' && (
         <MortgageListView
           onSelectMortgage={handleSelectMortgage}
-          onCreateNew={() => setActiveView('create')}
+          onCreateNew={() => navigate('/mortgage/new')}
+          autoSelect={location.state?.skipAutoSelect !== true && (navigationType !== 'POP' || location.key === 'default')}
         />
       )}
-      {activeView === 'create' && (
+      {view === 'create' && (
         <CreateMortgageView
           onCreated={handleMortgageCreated}
           onBack={handleBackToList}
         />
       )}
-      {activeView === 'schedule' && selectedMortgageId !== null && (
-        <TimelineView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToList}
-          onAddRateChange={handleAddRateChange}
-          onAddOverpayment={handleAddOverpayment}
-          onRecordDisbursement={handleRecordDisbursement}
-          onOpenComparison={handleOpenComparison}
-          onOpenProjection={handleOpenProjection}
-        />
-      )}
-      {activeView === 'addRateChange' && selectedMortgageId !== null && (
-        <RateChangesView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
-        />
-      )}
-      {activeView === 'addOverpayment' && selectedMortgageId !== null && (
-        <OverpaymentsView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
-        />
-      )}
-      {activeView === 'recordDisbursement' && selectedMortgageId !== null && (
-        <DisbursementsView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onSuccess={handleBackToSchedule}
-        />
-      )}
-      {activeView === 'comparison' && selectedMortgageId !== null && (
-        <ComparisonView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-          onManageScenarios={handleManageScenarios}
-        />
-      )}
-      {activeView === 'manageScenarios' && selectedMortgageId !== null && (
-        <ScenariosView
-          mortgageId={selectedMortgageId}
-          onBack={() => setActiveView('comparison')}
-        />
-      )}
-      {activeView === 'overpaymentProjection' && selectedMortgageId !== null && (
-        <OverpaymentProjectionView
-          mortgageId={selectedMortgageId}
-          onBack={handleBackToSchedule}
-        />
+      {activeMode !== null && mortgageId !== null && (
+        <div className="space-y-6">
+          <MortgageWorkspaceHeader
+            mortgageName={mortgageName || (isLoading ? 'Loading...' : '')}
+            activeMode={activeMode}
+            onModeChange={(mode) => navigate(`/mortgage/${mortgageId}/${mode}`)}
+            onBackToList={handleBackToList}
+          />
+          {view === 'analysis' && <AnalysisScreen mortgageId={mortgageId} />}
+          {view === 'setup' && <SetupScreen mortgageId={mortgageId} />}
+        </div>
       )}
     </div>
   );
 }
+
+

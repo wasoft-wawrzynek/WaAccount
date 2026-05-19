@@ -9,8 +9,16 @@ namespace WaAccount.Common.Middleware;
 
 public class SwaAuthenticationMiddleware : IFunctionsWorkerMiddleware
 {
+    private const string RoleAssignmentFunctionName = "Common_GetUserRoles";
+
     public async Task Invoke(FunctionContext context, FunctionExecutionDelegate next)
     {
+        if (string.Equals(context.FunctionDefinition.Name, RoleAssignmentFunctionName, StringComparison.Ordinal))
+        {
+            await next(context);
+            return;
+        }
+
         var request = await context.GetHttpRequestDataAsync();
         if (request == null)
         {

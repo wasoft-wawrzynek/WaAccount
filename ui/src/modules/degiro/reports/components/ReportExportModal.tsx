@@ -11,11 +11,12 @@ import { getErrorMessage } from '../../shared/helpers';
 type ReportExportModalProps = {
   selectedYear: number | null;
   disabled?: boolean;
+  triggerClassName?: string;
 };
 
 type ExportType = 'google' | 'excel';
 
-export function ReportExportModal({ selectedYear, disabled = false }: ReportExportModalProps) {
+export function ReportExportModal({ selectedYear, disabled = false, triggerClassName = '' }: ReportExportModalProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [selectedExportType, setSelectedExportType] = useState<ExportType | null>(null);
@@ -95,7 +96,12 @@ export function ReportExportModal({ selectedYear, disabled = false }: ReportExpo
 
   return (
     <>
-      <AppButton variant="softPrimary" disabled={disabled || selectedYear === null} onClick={openModal}>
+      <AppButton
+        variant="softPrimary"
+        disabled={disabled || selectedYear === null}
+        onClick={openModal}
+        className={triggerClassName}
+      >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
