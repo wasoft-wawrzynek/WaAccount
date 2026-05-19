@@ -1,7 +1,6 @@
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using WaAccount.Common.Extensions;
 using WaAccount.Api.Extensions;
 using WaAccount.Degiro.Extensions;
 using WaAccount.Invoices.Extensions;
@@ -12,7 +11,6 @@ var builder = FunctionsApplication.CreateBuilder(args);
 builder.ConfigureFunctionsWebApplication();
 
 builder
-    .ConfigureFunctions(useScheduled: false, useHttp: true)
     .AddAuthentication(builder.Configuration)
     .AddExceptionHandling();
 
