@@ -7,7 +7,7 @@ using WaAccount.Mortgage.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
-builder.ConfigureFunctions(useScheduled: true, useHttp: false);
+builder.DisableHttpFunctions();
 
 builder.Services
 	.AddInvoices(builder.Configuration)
@@ -15,9 +15,5 @@ builder.Services
 	.AddMortgage(builder.Configuration);
 
 var host = builder.Build();
-
-host.Services
-	.RunDegiro()
-	.RunMortgage();
 
 host.Run();

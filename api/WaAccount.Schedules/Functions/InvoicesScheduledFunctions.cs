@@ -3,9 +3,9 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using WaAccount.Invoices.Commands;
 
-namespace WaAccount.Invoices.Functions;
+namespace WaAccount.Schedules.Functions;
 
-public class ScheduledFunctions(ILogger<ScheduledFunctions> logger, ISender sender)
+public class InvoicesScheduledFunctions(ILogger<InvoicesScheduledFunctions> logger, ISender sender)
 {
     [Function("Invoices_ProcessInvoiceScheduled")]
     public async Task ProcessInvoiceScheduled([TimerTrigger("0 0 8 23-31 * *")] TimerInfo timerInfo)

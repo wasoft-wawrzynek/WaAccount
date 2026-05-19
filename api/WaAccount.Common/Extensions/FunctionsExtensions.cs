@@ -8,19 +8,12 @@ namespace WaAccount.Common.Extensions;
 public static class FunctionsExtensions
 {
     /// <summary>
-    /// Adds the scheduled functions metadata provider with optional filtering by trigger type.
+    /// Filters out HTTP-triggered functions from the function metadata, allowing only scheduled functions to be registered in the Azure Functions host.
     /// </summary>
     /// <param name="builder">The host application builder.</param>
-    /// <param name="useScheduled">If false, excludes scheduled (TimerTrigger) functions.</param>
-    /// <param name="useHttp">If true, includes HTTP-triggered functions.</param>
-    public static IFunctionsWorkerApplicationBuilder ConfigureFunctions(this IFunctionsWorkerApplicationBuilder builder, bool useScheduled, bool useHttp)
+    public static IFunctionsWorkerApplicationBuilder DisableHttpFunctions(this IFunctionsWorkerApplicationBuilder builder)
     {
-        builder.Services.Configure<ScheduledFunctionsOptions>(options =>
-        {
-            options.UseScheduled = useScheduled;
-            options.UseHttp = useHttp;
-        });
-        builder.Services.AddSingleton<IFunctionMetadataProvider, ScheduledFunctionMetadataProvider>();
+        builder.Services.AddSingleton<IFunctionMetadataProvider, ScheduledFunctionsFilter>();
         return builder;
     }
 }
