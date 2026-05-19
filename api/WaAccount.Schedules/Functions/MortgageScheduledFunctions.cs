@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using WaAccount.Mortgage.Database;
 
-namespace WaAccount.Mortgage.Functions;
+namespace WaAccount.Schedules.Functions;
 
-public class ScheduledFunctions(ILogger<ScheduledFunctions> logger, MortgageDbContext dbContext)
+public class MortgageScheduledFunctions(ILogger<MortgageScheduledFunctions> logger, MortgageDbContext dbContext)
 {
     [Function("Mortgage_KeepAlive")]
     public async Task KeepAlive([TimerTrigger("0 0 2 * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
