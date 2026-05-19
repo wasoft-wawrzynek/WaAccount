@@ -30,16 +30,18 @@ export function EditorViewHeader({
   return (
     <div className="flex items-center gap-4 flex-wrap">
       {!hideBackButton && <BackButton onClick={onBack} label={t('mortgage.shared.back')} />}
-      <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">{title}</h2>
+      <h2 className="hidden md:block text-2xl font-black text-dark-900 dark:text-primary-400">{title}</h2>
       <div className="flex-1" />
-      <EditorModeActions
-        isEditMode={isEditMode}
-        saving={saving}
-        hasUnsavedChanges={hasUnsavedChanges}
-        onEnterEditMode={onEnterEditMode}
-        onDiscard={onDiscard}
-        onSave={onSave}
-      />
+      <div className="hidden md:block">
+        <EditorModeActions
+          isEditMode={isEditMode}
+          saving={saving}
+          hasUnsavedChanges={hasUnsavedChanges}
+          onEnterEditMode={onEnterEditMode}
+          onDiscard={onDiscard}
+          onSave={onSave}
+        />
+      </div>
     </div>
   );
 }

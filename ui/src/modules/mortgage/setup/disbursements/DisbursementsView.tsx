@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   getDisbursements,
@@ -31,6 +32,22 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
   const [error, setError] = useState('');
   const [baselineRows, setBaselineRows] = useState<EditableDisbursement[]>([]);
   const [draftRows, setDraftRows] = useState<EditableDisbursement[]>([]);
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set());
+
+  useEffect(() => {
+    if (!isEditMode) {
+      setExpandedIds(new Set());
+    }
+  }, [isEditMode]);
+
+  const toggleExpanded = (id: number) => {
+    if (isEditMode) return;
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) { next.delete(id); } else { next.add(id); }
+      return next;
+    });
+  };
 
   useEffect(() => {
     let isActive = true;
@@ -114,7 +131,7 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
   };
 
   return (
-    <div className="space-y-5">
+    <div className={`space-y-5${isEditMode ? ' pb-24 md:pb-0' : ''}`}>
       <EditorViewHeader
         title={t('mortgage.trancheDisbursement.title')}
         onBack={onBack}
@@ -131,45 +148,71 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
       ) : (
         <>
           {/* Mobile card layout */}
-          <div className="md:hidden space-y-3">
-            {draftRows.map((row) => (
-              <div key={row.id} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
-                    {t('mortgage.trancheDisbursement.history.amount')}
-                  </span>
-                  <span className="font-semibold text-dark-900 dark:text-white">{formatCurrency(row.amount)}</span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
-                    {t('mortgage.trancheDisbursement.history.disbursementDate')}
-                  </span>
-                  {isEditMode ? (
+          <div className="md:hidden space-y-2">
+            {draftRows.map((row) => {
+              const isExpanded = isEditMode || expandedIds.has(row.id);
+              return (
+                <div key={row.id} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 overflow-hidden">
+                  {/* Summary row — always visible */}
+                  <button
+                    type="button"
+                    onClick={() => toggleExpanded(row.id)}
+                    disabled={isEditMode}
+                    className="w-full flex items-center justify-between px-4 py-3 text-left"
+                    aria-expanded={isExpanded}
+                  >
+                    <span className="font-semibold text-dark-900 dark:text-white text-sm">{formatCurrency(row.amount)}</span>
                     <div className="flex items-center gap-2">
-                      <input
-                        type="date"
-                        value={row.draftDate}
-                        onChange={(e) => handleDateChange(row.id, e.target.value)}
-                        className={`${compactInputClass} w-auto`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleClearDate(row.id)}
-                        disabled={!row.draftDate}
-                        className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl text-red-500 hover:bg-red-100/50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-50"
-                        aria-label={t('mortgage.trancheDisbursement.clearDateButton')}
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      <span className="text-sm font-medium text-dark-700 dark:text-gray-300">{formatDate(row.draftDate)}</span>
+                      {!isEditMode && (
+                        <svg className={`w-4 h-4 text-dark-400 dark:text-gray-500 transition-transform shrink-0${isExpanded ? ' rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
-                      </button>
+                      )}
                     </div>
-                  ) : (
-                    <span className="text-dark-700 dark:text-gray-300 font-medium">{formatDate(row.draftDate)}</span>
+                  </button>
+                  {/* Detail section */}
+                  {isExpanded && (
+                    <div className="px-4 pb-4 pt-2 space-y-3 border-t border-primary-600/10 dark:border-primary-500/10">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                          {t('mortgage.trancheDisbursement.history.amount')}
+                        </span>
+                        <span className="font-semibold text-dark-900 dark:text-white">{formatCurrency(row.amount)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-dark-700 dark:text-gray-300 uppercase tracking-wide">
+                          {t('mortgage.trancheDisbursement.history.disbursementDate')}
+                        </span>
+                        {isEditMode ? (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="date"
+                              value={row.draftDate}
+                              onChange={(e) => handleDateChange(row.id, e.target.value)}
+                              className={`${compactInputClass} w-auto`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleClearDate(row.id)}
+                              disabled={!row.draftDate}
+                              className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl text-red-500 hover:bg-red-100/50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                              aria-label={t('mortgage.trancheDisbursement.clearDateButton')}
+                            >
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-dark-700 dark:text-gray-300 font-medium">{formatDate(row.draftDate)}</span>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {draftRows.length === 0 && (
               <div className="px-4 py-8 text-center text-dark-500 dark:text-gray-400 font-semibold">
                 {t('mortgage.trancheDisbursement.empty')}
@@ -244,6 +287,55 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
       )}
 
       <ErrorAlert message={error} />
+
+      {/* Sticky bottom controls — mobile only */}
+      {!loading && createPortal(
+        isEditMode ? (
+          <div className="fixed bottom-0 inset-x-0 z-[9999] md:hidden">
+            <div className="mx-3 mb-4 flex items-center gap-2 rounded-2xl bg-white/80 dark:bg-dark-800/90 backdrop-blur-xl border border-primary-600/20 dark:border-primary-500/20 shadow-2xl shadow-black/20 px-3 py-3">
+              <div className="flex-1" />
+              <button
+                type="button"
+                onClick={handleDiscard}
+                disabled={saving}
+                className="h-11 px-4 rounded-xl border border-light-300 dark:border-dark-600 text-dark-700 dark:text-gray-300 text-sm font-semibold hover:bg-light-100 dark:hover:bg-dark-700 active:scale-95 transition-all disabled:opacity-40"
+              >
+                {t('common.discard')}
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving || !hasUnsavedChanges}
+                className="h-11 px-5 rounded-xl bg-primary-600 dark:bg-primary-500 text-white text-sm font-semibold hover:bg-primary-700 dark:hover:bg-primary-400 active:scale-95 transition-all disabled:opacity-40 inline-flex items-center gap-2"
+              >
+                {saving ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    {t('common.processing')}
+                  </>
+                ) : t('common.save')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="fixed bottom-6 right-6 z-[9999] md:hidden">
+            <button
+              type="button"
+              onClick={handleEnterEditMode}
+              className="h-12 w-12 inline-flex items-center justify-center rounded-2xl bg-white/80 dark:bg-dark-800/90 backdrop-blur-xl border border-primary-600/20 dark:border-primary-500/20 shadow-xl shadow-black/20 text-primary-700 dark:text-primary-400 hover:bg-primary-600/10 dark:hover:bg-primary-500/10 active:scale-95 transition-all"
+              aria-label={t('common.edit')}
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.862 3.487a2.25 2.25 0 113.182 3.182L8.25 18.463 3 21l2.537-5.25L16.862 3.487z" />
+              </svg>
+            </button>
+          </div>
+        ),
+        document.body
+      )}
     </div>
   );
 }

@@ -300,7 +300,7 @@
       "title": "Mortgage Details"
     },
     "rateChange": {
-      "title": "Add Rate Change",
+      "title": "Rate Change Updates",
       "addRowButton": "Add Row",
       "removeRowButton": "Remove Row",
       "empty": "No WIBOR rates registered yet.",

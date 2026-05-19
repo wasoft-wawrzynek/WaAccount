@@ -300,7 +300,7 @@
       "title": "Szczegóły kredytu"
     },
     "rateChange": {
-      "title": "Zmiana oprocentowania",
+      "title": "Zmiany oprocentowania",
       "addRowButton": "Dodaj wiersz",
       "removeRowButton": "Usuń wiersz",
       "empty": "Brak zarejestrowanych stawek WIBOR.",
