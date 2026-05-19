@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TabStrip } from '../../../components/TabStrip';
 import { TimelineView } from './timeline/TimelineView';
@@ -8,14 +9,20 @@ import { ScenariosView } from './scenarios/ScenariosView';
 
 type AnalysisTab = 'timeline' | 'projection' | 'comparison';
 
+const ANALYSIS_TABS: AnalysisTab[] = ['timeline', 'projection', 'comparison'];
+
 interface Props {
   mortgageId: number;
 }
 
 export function AnalysisScreen({ mortgageId }: Props) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<AnalysisTab>('timeline');
+  const navigate = useNavigate();
+  const location = useLocation();
   const [managingScenarios, setManagingScenarios] = useState(false);
+
+  const tabFromUrl = location.pathname.split('/')[4] as AnalysisTab | undefined;
+  const activeTab = tabFromUrl && ANALYSIS_TABS.includes(tabFromUrl) ? tabFromUrl : 'timeline';
 
   const tabs = [
     { value: 'timeline' as AnalysisTab, label: t('mortgage.workspace.sections.timeline') },
@@ -24,8 +31,8 @@ export function AnalysisScreen({ mortgageId }: Props) {
   ];
 
   const handleTabChange = (tab: AnalysisTab) => {
-    setActiveTab(tab);
     setManagingScenarios(false);
+    navigate(`/mortgage/${mortgageId}/analysis/${tab}`);
   };
 
   return (

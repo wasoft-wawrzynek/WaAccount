@@ -1,66 +1,85 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import { MortgageListView } from './list/MortgageListView';
 import { CreateMortgageView } from './create/CreateMortgageView';
 import { AnalysisScreen } from './analysis/AnalysisScreen';
 import { SetupScreen } from './setup/SetupScreen';
 import type { MortgageListItem } from '../../api/mortgage/models';
+import { getMortgages } from '../../api/mortgage/endpoints';
 import { MortgageWorkspaceHeader, type MortgageMode } from './MortgageWorkspaceHeader';
 
 type View = 'list' | 'create' | 'analysis' | 'setup';
 
+function parseMortgagePath(pathname: string): { view: View; mortgageId: number | null } {
+  if (pathname === '/mortgage/new') return { view: 'create', mortgageId: null };
+  const match = pathname.match(/^\/mortgage\/(\d+)\/(analysis|setup)/);
+  if (match) return { view: match[2] as 'analysis' | 'setup', mortgageId: parseInt(match[1]) };
+  return { view: 'list', mortgageId: null };
+}
+
 export function MortgageModule() {
-  const [activeView, setActiveView] = useState<View>('list');
-  const [selectedMortgageId, setSelectedMortgageId] = useState<number | null>(null);
-  const [selectedMortgageName, setSelectedMortgageName] = useState('');
-  const [autoSelect, setAutoSelect] = useState(true);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const { view, mortgageId } = parseMortgagePath(location.pathname);
+  const [mortgageName, setMortgageName] = useState('');
+
+  useEffect(() => {
+    if (mortgageId === null) {
+      setMortgageName('');
+      return;
+    }
+    getMortgages()
+      .then(list => {
+        const found = list.find(m => m.id === mortgageId);
+        if (found) setMortgageName(found.name);
+        else navigate('/mortgage', { replace: true });
+      })
+      .catch(() => navigate('/mortgage', { replace: true }));
+  }, [mortgageId, navigate]);
 
   const handleSelectMortgage = (mortgage: MortgageListItem) => {
-    setSelectedMortgageId(mortgage.id);
-    setSelectedMortgageName(mortgage.name);
-    setActiveView('analysis');
+    setMortgageName(mortgage.name);
+    navigate(`/mortgage/${mortgage.id}/analysis/timeline`);
   };
 
   const handleMortgageCreated = (id: number, name: string) => {
-    setSelectedMortgageId(id);
-    setSelectedMortgageName(name);
-    setActiveView('analysis');
+    setMortgageName(name);
+    navigate(`/mortgage/${id}/analysis/timeline`);
   };
 
   const handleBackToList = () => {
-    setSelectedMortgageId(null);
-    setSelectedMortgageName('');
-    setAutoSelect(false);
-    setActiveView('list');
+    navigate('/mortgage', { state: { skipAutoSelect: true } });
   };
 
   const activeMode: MortgageMode | null =
-    activeView === 'analysis' || activeView === 'setup' ? activeView : null;
+    view === 'analysis' || view === 'setup' ? view : null;
 
   return (
     <div className="space-y-8">
-      {activeView === 'list' && (
+      {view === 'list' && (
         <MortgageListView
           onSelectMortgage={handleSelectMortgage}
-          onCreateNew={() => setActiveView('create')}
-          autoSelect={autoSelect}
+          onCreateNew={() => navigate('/mortgage/new')}
+          autoSelect={location.state?.skipAutoSelect !== true && (navigationType !== 'POP' || location.key === 'default')}
         />
       )}
-      {activeView === 'create' && (
+      {view === 'create' && (
         <CreateMortgageView
           onCreated={handleMortgageCreated}
           onBack={handleBackToList}
         />
       )}
-      {activeMode !== null && selectedMortgageId !== null && selectedMortgageName && (
+      {activeMode !== null && mortgageId !== null && mortgageName && (
         <div className="space-y-6">
           <MortgageWorkspaceHeader
-            mortgageName={selectedMortgageName}
+            mortgageName={mortgageName}
             activeMode={activeMode}
-            onModeChange={setActiveView}
+            onModeChange={(mode) => navigate(`/mortgage/${mortgageId}/${mode}`)}
             onBackToList={handleBackToList}
           />
-          {activeView === 'analysis' && <AnalysisScreen mortgageId={selectedMortgageId} />}
-          {activeView === 'setup' && <SetupScreen mortgageId={selectedMortgageId} />}
+          {view === 'analysis' && <AnalysisScreen mortgageId={mortgageId} />}
+          {view === 'setup' && <SetupScreen mortgageId={mortgageId} />}
         </div>
       )}
     </div>

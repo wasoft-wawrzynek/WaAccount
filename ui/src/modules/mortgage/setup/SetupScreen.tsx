@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TabStrip } from '../../../components/TabStrip';
 import { DisbursementsView } from './disbursements/DisbursementsView';
@@ -7,13 +7,19 @@ import { OverpaymentsView } from './overpayments/OverpaymentsView';
 
 type SetupTab = 'disbursements' | 'rateChanges' | 'overpayments';
 
+const SETUP_TABS: SetupTab[] = ['disbursements', 'rateChanges', 'overpayments'];
+
 interface Props {
   mortgageId: number;
 }
 
 export function SetupScreen({ mortgageId }: Props) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<SetupTab>('disbursements');
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const tabFromUrl = location.pathname.split('/')[4] as SetupTab | undefined;
+  const activeTab = tabFromUrl && SETUP_TABS.includes(tabFromUrl) ? tabFromUrl : 'disbursements';
 
   const tabs = [
     { value: 'disbursements' as SetupTab, label: t('mortgage.workspace.sections.disbursements') },
@@ -23,7 +29,7 @@ export function SetupScreen({ mortgageId }: Props) {
 
   return (
     <div className="space-y-6">
-      <TabStrip value={activeTab} onChange={setActiveTab} options={tabs} />
+      <TabStrip value={activeTab} onChange={(tab) => navigate(`/mortgage/${mortgageId}/setup/${tab}`)} options={tabs} />
       {activeTab === 'disbursements' && (
         <DisbursementsView mortgageId={mortgageId} onBack={() => {}} onSuccess={() => {}} hideBackButton />
       )}
