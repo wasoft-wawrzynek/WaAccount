@@ -29,4 +29,15 @@ internal sealed class MortgageClient(UserContext userContext, ISender sender)
         var result = (OkObjectResult)await Functions.GetMortgages(HttpRequestFactory.Create());
         return (List<MortgageListItem>)result.Value!;
     }
+
+    public async Task ShareMortgageAsync(int mortgageId, ShareMortgageRequest request)
+    {
+        var result = await Functions.ShareMortgage(HttpRequestFactory.CreateJson(request), mortgageId) as StatusCodeResult
+            ?? throw new InvalidOperationException("ShareMortgage did not return a status code response.");
+
+        if (result.StatusCode != StatusCodes.Status204NoContent)
+        {
+            throw new InvalidOperationException($"ShareMortgage returned unexpected status code '{result.StatusCode}'.");
+        }
+    }
 }

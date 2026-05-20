@@ -22,6 +22,22 @@ namespace WaAccount.Mortgage.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("MortgageUsers", b =>
+                {
+                    b.Property<int>("MortgageId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.HasKey("MortgageId", "UserId");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("IX_MortgageUsers_UserId");
+
+                    b.ToTable("MortgageUsers", (string)null);
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Disbursement", b =>
                 {
                     b.Property<int>("Id")
@@ -154,20 +170,20 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("TotalInstallments")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserId")
+                    b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("TotalInstallments")
+                        .HasColumnType("integer");
 
                     b.Property<int>("WiborFrequency")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("IX_Mortgages_UserId");
+                    b.HasIndex("OwnerId")
+                        .HasDatabaseName("IX_Mortgages_OwnerId");
 
                     b.ToTable("Mortgages", (string)null);
                 });
@@ -288,6 +304,21 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("MortgageUsers", b =>
+                {
+                    b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", null)
+                        .WithMany()
+                        .HasForeignKey("MortgageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Mortgage.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Disbursement", b =>
                 {
                     b.HasOne("WaAccount.Mortgage.Database.Models.Mortgage", "Mortgage")
@@ -323,13 +354,13 @@ namespace WaAccount.Mortgage.Database.Migrations
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>
                 {
-                    b.HasOne("WaAccount.Mortgage.Database.Models.User", "User")
-                        .WithMany("Mortgages")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("WaAccount.Mortgage.Database.Models.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Overpayment", b =>
@@ -406,11 +437,6 @@ namespace WaAccount.Mortgage.Database.Migrations
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
                 {
                     b.Navigation("Entries");
-                });
-
-            modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
-                {
-                    b.Navigation("Mortgages");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Mortgage.Database.Models;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 
@@ -16,7 +15,7 @@ public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository
 
         var mortgage = new Database.Models.Mortgage
         {
-            UserId = command.UserId,
+            OwnerId = command.UserId,
             Name = command.Request.Name,
             TotalInstallments = command.Request.TotalInstallments,
             GracePeriodMonths = command.Request.GracePeriodMonths,
