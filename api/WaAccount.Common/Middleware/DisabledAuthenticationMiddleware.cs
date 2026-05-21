@@ -13,8 +13,8 @@ public class DisabledAuthenticationMiddleware : IFunctionsWorkerMiddleware
         {
             UserId = "test-user-id",
             UserDetails = "test@example.com",
-            IdentityProvider = "test",
-            UserRoles = new List<string> { "authenticated" },
+            IdentityProvider = "github",
+            UserRoles = new List<string> { "admin" },
             Claims = new List<Claim>()
         };
 
