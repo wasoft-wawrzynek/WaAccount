@@ -1,12 +1,9 @@
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
-using WaAccount.Mortgage.Dto;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
 public class GetMortgagesEndpointTests
 {
-
     [Fact]
     public async Task GetMortgages_WhenUserHasNoMortgages_ReturnsEmptyList()
     {

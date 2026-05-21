@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Tests.TestData;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
-public class GetMortgageStatsTests
+public class GetMortgageStatsEndpointTests
 {
-
     [Fact]
     public async Task GetMortgageStats_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {

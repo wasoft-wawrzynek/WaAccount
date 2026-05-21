@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Tests.TestData;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
 public class CreateMortgageEndpointTests
 {

@@ -1,11 +1,10 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
 public class GetOverpaymentsEndpointTests
 {
-
     [Fact]
     public async Task GetOverpayments_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {

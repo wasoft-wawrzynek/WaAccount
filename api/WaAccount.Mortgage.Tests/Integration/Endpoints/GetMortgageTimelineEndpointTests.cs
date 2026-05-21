@@ -4,11 +4,10 @@ using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 using WaAccount.Mortgage.Tests.TestData;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
-public class GetMortgageTimelineTests
+public class GetMortgageTimelineEndpointTests
 {
-
     [Fact]
     public async Task GetMortgageTimeline_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {

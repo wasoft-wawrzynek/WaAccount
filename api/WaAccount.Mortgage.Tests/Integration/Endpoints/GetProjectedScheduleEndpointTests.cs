@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
 using WiborFrequency = WaAccount.Mortgage.Database.Models.WiborFrequency;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
-public class GetProjectedScheduleTests
+public class GetProjectedScheduleEndpointTests
 {
-
     [Fact]
     public async Task GetProjectedSchedule_WhenMortgageBelongsToAnotherUser_ReturnsNotFound()
     {

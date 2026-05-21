@@ -1,13 +1,11 @@
 using FluentAssertions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
 
-namespace WaAccount.Mortgage.Tests.Integration;
+namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
 
 public class SetInterestRatesEndpointTests
 {
-
     [Fact]
     public async Task SetInterestRates_WhenMortgageBelongsToAnotherUser_ReturnsBadRequest()
     {
