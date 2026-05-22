@@ -237,3 +237,28 @@ export interface ProjectedScheduleResult {
   totalFutureInterest: number;
 }
 
+// Admin models
+
+export interface AdminUserListItem {
+  userId: string;
+  email: string;
+  identityProvider: string;
+  mortgageCount: number;
+}
+
+export interface UserMortgageItem {
+  mortgageId: number;
+  name: string;
+  ownerEmail: string;
+  totalLoanAmount: number;
+  totalInstallments: number;
+  isAssigned: boolean;
+  isOwner: boolean;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  hasMore: boolean;
+}
+

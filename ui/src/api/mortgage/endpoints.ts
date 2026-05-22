@@ -19,6 +19,9 @@ import type {
   ScenarioComparison,
   ProjectedScheduleRequest,
   ProjectedScheduleResult,
+  AdminUserListItem,
+  UserMortgageItem,
+  PagedResult,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -171,4 +174,26 @@ export const getOverpaymentStats = async (id: number): Promise<OverpaymentStats>
 
 export const getProjectedSchedule = async (id: number, request: ProjectedScheduleRequest): Promise<ProjectedScheduleResult> => {
   return apiClient.post<ProjectedScheduleResult>(`/mortgage/${id}/projected-schedule`, request);
+};
+
+// Admin endpoints
+
+export const getAdminUsers = async (filter: string, skip: number, take: number): Promise<PagedResult<AdminUserListItem>> => {
+  const params = new URLSearchParams({ skip: String(skip), take: String(take) });
+  if (filter) params.set('filter', filter);
+  return apiClient.get<PagedResult<AdminUserListItem>>(`/mortgage/admin/users?${params}`);
+};
+
+export const getUserMortgages = async (userId: string, filter?: string): Promise<UserMortgageItem[]> => {
+  const params = new URLSearchParams();
+  if (filter) params.set('filter', filter);
+  return apiClient.get<UserMortgageItem[]>(`/mortgage/admin/users/${encodeURIComponent(userId)}/mortgages?${params}`);
+};
+
+export const assignMortgageToUser = async (userId: string, mortgageId: number): Promise<void> => {
+  await apiClient.post<void>(`/mortgage/admin/users/${encodeURIComponent(userId)}/mortgages/${mortgageId}`, {});
+};
+
+export const unassignMortgageFromUser = async (userId: string, mortgageId: number): Promise<void> => {
+  await apiClient.delete<void>(`/mortgage/admin/users/${encodeURIComponent(userId)}/mortgages/${mortgageId}`);
 };

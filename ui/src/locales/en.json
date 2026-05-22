@@ -427,6 +427,22 @@
         "interest": "Interest",
         "total": "Total"
       }
+    },
+    "admin": {
+      "title": "User Management",
+      "eyebrow": "Administration",
+      "filterPlaceholder": "Filter by email...",
+      "empty": "No users found.",
+      "allLoaded": "All {{count}} users loaded",
+      "mortgageCount": "{{count}} mortgage(s)",
+      "detail": {
+        "eyebrow": "User Settings",
+        "mortgagesTitle": "Mortgage Access",
+        "filterPlaceholder": "Filter mortgages by name or owner...",
+        "noMortgages": "No mortgages found.",
+        "owner": "Owner",
+        "ownerCannotRemove": "Owner cannot be unassigned from their own mortgage"
+      }
     }
   }
 }
