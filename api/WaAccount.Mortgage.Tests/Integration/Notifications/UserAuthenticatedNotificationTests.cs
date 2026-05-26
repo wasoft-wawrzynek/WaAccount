@@ -3,7 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Common.Auth;
-using WaAccount.Mortgage.Commands;
+using WaAccount.Mortgage.Notifications;
 using WaAccount.Mortgage.Database;
 using WaAccount.Mortgage.Database.Repositories;
 

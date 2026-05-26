@@ -2,7 +2,7 @@ using MediatR;
 using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Database.Repositories;
 
-namespace WaAccount.Mortgage.Commands;
+namespace WaAccount.Mortgage.Notifications;
 
 public class UserAuthenticatedNotificationHandler(IUserRepository userRepository) : INotificationHandler<UserAuthenticatedNotification>
 {

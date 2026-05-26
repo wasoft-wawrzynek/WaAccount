@@ -7,7 +7,7 @@ using WaAccount.Common.Auth;
 
 namespace WaAccount.Api.Functions;
 
-public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userContext, IPublisher publisher)
+public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userContext, IPublisher publisher, IEnumerable<IRolesEnricher> rolesEnrichers)
 {
     [Function("Common_Ping")]
     public async Task<HttpResponseData> Ping([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ping")] HttpRequestData request)
@@ -34,11 +34,10 @@ public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userCo
 
         await publisher.Publish(new UserAuthenticatedNotification(principal.UserId!, principal.UserDetails ?? string.Empty, principal.IdentityProvider ?? string.Empty));
 
-        // TODO: Just the simplest possible implementation for demo purposes. In real world, roles should be stored in a database and fetched based on the user id or email.
-        var roles = new List<string> { "degiro", "invoices", "mortgage" };
-        if (principal.UserDetails == "pawel.wawrzynek@gmail.com")
+        IEnumerable<string> roles = ["degiro", "invoices", "mortgage"];
+        foreach (var enricher in rolesEnrichers)
         {
-            roles.Add("admin");
+            roles = await enricher.EnrichAsync(principal.UserId!, roles);
         }
 
         var response = request.CreateResponse(HttpStatusCode.OK);
