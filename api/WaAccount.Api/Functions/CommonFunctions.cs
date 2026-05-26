@@ -34,7 +34,7 @@ public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userCo
 
         await publisher.Publish(new UserAuthenticatedNotification(principal.UserId!, principal.UserDetails ?? string.Empty, principal.IdentityProvider ?? string.Empty));
 
-        IEnumerable<string> roles = ["degiro", "invoices", "mortgage"];
+        IEnumerable<string> roles = [];
         foreach (var enricher in rolesEnrichers)
         {
             roles = await enricher.EnrichAsync(principal.UserId!, roles);

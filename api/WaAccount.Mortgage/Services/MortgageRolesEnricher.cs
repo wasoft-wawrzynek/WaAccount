@@ -5,16 +5,19 @@ namespace WaAccount.Mortgage.Services;
 
 public class MortgageRolesEnricher(IUserRepository userRepository) : IRolesEnricher
 {
+    private const string MortgageRole = "mortgage";
     private const string AdminRole = "admin";
 
     public async Task<IEnumerable<string>> EnrichAsync(string userId, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
     {
+        var roles = currentRoles.Append(MortgageRole);
+
         var user = await userRepository.GetByIdAsync(userId, cancellationToken);
         if (user?.IsAdmin == true)
         {
-            return currentRoles.Append(AdminRole);
+            roles = roles.Append(AdminRole);
         }
 
-        return currentRoles;
+        return roles;
     }
 }
