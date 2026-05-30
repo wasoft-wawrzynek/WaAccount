@@ -8,7 +8,10 @@ import { MortgageDetailHeader, type MortgageMode } from './MortgageDetailHeader'
 export function MortgageDetailLayout() {
   const { mortgageId } = useParams<{ mortgageId: string }>();
   const navigate = useNavigate();
-  const id = parseInt(mortgageId!, 10);
+  const id = Number(mortgageId);
+  if (!mortgageId || Number.isNaN(id)) {
+    return <Navigate to="/mortgage" replace />;
+  }
   const [mortgageName, setMortgageName] = useState('');
   const isSetup = useMatch('/mortgage/:mortgageId/setup/*');
   const activeMode: MortgageMode = isSetup ? 'setup' : 'analysis';
