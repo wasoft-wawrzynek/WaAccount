@@ -7,10 +7,10 @@ public class InvoicesRolesEnricher(IConfiguration configuration) : IRolesEnriche
 {
     private const string InvoicesRole = "invoices";
 
-    public Task<IEnumerable<string>> EnrichAsync(string userId, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
+    public Task<IEnumerable<string>> EnrichAsync(string userEmail, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
     {
         var roles = new List<string>();
-        if (configuration.IsSuperAdmin(userId))
+        if (configuration.IsSuperAdmin(userEmail))
         {
             roles.Add(InvoicesRole);
         }

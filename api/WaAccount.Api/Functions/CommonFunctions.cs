@@ -37,7 +37,7 @@ public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userCo
         IEnumerable<string> roles = [];
         foreach (var enricher in rolesEnrichers)
         {
-            roles = await enricher.EnrichAsync(principal.UserId!, roles);
+            roles = await enricher.EnrichAsync(principal.UserDetails!, roles);
         }
 
         var response = request.CreateResponse(HttpStatusCode.OK);

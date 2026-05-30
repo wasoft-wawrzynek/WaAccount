@@ -7,10 +7,10 @@ public class DegiroRolesEnricher(IConfiguration configuration) : IRolesEnricher
 {
     private const string DegiroRole = "degiro";
 
-    public Task<IEnumerable<string>> EnrichAsync(string userId, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
+    public Task<IEnumerable<string>> EnrichAsync(string userEmail, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
     {
         var roles = new List<string>();
-        if (configuration.IsSuperAdmin(userId))
+        if (configuration.IsSuperAdmin(userEmail))
         {
             roles.Add(DegiroRole);
         }
