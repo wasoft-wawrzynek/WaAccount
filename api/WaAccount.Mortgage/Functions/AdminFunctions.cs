@@ -32,6 +32,19 @@ public class AdminFunctions(ILogger<AdminFunctions> logger, UserContext userCont
         return new OkObjectResult(result);
     }
 
+    [Function("Mortgage_GetUserAdmin")]
+    public async Task<IActionResult> GetUser([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/admin/users/{userId}")] HttpRequest request, string userId)
+    {
+        if (!userContext.IsAdmin())
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var result = await sender.Send(new GetUserAdminQuery(userId));
+        if (result is null)
+            return new NotFoundResult();
+
+        return new OkObjectResult(result);
+    }
+
     [Function("Mortgage_GetUserMortgages")]
     public async Task<IActionResult> GetUserMortgages([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/admin/users/{userId}/mortgages")] HttpRequest request, string userId)
     {

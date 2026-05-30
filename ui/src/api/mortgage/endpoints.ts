@@ -184,6 +184,10 @@ export const getAdminUsers = async (filter: string, skip: number, take: number):
   return apiClient.get<PagedResult<AdminUserListItem>>(`/mortgage/admin/users?${params}`);
 };
 
+export const getAdminUser = async (userId: string): Promise<AdminUserListItem> => {
+  return apiClient.get<AdminUserListItem>(`/mortgage/admin/users/${encodeURIComponent(userId)}`);
+};
+
 export const getUserMortgages = async (userId: string, filter?: string): Promise<UserMortgageItem[]> => {
   const params = new URLSearchParams();
   if (filter) params.set('filter', filter);

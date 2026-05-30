@@ -17,7 +17,10 @@ public class UserRepository(MortgageDbContext dbContext) : IUserRepository
 {
     public async Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        return await dbContext.Users
+            .AsNoTracking()
+            .Include(u => u.Mortgages)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 
     public async Task<User> AddAsync(string userId, string email, string identityProvider, CancellationToken cancellationToken = default)
