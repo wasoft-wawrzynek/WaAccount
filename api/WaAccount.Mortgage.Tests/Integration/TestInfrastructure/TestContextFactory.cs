@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using WaAccount.Common.Auth;
 using WaAccount.Mortgage.Database;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Queries;
@@ -20,11 +21,12 @@ internal sealed class TestContextFactory : IAsyncDisposable
     public static TestContextFactory Create(string? databaseName = null)
     {
         var services = new ServiceCollection();
+        var dbName = databaseName ?? $"mortgage-it-{Guid.NewGuid():N}";
 
         services.AddLogging();
 
         services.AddDbContext<MortgageDbContext>(options =>
-            options.UseInMemoryDatabase(databaseName ?? $"mortgage-it-{Guid.NewGuid():N}"));
+            options.UseInMemoryDatabase(dbName));
 
         services.AddScoped<IMortgageRepository, MortgageRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
@@ -37,9 +39,25 @@ internal sealed class TestContextFactory : IAsyncDisposable
 
     public TestContext CreateContext(string userId)
     {
+        AuthenticateAsync(userId).GetAwaiter().GetResult();
         var scope = _serviceProvider.CreateScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
         return new TestContext(sender, userId);
+    }
+
+    public TestContext CreateAdminContext(string userId)
+    {
+        AuthenticateAsync(userId).GetAwaiter().GetResult();
+        var scope = _serviceProvider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        return new TestContext(sender, userId, isAdmin: true);
+    }
+
+    public async Task AuthenticateAsync(string userId)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+        await publisher.Publish(new UserAuthenticatedNotification(userId, $"{userId}@example.com", "integration-tests"));
     }
 
     public async ValueTask DisposeAsync()

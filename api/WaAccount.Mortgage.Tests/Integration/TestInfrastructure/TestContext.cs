@@ -6,9 +6,9 @@ namespace WaAccount.Mortgage.Tests.Integration;
 
 internal sealed class TestContext
 {
-    internal TestContext(ISender sender, string userId)
+    internal TestContext(ISender sender, string userId, bool isAdmin = false)
     {
-        var userContext = CreateUserContext(userId);
+        var userContext = CreateUserContext(userId, isAdmin);
 
         Mortgages = new MortgageClient(userContext, sender);
         Disbursements = new DisbursementClient(userContext, sender);
@@ -16,6 +16,7 @@ internal sealed class TestContext
         Rates = new RateClient(userContext, sender);
         Scenarios = new ScenarioClient(userContext, sender);
         Timeline = new TimelineClient(userContext, sender);
+        Admin = new AdminClient(userContext, sender);
     }
 
     public MortgageClient Mortgages { get; }
@@ -24,17 +25,21 @@ internal sealed class TestContext
     public RateClient Rates { get; }
     public ScenarioClient Scenarios { get; }
     public TimelineClient Timeline { get; }
+    public AdminClient Admin { get; }
 
-    private static UserContext CreateUserContext(string userId)
+    private static UserContext CreateUserContext(string userId, bool isAdmin = false)
     {
         var userContext = new UserContext();
+        var roles = isAdmin
+            ? new List<string> { "authenticated", "admin" }
+            : new List<string> { "authenticated" };
 
         userContext.SetPrincipal(new ClientPrincipal
         {
             UserId = userId,
             UserDetails = $"{userId}@example.com",
             IdentityProvider = "integration-tests",
-            UserRoles = ["authenticated"],
+            UserRoles = roles,
             Claims = []
         });
 

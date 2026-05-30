@@ -427,6 +427,22 @@
         "interest": "Odsetki",
         "total": "Suma"
       }
+    },
+    "admin": {
+      "title": "Zarządzanie Użytkownikami",
+      "eyebrow": "Administracja",
+      "filterPlaceholder": "Filtruj po e-mailu...",
+      "empty": "Nie znaleziono użytkowników.",
+      "allLoaded": "Załadowano wszystkich {{count}} użytkowników",
+      "mortgageCount": "{{count}} kredyt(ów)",
+      "detail": {
+        "eyebrow": "Ustawienia Użytkownika",
+        "mortgagesTitle": "Dostęp do Kredytów",
+        "filterPlaceholder": "Filtruj kredyty po nazwie lub właścicielu...",
+        "noMortgages": "Nie znaleziono kredytów.",
+        "owner": "Właściciel",
+        "ownerCannotRemove": "Właściciel nie może zostać usunięty z własnego kredytu"
+      }
     }
   }
 }

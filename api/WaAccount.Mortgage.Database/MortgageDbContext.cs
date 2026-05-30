@@ -31,9 +31,17 @@ public class MortgageDbContext : DbContext
 
         modelBuilder.Entity<User>()
             .HasMany(u => u.Mortgages)
-            .WithOne(m => m.User)
-            .HasForeignKey(m => m.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .WithMany(m => m.Users)
+            .UsingEntity<Dictionary<string, object>>(
+                "MortgageUsers",
+                l => l.HasOne<Models.Mortgage>().WithMany().HasForeignKey("MortgageId").OnDelete(DeleteBehavior.Cascade),
+                r => r.HasOne<User>().WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade),
+                j =>
+                {
+                    j.ToTable("MortgageUsers");
+                    j.HasKey("MortgageId", "UserId");
+                    j.HasIndex("UserId").HasDatabaseName("IX_MortgageUsers_UserId");
+                });
 
         // Configure Mortgage
         modelBuilder.Entity<Models.Mortgage>()
@@ -41,8 +49,14 @@ public class MortgageDbContext : DbContext
             .HasKey(m => m.Id);
 
         modelBuilder.Entity<Models.Mortgage>()
-            .HasIndex(m => m.UserId)
-            .HasDatabaseName("IX_Mortgages_UserId");
+            .HasIndex(m => m.OwnerId)
+            .HasDatabaseName("IX_Mortgages_OwnerId");
+
+        modelBuilder.Entity<Models.Mortgage>()
+            .HasOne(m => m.Owner)
+            .WithMany()
+            .HasForeignKey(m => m.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Models.Mortgage>()
             .HasMany(m => m.Disbursements)

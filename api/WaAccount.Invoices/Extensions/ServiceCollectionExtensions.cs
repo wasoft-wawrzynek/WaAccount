@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using WaAccount.Common.Auth;
 using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
 using Resend;
@@ -32,6 +33,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
         services.AddScoped<IInvoiceDeliveryService, InvoiceDeliveryService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<ProcessInvoiceCommand>());
+        services.AddScoped<IRolesEnricher, InvoicesRolesEnricher>();
 
         return services;
     }

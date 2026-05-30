@@ -71,6 +71,7 @@ jobs:
               --name waaccount-ui \
               --resource-group rg-waaccount \
               --setting-names \
+                "AdminEmail=${{ vars.ADMIN_EMAIL }}" \
                 "Invoices__PurchaseNumber=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" \
                 "Invoices__RecipientEmail=${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}" \
                 "Invoices__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \

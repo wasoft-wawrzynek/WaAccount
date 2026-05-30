@@ -7,13 +7,20 @@ public interface IUserRepository
 {
     Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default);
     Task<User> AddAsync(string userId, string email, string identityProvider, CancellationToken cancellationToken = default);
+    Task<List<User>> SearchByEmailAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns a paginated list of all users with their mortgage count, optionally filtered by email.</summary>
+    Task<(List<(User User, int MortgageCount)> Items, int TotalCount)> GetAllAsync(string? filter, int skip, int take, CancellationToken cancellationToken = default);
 }
 
 public class UserRepository(MortgageDbContext dbContext) : IUserRepository
 {
     public async Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        return await dbContext.Users
+            .AsNoTracking()
+            .Include(u => u.Mortgages)
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 
     public async Task<User> AddAsync(string userId, string email, string identityProvider, CancellationToken cancellationToken = default)
@@ -29,5 +36,38 @@ public class UserRepository(MortgageDbContext dbContext) : IUserRepository
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return user;
+    }
+
+    public async Task<List<User>> SearchByEmailAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default)
+    {
+        var lower = searchTerm.ToLower();
+        return await dbContext.Users
+            .AsNoTracking()
+            .Where(u => u.Email.ToLower().Contains(lower))
+            .OrderBy(u => u.Email)
+            .Take(maxResults)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(List<(User User, int MortgageCount)> Items, int TotalCount)> GetAllAsync(string? filter, int skip, int take, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Users.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filter))
+        {
+            var lower = filter.ToLower();
+            query = query.Where(u => u.Email.ToLower().Contains(lower));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var results = await query
+            .OrderBy(u => u.Email)
+            .Skip(skip)
+            .Take(take)
+            .Select(u => new { User = u, MortgageCount = u.Mortgages.Count })
+            .ToListAsync(cancellationToken);
+
+        return (results.Select(r => (r.User, r.MortgageCount)).ToList(), totalCount);
     }
 }

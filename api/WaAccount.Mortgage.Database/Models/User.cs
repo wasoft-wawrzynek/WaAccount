@@ -8,5 +8,7 @@ public class User
 
     public string IdentityProvider { get; set; } = null!;
 
+    public bool IsAdmin { get; set; }
+
     public ICollection<Mortgage> Mortgages { get; set; } = new List<Mortgage>();
 }

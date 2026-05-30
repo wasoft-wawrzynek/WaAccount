@@ -4,7 +4,8 @@
       "appLocation": ".",
       "apiLocation": "http://localhost:5000",
       "outputLocation": "dist",
-      "appDevserverUrl": "http://localhost:5173"
+      "appDevserverUrl": "http://localhost:5173",
+      "swaConfigLocation": "./local-swa-config"
     }
   }
 }

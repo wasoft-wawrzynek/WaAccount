@@ -5,15 +5,19 @@ import type { MortgageListItem } from '../../../api/mortgage/models';
 import type { ApiError } from '../../../api';
 import { formatCurrency } from '../shared/helpers';
 import { LoadingSpinner, ErrorAlert } from '../shared/components/EditorCommon';
+import { useAuth } from '../../../context/AuthContext';
 
 interface Props {
   onSelectMortgage: (mortgage: MortgageListItem) => void;
   onCreateNew: () => void;
+  onOpenAdmin: () => void;
   autoSelect?: boolean;
 }
 
-export function MortgageListView({ onSelectMortgage, onCreateNew, autoSelect = false }: Props) {
+export function MortgageListView({ onSelectMortgage, onCreateNew, onOpenAdmin, autoSelect = false }: Props) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isAdmin = user?.userRoles?.includes('admin') ?? false;
   const [mortgages, setMortgages] = useState<MortgageListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
@@ -54,16 +58,31 @@ export function MortgageListView({ onSelectMortgage, onCreateNew, autoSelect = f
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t('mortgage.list.title')}
         </h2>
-        <button
-          type="button"
-          onClick={onCreateNew}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-400 text-black font-bold rounded-xl shadow-lg hover:from-primary-400 hover:to-primary-500 transition-all duration-300"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-          </svg>
-          <span className="hidden sm:inline">{t('mortgage.list.createButton')}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              title={t('mortgage.admin.title')}
+              className="flex items-center gap-2 px-3 py-2 border-2 border-primary-600/30 dark:border-primary-500/30 text-primary-700 dark:text-primary-400 font-bold rounded-xl hover:border-primary-600/60 dark:hover:border-primary-500/60 hover:bg-primary-600/5 dark:hover:bg-primary-500/5 transition-all duration-200"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span className="hidden sm:inline">{t('mortgage.admin.title')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-400 text-black font-bold rounded-xl shadow-lg hover:from-primary-400 hover:to-primary-500 transition-all duration-300"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span className="hidden sm:inline">{t('mortgage.list.createButton')}</span>
+          </button>
+        </div>
       </div>
 
       {mortgages.length === 0 ? (

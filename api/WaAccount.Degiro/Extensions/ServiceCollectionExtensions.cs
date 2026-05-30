@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using WaAccount.Common.Auth;
 using WaAccount.Degiro.Configuration;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Queries;
@@ -23,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IImportJobStore, ImportJobStore>();
 
         services.AddCsvProcessors();
+        services.AddScoped<IRolesEnricher, DegiroRolesEnricher>();
 
         return services;
     }

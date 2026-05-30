@@ -29,7 +29,7 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
         var snapshot = new MortgageSnapshot
         {
             MortgageId = mortgage.Id,
-            UserId = mortgage.UserId,
+            UserId = userId,
             Name = mortgage.Name,
             TotalInstallments = mortgage.TotalInstallments,
             GracePeriodMonths = mortgage.GracePeriodMonths,
@@ -114,10 +114,13 @@ public class MortgageProjectionService(MortgageDbContext dbContext, IMortgageRep
 
             var mortgage = await dbContext.Mortgages
                 .AsSplitQuery()
+                .Include(item => item.Users)
                 .Include(item => item.Disbursements)
                 .Include(item => item.InterestRateChanges)
                 .Include(item => item.Overpayments)
-                .FirstOrDefaultAsync(item => item.Id == snapshot.MortgageId && item.UserId == snapshot.UserId, cancellationToken)
+                .FirstOrDefaultAsync(
+                    item => item.Id == snapshot.MortgageId && item.Users.Any(user => user.Id == snapshot.UserId),
+                    cancellationToken)
                 ?? throw new InvalidOperationException($"Mortgage {snapshot.MortgageId} not found.");
 
             ApplySnapshot(mortgage, snapshot);
