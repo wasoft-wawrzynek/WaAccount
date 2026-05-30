@@ -11,6 +11,7 @@ interface ClientPrincipal {
 interface AuthContextType {
   user: ClientPrincipal | null;
   loading: boolean;
+  hasRole: (role: string) => boolean;
   login: (provider: 'github' | 'google') => void;
   logout: () => void;
 }
@@ -51,8 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.href = '/.auth/logout';
   }
 
+  function hasRole(role: string): boolean {
+    return user?.userRoles?.includes(role) ?? false;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login: loginWithProvider, logout }}>
+    <AuthContext.Provider value={{ user, loading, hasRole, login: loginWithProvider, logout }}>
       {children}
     </AuthContext.Provider>
   );

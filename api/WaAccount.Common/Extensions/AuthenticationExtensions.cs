@@ -1,4 +1,5 @@
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Text.Json;
 
@@ -42,4 +43,10 @@ public static class AuthenticationExtensions
     public static string? GetUserId(this HttpRequestData req) => req.GetClientPrincipal()?.UserId;
 
     public static string? GetUserEmail(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
+
+    public static bool IsSuperAdmin(this IConfiguration configuration, string userEmail)
+    {
+        var adminEmail = configuration.GetValue<string>("AdminEmail");
+        return !string.IsNullOrEmpty(adminEmail) && string.Equals(adminEmail, userEmail, StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -2,9 +2,12 @@ import { useAuth } from './context/AuthContext';
 import { LoginScreen } from './screens/LoginScreen';
 import { MainScreen } from './screens/MainScreen';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import type { AppModule } from './modules/helpers';
+
+const ALL_MODULES: AppModule[] = ['degiro', 'invoices', 'mortgage'];
 
 function App() {
-  const { user, loading: authLoading, login } = useAuth();
+  const { user, loading: authLoading, login, hasRole } = useAuth();
 
   // Show loading while checking auth
   if (authLoading) {
@@ -20,15 +23,20 @@ function App() {
     return <LoginScreen onLogin={login} />;
   }
 
+  const defaultModule = ALL_MODULES.find((m) => hasRole(m)) ?? ALL_MODULES[0];
+
+  const guard = (module: AppModule) =>
+    hasRole(module) ? <MainScreen /> : <Navigate to={`/${defaultModule}`} replace />;
+
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/degiro" replace />} />
-      <Route path="/invoices" element={<MainScreen />} />
-      <Route path="/degiro" element={<MainScreen />} />
+      <Route path="/" element={<Navigate to={`/${defaultModule}`} replace />} />
+      <Route path="/invoices" element={guard('invoices')} />
+      <Route path="/degiro" element={guard('degiro')} />
       <Route path="/degiro/*" element={<Navigate to="/degiro" replace />} />
-      <Route path="/mortgage" element={<MainScreen />} />
-      <Route path="/mortgage/*" element={<MainScreen />} />
-      <Route path="*" element={<Navigate to="/degiro" replace />} />
+      <Route path="/mortgage" element={guard('mortgage')} />
+      <Route path="/mortgage/*" element={hasRole('mortgage') ? <MainScreen /> : <Navigate to={`/${defaultModule}`} replace />} />
+      <Route path="*" element={<Navigate to={`/${defaultModule}`} replace />} />
     </Routes>
   );
 }

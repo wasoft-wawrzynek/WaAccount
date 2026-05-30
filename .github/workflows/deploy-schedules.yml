@@ -47,6 +47,11 @@ jobs:
           app-settings-json: |
             [
               {
+                "name": "AdminEmail",
+                "value": "${{ vars.ADMIN_EMAIL }}",
+                "slotSetting": false
+              },
+              {
                 "name": "Invoices__PurchaseNumber",
                 "value": "${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}",
                 "slotSetting": false

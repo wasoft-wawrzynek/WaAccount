@@ -16,7 +16,7 @@ const MODULE_ROUTES: Record<AppModule, string> = {
 
 export function MainTopBar() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user, logout, hasRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
@@ -24,7 +24,7 @@ export function MainTopBar() {
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
 
   const activeModule = getActiveModule(location.pathname);
-  const modules = Object.keys(MODULE_ROUTES) as AppModule[];
+  const modules = (Object.keys(MODULE_ROUTES) as AppModule[]).filter((m) => hasRole(m));
   const moduleLabel = t(`app.modules.${activeModule}`);
   const userProvider = user?.identityProvider ? user.identityProvider.toUpperCase() : null;
 
