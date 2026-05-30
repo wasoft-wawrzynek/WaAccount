@@ -53,6 +53,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                 table: "MortgageUsers",
                 column: "UserId");
 
+            migrationBuilder.Sql(
+                "INSERT INTO \"MortgageUsers\" (\"MortgageId\", \"UserId\") " +
+                "SELECT \"Id\", \"OwnerId\" FROM \"Mortgages\" WHERE \"OwnerId\" IS NOT NULL;");
             migrationBuilder.AddForeignKey(
                 name: "FK_Mortgages_Users_OwnerId",
                 table: "Mortgages",
