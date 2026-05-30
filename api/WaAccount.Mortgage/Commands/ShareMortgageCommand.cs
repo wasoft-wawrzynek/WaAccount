@@ -17,8 +17,7 @@ public class ShareMortgageCommandHandler(IMortgageRepository mortgageRepository,
 
         var mortgage = await mortgageRepository.GetByIdAsync(command.MortgageId, command.CurrentUserId, cancellationToken)
             ?? throw new InvalidOperationException($"Mortgage {command.MortgageId} not found.");
-
-        var targetUser = await userRepository.GetByIdAsync(command.Request.UserId, cancellationToken)
+        _ = await userRepository.GetByIdAsync(command.Request.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"User {command.Request.UserId} not found.");
 
         await mortgageRepository.AddUserAccessAsync(mortgage.Id, command.Request.UserId, cancellationToken);
