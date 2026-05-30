@@ -22,7 +22,7 @@ public class AdminFunctions(ILogger<AdminFunctions> logger, UserContext userCont
         }
 
         var filter = request.Query["filter"].FirstOrDefault();
-        var skip = int.TryParse(request.Query["skip"], out var s) ? s : 0;
+        var skip = int.TryParse(request.Query["skip"], out var s) ? Math.Max(s, 0) : 0;
         var take = int.TryParse(request.Query["take"], out var t) ? t : 20;
         take = Math.Clamp(take, 1, 100);
 

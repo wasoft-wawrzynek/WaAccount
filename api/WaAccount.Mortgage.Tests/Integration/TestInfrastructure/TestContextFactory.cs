@@ -45,6 +45,14 @@ internal sealed class TestContextFactory : IAsyncDisposable
         return new TestContext(sender, userId);
     }
 
+    public TestContext CreateAdminContext(string userId)
+    {
+        AuthenticateAsync(userId).GetAwaiter().GetResult();
+        var scope = _serviceProvider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+        return new TestContext(sender, userId, isAdmin: true);
+    }
+
     public async Task AuthenticateAsync(string userId)
     {
         using var scope = _serviceProvider.CreateScope();

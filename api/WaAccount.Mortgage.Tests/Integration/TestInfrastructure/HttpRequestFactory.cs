@@ -11,6 +11,14 @@ internal static class HttpRequestFactory
         return new DefaultHttpContext().Request;
     }
 
+    public static HttpRequest CreateWithQueryString(Dictionary<string, string?> queryParams)
+    {
+        var httpContext = new DefaultHttpContext();
+        httpContext.Request.QueryString = QueryString.Create(
+            queryParams.Where(kv => kv.Value is not null).Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));
+        return httpContext.Request;
+    }
+
     public static HttpRequest CreateEmptyJson()
     {
         return CreateJson<object?>(null);
