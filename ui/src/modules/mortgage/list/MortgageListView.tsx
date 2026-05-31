@@ -17,7 +17,7 @@ interface Props {
 export function MortgageListView({ onSelectMortgage, onCreateNew, onOpenAdmin, autoSelect = false }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const isAdmin = user?.userRoles?.includes('admin') ?? false;
+  const isAdmin = user?.userRoles?.includes('mortgage-admin') ?? false;
   const [mortgages, setMortgages] = useState<MortgageListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
