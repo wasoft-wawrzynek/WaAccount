@@ -8,15 +8,19 @@ using WaAccount.Common.Auth;
 using WaAccount.Degiro.Commands;
 using WaAccount.Degiro.Dto;
 using WaAccount.Degiro.Queries;
+using WaAccount.Degiro.Services;
 using WaAccount.Degiro.Services.Import;
 
 namespace WaAccount.Degiro.Functions;
 
-public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userContext, ISender sender, IServiceScopeFactory scopeFactory, IImportJobStore importJobStore)
+public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userContext, IDegiroAccessService accessService, ISender sender, IServiceScopeFactory scopeFactory, IImportJobStore importJobStore)
 {
     [Function("Degiro_Import")]
     public async Task<IActionResult> Import([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "degiro/import")] HttpRequest request)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var form = await request.ReadFormAsync();
         var file = form.Files.GetFile("file");
 
@@ -64,8 +68,11 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     }
 
     [Function("Degiro_GetImportStatus")]
-    public IActionResult GetImportStatus([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "degiro/import/{jobId:guid}")] HttpRequest request, Guid jobId)
+    public async Task<IActionResult> GetImportStatus([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "degiro/import/{jobId:guid}")] HttpRequest request, Guid jobId)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         if (!importJobStore.TryGet(userContext.UserId, jobId, out var status))
         {
             return new NotFoundObjectResult(new { message = "Import job not found." });
@@ -77,6 +84,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_GetSales")]
     public async Task<IActionResult> GetDegiroSales([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/sales")] HttpRequest request)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new GetSalesQuery(userContext.UserId), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new OkObjectResult(result);
     }
@@ -84,6 +94,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_GetDividends")]
     public async Task<IActionResult> GetDegiroDividends([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/dividends")] HttpRequest request)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new GetDividendHistoryQuery(userContext.UserId), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new OkObjectResult(result);
     }
@@ -91,6 +104,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_GetFees")]
     public async Task<IActionResult> GetDegiroFees([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/fees")] HttpRequest request)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new GetFeeHistoryQuery(userContext.UserId), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new OkObjectResult(result);
     }
@@ -98,6 +114,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_GetPitYearSummaries")]
     public async Task<IActionResult> GetDegiroPitYearSummaries([HttpTrigger(AuthorizationLevel.Function, "get", Route = "degiro/reports/pit")] HttpRequest request)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new GetPitYearSummariesQuery(userContext.UserId), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new OkObjectResult(result);
     }
@@ -105,6 +124,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_ExportToGoogle")]
     public async Task<IActionResult> ExportDegiroYearSummary([HttpTrigger(AuthorizationLevel.Function, "post", Route = "degiro/export/{year:int}")] HttpRequest request, int year)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new ExportYearSummaryCommand(userContext.UserId, year), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new OkObjectResult(result);
     }
@@ -112,6 +134,9 @@ public class DegiroFunctions(ILogger<DegiroFunctions> logger, UserContext userCo
     [Function("Degiro_ExportToExcel")]
     public async Task<IActionResult> ExportDegiroYearSummaryExcel([HttpTrigger(AuthorizationLevel.Function, "post", Route = "degiro/export/{year:int}/excel")] HttpRequest request, int year)
     {
+        if (!await accessService.IsEnabledAsync(userContext.UserEmail ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
         var result = await sender.Send(new ExportYearSummaryExcelCommand(userContext.UserId, year), request.HttpContext?.RequestAborted ?? CancellationToken.None);
         return new FileContentResult(result.Content, result.ContentType) { FileDownloadName = result.FileName };
     }

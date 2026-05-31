@@ -33,8 +33,5 @@
   },
   "mimeTypes": {
     ".json": "application/json"
-  },
-  "auth": {
-    "rolesSource": "/api/auth/roles"
   }
 }

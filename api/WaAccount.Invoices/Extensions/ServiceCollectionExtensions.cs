@@ -33,7 +33,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
         services.AddScoped<IInvoiceDeliveryService, InvoiceDeliveryService>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<ProcessInvoiceCommand>());
-        services.AddScoped<IRolesEnricher, InvoicesRolesEnricher>();
+
+        services.AddScoped<IInvoicesAccessService, InvoicesAccessService>();
+        services.AddScoped<IRolesEnricher, InvoicesAccessService>();
 
         return services;
     }

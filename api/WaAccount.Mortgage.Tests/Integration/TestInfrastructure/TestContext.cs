@@ -1,12 +1,13 @@
 using MediatR;
 using WaAccount.Common.Auth;
+using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 
 namespace WaAccount.Mortgage.Tests.Integration;
 
 internal sealed class TestContext
 {
-    internal TestContext(ISender sender, string userId, bool isAdmin = false)
+    internal TestContext(ISender sender, IUserRepository userRepository, string userId, bool isAdmin = false)
     {
         var userContext = CreateUserContext(userId, isAdmin);
 
@@ -16,7 +17,7 @@ internal sealed class TestContext
         Rates = new RateClient(userContext, sender);
         Scenarios = new ScenarioClient(userContext, sender);
         Timeline = new TimelineClient(userContext, sender);
-        Admin = new AdminClient(userContext, sender);
+        Admin = new AdminClient(userContext, sender, userRepository);
     }
 
     public MortgageClient Mortgages { get; }

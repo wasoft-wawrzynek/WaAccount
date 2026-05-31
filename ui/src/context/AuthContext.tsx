@@ -30,9 +30,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await fetch('/.auth/me', { credentials: 'include' });
       const data = await response.json();
-      
+
       if (data.clientPrincipal) {
-        setUser(data.clientPrincipal);
+        const rolesResponse = await fetch('/api/auth/roles', { credentials: 'include' });
+        const rolesData = rolesResponse.ok ? await rolesResponse.json() : { roles: [] };
+        const customRoles: string[] = rolesData.roles ?? [];
+        setUser({
+          ...data.clientPrincipal,
+          userRoles: [...data.clientPrincipal.userRoles, ...customRoles],
+        });
       } else {
         setUser(null);
       }
