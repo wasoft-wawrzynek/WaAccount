@@ -24,7 +24,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IImportJobStore, ImportJobStore>();
 
         services.AddCsvProcessors();
-        services.AddScoped<IRolesEnricher, DegiroRolesEnricher>();
+        services.AddScoped<DegiroAccessService>();
+        services.AddScoped<IDegiroAccessService>(sp => sp.GetRequiredService<DegiroAccessService>());
+        services.AddScoped<IRolesEnricher>(sp => sp.GetRequiredService<DegiroAccessService>());
 
         return services;
     }

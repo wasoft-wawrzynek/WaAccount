@@ -42,15 +42,18 @@ internal sealed class TestContextFactory : IAsyncDisposable
         AuthenticateAsync(userId).GetAwaiter().GetResult();
         var scope = _serviceProvider.CreateScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-        return new TestContext(sender, userId);
+        var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        return new TestContext(sender, userRepository, userId);
     }
 
     public TestContext CreateAdminContext(string userId)
     {
         AuthenticateAsync(userId).GetAwaiter().GetResult();
+        SetAdminAsync(userId).GetAwaiter().GetResult();
         var scope = _serviceProvider.CreateScope();
         var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-        return new TestContext(sender, userId, isAdmin: true);
+        var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+        return new TestContext(sender, userRepository, userId, isAdmin: true);
     }
 
     public async Task AuthenticateAsync(string userId)
@@ -63,5 +66,17 @@ internal sealed class TestContextFactory : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _serviceProvider.DisposeAsync();
+    }
+
+    private async Task SetAdminAsync(string userId)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<MortgageDbContext>();
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user is not null)
+        {
+            user.IsAdmin = true;
+            await dbContext.SaveChangesAsync();
+        }
     }
 }

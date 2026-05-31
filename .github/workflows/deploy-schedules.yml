@@ -47,7 +47,7 @@ jobs:
           app-settings-json: |
             [
               {
-                "name": "AdminEmail",
+                "name": "AdminEmails__0",
                 "value": "${{ vars.ADMIN_EMAIL }}",
                 "slotSetting": false
               },

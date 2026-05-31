@@ -6,7 +6,7 @@ namespace WaAccount.Mortgage.Services;
 public class MortgageRolesEnricher(IUserRepository userRepository) : IRolesEnricher
 {
     private const string MortgageRole = "mortgage";
-    private const string AdminRole = "admin";
+    private const string AdminRole = "mortgage-admin";
 
     public async Task<IEnumerable<string>> EnrichAsync(string userId, IEnumerable<string> currentRoles, CancellationToken cancellationToken = default)
     {

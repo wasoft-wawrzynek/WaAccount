@@ -2,14 +2,15 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using WaAccount.Common.Auth;
+using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Dto;
 using WaAccount.Mortgage.Functions;
 
 namespace WaAccount.Mortgage.Tests.Integration.TestInfrastructure.Clients;
 
-internal sealed class AdminClient(UserContext userContext, ISender sender)
+internal sealed class AdminClient(UserContext userContext, ISender sender, IUserRepository userRepository)
 {
-    public AdminFunctions Functions { get; } = new(NullLogger<AdminFunctions>.Instance, userContext, sender);
+    public AdminFunctions Functions { get; } = new(NullLogger<AdminFunctions>.Instance, userContext, sender, userRepository);
 
     public async Task<PagedResult<AdminUserListItem>> GetAllUsersAsync(string? filter = null, int skip = 0, int take = 20)
     {
