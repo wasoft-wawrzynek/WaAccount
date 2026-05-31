@@ -1,13 +1,14 @@
 import { useAuth } from './context/AuthContext';
 import { LoginScreen } from './screens/LoginScreen';
 import { MainScreen } from './screens/MainScreen';
+import { NoAccessScreen } from './screens/NoAccessScreen';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { AppModule } from './modules/helpers';
 
 const ALL_MODULES: AppModule[] = ['degiro', 'invoices', 'mortgage'];
 
 function App() {
-  const { user, loading: authLoading, login, hasRole } = useAuth();
+  const { user, loading: authLoading, login, logout, hasRole } = useAuth();
 
   // Show loading while checking auth
   if (authLoading) {
@@ -23,7 +24,11 @@ function App() {
     return <LoginScreen onLogin={login} />;
   }
 
-  const defaultModule = ALL_MODULES.find((m) => hasRole(m)) ?? ALL_MODULES[0];
+  const defaultModule = ALL_MODULES.find((m) => hasRole(m));
+
+  if (!defaultModule) {
+    return <NoAccessScreen onLogout={logout} />;
+  }
 
   const guard = (module: AppModule) =>
     hasRole(module) ? <MainScreen /> : <Navigate to={`/${defaultModule}`} replace />;

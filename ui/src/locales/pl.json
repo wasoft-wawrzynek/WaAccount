@@ -33,6 +33,12 @@
     }
   },
   "auth": {
+    "noAccess": {
+      "title": "Brak dostępu",
+      "description": "Twoje konto nie jest skonfigurowane do żadnego modułu. Może to być problem z konfiguracją.",
+      "contactAdmin": "Skontaktuj się z administratorem, aby prawidłowo skonfigurować swoje konto.",
+      "logout": "Wyloguj się"
+    },
     "login": {
       "subtitle": "Zaloguj się, aby kontynuować",
       "signInWithGithub": "Zaloguj się przez GitHub",

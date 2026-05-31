@@ -41,7 +41,7 @@ public class CommonFunctions(ILogger<CommonFunctions> logger, UserContext userCo
         }
 
         var response = request.CreateResponse(HttpStatusCode.OK);
-        await response.WriteAsJsonAsync(roles.ToArray());
+        await response.WriteAsJsonAsync(new { roles = roles.ToArray() });
         return response;
     }
 }

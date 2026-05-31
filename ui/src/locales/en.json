@@ -33,6 +33,12 @@
     }
   },
   "auth": {
+    "noAccess": {
+      "title": "No Access",
+      "description": "Your account is not configured to access any modules. This is likely a setup issue.",
+      "contactAdmin": "Please contact the administrator to have your account configured correctly.",
+      "logout": "Sign Out"
+    },
     "login": {
       "subtitle": "Please sign in to continue",
       "signInWithGithub": "Sign In with GitHub",
