@@ -47,8 +47,8 @@ jobs:
           app-settings-json: |
             [
               {
-                "name": "AdminEmails__0",
-                "value": "${{ vars.ADMIN_EMAIL }}",
+                "name": "AdminIds__0",
+                "value": "${{ vars.ADMIN_GITHUB_ID }}",
                 "slotSetting": false
               },
               {

@@ -11,7 +11,7 @@ public class UserAuthenticatedNotificationHandler(IUserRepository userRepository
         var user = await userRepository.GetByIdAsync(notification.UserId, cancellationToken);
         if (user == null)
         {
-            await userRepository.AddAsync(notification.UserId, notification.UserEmail, notification.IdentityProvider, cancellationToken);
+            await userRepository.AddAsync(notification.UserId, notification.UserName, notification.IdentityProvider, cancellationToken);
         }
     }
 }

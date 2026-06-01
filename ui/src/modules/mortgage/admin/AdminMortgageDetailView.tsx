@@ -49,7 +49,7 @@ function MortgageToggleRow({
           )}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-light-600 dark:text-gray-400">
-          <span className="truncate max-w-[160px]">{mortgage.ownerEmail}</span>
+          <span className="truncate max-w-[160px]">{mortgage.ownerDisplayName}</span>
           <span>•</span>
           <span>{formatCurrency(mortgage.totalLoanAmount)}</span>
           <span>•</span>
@@ -160,7 +160,7 @@ export function AdminUserDetailView({ user, onBack }: Props) {
             {t('mortgage.admin.detail.eyebrow')}
           </div>
           <h2 className="text-xl font-black text-dark-900 dark:text-primary-400 truncate">
-            {user.email}
+            {user.displayName}
           </h2>
         </div>
       </div>

@@ -133,7 +133,7 @@ export function AdminPanelView({ onSelectUser, onBack }: Props) {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-dark-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">
-                      {user.email}
+                      {user.displayName}
                     </span>
                     <ProviderBadge provider={user.identityProvider} />
                   </div>

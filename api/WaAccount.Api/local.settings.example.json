@@ -7,7 +7,7 @@
     // Local overrides
     "RunMigrations": "false",
     "DisableAuthentication": "false",
-    "AdminEmails__0": "your-email@example.com",
+    "AdminIds__0": "your-user-id",
     // Module-specific settings
     "Invoices__PurchaseNumber": "6430 0000 0822",
     "Invoices__RecipientEmail": "your-email@example.com",

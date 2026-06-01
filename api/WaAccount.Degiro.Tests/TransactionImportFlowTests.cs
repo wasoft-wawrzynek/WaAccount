@@ -147,7 +147,7 @@ public class TransactionImportFlowTests
         transactions.Single(transaction => transaction.Type == TransactionType.FxWithdrawal).FxRate.Should().Be(1.23m);
 
         var users = await harness.DbContext.Users.AsNoTracking().ToListAsync();
-        users.Should().ContainSingle(user => user.Id == "user-1" && user.Email == "user-1@wa.local" && user.IdentityProvider == "aad");
+        users.Should().ContainSingle(user => user.Id == "user-1" && user.DisplayName == "user-1@wa.local" && user.IdentityProvider == "aad");
     }
 
     [Fact]

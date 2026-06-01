@@ -42,11 +42,11 @@ public static class AuthenticationExtensions
 
     public static string? GetUserId(this HttpRequestData req) => req.GetClientPrincipal()?.UserId;
 
-    public static string? GetUserEmail(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
+    public static string? GetUserName(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
 
-    public static bool IsSuperAdmin(this IConfiguration configuration, string userEmail)
+    public static bool IsSuperAdmin(this IConfiguration configuration, string userId)
     {
-        var adminEmails = configuration.GetSection("AdminEmails").Get<string[]>();
-        return adminEmails != null && adminEmails.Any(e => string.Equals(e, userEmail, StringComparison.OrdinalIgnoreCase));
+        var adminIds = configuration.GetSection("AdminIds").Get<string[]>();
+        return adminIds != null && adminIds.Any(e => string.Equals(e, userId, StringComparison.OrdinalIgnoreCase));
     }
 }
