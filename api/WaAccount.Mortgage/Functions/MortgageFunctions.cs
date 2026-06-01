@@ -27,7 +27,7 @@ public class MortgageFunctions(UserContext userContext, ISender sender)
             return new BadRequestObjectResult("Invalid request body.");
         }
 
-        var mortgageId = await sender.Send(new CreateMortgageCommand(userContext.UserId, userContext.UserName, userContext.IdentityProvider, body));
+        var mortgageId = await sender.Send(new CreateMortgageCommand(userContext.UserId, userContext.IdentityProvider, body));
         return new ObjectResult(mortgageId) { StatusCode = StatusCodes.Status201Created };
     }
 
