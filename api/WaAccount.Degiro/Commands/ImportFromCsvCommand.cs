@@ -13,7 +13,7 @@ namespace WaAccount.Degiro.Commands;
 
 public record ImportFromCsvCommand(
 	string? UserId,
-	string? UserEmail,
+	string? UserName,
 	string? IdentityProvider,
 	Stream CsvStream,
 	IProgress<ImportProgressUpdate>? Progress = null) : IRequest<ImportResult>;
@@ -28,10 +28,10 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		}
 
 		var result = new ImportResult();
-		var userEmail = request.UserEmail ?? string.Empty;
+		var userName = request.UserName ?? string.Empty;
 		var identityProvider = request.IdentityProvider ?? string.Empty;
 
-		await EnsureUserExistsAsync(request.UserId, userEmail, identityProvider, cancellationToken);
+		await EnsureUserExistsAsync(request.UserId, userName, identityProvider, cancellationToken);
 		var rows = ParseCsv(request.CsvStream);
 
 		var sortedRows = rows.OrderBy(r => r.ExecutionDate).ThenBy(r => r.TransactionDateTime).ToList();
@@ -94,12 +94,12 @@ public class ImportFromCsvCommandHandler(IUserRepository userRepository, ITransa
 		return result;
 	}
 
-	private async Task EnsureUserExistsAsync(string userId, string userEmail, string identityProvider, CancellationToken cancellationToken)
+	private async Task EnsureUserExistsAsync(string userId, string userName, string identityProvider, CancellationToken cancellationToken)
 	{
 		var user = await userRepository.GetByIdAsync(userId, cancellationToken);
 		if (user == null)
 		{
-			await userRepository.AddAsync(userId, userEmail, identityProvider, cancellationToken);
+			await userRepository.AddAsync(userId, userName, identityProvider, cancellationToken);
 		}
 	}
 

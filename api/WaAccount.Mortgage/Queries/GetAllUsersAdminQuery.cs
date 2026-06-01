@@ -15,7 +15,7 @@ public class GetAllUsersAdminQueryHandler(IUserRepository userRepository) : IReq
         var items = users.Select(r => new AdminUserListItem
         {
             UserId = r.User.Id,
-            Email = r.User.Email,
+            DisplayName = r.User.DisplayName,
             IdentityProvider = r.User.IdentityProvider,
             MortgageCount = r.MortgageCount
         }).ToList();

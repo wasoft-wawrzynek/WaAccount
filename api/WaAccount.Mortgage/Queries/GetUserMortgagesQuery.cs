@@ -16,7 +16,7 @@ public class GetUserMortgagesQueryHandler(IMortgageRepository mortgageRepository
         {
             MortgageId = m.Id,
             Name = m.Name,
-            OwnerEmail = m.Owner.Email,
+            OwnerDisplayName = m.Owner.DisplayName,
             TotalLoanAmount = m.Disbursements.Sum(d => d.Amount),
             TotalInstallments = m.TotalInstallments,
             IsAssigned = m.Users.Any(u => u.Id == query.UserId),

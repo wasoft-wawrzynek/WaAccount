@@ -17,7 +17,7 @@ public class GetUserAdminQueryHandler(IUserRepository userRepository) : IRequest
         return new AdminUserListItem
         {
             UserId = user.Id,
-            Email = user.Email,
+            DisplayName = user.DisplayName,
             IdentityProvider = user.IdentityProvider,
             MortgageCount = user.Mortgages.Count
         };

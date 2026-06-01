@@ -94,7 +94,7 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
         if (!string.IsNullOrWhiteSpace(filter))
         {
             var lower = filter.ToLower();
-            query = query.Where(m => m.Name.ToLower().Contains(lower) || m.Owner.Email.ToLower().Contains(lower));
+            query = query.Where(m => m.Name.ToLower().Contains(lower) || m.Owner.DisplayName.ToLower().Contains(lower));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
@@ -120,7 +120,7 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
         if (!string.IsNullOrWhiteSpace(filter))
         {
             var lower = filter.ToLower();
-            query = query.Where(m => m.Name.ToLower().Contains(lower) || m.Owner.Email.ToLower().Contains(lower));
+            query = query.Where(m => m.Name.ToLower().Contains(lower) || m.Owner.DisplayName.ToLower().Contains(lower));
         }
 
         return await query.OrderBy(m => m.Name).ToListAsync(cancellationToken);

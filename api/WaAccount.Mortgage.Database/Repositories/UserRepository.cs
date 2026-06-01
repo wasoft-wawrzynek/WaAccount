@@ -6,10 +6,10 @@ namespace WaAccount.Mortgage.Database.Repositories;
 public interface IUserRepository
 {
     Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default);
-    Task<User> AddAsync(string userId, string email, string identityProvider, CancellationToken cancellationToken = default);
-    Task<List<User>> SearchByEmailAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default);
+    Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default);
+    Task<List<User>> SearchByDisplayNameAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default);
 
-    /// <summary>Returns a paginated list of all users with their mortgage count, optionally filtered by email.</summary>
+    /// <summary>Returns a paginated list of all users with their mortgage count, optionally filtered by display name.</summary>
     Task<(List<(User User, int MortgageCount)> Items, int TotalCount)> GetAllAsync(string? filter, int skip, int take, CancellationToken cancellationToken = default);
 }
 
@@ -23,12 +23,12 @@ public class UserRepository(MortgageDbContext dbContext) : IUserRepository
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 
-    public async Task<User> AddAsync(string userId, string email, string identityProvider, CancellationToken cancellationToken = default)
+    public async Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default)
     {
         var user = new User
         {
             Id = userId,
-            Email = email,
+            DisplayName = displayName,
             IdentityProvider = identityProvider
         };
 
@@ -38,13 +38,13 @@ public class UserRepository(MortgageDbContext dbContext) : IUserRepository
         return user;
     }
 
-    public async Task<List<User>> SearchByEmailAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default)
+    public async Task<List<User>> SearchByDisplayNameAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default)
     {
         var lower = searchTerm.ToLower();
         return await dbContext.Users
             .AsNoTracking()
-            .Where(u => u.Email.ToLower().Contains(lower))
-            .OrderBy(u => u.Email)
+            .Where(u => u.DisplayName.ToLower().Contains(lower))
+            .OrderBy(u => u.DisplayName)
             .Take(maxResults)
             .ToListAsync(cancellationToken);
     }
@@ -56,13 +56,13 @@ public class UserRepository(MortgageDbContext dbContext) : IUserRepository
         if (!string.IsNullOrWhiteSpace(filter))
         {
             var lower = filter.ToLower();
-            query = query.Where(u => u.Email.ToLower().Contains(lower));
+            query = query.Where(u => u.DisplayName.ToLower().Contains(lower));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
 
         var results = await query
-            .OrderBy(u => u.Email)
+            .OrderBy(u => u.DisplayName)
             .Skip(skip)
             .Take(take)
             .Select(u => new { User = u, MortgageCount = u.Mortgages.Count })

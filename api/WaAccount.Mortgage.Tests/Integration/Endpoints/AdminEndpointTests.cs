@@ -93,7 +93,7 @@ public class AdminEndpointTests
         var result = await adminContext.Admin.GetAllUsersAsync(filter: "alice");
 
         result.Items.Should().ContainSingle();
-        result.Items[0].Email.Should().Contain("alice");
+        result.Items[0].DisplayName.Should().Contain("alice");
         result.TotalCount.Should().Be(1);
         result.HasMore.Should().BeFalse();
     }

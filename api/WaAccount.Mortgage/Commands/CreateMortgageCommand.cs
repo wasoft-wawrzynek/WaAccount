@@ -5,7 +5,7 @@ using WaAccount.Mortgage.Dto;
 
 namespace WaAccount.Mortgage.Commands;
 
-public record CreateMortgageCommand(string UserId, string? UserEmail, string? IdentityProvider, CreateMortgageRequest Request) : IRequest<int>;
+public record CreateMortgageCommand(string UserId, string? UserName, string? IdentityProvider, CreateMortgageRequest Request) : IRequest<int>;
 
 public class CreateMortgageCommandHandler(IMortgageRepository mortgageRepository, ILogger<CreateMortgageCommandHandler> logger) : IRequestHandler<CreateMortgageCommand, int>
 {

@@ -42,7 +42,7 @@ public static class AuthenticationExtensions
 
     public static string? GetUserId(this HttpRequestData req) => req.GetClientPrincipal()?.UserId;
 
-    public static string? GetUserEmail(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
+    public static string? GetUserName(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
 
     public static bool IsSuperAdmin(this IConfiguration configuration, string userName)
     {

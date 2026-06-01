@@ -241,7 +241,7 @@ export interface ProjectedScheduleResult {
 
 export interface AdminUserListItem {
   userId: string;
-  email: string;
+  displayName: string;
   identityProvider: string;
   mortgageCount: number;
 }
@@ -249,7 +249,7 @@ export interface AdminUserListItem {
 export interface UserMortgageItem {
   mortgageId: number;
   name: string;
-  ownerEmail: string;
+  ownerDisplayName: string;
   totalLoanAmount: number;
   totalInstallments: number;
   isAssigned: boolean;
