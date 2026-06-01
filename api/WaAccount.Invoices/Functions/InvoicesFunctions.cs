@@ -17,7 +17,7 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
     [Function("Invoices_GetInvoiceStatus")]
     public async Task<IActionResult> GetInvoiceStatus([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "invoices/status/{year:int}/{month:int}")] HttpRequest request, int year, int month)
     {
-        if (!await accessService.IsEnabledAsync(userContext.UserName ?? string.Empty))
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
         var result = await sender.Send(new GetInvoiceStatusQuery(year, month));
@@ -27,7 +27,7 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
     [Function("Invoices_DownloadInvoice")]
     public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
     {
-        if (!await accessService.IsEnabledAsync(userContext.UserName ?? string.Empty))
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
         var input = await request.ToDto<DownloadInvoiceRequest>() ?? throw new InvalidOperationException("Request body is required.");
@@ -38,7 +38,7 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
     [Function("Invoices_GenerateInvoice")]
     public async Task<IActionResult> GenerateInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/generate")] HttpRequest request)
     {
-        if (!await accessService.IsEnabledAsync(userContext.UserName ?? string.Empty))
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
         var input = await request.ToDto<GenerateInvoiceRequest>() ?? throw new InvalidOperationException("Request body is required.");
@@ -50,7 +50,7 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
     [Function("Invoices_ProcessInvoice")]
     public async Task<IActionResult> ProcessInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/process")] HttpRequest request)
     {
-        if (!await accessService.IsEnabledAsync(userContext.UserName ?? string.Empty))
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
         var input = await request.ToDto<ProcessInvoiceRequest>();
