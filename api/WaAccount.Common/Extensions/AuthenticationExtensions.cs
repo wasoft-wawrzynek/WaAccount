@@ -44,9 +44,9 @@ public static class AuthenticationExtensions
 
     public static string? GetUserName(this HttpRequestData req) => req.GetClientPrincipal()?.UserDetails;
 
-    public static bool IsSuperAdmin(this IConfiguration configuration, string userName)
+    public static bool IsSuperAdmin(this IConfiguration configuration, string userId)
     {
-        var adminNames = configuration.GetSection("Admins").Get<string[]>();
-        return adminNames != null && adminNames.Any(e => string.Equals(e, userName, StringComparison.OrdinalIgnoreCase));
+        var adminIds = configuration.GetSection("AdminIds").Get<string[]>();
+        return adminIds != null && adminIds.Any(e => string.Equals(e, userId, StringComparison.OrdinalIgnoreCase));
     }
 }

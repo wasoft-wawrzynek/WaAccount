@@ -71,7 +71,7 @@ jobs:
               --name waaccount-ui \
               --resource-group rg-waaccount \
               --setting-names \
-                "Admins__0=${{ vars.ADMIN_GITHUB_NAME }}" \
+                "AdminIds__0=${{ vars.ADMIN_GITHUB_ID }}" \
                 "Invoices__PurchaseNumber=${{ vars.INVOICES_DEFAULT_PURCHASE_NUMBER }}" \
                 "Invoices__RecipientEmail=${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}" \
                 "Invoices__RecipientName=${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}" \
