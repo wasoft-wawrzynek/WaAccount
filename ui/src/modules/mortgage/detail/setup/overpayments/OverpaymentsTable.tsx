@@ -12,7 +12,6 @@ interface Props {
   onAmountChange: (key: string, value: string) => void;
   onAmountBlur: (key: string) => void;
   onRemove: (key: string) => void;
-  onAddRow: () => void;
 }
 
 export function OverpaymentsTable({
@@ -22,7 +21,6 @@ export function OverpaymentsTable({
   onAmountChange,
   onAmountBlur,
   onRemove,
-  onAddRow,
 }: Props) {
   const { t } = useTranslation();
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
@@ -223,26 +221,6 @@ export function OverpaymentsTable({
               </td>
             </tr>
           ))}
-
-          {isEditMode && (
-            <tr className="border-t border-primary-600/10 dark:border-primary-500/10">
-              <td className={tableCellClass}>
-                <IconButton
-                  variant="primary"
-                  onClick={onAddRow}
-                  aria-label={t('mortgage.overpayment.addRowButton')}
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                  </svg>
-                </IconButton>
-              </td>
-              <td className={tableCellClass} />
-              <td className={tableCellClass} />
-              <td className={tableCellClass} />
-              <td className={tableCellClass} />
-            </tr>
-          )}
 
           {visibleRows.length === 0 && !isEditMode && (
             <tr>

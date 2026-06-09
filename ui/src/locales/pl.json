@@ -8,6 +8,7 @@
     "saving": "Zapisywanie...",
     "discard": "Odrzuć",
     "cancel": "Anuluj",
+    "add": "Dodaj",
     "delete": "Usuń"
   },
   "app": {
@@ -308,6 +309,11 @@
     "rateChange": {
       "title": "Zmiany oprocentowania",
       "addRowButton": "Dodaj wiersz",
+      "addModal": {
+        "title": "Dodaj zmianę oprocentowania",
+        "computedDateLabel": "Przewidywana data obowiązywania",
+        "dateAutoComputed": "Zostanie obliczona automatycznie"
+      },
       "removeRowButton": "Usuń wiersz",
       "empty": "Brak zarejestrowanych stawek WIBOR.",
       "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
@@ -325,6 +331,9 @@
     "overpayment": {
       "title": "Nadpłaty kredytu",
       "addRowButton": "Dodaj nadpłatę",
+      "addModal": {
+        "title": "Dodaj nadpłatę"
+      },
       "removeRowButton": "Usuń nadpłatę",
       "empty": "Brak nadpłat.",
       "validation": {

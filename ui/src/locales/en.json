@@ -8,6 +8,7 @@
     "saving": "Saving...",
     "discard": "Discard",
     "cancel": "Cancel",
+    "add": "Add",
     "delete": "Delete"
   },
   "app": {
@@ -308,6 +309,11 @@
     "rateChange": {
       "title": "Rate Change Updates",
       "addRowButton": "Add Row",
+      "addModal": {
+        "title": "Add Rate Change",
+        "computedDateLabel": "Expected Effective Date",
+        "dateAutoComputed": "Will be computed automatically"
+      },
       "removeRowButton": "Remove Row",
       "empty": "No WIBOR rates registered yet.",
       "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
@@ -325,6 +331,9 @@
     "overpayment": {
       "title": "Overpayments",
       "addRowButton": "Add overpayment",
+      "addModal": {
+        "title": "Add Overpayment"
+      },
       "removeRowButton": "Remove overpayment",
       "empty": "No overpayments.",
       "validation": {

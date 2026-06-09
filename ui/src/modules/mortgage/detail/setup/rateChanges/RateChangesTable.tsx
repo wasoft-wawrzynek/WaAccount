@@ -20,7 +20,6 @@ interface Props {
   onRateChange: (key: string, value: string) => void;
   onRateBlur: (key: string) => void;
   onRemoveRow: (key: string) => void;
-  onAddRow: () => void;
 }
 
 const rateCellClass = 'px-4 py-[9px] align-middle h-[58px]';
@@ -61,7 +60,6 @@ export function RateChangesTable({
   onRateChange,
   onRateBlur,
   onRemoveRow,
-  onAddRow,
 }: Props) {
   const { t } = useTranslation();
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
@@ -307,25 +305,6 @@ export function RateChangesTable({
               </tr>
             );
           })}
-
-          {isEditMode && (
-            <tr className="border-t border-primary-600/10 dark:border-primary-500/10">
-              <td className={rateCellClass}>
-                <IconButton
-                  variant="primary"
-                  onClick={onAddRow}
-                  aria-label={t('mortgage.rateChange.addRowButton')}
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                  </svg>
-                </IconButton>
-              </td>
-              <td className={tableCellClass} />
-              <td className={tableCellClass} />
-              <td className={tableCellClass} />
-            </tr>
-          )}
 
           {draftRows.length === 0 && !isEditMode && (
             <tr>
