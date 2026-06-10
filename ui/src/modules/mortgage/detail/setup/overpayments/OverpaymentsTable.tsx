@@ -32,7 +32,6 @@ export function OverpaymentsTable({
   }, [isEditMode]);
 
   const toggleExpanded = (key: string) => {
-    if (isEditMode) return;
     setExpandedKeys((prev) => {
       const next = new Set(prev);
       if (next.has(key)) { next.delete(key); } else { next.add(key); }
@@ -45,25 +44,22 @@ export function OverpaymentsTable({
       {/* Mobile card layout */}
       <div className="md:hidden space-y-2">
         {visibleRows.map((row) => {
-          const isExpanded = isEditMode || expandedKeys.has(row.key);
+          const isExpanded = expandedKeys.has(row.key);
           return (
             <div key={row.key} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 overflow-hidden">
               {/* Summary row — always visible */}
               <button
                 type="button"
                 onClick={() => toggleExpanded(row.key)}
-                disabled={isEditMode}
                 className="w-full flex items-center justify-between px-4 py-3 text-left"
                 aria-expanded={isExpanded}
               >
                 <span className="text-sm font-medium text-dark-700 dark:text-gray-300">{formatDate(row.paymentDate)}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-dark-900 dark:text-white text-sm">{formatCurrency(Number.parseFloat(row.amount))}</span>
-                  {!isEditMode && (
-                    <svg className={`w-4 h-4 text-dark-400 dark:text-gray-500 transition-transform shrink-0${isExpanded ? ' rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  )}
+                  <svg className={`w-4 h-4 text-dark-400 dark:text-gray-500 transition-transform shrink-0${isExpanded ? ' rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
                 </div>
               </button>
               {/* Detail section */}

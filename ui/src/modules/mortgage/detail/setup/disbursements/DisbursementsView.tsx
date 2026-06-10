@@ -41,7 +41,6 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
   }, [isEditMode]);
 
   const toggleExpanded = (id: number) => {
-    if (isEditMode) return;
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) { next.delete(id); } else { next.add(id); }
@@ -158,25 +157,22 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
           {/* Mobile card layout */}
           <div className="md:hidden space-y-2">
             {draftRows.map((row) => {
-              const isExpanded = isEditMode || expandedIds.has(row.id);
+              const isExpanded = expandedIds.has(row.id);
               return (
                 <div key={row.id} className="rounded-xl border border-primary-600/10 dark:border-primary-500/10 bg-light-50/50 dark:bg-black/20 overflow-hidden">
                   {/* Summary row — always visible */}
                   <button
                     type="button"
                     onClick={() => toggleExpanded(row.id)}
-                    disabled={isEditMode}
                     className="w-full flex items-center justify-between px-4 py-3 text-left"
                     aria-expanded={isExpanded}
                   >
                     <span className="font-semibold text-dark-900 dark:text-white text-sm">{formatCurrency(row.amount)}</span>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-dark-700 dark:text-gray-300">{formatDate(row.draftDate)}</span>
-                      {!isEditMode && (
-                        <svg className={`w-4 h-4 text-dark-400 dark:text-gray-500 transition-transform shrink-0${isExpanded ? ' rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      )}
+                      <svg className={`w-4 h-4 text-dark-400 dark:text-gray-500 transition-transform shrink-0${isExpanded ? ' rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
                     </div>
                   </button>
                   {/* Detail section */}
@@ -299,34 +295,36 @@ export function DisbursementsView({ mortgageId, onBack, onSuccess, hideBackButto
       {/* Sticky bottom controls — mobile only */}
       {!loading && createPortal(
         isEditMode ? (
-          <div className="fixed bottom-0 inset-x-0 z-[9999] md:hidden">
-            <div className="mx-3 mb-4 flex items-center gap-2 rounded-2xl bg-white/80 dark:bg-dark-800/90 backdrop-blur-xl border border-primary-600/20 dark:border-primary-500/20 shadow-2xl shadow-black/20 px-3 py-3">
-              <div className="flex-1" />
-              <button
-                type="button"
-                onClick={handleDiscard}
-                disabled={saving}
-                className="h-11 px-4 rounded-xl border border-light-300 dark:border-dark-600 text-dark-700 dark:text-gray-300 text-sm font-semibold hover:bg-light-100 dark:hover:bg-dark-700 active:scale-95 transition-all disabled:opacity-40"
-              >
-                {t('common.discard')}
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || !hasUnsavedChanges}
-                className="h-11 px-5 rounded-xl bg-primary-600 dark:bg-primary-500 text-white text-sm font-semibold hover:bg-primary-700 dark:hover:bg-primary-400 active:scale-95 transition-all disabled:opacity-40 inline-flex items-center gap-2"
-              >
-                {saving ? (
-                  <>
-                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    {t('common.processing')}
-                  </>
-                ) : t('common.save')}
-              </button>
-            </div>
+          <div className="fixed bottom-6 right-6 z-[9999] md:hidden flex flex-row items-center gap-3">
+            <button
+              type="button"
+              onClick={handleDiscard}
+              disabled={saving}
+              className="h-12 w-12 inline-flex items-center justify-center rounded-2xl bg-white/80 dark:bg-dark-800/90 backdrop-blur-xl border border-red-500/20 dark:border-red-400/20 shadow-xl shadow-black/20 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-95 transition-all disabled:opacity-40"
+              aria-label={t('common.discard')}
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !hasUnsavedChanges}
+              className="h-12 w-12 inline-flex items-center justify-center rounded-2xl bg-green-600 dark:bg-green-500 shadow-xl shadow-green-600/30 dark:shadow-green-500/30 text-white active:scale-95 transition-all disabled:opacity-40"
+              aria-label={t('common.save')}
+            >
+              {saving ? (
+                <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+              )}
+            </button>
           </div>
         ) : (
           <div className="fixed bottom-6 right-6 z-[9999] md:hidden">

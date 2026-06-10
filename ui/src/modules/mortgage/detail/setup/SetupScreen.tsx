@@ -22,20 +22,20 @@ export function SetupScreen({ mortgageId }: Props) {
   const activeTab =
     tabFromUrl && SETUP_TABS.includes(tabFromUrl)
       ? tabFromUrl
-      : "disbursements";
+      : "overpayments";
 
   const tabs = [
     {
-      value: "disbursements" as SetupTab,
-      label: t("mortgage.workspace.sections.disbursements"),
+      value: "overpayments" as SetupTab,
+      label: t("mortgage.workspace.sections.overpayments"),
     },
     {
       value: "rateChanges" as SetupTab,
       label: t("mortgage.workspace.sections.rateChanges"),
     },
     {
-      value: "overpayments" as SetupTab,
-      label: t("mortgage.workspace.sections.overpayments"),
+      value: "disbursements" as SetupTab,
+      label: t("mortgage.workspace.sections.disbursements"),
     },
   ];
 
