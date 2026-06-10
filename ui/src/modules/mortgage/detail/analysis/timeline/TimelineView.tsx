@@ -4,7 +4,6 @@ import { getMortgageTimeline } from '../../../../../api/mortgage/endpoints';
 import type { MortgageTimeline } from '../../../../../api/mortgage/models';
 import type { ApiError } from '../../../../../api';
 import { LoadingSpinner, ErrorAlert } from '../../../shared/components/EditorCommon';
-import { StatsPanel } from './StatsPanel';
 import { TimelineList } from './TimelineList';
 
 interface Props {
@@ -54,8 +53,6 @@ export function TimelineView({ mortgageId }: Props) {
           </p>
         </div>
       )}
-
-      <StatsPanel mortgageId={mortgageId} />
 
       {timeline.events.length === 0 ? (
         <div className="p-8 text-center">

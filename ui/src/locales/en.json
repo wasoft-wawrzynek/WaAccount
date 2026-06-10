@@ -249,6 +249,7 @@
         "setup": "Setup"
       },
       "sections": {
+        "stats": "Overview",
         "timeline": "Timeline",
         "disbursements": "Disbursements",
         "rateChanges": "Rate Changes",

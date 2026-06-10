@@ -249,6 +249,7 @@
         "setup": "Konfiguracja"
       },
       "sections": {
+        "stats": "Przegląd",
         "timeline": "Harmonogram",
         "disbursements": "Transze",
         "rateChanges": "Oprocentowanie",

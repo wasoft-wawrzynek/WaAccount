@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TabStrip } from '../../../../components/TabStrip';
+import { StatsView } from './timeline/StatsView';
 import { TimelineView } from './timeline/TimelineView';
 import { OverpaymentProjectionView } from './projection/OverpaymentProjectionView';
 import { ComparisonView } from './comparison/ComparisonView';
 import { ScenariosView } from './scenarios/ScenariosView';
 
-type AnalysisTab = 'timeline' | 'projection' | 'comparison';
+type AnalysisTab = 'stats' | 'timeline' | 'projection' | 'comparison';
 
-const ANALYSIS_TABS: AnalysisTab[] = ['timeline', 'projection', 'comparison'];
+const ANALYSIS_TABS: AnalysisTab[] = ['stats', 'timeline', 'projection', 'comparison'];
 
 interface Props {
   mortgageId: number;
@@ -22,9 +23,10 @@ export function AnalysisScreen({ mortgageId }: Props) {
   const [managingScenarios, setManagingScenarios] = useState(false);
 
   const tabFromUrl = location.pathname.split('/')[4] as AnalysisTab | undefined;
-  const activeTab = tabFromUrl && ANALYSIS_TABS.includes(tabFromUrl) ? tabFromUrl : 'timeline';
+  const activeTab = tabFromUrl && ANALYSIS_TABS.includes(tabFromUrl) ? tabFromUrl : 'stats';
 
   const tabs = [
+    { value: 'stats' as AnalysisTab, label: t('mortgage.workspace.sections.stats') },
     { value: 'timeline' as AnalysisTab, label: t('mortgage.workspace.sections.timeline') },
     { value: 'projection' as AnalysisTab, label: t('mortgage.workspace.sections.projection') },
     { value: 'comparison' as AnalysisTab, label: t('mortgage.workspace.sections.comparison') },
@@ -38,6 +40,7 @@ export function AnalysisScreen({ mortgageId }: Props) {
   return (
     <div className="space-y-6">
       <TabStrip value={activeTab} onChange={handleTabChange} options={tabs} />
+      {activeTab === 'stats' && <StatsView mortgageId={mortgageId} />}
       {activeTab === 'timeline' && <TimelineView mortgageId={mortgageId} />}
       {activeTab === 'projection' && <OverpaymentProjectionView mortgageId={mortgageId} />}
       {activeTab === 'comparison' && !managingScenarios && (
