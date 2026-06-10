@@ -273,6 +273,7 @@
         "openDetails": "Otwórz szczegóły"
       },
       "balanceBefore": "Saldo przed ratą",
+      "current": "Bieżąca",
       "gracePeriod": "Karencja",
       "installment": "rata",
       "overpayment": "nadpłata",

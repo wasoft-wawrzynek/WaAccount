@@ -273,6 +273,7 @@
         "openDetails": "Open details"
       },
       "balanceBefore": "Balance Before",
+      "current": "Current",
       "gracePeriod": "Grace",
       "installment": "installment",
       "overpayment": "overpayment",
