@@ -22,7 +22,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-i18next": "^16.5.4",
-    "react-router-dom": "^7.13.1"
+    "react-router-dom": "^7.15.0"
   },
   "devDependencies": {
     "@azure/static-web-apps-cli": "^2.0.7",
@@ -42,5 +42,8 @@
     "typescript-eslint": "^8.46.4",
     "vite": "^7.3.1"
   },
-  "overrides": {}
+  "overrides": {
+    "shell-quote": "^1.8.4",
+    "tmp": "^0.2.7"
+  }
 }
