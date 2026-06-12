@@ -7,7 +7,7 @@ namespace WaAccount.Invoices.Services;
 public interface IInvoiceDataProvider
 {
     Task<bool> IsTimeLogReady(int year, int month);
-    Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber);
+    Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null);
 }
 
 public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProvider
@@ -19,7 +19,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         return managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
     }
 
-    public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber)
+    public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null)
     {
         var baseAmount = await ReadBaseAmount(year, month);
         var additionalServices = await ReadAdditionalServicesCellNumber(year, month);
@@ -34,8 +34,8 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 
         return new InvoiceData(
             InvoiceNumber: $"1/{month:D2}/{year}",
-            InvoiceDate: StringFormatHelpers.InvoiceDate(year, month),
-            SaleDate: StringFormatHelpers.InvoiceDate(year, month),
+            InvoiceDate: invoiceDate ?? StringFormatHelpers.InvoiceDate(year, month),
+            SaleDate: saleDate ?? StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
             Management: new Amount(baseAmount.Net * managementRatio.Value),
             Coding: new Amount(baseAmount.Net * (1 - managementRatio.Value)),

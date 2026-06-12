@@ -9,7 +9,7 @@ using WaAccount.Invoices.Services.Google.Drive;
 
 namespace WaAccount.Invoices.Commands;
 
-public record ProcessInvoiceCommand(int Year, int Month) : IRequest<ProcessInvoiceResult>;
+public record ProcessInvoiceCommand(int Year, int Month, DateTime? InvoiceDate = null, DateTime? SaleDate = null) : IRequest<ProcessInvoiceResult>;
 
 public class ProcessInvoiceCommandHandler(
     ILogger<ProcessInvoiceCommandHandler> logger,
@@ -50,7 +50,7 @@ public class ProcessInvoiceCommandHandler(
                 : new ProcessInvoiceResult.ReminderFailed("Failed to send reminder email");
         }
 
-        var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(command.Year, command.Month, options.Value.PurchaseNumber);
+        var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(command.Year, command.Month, options.Value.PurchaseNumber, command.InvoiceDate, command.SaleDate);
         return await invoiceDeliveryService.DeliverInvoiceAsync(invoiceData, recipient, baseFolderId);
     }
 

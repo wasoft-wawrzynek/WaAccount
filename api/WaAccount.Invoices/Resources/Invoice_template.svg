@@ -1649,7 +1649,7 @@
          sodipodi:role="line"
          id="tspan49"
          x="670.57819"
-         y="136.67647">{{invoice_date}}</tspan></text>
+         y="136.67647">{{sale_date}}</tspan></text>
     <text
        id="text48"
        xml:space="preserve"

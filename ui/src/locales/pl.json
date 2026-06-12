@@ -54,6 +54,13 @@
       "periodPlaceholder": "Wybierz miesiąc...",
       "processButton": "Przetwórz Fakturę"
     },
+    "modal": {
+      "title": "Potwierdź daty faktury",
+      "invoiceDateLabel": "Data wystawienia",
+      "saleDateLabel": "Data sprzedaży",
+      "confirm": "Przetwórz",
+      "cancel": "Anuluj"
+    },
     "status": {
       "loading": "Ładowanie statusu faktury...",
       "timeLogReady": "Ewidencja godzin wypełniona",

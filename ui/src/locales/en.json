@@ -54,6 +54,13 @@
       "periodPlaceholder": "Select month...",
       "processButton": "Process Invoice"
     },
+    "modal": {
+      "title": "Confirm Invoice Dates",
+      "invoiceDateLabel": "Invoice date",
+      "saleDateLabel": "Sale date",
+      "confirm": "Process",
+      "cancel": "Cancel"
+    },
     "status": {
       "loading": "Loading invoice status...",
       "timeLogReady": "Time log filled",
