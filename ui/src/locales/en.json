@@ -40,6 +40,7 @@
       "contactAdmin": "Please contact the administrator to have your account configured correctly.",
       "logout": "Sign Out"
     },
+    "loading": "Loading...",
     "login": {
       "subtitle": "Please sign in to continue",
       "signInWithGithub": "Sign In with GitHub",
