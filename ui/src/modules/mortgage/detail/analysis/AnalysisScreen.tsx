@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TabStrip } from '../../../../components/TabStrip';
-import { StatsView } from './timeline/StatsView';
+import { StatsView } from './overview/StatsView';
 import { TimelineView } from './timeline/TimelineView';
 import { OverpaymentProjectionView } from './projection/OverpaymentProjectionView';
 import { ComparisonView } from './comparison/ComparisonView';
-import { ScenariosView } from './scenarios/ScenariosView';
+import { ScenariosView } from './comparison/scenarios/ScenariosView';
 
 type AnalysisTab = 'stats' | 'timeline' | 'projection' | 'comparison';
 
