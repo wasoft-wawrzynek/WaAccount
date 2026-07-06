@@ -420,16 +420,15 @@
     "projection": {
       "title": "Overpayment Projection",
       "statsHint": "Based on your overpayment history, choose a monthly payment target:",
-      "inputHint": "Enter the amount you plan to pay per month (installment + overpayment):",
       "monthlyPaymentLabel": "Monthly payment (PLN)",
       "generateButton": "Generate projection",
       "avgOverpayment": "Avg. monthly overpayment",
       "avgTotal": "Avg. total monthly payment",
-      "useAsTarget": "Use as target",
       "period": {
         "lastSixMonths": "Last 6 months",
         "lastYear": "Last 12 months",
-        "allTime": "All time"
+        "allTime": "All time",
+        "custom": "Custom amount"
       },
       "summary": {
         "payoffDate": "Estimated payoff",

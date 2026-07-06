@@ -420,16 +420,15 @@
     "projection": {
       "title": "Projekcja Nadpłat",
       "statsHint": "Na podstawie historii nadpłat wybierz docelową kwotę miesięcznej płatności:",
-      "inputHint": "Podaj kwotę, jaką planujesz płacić miesięcznie (rata + nadpłata):",
       "monthlyPaymentLabel": "Miesięczna płatność (PLN)",
       "generateButton": "Generuj projekcję",
       "avgOverpayment": "Śr. miesięczna nadpłata",
       "avgTotal": "Śr. łączna miesięczna płatność",
-      "useAsTarget": "Użyj jako celu",
       "period": {
         "lastSixMonths": "Ostatnie 6 miesięcy",
         "lastYear": "Ostatnie 12 miesięcy",
-        "allTime": "Cały czas"
+        "allTime": "Cały czas",
+        "custom": "Własna kwota"
       },
       "summary": {
         "payoffDate": "Szacowana data spłaty",
