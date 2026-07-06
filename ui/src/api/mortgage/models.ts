@@ -44,32 +44,57 @@ export type MortgageTimelineEvent =
   | DisbursementTimelineEvent
   | RateChangeTimelineEvent;
 
-export interface ProgressStats {
-  installmentsPaid: number;
-  installmentsTotal: number;
-  installmentsProgress: number;
-  principalPaid: number;
-  principalTotal: number;
-  principalProgress: number;
-}
-
 export interface PaymentStats {
   principal: number;
   interest: number;
   total: number;
 }
 
-export interface CostStats {
+export interface MortgageStats {
   currentBalance: number;
-  currentOverpayments: PaymentStats;
-  currentInstallments: PaymentStats;
-  predictedInstallments: PaymentStats;
-  predictedTotal: PaymentStats;
+  progress: MortgageProgressStats;
+  nextInstallment: NextInstallmentStats;
+  paymentsToDate: PaymentsToDateStats;
+  estimates: MortgageEstimates | null;
 }
 
-export interface MortgageStats {
-  costs: CostStats;
-  progress: ProgressStats;
+export interface MortgageProgressStats {
+  installments: ProgressMetric;
+  principal: DecimalProgressMetric;
+}
+
+export interface ProgressMetric {
+  paid: number;
+  total: number;
+  percentage: number;
+}
+
+export interface DecimalProgressMetric {
+  paid: number;
+  total: number;
+  percentage: number;
+}
+
+export interface NextInstallmentStats {
+  amount: number;
+  suggestedOverpayment: number | null;
+  date: string | null;
+  daysLeft: number | null;
+}
+
+export interface PaymentsToDateStats {
+  installments: PaymentStats;
+  overpayments: PaymentStats;
+}
+
+export interface MortgageEstimates {
+  finalPayoffDate: string | null;
+  milestones: BalanceMilestone[];
+}
+
+export interface BalanceMilestone {
+  thresholdAmount: number;
+  crossedOn: string;
 }
 
 export interface MortgageTimeline {

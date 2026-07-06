@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { compactInputClass, tableCellClass, tableHeaderClass } from '../../../shared/styles';
+import { compactInputClass, tableHeaderClass } from '../../../shared/styles';
 import { IconButton } from '../../../../../components/ui/IconButton';
 import { formatDate } from '../../../shared/helpers';
 

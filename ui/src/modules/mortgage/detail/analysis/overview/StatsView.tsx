@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getMortgageStats } from '../../../../../api/mortgage/endpoints';
 import type { MortgageStats } from '../../../../../api/mortgage/models';
 import type { ApiError } from '../../../../../api';
-import { formatCurrency } from '../../../shared/helpers';
-import { StatsHeadlineMetric } from './StatsHeadlineMetric';
-import { StatsPaymentCard } from './StatsPaymentCard';
+import { formatCurrency, formatDate } from '../../../shared/helpers';
 
 interface Props {
   mortgageId: number;
@@ -40,12 +38,11 @@ export function StatsView({ mortgageId }: Props) {
 
   if (loading) {
     return (
-      <section className="rounded-2xl border border-dark-200/70 dark:border-slate-700/80 bg-gradient-to-br from-white/60 to-white/35 dark:from-slate-900/40 dark:to-slate-900/20 p-4 md:p-5 animate-pulse">
-        <div className="h-4 w-48 rounded bg-dark-200/60 dark:bg-slate-700/70" />
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
-          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
-          <div className="h-20 rounded-xl bg-dark-100/80 dark:bg-slate-800/60" />
+      <section className="rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-gradient-to-br from-white/60 to-white/35 dark:from-dark-900/40 dark:to-dark-900/20 p-4 md:p-5 animate-pulse">
+        <div className="h-4 w-48 rounded bg-dark-200/60 dark:bg-dark-700/70" />
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="h-32 rounded-xl bg-dark-100/80 dark:bg-dark-800/60" />
+          <div className="h-32 rounded-xl bg-dark-100/80 dark:bg-dark-800/60" />
         </div>
       </section>
     );
@@ -67,73 +64,166 @@ export function StatsView({ mortgageId }: Props) {
   }
 
   return (
-    <section className="rounded-2xl border border-dark-200/70 dark:border-slate-700/80 bg-gradient-to-br from-white/75 via-white/55 to-slate-100/40 dark:from-slate-900/55 dark:via-slate-900/35 dark:to-slate-950/25 px-4 py-4 md:px-5 md:py-5">
-      <header>
-        <h3 className="text-base md:text-lg font-black text-dark-900 dark:text-slate-100">
-          {t('mortgage.timeline.stats.title')}
-        </h3>
+    <section className="space-y-6">
+      <header className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-end p-5 md:p-6 rounded-2xl border border-primary-200/70 dark:border-primary-900/40 bg-gradient-to-br from-primary-50/60 to-white/30 dark:from-dark-800/80 dark:to-dark-900/60">
+        <div>
+          <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-primary-700 dark:text-primary-400 mb-1">
+            {t('mortgage.stats.balance')}
+          </h2>
+          <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-dark-100">
+            {formatCurrency(stats.currentBalance)}
+          </div>
+        </div>
       </header>
 
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4 md:gap-y-3 md:divide-x md:divide-dark-200/60 dark:md:divide-slate-700/70">
-        <StatsHeadlineMetric
-          label={t('mortgage.timeline.stats.currentBalance')}
-          value={formatCurrency(stats.costs.currentBalance)}
-        />
-        <div className="md:pl-6">
-          <StatsHeadlineMetric
-            label={t('mortgage.timeline.stats.installmentsProgress')}
-            value={formatPercentValue(stats.progress.installmentsProgress)}
-            detail={t('mortgage.timeline.stats.installmentsPaidOfTotal', {
-              paid: stats.progress.installmentsPaid,
-              total: stats.progress.installmentsTotal,
-            })}
-            progress={stats.progress.installmentsProgress}
-          />
+      {/* Progress Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="p-5 rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/30">
+          <h3 className="text-sm font-bold text-dark-700 dark:text-dark-300 mb-4">{t('mortgage.stats.progress.installments')}</h3>
+          <div className="mb-2 flex justify-between items-baseline">
+            <span className="text-2xl font-black text-dark-900 dark:text-dark-100">{formatPercentValue(stats.progress.installments.percentage)}</span>
+            <span className="text-xs font-semibold text-dark-400 dark:text-dark-500">
+              {t('mortgage.stats.progress.installmentsCount', { paid: stats.progress.installments.paid, total: stats.progress.installments.total })}
+            </span>
+          </div>
+          <div className="w-full bg-dark-100 dark:bg-dark-800 rounded-full h-2.5 overflow-hidden">
+            <div className="bg-primary-500 h-2.5 rounded-full" style={{ width: `${Math.min(100, stats.progress.installments.percentage)}%` }} />
+          </div>
         </div>
-        <div className="md:pl-6">
-          <StatsHeadlineMetric
-            label={t('mortgage.timeline.stats.principalProgress')}
-            value={formatPercentValue(stats.progress.principalProgress)}
-            detail={t('mortgage.timeline.stats.principalPaidOfTotal', {
-              paid: formatCurrency(stats.progress.principalPaid),
-              total: formatCurrency(stats.progress.principalTotal),
-            })}
-            progress={stats.progress.principalProgress}
-          />
+
+        <div className="p-5 rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/30">
+          <h3 className="text-sm font-bold text-dark-700 dark:text-dark-300 mb-4">{t('mortgage.stats.progress.principal')}</h3>
+          <div className="mb-2 flex justify-between items-baseline">
+            <span className="text-2xl font-black text-dark-900 dark:text-dark-100">{formatPercentValue(stats.progress.principal.percentage)}</span>
+            <span className="text-xs font-semibold text-dark-400 dark:text-dark-500">
+              {t('mortgage.stats.progress.principalAmount', { paid: formatCurrency(stats.progress.principal.paid), total: formatCurrency(stats.progress.principal.total) })}
+            </span>
+          </div>
+          <div className="w-full bg-dark-100 dark:bg-dark-800 rounded-full h-2.5 overflow-hidden">
+            <div className="bg-primary-500 h-2.5 rounded-full" style={{ width: `${Math.min(100, stats.progress.principal.percentage)}%` }} />
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 md:mt-5 grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-4">
-        <div className="space-y-3">
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
-            {t('mortgage.timeline.stats.currentTopic')}
-          </p>
-          <StatsPaymentCard
-            title={t('mortgage.timeline.stats.currentInstallments')}
-            stats={stats.costs.currentInstallments}
-            accentClass="text-sky-700 dark:text-sky-300"
-          />
-          <StatsPaymentCard
-            title={t('mortgage.timeline.stats.currentOverpayments')}
-            stats={stats.costs.currentOverpayments}
-            accentClass="text-emerald-700 dark:text-emerald-300"
-          />
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        {/* Next Installment */}
+        <div className="p-5 rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/30 xl:col-span-1">
+          <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-500 dark:text-dark-400 mb-4">
+            {t('mortgage.stats.nextInstallment.title')}
+          </h3>
+          
+          <div className="space-y-4">
+            <div>
+              <p className="text-xs font-semibold text-dark-500 dark:text-dark-400 mb-1">{t('mortgage.stats.nextInstallment.date')}</p>
+              {stats.nextInstallment.date && stats.nextInstallment.daysLeft !== null ? (
+                <div className="flex items-baseline gap-2">
+                  <p className="text-lg font-bold text-dark-900 dark:text-dark-100">{formatDate(stats.nextInstallment.date)}</p>
+                  <p className="text-xs font-semibold text-dark-500 dark:text-dark-400">
+                    {stats.nextInstallment.daysLeft === 0 
+                      ? t('mortgage.stats.nextInstallment.today')
+                      : stats.nextInstallment.daysLeft === 1
+                        ? t('mortgage.stats.nextInstallment.inOneDay')
+                        : t('mortgage.stats.nextInstallment.inDays', { count: stats.nextInstallment.daysLeft, days: stats.nextInstallment.daysLeft })}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-lg font-bold text-dark-900 dark:text-dark-100">-</p>
+              )}
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold text-dark-500 dark:text-dark-400 mb-1">{t('mortgage.stats.nextInstallment.amount')}</p>
+              <p className="text-lg font-bold text-dark-900 dark:text-dark-100">{formatCurrency(stats.nextInstallment.amount)}</p>
+            </div>
+            
+            <div>
+              <p className="text-xs font-semibold text-dark-500 dark:text-dark-400 mb-1">{t('mortgage.stats.nextInstallment.suggestedOverpayment')}</p>
+              {stats.nextInstallment.suggestedOverpayment !== null ? (
+                <p className="text-lg font-bold text-primary-600 dark:text-primary-400">
+                  {formatCurrency(stats.nextInstallment.suggestedOverpayment)}
+                </p>
+              ) : (
+                <p className="text-sm font-medium text-dark-400 dark:text-dark-500 italic">
+                  {t('mortgage.stats.nextInstallment.noSuggestion')}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-3">
-          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-400 dark:text-slate-500">
-            {t('mortgage.timeline.stats.forecastTopic')}
-          </p>
-          <StatsPaymentCard
-            title={t('mortgage.timeline.stats.predictedInstallments')}
-            stats={stats.costs.predictedInstallments}
-            accentClass="text-indigo-700 dark:text-indigo-300"
-          />
-          <StatsPaymentCard
-            title={t('mortgage.timeline.stats.predictedTotal')}
-            stats={stats.costs.predictedTotal}
-            accentClass="text-fuchsia-700 dark:text-fuchsia-300"
-          />
+        {/* Payments To Date */}
+        <div className="p-5 rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/30 xl:col-span-1 flex flex-col">
+          <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-500 dark:text-dark-400 mb-4">
+            {t('mortgage.stats.paymentsToDate.title')}
+          </h3>
+          
+          <div className="flex-1 flex flex-col">
+            <div className="space-y-3 flex-1">
+              <div className="flex justify-between items-center text-sm">
+                <span className="font-semibold text-dark-600 dark:text-dark-300">{t('mortgage.stats.paymentsToDate.installments')}</span>
+                <span className="font-bold text-dark-900 dark:text-dark-100">{formatCurrency(stats.paymentsToDate.installments.total)}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="font-semibold text-dark-600 dark:text-dark-300">{t('mortgage.stats.paymentsToDate.overpayments')}</span>
+                <span className="font-bold text-dark-900 dark:text-dark-100">{formatCurrency(stats.paymentsToDate.overpayments.total)}</span>
+              </div>
+            </div>
+
+            <div className="pt-3 mt-3 border-t border-dark-200/50 dark:border-dark-700/50">
+              <div className="flex justify-between items-center mb-3">
+                <span className="font-bold text-dark-800 dark:text-dark-200">{t('mortgage.stats.paymentsToDate.total')}</span>
+                <span className="font-black text-lg text-primary-600 dark:text-primary-400">
+                  {formatCurrency(stats.paymentsToDate.installments.total + stats.paymentsToDate.overpayments.total)}
+                </span>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-dark-100/50 dark:bg-dark-800/50 p-2.5 rounded-lg border border-dark-200/30 dark:border-dark-700/30">
+                  <p className="text-dark-500 dark:text-dark-400 mb-1 font-semibold">{t('mortgage.stats.paymentsToDate.principal')}</p>
+                  <p className="font-bold text-dark-800 dark:text-dark-200 text-sm">{formatCurrency(stats.paymentsToDate.installments.principal + stats.paymentsToDate.overpayments.principal)}</p>
+                </div>
+                <div className="bg-dark-100/50 dark:bg-dark-800/50 p-2.5 rounded-lg border border-dark-200/30 dark:border-dark-700/30">
+                  <p className="text-dark-500 dark:text-dark-400 mb-1 font-semibold">{t('mortgage.stats.paymentsToDate.interest')}</p>
+                  <p className="font-bold text-dark-800 dark:text-dark-200 text-sm">{formatCurrency(stats.paymentsToDate.installments.interest + stats.paymentsToDate.overpayments.interest)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Estimates */}
+        <div className="p-5 rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/30 xl:col-span-1 flex flex-col">
+          <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-dark-500 dark:text-dark-400 mb-4">
+            {t('mortgage.stats.estimates.title')}
+          </h3>
+          
+          {!stats.estimates ? (
+            <p className="text-sm text-dark-500 dark:text-dark-400 italic">
+              {t('mortgage.stats.estimates.noData')}
+            </p>
+          ) : (
+            <div className="flex-1 flex flex-col">
+              <div className="space-y-3 flex-1 mb-4">
+                {stats.estimates.milestones.map((milestone, index) => (
+                  <div key={index} className="flex justify-between items-center text-xs">
+                    <span className="font-medium text-dark-500 dark:text-dark-400">
+                      {t('mortgage.stats.estimates.milestone', { amount: formatCurrency(milestone.thresholdAmount) })}
+                    </span>
+                    <span className="font-semibold text-dark-700 dark:text-dark-300">
+                      {formatDate(milestone.crossedOn)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="flex justify-between items-center pt-3 border-t border-dark-200/50 dark:border-dark-700/50">
+                <span className="font-bold text-dark-800 dark:text-dark-200">{t('mortgage.stats.estimates.payoffDate')}</span>
+                <span className="font-black text-lg text-primary-600 dark:text-primary-400">
+                  {stats.estimates.finalPayoffDate ? formatDate(stats.estimates.finalPayoffDate) : '-'}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

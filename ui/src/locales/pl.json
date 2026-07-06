@@ -295,24 +295,7 @@
       "showOlderPastEvents": "Pokaż {{count}} starszych zdarzeń z przeszłości",
       "showMoreFutureEvents": "Pokaż {{count}} kolejnych przyszłych zdarzeń",
       "noEventsYet": "Brak historii",
-      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat.",
-      "stats": {
-        "title": "Migawka Finansowa",
-        "currentBalance": "Aktualne Saldo",
-        "installmentsProgress": "Postęp Rat",
-        "installmentsPaidOfTotal": "Spłacono {{paid}} z {{total}} rat",
-        "principalProgress": "Postęp Kapitału",
-        "principalPaidOfTotal": "Spłacono {{paid}} z {{total}} kapitału",
-        "currentTopic": "Bieżąca Sytuacja",
-        "forecastTopic": "Obraz Docelowy",
-        "currentInstallments": "Raty do Dzisiaj",
-        "currentOverpayments": "Zarejestrowane Nadpłaty",
-        "predictedInstallments": "Planowane Raty",
-        "predictedTotal": "Prognozowany Łączny Koszt",
-        "principal": "Kapitał",
-        "interest": "Odsetki",
-        "total": "Suma"
-      }
+      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
     },
     "details": {
       "title": "Szczegóły kredytu"
@@ -479,6 +462,43 @@
         "noMortgages": "Nie znaleziono kredytów.",
         "owner": "Właściciel",
         "ownerCannotRemove": "Właściciel nie może zostać usunięty z własnego kredytu"
+      }
+    },
+    "stats": {
+      "title": "Podsumowanie kredytu",
+      "balance": "Aktualne saldo kredytu",
+      "progress": {
+        "title": "Postęp spłaty",
+        "installments": "Raty",
+        "installmentsCount": "{{paid}} z {{total}} rat",
+        "principal": "Kapitał",
+        "principalAmount": "{{paid}} z {{total}}"
+      },
+      "nextInstallment": {
+        "title": "Najbliższa rata",
+        "amount": "Wysokość raty",
+        "suggestedOverpayment": "Sugerowana nadpłata",
+        "noSuggestion": "Brak ustalonej docelowej płatności",
+        "date": "Data płatności",
+        "inDays": "(za {{days}} dni)",
+        "inOneDay": "(jutro)",
+        "inDays_few": "(za {{days}} dni)",
+        "inDays_many": "(za {{days}} dni)",
+        "today": "(dzisiaj)"
+      },
+      "paymentsToDate": {
+        "title": "Dotychczasowe wpłaty",
+        "installments": "Raty",
+        "overpayments": "Nadpłaty",
+        "principal": "Kapitał:",
+        "interest": "Odsetki:",
+        "total": "Suma:"
+      },
+      "estimates": {
+        "title": "Szacowane terminy",
+        "payoffDate": "Ostateczna spłata",
+        "milestone": "Próg {{amount}}",
+        "noData": "Ustaw docelową miesięczną płatność w ustawieniach, aby zobaczyć estymacje."
       }
     }
   }

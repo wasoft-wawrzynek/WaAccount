@@ -1,4 +1,4 @@
-﻿{
+{
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
@@ -295,24 +295,7 @@
       "showOlderPastEvents": "Show {{count}} older past event(s)",
       "showMoreFutureEvents": "Show {{count}} more upcoming event(s)",
       "noEventsYet": "No history yet",
-      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule.",
-      "stats": {
-        "title": "Financial Snapshot",
-        "currentBalance": "Current Balance",
-        "installmentsProgress": "Installments Progress",
-        "installmentsPaidOfTotal": "{{paid}} of {{total}} installments paid",
-        "principalProgress": "Principal Progress",
-        "principalPaidOfTotal": "{{paid}} of {{total}} principal repaid",
-        "currentTopic": "Current Position",
-        "forecastTopic": "Projected Picture",
-        "currentInstallments": "Installments to Date",
-        "currentOverpayments": "Overpayments Recorded",
-        "predictedInstallments": "Planned Installments",
-        "predictedTotal": "Projected Total Cost",
-        "principal": "Principal",
-        "interest": "Interest",
-        "total": "Total"
-      }
+      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
     },
     "details": {
       "title": "Mortgage Details"
@@ -479,6 +462,41 @@
         "noMortgages": "No mortgages found.",
         "owner": "Owner",
         "ownerCannotRemove": "Owner cannot be unassigned from their own mortgage"
+      }
+    },
+    "stats": {
+      "title": "Mortgage Summary",
+      "balance": "Current Balance",
+      "progress": {
+        "title": "Payment Progress",
+        "installments": "Installments",
+        "installmentsCount": "{{paid}} of {{total}}",
+        "principal": "Principal",
+        "principalAmount": "{{paid}} of {{total}}"
+      },
+      "nextInstallment": {
+        "title": "Next Installment",
+        "amount": "Installment Amount",
+        "suggestedOverpayment": "Suggested Overpayment",
+        "noSuggestion": "No target payment set",
+        "date": "Payment Date",
+        "inDays": "(in {{days}} days)",
+        "inOneDay": "(tomorrow)",
+        "today": "(today)"
+      },
+      "paymentsToDate": {
+        "title": "Total Payments to Date",
+        "installments": "Installments",
+        "overpayments": "Overpayments",
+        "principal": "Principal:",
+        "interest": "Interest:",
+        "total": "Total:"
+      },
+      "estimates": {
+        "title": "Estimated Timeline",
+        "payoffDate": "Final Payoff Date",
+        "milestone": "Drop below {{amount}}",
+        "noData": "Set a target monthly payment in settings to view estimates."
       }
     }
   }
