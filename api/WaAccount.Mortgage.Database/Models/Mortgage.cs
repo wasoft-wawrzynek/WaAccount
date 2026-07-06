@@ -10,6 +10,7 @@ public class Mortgage
     public WiborFrequency WiborFrequency { get; set; }
     public decimal BankMargin { get; set; }
     public int InstallmentDay { get; set; }
+    public decimal? TargetMonthlyPayment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public User Owner { get; set; } = null!;

@@ -262,3 +262,11 @@ export interface PagedResult<T> {
   hasMore: boolean;
 }
 
+export interface MortgageSettings {
+  targetMonthlyPayment: number | null;
+}
+
+export interface UpdateMortgageSettingsRequest {
+  targetMonthlyPayment: number | null;
+}
+

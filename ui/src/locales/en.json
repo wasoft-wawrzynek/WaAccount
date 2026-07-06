@@ -263,7 +263,8 @@
         "rateChanges": "Rate Changes",
         "overpayments": "Overpayments",
         "projection": "Projection",
-        "comparison": "Comparison"
+        "comparison": "Comparison",
+        "settings": "Settings"
       }
     },
     "timeline": {
@@ -420,6 +421,17 @@
         "overpaymentsLabel": "Overpayments",
         "overpaymentsHint": "Select which overpayments are included in this scenario. Leave all unchecked to model the mortgage without any overpayments.",
         "noOverpayments": "No overpayments recorded yet."
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "optional": "optional",
+      "notSet": "Not set",
+      "targetMonthlyPaymentLabel": "Target Monthly Payment",
+      "targetMonthlyPaymentHint": "The total amount you intend to pay each month (installment + overpayment). When set, the system can suggest the right overpayment amount.",
+      "targetMonthlyPaymentPlaceholder": "e.g. 2500",
+      "validation": {
+        "amountPositive": "Monthly payment target must be a positive amount."
       }
     },
     "projection": {

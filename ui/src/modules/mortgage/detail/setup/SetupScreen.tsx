@@ -4,10 +4,11 @@ import { TabStrip } from "../../../../components/TabStrip";
 import { DisbursementsView } from "./disbursements/DisbursementsView";
 import { RateChangesView } from "./rateChanges/RateChangesView";
 import { OverpaymentsView } from "./overpayments/OverpaymentsView";
+import { SettingsView } from "./settings/SettingsView";
 
-type SetupTab = "disbursements" | "rateChanges" | "overpayments";
+type SetupTab = "disbursements" | "rateChanges" | "overpayments" | "settings";
 
-const SETUP_TABS: SetupTab[] = ["overpayments", "rateChanges", "disbursements"];
+const SETUP_TABS: SetupTab[] = ["settings", "overpayments", "rateChanges", "disbursements"];
 
 interface Props {
   mortgageId: number;
@@ -22,9 +23,13 @@ export function SetupScreen({ mortgageId }: Props) {
   const activeTab =
     tabFromUrl && SETUP_TABS.includes(tabFromUrl)
       ? tabFromUrl
-      : "overpayments";
+      : "settings";
 
   const tabs = [
+    {
+      value: "settings" as SetupTab,
+      label: t("mortgage.workspace.sections.settings"),
+    },
     {
       value: "overpayments" as SetupTab,
       label: t("mortgage.workspace.sections.overpayments"),
@@ -68,6 +73,14 @@ export function SetupScreen({ mortgageId }: Props) {
       )}
       {activeTab === "overpayments" && (
         <OverpaymentsView
+          mortgageId={mortgageId}
+          onBack={handleSuccess}
+          onSuccess={handleSuccess}
+          hideBackButton
+        />
+      )}
+      {activeTab === "settings" && (
+        <SettingsView
           mortgageId={mortgageId}
           onBack={handleSuccess}
           onSuccess={handleSuccess}

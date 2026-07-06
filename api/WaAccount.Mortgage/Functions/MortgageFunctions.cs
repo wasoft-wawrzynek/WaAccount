@@ -43,4 +43,24 @@ public class MortgageFunctions(UserContext userContext, ISender sender)
         await sender.Send(new ShareMortgageCommand(id, userContext.UserId, body));
         return new StatusCodeResult(StatusCodes.Status204NoContent);
     }
+
+    [Function("Mortgage_GetSettings")]
+    public async Task<IActionResult> GetSettings([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/settings")] HttpRequest request, int id)
+    {
+        var result = await sender.Send(new GetMortgageSettingsQuery(id, userContext.UserId));
+        return new OkObjectResult(result);
+    }
+
+    [Function("Mortgage_UpdateSettings")]
+    public async Task<IActionResult> UpdateSettings([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "mortgage/{id:int}/settings")] HttpRequest request, int id)
+    {
+        var body = await request.ReadFromJsonAsync<UpdateMortgageSettingsRequest>();
+        if (body is null)
+        {
+            return new BadRequestObjectResult("Invalid request body.");
+        }
+
+        await sender.Send(new UpdateMortgageSettingsCommand(id, userContext.UserId, body));
+        return new StatusCodeResult(StatusCodes.Status204NoContent);
+    }
 }

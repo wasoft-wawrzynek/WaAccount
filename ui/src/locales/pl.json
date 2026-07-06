@@ -263,7 +263,8 @@
         "rateChanges": "Oprocentowanie",
         "overpayments": "Nadpłaty",
         "projection": "Projekcja",
-        "comparison": "Porównanie"
+        "comparison": "Porównanie",
+        "settings": "Ustawienia"
       }
     },
     "timeline": {
@@ -420,6 +421,17 @@
         "overpaymentsLabel": "Nadpłaty",
         "overpaymentsHint": "Wybierz, które nadpłaty są uwzględnione w tym scenariuszu. Odznacz wszystkie, aby modelować kredyt bez żadnych nadpłat.",
         "noOverpayments": "Brak zarejestrowanych nadpłat."
+      }
+    },
+    "settings": {
+      "title": "Ustawienia",
+      "optional": "opcjonalne",
+      "notSet": "Nie ustawiono",
+      "targetMonthlyPaymentLabel": "Docelowa miesięczna płatność",
+      "targetMonthlyPaymentHint": "Łączna kwota, jaką zamierzasz płacić każdego miesiąca (rata + nadpłata). Po ustawieniu system będzie sugerować odpowiednią kwotę nadpłaty.",
+      "targetMonthlyPaymentPlaceholder": "np. 2500",
+      "validation": {
+        "amountPositive": "Docelowa miesięczna płatność musi być kwotą dodatnią."
       }
     },
     "projection": {
