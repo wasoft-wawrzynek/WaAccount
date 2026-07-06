@@ -7,7 +7,7 @@ import type { AppModule } from './modules/helpers';
 import { useTranslation } from 'react-i18next';
 import { WasoftLogo } from './components/icons/WasoftLogo';
 
-const ALL_MODULES: AppModule[] = ['degiro', 'invoices', 'mortgage'];
+const ALL_MODULES: AppModule[] = ['mortgage', 'degiro', 'invoices'];
 
 function App() {
   const { user, loading: authLoading, login, logout, hasRole } = useAuth();

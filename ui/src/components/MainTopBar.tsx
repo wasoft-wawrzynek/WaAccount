@@ -9,9 +9,9 @@ import { WasoftLogo } from './icons/WasoftLogo';
 import { getActiveModule, type AppModule } from '../modules/helpers';
 
 const MODULE_ROUTES: Record<AppModule, string> = {
-  invoices: '/invoices',
-  degiro: '/degiro',
   mortgage: '/mortgage',
+  degiro: '/degiro',
+  invoices: '/invoices',
 };
 
 export function MainTopBar() {
