@@ -63,7 +63,7 @@ export function ProcessInvoiceModal({ year, month, onConfirm, onCancel }: Proces
             className="text-lg font-black text-dark-900 dark:text-primary-400 uppercase tracking-wide"
           >
             {t('invoices.modal.title')}
-          </h2
+          </h2>
         </div>
 
         <form onSubmit={handleConfirm}>
