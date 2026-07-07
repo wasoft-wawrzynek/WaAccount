@@ -46,12 +46,11 @@ export function ProjectionStatsSection({
   const handleGenerateClick = () => {
     if (activeKey !== 'custom') {
       onChangePayment(Math.round(stats[activeKey as SuggestionKey].avgTotal).toString());
+      // Ensure parent state has updated before generating.
+      setTimeout(() => onGenerate(), 0);
+      return;
     }
-    // we need to set a small timeout if state relies on onChangePayment and then onGenerate directly
-    // but the best way is that onGenerate reads from the monthlyPayment state from OverpaymentProjectionView.
-    // However, React setState is async so if we call onChangePayment and then immediately onGenerate, it won't be updated.
-    // Instead we can just trigger it if activeKey != 'custom' differently or let the parent pass it properly.
-    // Actually, when user clicks a tab, we already call `onChangePayment`, so it's populated.
+
     onGenerate();
   };
 
