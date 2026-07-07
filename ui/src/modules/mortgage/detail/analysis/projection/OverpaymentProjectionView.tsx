@@ -11,7 +11,6 @@ import type {
 } from '../../../../../api/mortgage/models';
 import type { ApiError } from '../../../../../api';
 import { ErrorAlert, LoadingSpinner } from '../../../shared/components/EditorCommon';
-import { ProjectionPaymentForm } from './ProjectionPaymentForm';
 import { ProjectionStatsSection } from './ProjectionStatsSection';
 import { ProjectionSummaryCards } from './ProjectionSummaryCards';
 import { ProjectionTimelineTable } from './ProjectionTimelineTable';
@@ -72,10 +71,6 @@ export function OverpaymentProjectionView({ mortgageId }: Props) {
     };
   }, [mortgageId]);
 
-  const handleSetPayment = (value: number) => {
-    setMonthlyPayment(Math.round(value).toString());
-  };
-
   const handleGenerate = async () => {
     const amount = parseFloat(monthlyPayment);
     if (!amount || amount <= 0) return;
@@ -104,19 +99,14 @@ export function OverpaymentProjectionView({ mortgageId }: Props) {
       {statsLoading && <LoadingSpinner />}
       {statsError && <ErrorAlert message={statsError} />}
       {stats && !statsLoading && (
-        <>
-          <ProjectionStatsSection stats={stats} onUseTotal={handleSetPayment} />
-
-          <ProjectionPaymentForm
-            monthlyPayment={monthlyPayment}
-            generating={generating}
-            generateError={generateError}
-            onChange={setMonthlyPayment}
-            onGenerate={() => {
-              void handleGenerate();
-            }}
-          />
-        </>
+        <ProjectionStatsSection 
+          stats={stats} 
+          monthlyPayment={monthlyPayment}
+          onChangePayment={setMonthlyPayment}
+          onGenerate={() => void handleGenerate()}
+          generating={generating}
+          generateError={generateError}
+        />
       )}
 
       {/* Result */}

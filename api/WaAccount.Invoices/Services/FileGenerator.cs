@@ -41,6 +41,7 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             { "total_vat", invoiceData.Total.Vat.ToAmountString() },
             { "payment_date", invoiceData.PaymentDueBy.ToDateString() },
             { "invoice_date", invoiceData.InvoiceDate.ToDateString() },
+            { "sale_date", invoiceData.SaleDate.ToDateString() },
             { "invoice_number", invoiceData.InvoiceNumber },
         };
 

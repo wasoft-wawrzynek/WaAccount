@@ -4,7 +4,7 @@ import { getMortgageTimeline } from '../../../../../api/mortgage/endpoints';
 import type { MortgageTimeline } from '../../../../../api/mortgage/models';
 import type { ApiError } from '../../../../../api';
 import { LoadingSpinner, ErrorAlert } from '../../../shared/components/EditorCommon';
-import { StatsPanel } from './StatsPanel';
+import { TimelineCarousel } from './TimelineCarousel';
 import { TimelineList } from './TimelineList';
 
 interface Props {
@@ -55,8 +55,6 @@ export function TimelineView({ mortgageId }: Props) {
         </div>
       )}
 
-      <StatsPanel mortgageId={mortgageId} />
-
       {timeline.events.length === 0 ? (
         <div className="p-8 text-center">
           <svg className="w-12 h-12 mx-auto mb-3 text-light-400 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -66,7 +64,14 @@ export function TimelineView({ mortgageId }: Props) {
           <p className="text-sm text-light-500 dark:text-gray-500 mt-1">{t('mortgage.timeline.noEventsHint')}</p>
         </div>
       ) : (
-        <TimelineList events={timeline.events} />
+        <>
+          <div className="md:hidden">
+            <TimelineCarousel events={timeline.events} />
+          </div>
+          <div className="hidden md:block">
+            <TimelineList events={timeline.events} />
+          </div>
+        </>
       )}
     </div>
   );

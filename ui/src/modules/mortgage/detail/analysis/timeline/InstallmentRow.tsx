@@ -45,7 +45,12 @@ export function InstallmentRow({ event, isPast, isNext }: Props) {
         </div>
 
         <div className="text-sm font-medium text-dark-600 dark:text-gray-300 whitespace-nowrap col-span-2 md:col-span-1">
-          {formatDate(event.date)}
+          {isNext && (
+            <span className="hidden md:inline-flex mb-1 px-2 py-0.5 rounded-full bg-primary-500 text-dark-900 text-[10px] font-bold uppercase tracking-wide">
+              {t('mortgage.timeline.current')}
+            </span>
+          )}
+          <div>{formatDate(event.date)}</div>
         </div>
 
         <Metric

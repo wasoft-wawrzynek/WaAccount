@@ -6,12 +6,14 @@ import { AppSelect } from '../../components/ui/AppSelect';
 import { buildPeriodOptions, parsePeriod } from './helpers';
 import { InvoiceStatusCards } from './InvoiceStatusCards';
 import { InvoicePreview } from './InvoicePreview';
+import { ProcessInvoiceModal } from './ProcessInvoiceModal';
 
 export function InvoicesModule() {
   const { t, i18n } = useTranslation();
   const [selectedPeriod, setSelectedPeriod] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [processing, setProcessing] = useState<boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
   const [status, setStatus] = useState<InvoiceStatusResponse | null>(null);
   const [result, setResult] = useState<ProcessInvoiceResponse | null>(null);
   const [error, setError] = useState<string>('');
@@ -42,14 +44,18 @@ export function InvoicesModule() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPeriod) return;
+    setShowModal(true);
+  };
 
+  const handleModalConfirm = async (invoiceDate: string, saleDate: string) => {
+    setShowModal(false);
     const { year, month } = parsePeriod(selectedPeriod);
     setProcessing(true);
     setError('');
     setResult(null);
 
     try {
-      setResult(await processInvoice({ month, year }));
+      setResult(await processInvoice({ month, year, invoiceDate, saleDate }));
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
     } finally {
@@ -59,6 +65,17 @@ export function InvoicesModule() {
 
   return (
     <div className="p-3 sm:p-8 md:p-12">
+      {showModal && selectedPeriod && (() => {
+        const { year, month } = parsePeriod(selectedPeriod);
+        return (
+          <ProcessInvoiceModal
+            year={year}
+            month={month}
+            onConfirm={handleModalConfirm}
+            onCancel={() => setShowModal(false)}
+          />
+        );
+      })()}
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="flex-1 space-y-2">
@@ -75,7 +92,7 @@ export function InvoicesModule() {
               required
             />
           </div>
-          <SubmitButton processing={processing} disabled={!selectedPeriod} />
+          <SubmitButton processing={processing} disabled={!selectedPeriod || loading} />
         </div>
 
         {loading && <StatusLoading />}

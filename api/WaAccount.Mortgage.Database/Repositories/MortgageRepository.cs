@@ -43,6 +43,11 @@ public interface IMortgageRepository
     /// Removes access to a mortgage for a user.
     /// </summary>
     Task RemoveUserAccessAsync(int mortgageId, string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Updates the settings of the specified mortgage.
+    /// </summary>
+    Task UpdateSettingsAsync(int mortgageId, string userId, decimal? targetMonthlyPayment, CancellationToken cancellationToken = default);
 }
 
 public class MortgageRepository(MortgageDbContext dbContext) : IMortgageRepository
@@ -175,6 +180,16 @@ public class MortgageRepository(MortgageDbContext dbContext) : IMortgageReposito
         }
 
         mortgage.Users.Remove(user);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateSettingsAsync(int mortgageId, string userId, decimal? targetMonthlyPayment, CancellationToken cancellationToken = default)
+    {
+        var mortgage = await dbContext.Mortgages
+            .FirstOrDefaultAsync(m => m.Id == mortgageId && m.Users.Any(u => u.Id == userId), cancellationToken)
+            ?? throw new InvalidOperationException($"Mortgage {mortgageId} not found.");
+
+        mortgage.TargetMonthlyPayment = targetMonthlyPayment;
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

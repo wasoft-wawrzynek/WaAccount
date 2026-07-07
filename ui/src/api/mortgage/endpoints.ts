@@ -22,6 +22,8 @@ import type {
   AdminUserListItem,
   UserMortgageItem,
   PagedResult,
+  MortgageSettings,
+  UpdateMortgageSettingsRequest,
 } from './models';
 
 export const getMortgages = async (): Promise<MortgageListItem[]> => {
@@ -200,4 +202,18 @@ export const assignMortgageToUser = async (userId: string, mortgageId: number): 
 
 export const unassignMortgageFromUser = async (userId: string, mortgageId: number): Promise<void> => {
   await apiClient.delete<void>(`/mortgage/admin/users/${encodeURIComponent(userId)}/mortgages/${mortgageId}`);
+};
+
+export const getMortgageSettings = async (id: number): Promise<MortgageSettings> => {
+  const key = CACHE_KEYS.mortgageSettings(id);
+  const cached = mortgageCache.get<MortgageSettings>(key);
+  if (cached) return cached;
+  const data = await apiClient.get<MortgageSettings>(`/mortgage/${id}/settings`);
+  mortgageCache.set(key, data);
+  return data;
+};
+
+export const updateMortgageSettings = async (id: number, request: UpdateMortgageSettingsRequest): Promise<void> => {
+  await apiClient.put<void>(`/mortgage/${id}/settings`, request);
+  mortgageCache.invalidate(CACHE_KEYS.mortgageSettings(id));
 };

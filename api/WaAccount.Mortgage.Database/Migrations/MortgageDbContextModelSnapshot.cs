@@ -174,6 +174,9 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<decimal?>("TargetMonthlyPayment")
+                        .HasColumnType("numeric");
+
                     b.Property<int>("TotalInstallments")
                         .HasColumnType("integer");
 

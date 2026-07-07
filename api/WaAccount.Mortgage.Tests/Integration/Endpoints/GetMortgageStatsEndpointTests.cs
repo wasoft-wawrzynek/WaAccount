@@ -70,7 +70,7 @@ public class GetMortgageStatsEndpointTests
 
     private static void VerifyStatsFromTimeline(MortgageStats stats, MortgageTimeline timeline)
     {
-        var today = DateTime.Today;
+        var today = DateTime.UtcNow.Date;
         var installmentEvents = timeline.Events.OfType<InstallmentTimelineEvent>().ToList();
         var overpaymentEvents = timeline.Events.OfType<OverpaymentTimelineEvent>().ToList();
         var disbursementEvents = timeline.Events.OfType<DisbursementTimelineEvent>().ToList();
@@ -88,15 +88,11 @@ public class GetMortgageStatsEndpointTests
         var expectedCurrentInstallmentsInterest = installmentsAsOfToday.Sum(e => e.InterestAmount);
         var expectedCurrentInstallmentsTotal = installmentsAsOfToday.Sum(e => e.InstallmentAmount);
 
-        var expectedPredictedInstallmentsPrincipal = installmentEvents.Sum(e => e.PrincipalAmount);
-        var expectedPredictedInstallmentsInterest = installmentEvents.Sum(e => e.InterestAmount);
-        var expectedPredictedInstallmentsTotal = installmentEvents.Sum(e => e.InstallmentAmount);
+        var expectedCurrentOverpaymentsPrincipal = overpaymentsAsOfToday.Sum(e => e.PrincipalReduction);
+        var expectedCurrentOverpaymentsInterest = overpaymentsAsOfToday.Sum(e => e.AccruedInterest);
+        var expectedCurrentOverpaymentsTotal = overpaymentsAsOfToday.Sum(e => e.Amount);
 
-        var expectedCurrentOverpaymentsPrincipal = overpaymentEvents.Sum(e => e.PrincipalReduction);
-        var expectedCurrentOverpaymentsInterest = overpaymentEvents.Sum(e => e.AccruedInterest);
-        var expectedCurrentOverpaymentsTotal = overpaymentEvents.Sum(e => e.Amount);
-
-        var expectedPrincipalPaid = installmentsAsOfToday.Sum(e => e.PrincipalAmount) + overpaymentsAsOfToday.Sum(e => e.PrincipalReduction);
+        var expectedPrincipalPaid = expectedCurrentInstallmentsPrincipal + expectedCurrentOverpaymentsPrincipal;
         var expectedTotalPlannedPrincipal = disbursementEvents.Sum(e => e.Amount) + timeline.PendingDisbursements.Sum(e => e.Amount);
         var expectedPrincipalPaidPercentage = expectedTotalPlannedPrincipal == 0m
             ? 0m
@@ -106,30 +102,25 @@ public class GetMortgageStatsEndpointTests
             ? 0m
             : Math.Round((decimal)installmentsAsOfToday.Count / timeline.TotalInstallments * 100m, 2);
 
-        stats.Costs.CurrentBalance.Should().Be(expectedCurrentBalance);
+        stats.CurrentBalance.Should().Be(expectedCurrentBalance);
 
-        stats.Costs.CurrentInstallments.Principal.Should().Be(expectedCurrentInstallmentsPrincipal);
-        stats.Costs.CurrentInstallments.Interest.Should().Be(expectedCurrentInstallmentsInterest);
-        stats.Costs.CurrentInstallments.Total.Should().Be(expectedCurrentInstallmentsTotal);
+        stats.PaymentsToDate.Installments.Principal.Should().Be(expectedCurrentInstallmentsPrincipal);
+        stats.PaymentsToDate.Installments.Interest.Should().Be(expectedCurrentInstallmentsInterest);
+        stats.PaymentsToDate.Installments.Total.Should().Be(expectedCurrentInstallmentsTotal);
 
-        stats.Costs.PredictedInstallments.Principal.Should().Be(expectedPredictedInstallmentsPrincipal);
-        stats.Costs.PredictedInstallments.Interest.Should().Be(expectedPredictedInstallmentsInterest);
-        stats.Costs.PredictedInstallments.Total.Should().Be(expectedPredictedInstallmentsTotal);
+        stats.PaymentsToDate.Overpayments.Principal.Should().Be(expectedCurrentOverpaymentsPrincipal);
+        stats.PaymentsToDate.Overpayments.Interest.Should().Be(expectedCurrentOverpaymentsInterest);
+        stats.PaymentsToDate.Overpayments.Total.Should().Be(expectedCurrentOverpaymentsTotal);
 
-        stats.Costs.CurrentOverpayments.Principal.Should().Be(expectedCurrentOverpaymentsPrincipal);
-        stats.Costs.CurrentOverpayments.Interest.Should().Be(expectedCurrentOverpaymentsInterest);
-        stats.Costs.CurrentOverpayments.Total.Should().Be(expectedCurrentOverpaymentsTotal);
+        stats.Progress.Installments.Paid.Should().Be(installmentsAsOfToday.Count);
+        stats.Progress.Installments.Total.Should().Be(timeline.TotalInstallments);
+        stats.Progress.Installments.Percentage.Should().Be(expectedInstallmentsPaidPercentage);
+        
+        stats.Progress.Principal.Paid.Should().Be(expectedPrincipalPaid);
+        stats.Progress.Principal.Total.Should().Be(expectedTotalPlannedPrincipal);
+        stats.Progress.Principal.Percentage.Should().Be(expectedPrincipalPaidPercentage);
 
-        stats.Costs.PredictedTotal.Principal.Should().Be(expectedCurrentOverpaymentsPrincipal + expectedPredictedInstallmentsPrincipal);
-        stats.Costs.PredictedTotal.Interest.Should().Be(expectedCurrentOverpaymentsInterest + expectedPredictedInstallmentsInterest);
-        stats.Costs.PredictedTotal.Total.Should().Be(expectedCurrentOverpaymentsTotal + expectedPredictedInstallmentsTotal);
-
-        stats.Progress.InstallmentsPaid.Should().Be(installmentsAsOfToday.Count);
-        stats.Progress.InstallmentsTotal.Should().Be(timeline.TotalInstallments);
-        stats.Progress.InstallmentsProgress.Should().Be(expectedInstallmentsPaidPercentage);
-        stats.Progress.PrincipalPaid.Should().Be(expectedPrincipalPaid);
-        stats.Progress.PrincipalTotal.Should().Be(expectedTotalPlannedPrincipal);
-        stats.Progress.PrincipalProgress.Should().Be(expectedPrincipalPaidPercentage);
+        var nextInstallmentEvent = installmentEvents.FirstOrDefault(e => e.Date.Date > today && e.InstallmentAmount > 0);
+        stats.NextInstallment.Amount.Should().Be(nextInstallmentEvent?.InstallmentAmount ?? 0m);
     }
 }
-

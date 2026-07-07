@@ -1,4 +1,4 @@
-﻿{
+{
   "common": {
     "error": "Error occurred",
     "processing": "Processing...",
@@ -8,6 +8,7 @@
     "saving": "Saving...",
     "discard": "Discard",
     "cancel": "Cancel",
+    "add": "Add",
     "delete": "Delete"
   },
   "app": {
@@ -39,6 +40,7 @@
       "contactAdmin": "Please contact the administrator to have your account configured correctly.",
       "logout": "Sign Out"
     },
+    "loading": "Loading...",
     "login": {
       "subtitle": "Please sign in to continue",
       "signInWithGithub": "Sign In with GitHub",
@@ -52,6 +54,13 @@
       "periodLabel": "Period",
       "periodPlaceholder": "Select month...",
       "processButton": "Process Invoice"
+    },
+    "modal": {
+      "title": "Confirm Invoice Dates",
+      "invoiceDateLabel": "Invoice date",
+      "saleDateLabel": "Sale date",
+      "confirm": "Process",
+      "cancel": "Cancel"
     },
     "status": {
       "loading": "Loading invoice status...",
@@ -248,12 +257,14 @@
         "setup": "Setup"
       },
       "sections": {
+        "stats": "Overview",
         "timeline": "Timeline",
         "disbursements": "Disbursements",
         "rateChanges": "Rate Changes",
         "overpayments": "Overpayments",
         "projection": "Projection",
-        "comparison": "Comparison"
+        "comparison": "Comparison",
+        "settings": "Settings"
       }
     },
     "timeline": {
@@ -271,6 +282,7 @@
         "openDetails": "Open details"
       },
       "balanceBefore": "Balance Before",
+      "current": "Current",
       "gracePeriod": "Grace",
       "installment": "installment",
       "overpayment": "overpayment",
@@ -283,24 +295,7 @@
       "showOlderPastEvents": "Show {{count}} older past event(s)",
       "showMoreFutureEvents": "Show {{count}} more upcoming event(s)",
       "noEventsYet": "No history yet",
-      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule.",
-      "stats": {
-        "title": "Financial Snapshot",
-        "currentBalance": "Current Balance",
-        "installmentsProgress": "Installments Progress",
-        "installmentsPaidOfTotal": "{{paid}} of {{total}} installments paid",
-        "principalProgress": "Principal Progress",
-        "principalPaidOfTotal": "{{paid}} of {{total}} principal repaid",
-        "currentTopic": "Current Position",
-        "forecastTopic": "Projected Picture",
-        "currentInstallments": "Installments to Date",
-        "currentOverpayments": "Overpayments Recorded",
-        "predictedInstallments": "Planned Installments",
-        "predictedTotal": "Projected Total Cost",
-        "principal": "Principal",
-        "interest": "Interest",
-        "total": "Total"
-      }
+      "noEventsHint": "Record the first tranche disbursement to generate the repayment schedule."
     },
     "details": {
       "title": "Mortgage Details"
@@ -308,6 +303,11 @@
     "rateChange": {
       "title": "Rate Change Updates",
       "addRowButton": "Add Row",
+      "addModal": {
+        "title": "Add Rate Change",
+        "computedDateLabel": "Expected Effective Date",
+        "dateAutoComputed": "Will be computed automatically"
+      },
       "removeRowButton": "Remove Row",
       "empty": "No WIBOR rates registered yet.",
       "firstDateOnlyHint": "Only the first date can be edited. Next dates are calculated automatically.",
@@ -325,6 +325,9 @@
     "overpayment": {
       "title": "Overpayments",
       "addRowButton": "Add overpayment",
+      "addModal": {
+        "title": "Add Overpayment"
+      },
       "removeRowButton": "Remove overpayment",
       "empty": "No overpayments.",
       "validation": {
@@ -403,19 +406,29 @@
         "noOverpayments": "No overpayments recorded yet."
       }
     },
+    "settings": {
+      "title": "Settings",
+      "optional": "optional",
+      "notSet": "Not set",
+      "targetMonthlyPaymentLabel": "Target Monthly Payment",
+      "targetMonthlyPaymentHint": "The total amount you intend to pay each month (installment + overpayment). When set, the system can suggest the right overpayment amount.",
+      "targetMonthlyPaymentPlaceholder": "e.g. 2500",
+      "validation": {
+        "amountPositive": "Monthly payment target must be a positive amount."
+      }
+    },
     "projection": {
       "title": "Overpayment Projection",
       "statsHint": "Based on your overpayment history, choose a monthly payment target:",
-      "inputHint": "Enter the amount you plan to pay per month (installment + overpayment):",
       "monthlyPaymentLabel": "Monthly payment (PLN)",
       "generateButton": "Generate projection",
       "avgOverpayment": "Avg. monthly overpayment",
       "avgTotal": "Avg. total monthly payment",
-      "useAsTarget": "Use as target",
       "period": {
         "lastSixMonths": "Last 6 months",
         "lastYear": "Last 12 months",
-        "allTime": "All time"
+        "allTime": "All time",
+        "custom": "Custom amount"
       },
       "summary": {
         "payoffDate": "Estimated payoff",
@@ -448,6 +461,41 @@
         "noMortgages": "No mortgages found.",
         "owner": "Owner",
         "ownerCannotRemove": "Owner cannot be unassigned from their own mortgage"
+      }
+    },
+    "stats": {
+      "title": "Mortgage Summary",
+      "balance": "Current Balance",
+      "progress": {
+        "title": "Payment Progress",
+        "installments": "Installments",
+        "installmentsCount": "{{paid}} of {{total}}",
+        "principal": "Principal",
+        "principalAmount": "{{paid}} of {{total}}"
+      },
+      "nextInstallment": {
+        "title": "Next Installment",
+        "amount": "Installment Amount",
+        "suggestedOverpayment": "Suggested Overpayment",
+        "noSuggestion": "No target payment set",
+        "date": "Payment Date",
+        "inDays": "(in {{days}} days)",
+        "inOneDay": "(tomorrow)",
+        "today": "(today)"
+      },
+      "paymentsToDate": {
+        "title": "Total Payments to Date",
+        "installments": "Installments",
+        "overpayments": "Overpayments",
+        "principal": "Principal:",
+        "interest": "Interest:",
+        "total": "Total:"
+      },
+      "estimates": {
+        "title": "Estimated Timeline",
+        "payoffDate": "Final Payoff Date",
+        "milestone": "Drop below {{amount}}",
+        "noData": "Set a target monthly payment in settings to view estimates."
       }
     }
   }

@@ -8,6 +8,7 @@
     "saving": "Zapisywanie...",
     "discard": "Odrzuć",
     "cancel": "Anuluj",
+    "add": "Dodaj",
     "delete": "Usuń"
   },
   "app": {
@@ -39,6 +40,7 @@
       "contactAdmin": "Skontaktuj się z administratorem, aby prawidłowo skonfigurować swoje konto.",
       "logout": "Wyloguj się"
     },
+    "loading": "Ładowanie...",
     "login": {
       "subtitle": "Zaloguj się, aby kontynuować",
       "signInWithGithub": "Zaloguj się przez GitHub",
@@ -52,6 +54,13 @@
       "periodLabel": "Okres",
       "periodPlaceholder": "Wybierz miesiąc...",
       "processButton": "Przetwórz Fakturę"
+    },
+    "modal": {
+      "title": "Potwierdź daty faktury",
+      "invoiceDateLabel": "Data wystawienia",
+      "saleDateLabel": "Data sprzedaży",
+      "confirm": "Przetwórz",
+      "cancel": "Anuluj"
     },
     "status": {
       "loading": "Ładowanie statusu faktury...",
@@ -248,12 +257,14 @@
         "setup": "Konfiguracja"
       },
       "sections": {
+        "stats": "Przegląd",
         "timeline": "Harmonogram",
         "disbursements": "Transze",
         "rateChanges": "Oprocentowanie",
         "overpayments": "Nadpłaty",
         "projection": "Projekcja",
-        "comparison": "Porównanie"
+        "comparison": "Porównanie",
+        "settings": "Ustawienia"
       }
     },
     "timeline": {
@@ -271,6 +282,7 @@
         "openDetails": "Otwórz szczegóły"
       },
       "balanceBefore": "Saldo przed ratą",
+      "current": "Bieżąca",
       "gracePeriod": "Karencja",
       "installment": "rata",
       "overpayment": "nadpłata",
@@ -283,24 +295,7 @@
       "showOlderPastEvents": "Pokaż {{count}} starszych zdarzeń z przeszłości",
       "showMoreFutureEvents": "Pokaż {{count}} kolejnych przyszłych zdarzeń",
       "noEventsYet": "Brak historii",
-      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat.",
-      "stats": {
-        "title": "Migawka Finansowa",
-        "currentBalance": "Aktualne Saldo",
-        "installmentsProgress": "Postęp Rat",
-        "installmentsPaidOfTotal": "Spłacono {{paid}} z {{total}} rat",
-        "principalProgress": "Postęp Kapitału",
-        "principalPaidOfTotal": "Spłacono {{paid}} z {{total}} kapitału",
-        "currentTopic": "Bieżąca Sytuacja",
-        "forecastTopic": "Obraz Docelowy",
-        "currentInstallments": "Raty do Dzisiaj",
-        "currentOverpayments": "Zarejestrowane Nadpłaty",
-        "predictedInstallments": "Planowane Raty",
-        "predictedTotal": "Prognozowany Łączny Koszt",
-        "principal": "Kapitał",
-        "interest": "Odsetki",
-        "total": "Suma"
-      }
+      "noEventsHint": "Zarejestruj wypłatę pierwszej transzy, aby wygenerować harmonogram spłat."
     },
     "details": {
       "title": "Szczegóły kredytu"
@@ -308,6 +303,11 @@
     "rateChange": {
       "title": "Zmiany oprocentowania",
       "addRowButton": "Dodaj wiersz",
+      "addModal": {
+        "title": "Dodaj zmianę oprocentowania",
+        "computedDateLabel": "Przewidywana data obowiązywania",
+        "dateAutoComputed": "Zostanie obliczona automatycznie"
+      },
       "removeRowButton": "Usuń wiersz",
       "empty": "Brak zarejestrowanych stawek WIBOR.",
       "firstDateOnlyHint": "Tylko pierwsza data podlega edycji. Kolejne daty są wyliczane automatycznie.",
@@ -325,6 +325,9 @@
     "overpayment": {
       "title": "Nadpłaty kredytu",
       "addRowButton": "Dodaj nadpłatę",
+      "addModal": {
+        "title": "Dodaj nadpłatę"
+      },
       "removeRowButton": "Usuń nadpłatę",
       "empty": "Brak nadpłat.",
       "validation": {
@@ -403,19 +406,29 @@
         "noOverpayments": "Brak zarejestrowanych nadpłat."
       }
     },
+    "settings": {
+      "title": "Ustawienia",
+      "optional": "opcjonalne",
+      "notSet": "Nie ustawiono",
+      "targetMonthlyPaymentLabel": "Docelowa miesięczna płatność",
+      "targetMonthlyPaymentHint": "Łączna kwota, jaką zamierzasz płacić każdego miesiąca (rata + nadpłata). Po ustawieniu system będzie sugerować odpowiednią kwotę nadpłaty.",
+      "targetMonthlyPaymentPlaceholder": "np. 2500",
+      "validation": {
+        "amountPositive": "Docelowa miesięczna płatność musi być kwotą dodatnią."
+      }
+    },
     "projection": {
       "title": "Projekcja Nadpłat",
       "statsHint": "Na podstawie historii nadpłat wybierz docelową kwotę miesięcznej płatności:",
-      "inputHint": "Podaj kwotę, jaką planujesz płacić miesięcznie (rata + nadpłata):",
       "monthlyPaymentLabel": "Miesięczna płatność (PLN)",
       "generateButton": "Generuj projekcję",
       "avgOverpayment": "Śr. miesięczna nadpłata",
       "avgTotal": "Śr. łączna miesięczna płatność",
-      "useAsTarget": "Użyj jako celu",
       "period": {
         "lastSixMonths": "Ostatnie 6 miesięcy",
         "lastYear": "Ostatnie 12 miesięcy",
-        "allTime": "Cały czas"
+        "allTime": "Cały czas",
+        "custom": "Własna kwota"
       },
       "summary": {
         "payoffDate": "Szacowana data spłaty",
@@ -448,6 +461,43 @@
         "noMortgages": "Nie znaleziono kredytów.",
         "owner": "Właściciel",
         "ownerCannotRemove": "Właściciel nie może zostać usunięty z własnego kredytu"
+      }
+    },
+    "stats": {
+      "title": "Podsumowanie kredytu",
+      "balance": "Aktualne saldo kredytu",
+      "progress": {
+        "title": "Postęp spłaty",
+        "installments": "Raty",
+        "installmentsCount": "{{paid}} z {{total}} rat",
+        "principal": "Kapitał",
+        "principalAmount": "{{paid}} z {{total}}"
+      },
+      "nextInstallment": {
+        "title": "Najbliższa rata",
+        "amount": "Wysokość raty",
+        "suggestedOverpayment": "Sugerowana nadpłata",
+        "noSuggestion": "Brak ustalonej docelowej płatności",
+        "date": "Data płatności",
+        "inDays": "(za {{days}} dni)",
+        "inOneDay": "(jutro)",
+        "inDays_few": "(za {{days}} dni)",
+        "inDays_many": "(za {{days}} dni)",
+        "today": "(dzisiaj)"
+      },
+      "paymentsToDate": {
+        "title": "Dotychczasowe wpłaty",
+        "installments": "Raty",
+        "overpayments": "Nadpłaty",
+        "principal": "Kapitał:",
+        "interest": "Odsetki:",
+        "total": "Suma:"
+      },
+      "estimates": {
+        "title": "Szacowane terminy",
+        "payoffDate": "Ostateczna spłata",
+        "milestone": "Próg {{amount}}",
+        "noData": "Ustaw docelową miesięczną płatność w ustawieniach, aby zobaczyć estymacje."
       }
     }
   }

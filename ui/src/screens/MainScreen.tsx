@@ -24,12 +24,12 @@ export function MainScreen() {
   const activeModule = getActiveModule(location.pathname);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 md:py-12 max-w-screen-2xl overflow-x-hidden relative z-0">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
+      <div className="flex flex-col flex-1 container mx-auto px-3 sm:px-4 py-4 sm:py-8 md:py-12 max-w-screen-2xl overflow-x-hidden relative z-0">
         <MainTopBar />
 
         {/* Main Card */}
-        <div className="relative z-10 overflow-visible bg-gradient-to-br from-white/80 to-light-50/80 dark:from-dark-800/90 dark:to-dark-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-primary-600/20 dark:border-primary-500/20 transition-all duration-500 hover:border-primary-600/40 dark:hover:border-primary-500/40 hover:shadow-primary-600/10 dark:hover:shadow-primary-500/10">
+        <div className="flex-1 relative z-10 overflow-visible bg-gradient-to-br from-white/80 to-light-50/80 dark:from-dark-800/90 dark:to-dark-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-primary-600/20 dark:border-primary-500/20 transition-all duration-500 hover:border-primary-600/40 dark:hover:border-primary-500/40 hover:shadow-primary-600/10 dark:hover:shadow-primary-500/10">
           <div className="p-3 sm:p-8 md:p-12">
           <ActiveModuleView module={activeModule} />
           </div>

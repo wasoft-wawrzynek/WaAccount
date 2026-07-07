@@ -55,7 +55,7 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
 
         var input = await request.ToDto<ProcessInvoiceRequest>();
         var now = DateTime.UtcNow;
-        var command = new ProcessInvoiceCommand(input?.Year ?? now.Year, input?.Month ?? now.Month);
+        var command = new ProcessInvoiceCommand(input?.Year ?? now.Year, input?.Month ?? now.Month, input?.InvoiceDate, input?.SaleDate);
         var result = await sender.Send(command);
         return result.ToActionResult();
     }

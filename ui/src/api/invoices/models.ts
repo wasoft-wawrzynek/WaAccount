@@ -29,6 +29,8 @@ export interface DownloadInvoiceRequest {
 export interface ProcessInvoiceRequest {
   year: number;
   month: number;
+  invoiceDate?: string;
+  saleDate?: string;
   invoice?: InvoiceDetails;
   recipientEmail?: string;
   recipientName?: string;
