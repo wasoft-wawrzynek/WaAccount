@@ -47,8 +47,15 @@ public class MortgageFunctions(UserContext userContext, ISender sender)
     [Function("Mortgage_GetSettings")]
     public async Task<IActionResult> GetSettings([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "mortgage/{id:int}/settings")] HttpRequest request, int id)
     {
-        var result = await sender.Send(new GetMortgageSettingsQuery(id, userContext.UserId));
-        return new OkObjectResult(result);
+        try
+        {
+            var result = await sender.Send(new GetMortgageSettingsQuery(id, userContext.UserId));
+            return new OkObjectResult(result);
+        }
+        catch (InvalidOperationException)
+        {
+            return new NotFoundResult();
+        }
     }
 
     [Function("Mortgage_UpdateSettings")]
@@ -60,7 +67,19 @@ public class MortgageFunctions(UserContext userContext, ISender sender)
             return new BadRequestObjectResult("Invalid request body.");
         }
 
-        await sender.Send(new UpdateMortgageSettingsCommand(id, userContext.UserId, body));
-        return new StatusCodeResult(StatusCodes.Status204NoContent);
+        if (body.TargetMonthlyPayment.HasValue && body.TargetMonthlyPayment.Value <= 0)
+        {
+            return new BadRequestObjectResult("TargetMonthlyPayment must be greater than 0.");
+        }
+
+        try
+        {
+            await sender.Send(new UpdateMortgageSettingsCommand(id, userContext.UserId, body));
+            return new StatusCodeResult(StatusCodes.Status204NoContent);
+        }
+        catch (InvalidOperationException)
+        {
+            return new NotFoundResult();
+        }
     }
 }
