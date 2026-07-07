@@ -49,15 +49,21 @@ export function ProcessInvoiceModal({ year, month, onConfirm, onCancel }: Proces
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={handleBackdropClick}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="process-invoice-modal-title"
     >
       <div
         ref={dialogRef}
         className="w-full max-w-sm mx-4 bg-light-50 dark:bg-dark-900 border-2 border-light-300 dark:border-dark-600 rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
       >
         <div className="p-6 border-b border-light-300 dark:border-dark-600">
-          <h2 className="text-lg font-black text-dark-900 dark:text-primary-400 uppercase tracking-wide">
+          <h2
+            id="process-invoice-modal-title"
+            className="text-lg font-black text-dark-900 dark:text-primary-400 uppercase tracking-wide"
+          >
             {t('invoices.modal.title')}
-          </h2>
+          </h2
         </div>
 
         <form onSubmit={handleConfirm}>

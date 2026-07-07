@@ -371,8 +371,11 @@ export function TimelineCarousel({ events }: Props) {
           </span>
           {!isOnCurrent && firstUpcomingInstallment && (
             <button
+              type="button"
               onClick={() => scrollToIndex(initialIdx)}
               className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-primary-500/20 dark:bg-primary-400/15 text-primary-700 dark:text-primary-300 hover:bg-primary-500/30 transition-colors"
+              aria-label="Back to current"
+              title="Back to current"
             >
               ↩
             </button>

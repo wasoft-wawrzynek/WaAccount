@@ -75,7 +75,8 @@ export function MobileEditorFab({
               type="button"
               onClick={onAdd}
               className="h-12 w-12 inline-flex items-center justify-center rounded-2xl bg-primary-600 dark:bg-primary-500 shadow-xl shadow-primary-600/30 dark:shadow-primary-500/30 text-black active:scale-95 transition-all"
-              aria-label={addAriaLabel}
+              aria-label={addAriaLabel ?? t('common.add')}
+              title={addAriaLabel ?? t('common.add')}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
