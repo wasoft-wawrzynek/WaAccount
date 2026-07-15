@@ -140,5 +140,5 @@ jobs:
                 "name": "Mortgage__ConnectionString",
                 "value": "${{ secrets.MORTGAGE_CONNECTION_STRING }}",
                 "slotSetting": false
-              },
+              }
             ]
