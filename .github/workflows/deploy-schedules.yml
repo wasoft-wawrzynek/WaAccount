@@ -120,5 +120,25 @@ jobs:
                 "name": "GoogleApi__RefreshToken",
                 "value": "${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}",
                 "slotSetting": false
-              }
+              },
+              {
+                "name": "Degiro__ConnectionString",
+                "value": "${{ secrets.DEGIRO_CONNECTION_STRING }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Degiro__BaseFolderId",
+                "value": "${{ vars.DEGIRO_BASE_FOLDER_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Degiro__PitExportPathFormat",
+                "value": "${{ vars.DEGIRO_PIT_EXPORT_PATH_FORMAT }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Mortgage__ConnectionString",
+                "value": "${{ secrets.MORTGAGE_CONNECTION_STRING }}",
+                "slotSetting": false
+              },
             ]
