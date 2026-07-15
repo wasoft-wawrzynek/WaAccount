@@ -1,4 +1,4 @@
-name: Build and deploy schedules (timer-triggered Azure Functions)
+name: Release schedules worker app
 
 on:
   push:
