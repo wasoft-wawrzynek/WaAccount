@@ -527,8 +527,8 @@
     <text
        id="text57"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,376.44,442.16001)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,385.5,442.16001)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
          sodipodi:role="line"
@@ -541,8 +541,8 @@
     <text
        id="text60"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,436.62667,442.16001)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,425.2,442.16001)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
          id="tspan61">{{management_hours}}</tspan></text>
@@ -664,8 +664,8 @@
     <text
        id="text77"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,375.90667,488.05334)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,385.5,488.05334)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
          sodipodi:role="line"
@@ -678,8 +678,8 @@
     <text
        id="text78"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,436.62667,488.05334)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,425.2,488.05334)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
          id="tspan79">{{coding_hours}}</tspan></text>
@@ -1257,13 +1257,13 @@
        id="text86"
        xml:space="preserve"
        inkscape:label="coding-unit-price"
-       x="466.02667"
+       x="481.9"
        y="488.05334"
-       style="font-size:10.6667px;stroke-width:1.33333"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
+       style="font-size:10.6667px;stroke-width:1.33333;text-anchor:middle"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
          sodipodi:role="line"
          id="tspan86"
-         x="466.02667"
+         x="481.9"
          y="488.05334">{{hourly_rate}}</tspan></text>
     <text
        id="text76"
@@ -1305,13 +1305,13 @@
        id="text85"
        xml:space="preserve"
        inkscape:label="management-unit-price"
-       x="466.02667"
+       x="481.9"
        y="442.16"
-       style="font-size:10.6667px;stroke-width:1.33333"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
+       style="font-size:10.6667px;stroke-width:1.33333;text-anchor:middle"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
          sodipodi:role="line"
          id="tspan85"
-         x="466.02667"
+         x="481.9"
          y="442.16">{{hourly_rate}}</tspan></text>
     <text
        id="text56"
