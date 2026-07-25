@@ -209,8 +209,9 @@ public class ProcessInvoiceCommandTests
             InvoiceDate: new DateTime(Year, Month, 31),
             SaleDate: new DateTime(Year, Month, 31),
             PaymentDueBy: new DateTime(Year, Month + 1, 14),
-            Management: new Amount(2000),
-            Coding: new Amount(8000),
+            HourlyRate: 100,
+            ManagementHours: 20,
+            CodingHours: 80,
             AdditionalServices: null,
             PurchaseNumber: PurchaseNumber);
     }

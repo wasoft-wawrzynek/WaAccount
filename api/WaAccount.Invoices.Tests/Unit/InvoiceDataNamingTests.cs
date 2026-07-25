@@ -22,8 +22,9 @@ public class InvoiceDataNamingTests
             InvoiceDate: new DateTime(2026, 5, 31),
             SaleDate: new DateTime(2026, 5, 31),
             PaymentDueBy: new DateTime(2026, 6, 14),
-            Management: new Amount(2000),
-            Coding: new Amount(8000),
+            HourlyRate: 100,
+            ManagementHours: 20,
+            CodingHours: 80,
             AdditionalServices: null,
             PurchaseNumber: "PO-2026-001");
 

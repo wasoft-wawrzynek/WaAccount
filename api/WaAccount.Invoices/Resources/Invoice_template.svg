@@ -529,18 +529,10 @@
        xml:space="preserve"
        transform="matrix(1.3333333,0,0,1.3333333,376.44,442.16001)"><tspan
          style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="0 4.4492188"
+         x="0"
          y="0"
          sodipodi:role="line"
-         id="tspan58">us</tspan><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="8.4492188"
-         y="0"
-         id="tspan59">ł</tspan><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="10.226562"
-         y="0"
-         id="tspan60">.</tspan></text>
+         id="tspan58">godz.</tspan></text>
     <path
        id="path60"
        d="M 334.488,-323.059 V -357.48"
@@ -553,7 +545,7 @@
          style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
-         id="tspan61">1</tspan></text>
+         id="tspan61">{{management_hours}}</tspan></text>
     <path
        id="path61"
        d="M 388.352,-323.059 V -357.48"
@@ -674,10 +666,10 @@
        xml:space="preserve"
        transform="matrix(1.3333333,0,0,1.3333333,375.90667,488.05334)"><tspan
          style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="0 4 8 10.222656"
+         x="0"
          y="0"
          sodipodi:role="line"
-         id="tspan78">szt.</tspan></text>
+         id="tspan78">godz.</tspan></text>
     <path
        id="path78"
        d="m 334.488,-357.48 v -34.418"
@@ -690,7 +682,7 @@
          style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
-         id="tspan79">1</tspan></text>
+         id="tspan79">{{coding_hours}}</tspan></text>
     <path
        id="path79"
        d="m 388.352,-357.48 v -34.418"
@@ -1272,7 +1264,7 @@
          sodipodi:role="line"
          id="tspan86"
          x="466.02667"
-         y="488.05334">{{coding_netto}}</tspan></text>
+         y="488.05334">{{hourly_rate}}</tspan></text>
     <text
        id="text76"
        xml:space="preserve"
@@ -1320,7 +1312,7 @@
          sodipodi:role="line"
          id="tspan85"
          x="466.02667"
-         y="442.16">{{management_netto}}</tspan></text>
+         y="442.16">{{hourly_rate}}</tspan></text>
     <text
        id="text56"
        xml:space="preserve"

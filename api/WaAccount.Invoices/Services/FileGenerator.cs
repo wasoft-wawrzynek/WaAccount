@@ -32,6 +32,9 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
         var replacements = new Dictionary<string, string>
         {
             { "purchase_number", invoiceData.PurchaseNumber },
+            { "hourly_rate", (new Amount(invoiceData.HourlyRate)).Net.ToAmountString() },
+            { "coding_hours", invoiceData.CodingHours.ToString("0.##") },
+            { "management_hours", invoiceData.ManagementHours.ToString("0.##") },
             { "coding_brutto", invoiceData.Coding.Gross.ToAmountString() },
             { "coding_netto", invoiceData.Coding.Net.ToAmountString() },
             { "management_brutto", invoiceData.Management.Gross.ToAmountString() },
