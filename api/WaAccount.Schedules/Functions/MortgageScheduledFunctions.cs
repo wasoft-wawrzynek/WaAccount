@@ -10,7 +10,7 @@ public class MortgageScheduledFunctions(ILogger<MortgageScheduledFunctions> logg
     [Function("Mortgage_KeepAlive")]
     public async Task KeepAlive([TimerTrigger("0 0 2 * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)
     {
-        await dbContext.Database.ExecuteSqlRawAsync("SELECT 1", cancellationToken);
+        await dbContext.Users.Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
         logger.LogInformation("Mortgage keep-alive ping executed at {UtcNow}", DateTime.UtcNow);
     }
 }
