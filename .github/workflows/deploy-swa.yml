@@ -1,4 +1,4 @@
-name: Build and deploy SWA (Azure Static Web App on Vite with embedded Azure Functions API)
+name: Release core app
 
 on:
   push:
