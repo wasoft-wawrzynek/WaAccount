@@ -35,6 +35,29 @@ export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {
           <span className="font-black text-primary-600 dark:text-primary-400 text-right">{formatPln(invoice.totalGross)}</span>
         </div>
       </div>
+
+      {/* Holiday Fund info */}
+      {invoice.holidayFund && (
+        <div className="pt-4 border-t-2 border-primary-600/20 dark:border-primary-500/20">
+          <h3 className="font-bold text-dark-900 dark:text-white mb-2">{t('invoices.status.holidayFund.title')}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <InfoBlock label={t('invoices.status.holidayFund.expected')} value={formatPln(invoice.holidayFund.expectedNetIncome)} />
+            <InfoBlock label={t('invoices.status.holidayFund.actual')} value={formatPln(invoice.holidayFund.actualNetIncome)} />
+          </div>
+          <div className="mt-3 p-3 rounded-lg bg-primary-50/50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-dark-700 dark:text-gray-300">
+                {invoice.holidayFund.fundActionAmount >= 0 
+                  ? t('invoices.status.holidayFund.actionDeposit') 
+                  : t('invoices.status.holidayFund.actionWithdraw')}
+              </span>
+              <span className={`font-bold ${invoice.holidayFund.fundActionAmount >= 0 ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                {formatPln(Math.abs(invoice.holidayFund.fundActionAmount))}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

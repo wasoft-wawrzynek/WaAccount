@@ -77,7 +77,14 @@
       "gross": "Gross",
       "management": "Management",
       "coding": "Coding",
-      "total": "Total"
+      "total": "Total",
+      "holidayFund": {
+        "title": "Holiday Fund",
+        "expected": "Expected Income (Net Payload)",
+        "actual": "Actual Income (Net Payload)",
+        "actionDeposit": "Deposit to fund",
+        "actionWithdraw": "Withdraw from fund"
+      }
     },
     "result": {
       "title": "Result"

@@ -25,4 +25,12 @@ public class InvoicePreview
     public required double TotalNet { get; set; }
     public required double TotalGross { get; set; }
     public required string PurchaseNumber { get; set; }
+    public HolidayFundCalculation? HolidayFund { get; set; }
+}
+
+public class HolidayFundCalculation
+{
+    public required double ExpectedNetIncome { get; set; }
+    public required double ActualNetIncome { get; set; }
+    public required double FundActionAmount { get; set; }
 }

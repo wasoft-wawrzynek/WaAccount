@@ -77,7 +77,14 @@
       "gross": "Brutto",
       "management": "Zarządzanie",
       "coding": "Programowanie",
-      "total": "Suma"
+      "total": "Suma",
+      "holidayFund": {
+        "title": "Fundusz Urlopowy",
+        "expected": "Zakładany dochód (na rękę)",
+        "actual": "Rzeczywisty dochód (na rękę)",
+        "actionDeposit": "Odłóż na poduszkę",
+        "actionWithdraw": "Wypłać z poduszki"
+      }
     },
     "result": {
       "title": "Wynik"

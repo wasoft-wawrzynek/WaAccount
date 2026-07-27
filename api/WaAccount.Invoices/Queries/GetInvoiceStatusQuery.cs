@@ -10,7 +10,7 @@ namespace WaAccount.Invoices.Queries;
 
 public record GetInvoiceStatusQuery(int Year, int Month) : IRequest<InvoiceStatusResponse>;
 
-public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> logger, IInvoiceDataProvider invoiceDataProvider, IGoogleDriveService cloudStorageService, IOptions<InvoicesOptions> options)
+public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> logger, IInvoiceDataProvider invoiceDataProvider, IGoogleDriveService cloudStorageService, IOptions<InvoicesOptions> options, IHolidayFundCalculator holidayFundCalculator)
     : IRequestHandler<GetInvoiceStatusQuery, InvoiceStatusResponse>
 {
     public async Task<InvoiceStatusResponse> Handle(GetInvoiceStatusQuery query, CancellationToken cancellationToken)
@@ -42,6 +42,8 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
         try
         {
             var invoiceData = await invoiceDataProvider.GetInvoiceDataAsync(query.Year, query.Month, options.Value.PurchaseNumber);
+            var fundCalc = holidayFundCalculator.Calculate(invoiceData);
+
             response.Invoice = new InvoicePreview
             {
                 InvoiceNumber = invoiceData.InvoiceNumber,
@@ -55,7 +57,13 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
                 AdditionalServicesNet = invoiceData.AdditionalServices?.Net,
                 TotalNet = invoiceData.Total.Net,
                 TotalGross = invoiceData.Total.Gross,
-                PurchaseNumber = invoiceData.PurchaseNumber
+                PurchaseNumber = invoiceData.PurchaseNumber,
+                HolidayFund = new HolidayFundCalculation
+                {
+                    ExpectedNetIncome = (double)fundCalc.ExpectedNetIncome,
+                    ActualNetIncome = (double)fundCalc.ActualNetIncome,
+                    FundActionAmount = (double)fundCalc.FundActionAmount
+                }
             };
         }
         catch (Exception ex)
