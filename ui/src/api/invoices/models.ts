@@ -68,6 +68,9 @@ export interface InvoicePreview {
   invoiceNumber: string;
   invoiceDate: string;
   paymentDueBy: string;
+  hourlyRate: number;
+  managementHours: number;
+  codingHours: number;
   baseAmountNet: number;
   managementNet: number;
   managementGross: number;

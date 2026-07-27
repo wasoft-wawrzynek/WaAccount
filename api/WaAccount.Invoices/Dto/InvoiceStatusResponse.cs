@@ -16,6 +16,9 @@ public class InvoicePreview
     public required string InvoiceNumber { get; set; }
     public required DateTime InvoiceDate { get; set; }
     public required DateTime PaymentDueBy { get; set; }
+    public required double HourlyRate { get; set; }
+    public required double ManagementHours { get; set; }
+    public required double CodingHours { get; set; }
     public required double BaseAmountNet { get; set; }
     public required double ManagementNet { get; set; }
     public required double ManagementGross { get; set; }
@@ -25,12 +28,4 @@ public class InvoicePreview
     public required double TotalNet { get; set; }
     public required double TotalGross { get; set; }
     public required string PurchaseNumber { get; set; }
-    public HolidayFundCalculation? HolidayFund { get; set; }
-}
-
-public class HolidayFundCalculation
-{
-    public required double ExpectedNetIncome { get; set; }
-    public required double ActualNetIncome { get; set; }
-    public required double FundActionAmount { get; set; }
 }

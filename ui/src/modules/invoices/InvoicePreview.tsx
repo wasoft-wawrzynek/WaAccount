@@ -27,37 +27,24 @@ export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {
           <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.net')}</span>
           <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.gross')}</span>
         </div>
-        <AmountRow label={t('invoices.status.management')} net={invoice.managementNet} gross={invoice.managementGross} />
-        <AmountRow label={t('invoices.status.coding')} net={invoice.codingNet} gross={invoice.codingGross} />
+        <AmountRow 
+          label={t('invoices.status.management')} 
+          details={`${invoice.managementHours}h × ${formatPln(invoice.hourlyRate)}/h`}
+          net={invoice.managementNet} 
+          gross={invoice.managementGross} 
+        />
+        <AmountRow 
+          label={t('invoices.status.coding')} 
+          details={`${invoice.codingHours}h × ${formatPln(invoice.hourlyRate)}/h`}
+          net={invoice.codingNet} 
+          gross={invoice.codingGross} 
+        />
         <div className="grid grid-cols-3 gap-4 py-1 border-t border-light-300/50 dark:border-dark-600/50">
           <span className="font-bold text-dark-900 dark:text-white">{t('invoices.status.total')}</span>
           <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(invoice.totalNet)}</span>
           <span className="font-black text-primary-600 dark:text-primary-400 text-right">{formatPln(invoice.totalGross)}</span>
         </div>
       </div>
-
-      {/* Holiday Fund info */}
-      {invoice.holidayFund && (
-        <div className="pt-4 border-t-2 border-primary-600/20 dark:border-primary-500/20">
-          <h3 className="font-bold text-dark-900 dark:text-white mb-2">{t('invoices.status.holidayFund.title')}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <InfoBlock label={t('invoices.status.holidayFund.expected')} value={formatPln(invoice.holidayFund.expectedNetIncome)} />
-            <InfoBlock label={t('invoices.status.holidayFund.actual')} value={formatPln(invoice.holidayFund.actualNetIncome)} />
-          </div>
-          <div className="mt-3 p-3 rounded-lg bg-primary-50/50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-dark-700 dark:text-gray-300">
-                {invoice.holidayFund.fundActionAmount >= 0 
-                  ? t('invoices.status.holidayFund.actionDeposit') 
-                  : t('invoices.status.holidayFund.actionWithdraw')}
-              </span>
-              <span className={`font-bold ${invoice.holidayFund.fundActionAmount >= 0 ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                {formatPln(Math.abs(invoice.holidayFund.fundActionAmount))}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -71,10 +58,13 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AmountRow({ label, net, gross }: { label: string; net: number; gross: number }) {
+function AmountRow({ label, details, net, gross }: { label: string; details?: string; net: number; gross: number }) {
   return (
     <div className="grid grid-cols-3 gap-4 py-1">
-      <span className="text-dark-500 dark:text-gray-400">{label}</span>
+      <div className="flex flex-col">
+        <span className="text-dark-500 dark:text-gray-400">{label}</span>
+        {details && <span className="text-xs text-dark-400 dark:text-gray-500">{details}</span>}
+      </div>
       <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(net)}</span>
       <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(gross)}</span>
     </div>
