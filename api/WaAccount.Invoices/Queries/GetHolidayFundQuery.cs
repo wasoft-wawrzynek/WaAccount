@@ -16,8 +16,15 @@ public class GetHolidayFundQueryHandler(
     IOptions<InvoicesOptions> options) 
     : IRequestHandler<GetHolidayFundQuery, HolidayFundCalculationResult?>
 {
+    private static readonly DateOnly HolidayFundStart = new(2026, 7, 1);
+
     public async Task<HolidayFundCalculationResult?> Handle(GetHolidayFundQuery request, CancellationToken cancellationToken)
     {
+        if (new DateOnly(request.Year, request.Month, 1) < HolidayFundStart)
+        {
+            return null;
+        }
+
         try
         {
             var isReady = await invoiceDataProvider.IsTimeLogReady(request.Year, request.Month);
