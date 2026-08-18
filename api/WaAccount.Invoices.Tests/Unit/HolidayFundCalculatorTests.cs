@@ -29,9 +29,11 @@ public class HolidayFundCalculatorTests
 
         var result = _calculator.Calculate(invoiceData);
 
-        result.EstimatedBaselineNetIncome.Should().Be(200 * 150 - (200 * 150 * 0.0933m) - 3261m);
-        result.EstimatedCurrentNetIncome.Should().Be(result.EstimatedBaselineNetIncome);
-        result.EstimatedFundActionAmount.Should().Be(0);
+        var expectedGross = 150m * 200m * 1.23m;
+        var actualGross = 150m * 200m - 300m; // IncomeCost is 300
+        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
+
+        result.FundActionAmount.Should().Be(diffGross);
     }
 
     [Fact]
@@ -50,14 +52,12 @@ public class HolidayFundCalculatorTests
 
         var result = _calculator.Calculate(invoiceData);
 
-        var expectedGross = 150m * 200m;
-        var actualGross = 170m * 200m;
-        var diffGross = actualGross - expectedGross;
-        var expectedFundAmount = diffGross - (diffGross * 0.0933m);
+        var expectedGross = 150m * 200m * 1.23m;
+        var actualGross = 170m * 200m - 300m;
+        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
 
-        result.EstimatedFundActionAmount.Should().Be(expectedFundAmount);
-        result.EstimatedFundActionAmount.Should().BeGreaterThan(0);
-        result.FundActionPercentage.Should().BeApproximately((double)(20m / 170m) * 100.0, 0.0001);
+        result.FundActionAmount.Should().Be(diffGross);
+        result.FundActionAmount.Should().BeGreaterThan(0);
     }
 
     [Fact]
@@ -76,13 +76,11 @@ public class HolidayFundCalculatorTests
 
         var result = _calculator.Calculate(invoiceData);
 
-        var expectedGross = 150m * 200m;
-        var actualGross = 130m * 200m;
-        var diffGross = actualGross - expectedGross;
-        var expectedFundAmount = diffGross - (diffGross * 0.0933m);
+        var expectedGross = 150m * 200m * 1.23m;
+        var actualGross = 130m * 200m - 300m;
+        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
 
-        result.EstimatedFundActionAmount.Should().Be(expectedFundAmount);
-        result.EstimatedFundActionAmount.Should().BeLessThan(0);
-        result.FundActionPercentage.Should().BeApproximately(-(double)(20m / 130m) * 100.0, 0.0001);
+        result.FundActionAmount.Should().Be(diffGross);
+        result.FundActionAmount.Should().BeLessThan(0);
     }
 }

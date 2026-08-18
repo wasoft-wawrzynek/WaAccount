@@ -70,18 +70,13 @@ public class GetHolidayFundQueryHandlerTests
 
         result.Should().NotBeNull();
         
-        var expectedGross = 150m * 200m;
-        var actualGross = 100m * 200m;
-        var expectedNet = expectedGross - (expectedGross * 0.0933m) - 3261m;
-        var actualNet = actualGross - (actualGross * 0.0933m) - 3261m;
+        var expectedGross = 150m * 200m * 1.23m;
+        var actualGross = (100m * 200m - 300m) * 1.23m;
         
-        result!.EstimatedBaselineNetIncome.Should().Be(expectedNet);
-        result.EstimatedCurrentNetIncome.Should().Be(actualNet);
-        result.BaselineGrossIncome.Should().Be(expectedGross);
+        result!.BaselineGrossIncome.Should().Be(expectedGross);
         result.CurrentGrossIncome.Should().Be(actualGross);
-        result.GrossIncomePercentage.Should().BeApproximately(66.66, 0.01); // 100 / 150
-        result.EstimatedFundActionAmount.Should().Be(actualNet - expectedNet);
-        result.FundActionPercentage.Should().BeApproximately(Math.Abs((double)(actualNet - expectedNet)) / (double)actualNet * 100, 0.01);
+        result.GrossIncomePercentage.Should().BeApproximately(65.66, 0.01);
+        result.FundActionAmount.Should().Be(Math.Round(actualGross - expectedGross));
     }
 
     [Fact]

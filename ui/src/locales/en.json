@@ -83,12 +83,8 @@
         "expectedGross": "Expected Gross Income",
         "actualGross": "Actual Gross Income",
         "grossPercentage": "Gross Target Achieved",
-        "expected": "Expected Income (Net Payload)",
-        "actual": "Actual Income (Net Payload)",
         "actionDeposit": "Deposit to fund",
-        "actionDepositPercentage": "Percentage of net to deposit",
-        "actionWithdraw": "Withdraw from fund",
-        "actionWithdrawPercentage": "Recommended % to bolster"
+        "actionWithdraw": "Withdraw from fund"
       }
     },
     "result": {

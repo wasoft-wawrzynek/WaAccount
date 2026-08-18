@@ -87,8 +87,5 @@ export interface HolidayFundCalculation {
   baselineGrossIncome: number;
   currentGrossIncome: number;
   grossIncomePercentage: number;
-  estimatedBaselineNetIncome: number;
-  estimatedCurrentNetIncome: number;
-  estimatedFundActionAmount: number;
-  fundActionPercentage: number;
+  fundActionAmount: number;
 }
