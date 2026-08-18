@@ -47,7 +47,7 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
                 InvoiceNumber = invoiceData.InvoiceNumber,
                 InvoiceDate = invoiceData.InvoiceDate,
                 PaymentDueBy = invoiceData.PaymentDueBy,
-                HourlyRate = invoiceData.HourlyRate,
+                HourlyRate = invoiceData.HourlyRate.Net,
                 ManagementHours = invoiceData.ManagementHours,
                 CodingHours = invoiceData.CodingHours,
                 BaseAmountNet = invoiceData.Coding.Net + invoiceData.Management.Net,

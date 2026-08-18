@@ -38,7 +38,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
             InvoiceDate: invoiceDate ?? StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: saleDate ?? StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
-            HourlyRate: hourlyRate.Value,
+            HourlyRate: new Amount(hourlyRate.Value),
             ManagementHours: managementHours.Value,
             CodingHours: codingHours.Value,
             AdditionalServices: additionalServices,

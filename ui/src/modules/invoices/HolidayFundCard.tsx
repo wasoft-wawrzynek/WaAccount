@@ -49,31 +49,59 @@ export function HolidayFundCard({ year, month }: { year: number; month: number }
   return (
     <div className="bg-light-100/50 dark:bg-black/40 border-2 border-primary-600/20 dark:border-primary-500/20 rounded-2xl p-6 mt-6">
       <h3 className="font-bold text-dark-900 dark:text-white mb-4 text-lg">{t('invoices.status.holidayFund.title')}</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-        <InfoBlock label={t('invoices.status.holidayFund.expected')} value={formatPln(holidayFund.expectedNetIncome)} />
-        <InfoBlock label={t('invoices.status.holidayFund.actual')} value={formatPln(holidayFund.actualNetIncome)} />
+      
+      {/* Gross Summary Section */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4 pb-4 border-b border-light-300 dark:border-dark-600">
+        <InfoBlock label={t('invoices.status.holidayFund.expectedGross')} value={formatPln(holidayFund.baselineGrossIncome)} />
+        <InfoBlock label={t('invoices.status.holidayFund.actualGross')} value={formatPln(holidayFund.currentGrossIncome)} />
+        <InfoBlock 
+          label={t('invoices.status.holidayFund.grossPercentage')} 
+          value={`${holidayFund.grossIncomePercentage.toFixed(1)}%`} 
+          highlight={holidayFund.grossIncomePercentage >= 100}
+        />
       </div>
+
+      {/* Net Summary Section */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <InfoBlock label={t('invoices.status.holidayFund.expected')} value={formatPln(holidayFund.estimatedBaselineNetIncome)} />
+        <InfoBlock label={t('invoices.status.holidayFund.actual')} value={formatPln(holidayFund.estimatedCurrentNetIncome)} />
+      </div>
+
       <div className="mt-4 p-4 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800">
-        <div className="flex items-center justify-between">
-          <span className="font-medium text-dark-700 dark:text-gray-300">
-            {holidayFund.fundActionAmount >= 0 
-              ? t('invoices.status.holidayFund.actionDeposit') 
-              : t('invoices.status.holidayFund.actionWithdraw')}
-          </span>
-          <span className={`font-bold text-lg ${holidayFund.fundActionAmount >= 0 ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
-            {formatPln(Math.abs(holidayFund.fundActionAmount))}
-          </span>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-dark-700 dark:text-gray-300">
+              {holidayFund.estimatedFundActionAmount >= 0 
+                ? t('invoices.status.holidayFund.actionDeposit') 
+                : t('invoices.status.holidayFund.actionWithdraw')}
+            </span>
+            <span className={`font-bold text-lg ${holidayFund.estimatedFundActionAmount >= 0 ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+              {formatPln(Math.abs(holidayFund.estimatedFundActionAmount))}
+            </span>
+          </div>
+          <div className="flex items-center justify-between border-t border-primary-200/50 dark:border-primary-800/50 pt-2 text-xs">
+            <span className="text-dark-500 dark:text-gray-400">
+              {holidayFund.estimatedFundActionAmount >= 0 
+                ? t('invoices.status.holidayFund.actionDepositPercentage') 
+                : t('invoices.status.holidayFund.actionWithdrawPercentage')}
+            </span>
+            <span className="font-semibold text-dark-800 dark:text-gray-200">
+              {holidayFund.fundActionPercentage.toFixed(1)}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function InfoBlock({ label, value }: { label: string; value: string }) {
+function InfoBlock({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div>
       <span className="text-dark-500 dark:text-gray-400">{label}</span>
-      <p className="font-bold text-dark-900 dark:text-white text-base">{value}</p>
+      <p className={`font-bold text-base ${highlight === true ? 'text-green-600 dark:text-green-400' : highlight === false ? 'text-amber-600 dark:text-amber-400' : 'text-dark-900 dark:text-white'}`}>
+        {value}
+      </p>
     </div>
   );
 }

@@ -5,6 +5,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
+using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Queries;
 using WaAccount.Invoices.Services;
 
@@ -57,7 +58,7 @@ public class GetHolidayFundQueryHandlerTests
             InvoiceDate: new DateTime(Year, Month, 31),
             SaleDate: new DateTime(Year, Month, 31),
             PaymentDueBy: new DateTime(Year, Month + 1, 14),
-            HourlyRate: 200,
+            HourlyRate: new Amount(200),
             ManagementHours: 20,
             CodingHours: 80,
             AdditionalServices: null,
@@ -74,9 +75,13 @@ public class GetHolidayFundQueryHandlerTests
         var expectedNet = expectedGross - (expectedGross * 0.0933m) - 3261m;
         var actualNet = actualGross - (actualGross * 0.0933m) - 3261m;
         
-        result!.ExpectedNetIncome.Should().Be(expectedNet);
-        result.ActualNetIncome.Should().Be(actualNet);
-        result.FundActionAmount.Should().Be(actualNet - expectedNet);
+        result!.EstimatedBaselineNetIncome.Should().Be(expectedNet);
+        result.EstimatedCurrentNetIncome.Should().Be(actualNet);
+        result.BaselineGrossIncome.Should().Be(expectedGross);
+        result.CurrentGrossIncome.Should().Be(actualGross);
+        result.GrossIncomePercentage.Should().BeApproximately(66.66, 0.01); // 100 / 150
+        result.EstimatedFundActionAmount.Should().Be(actualNet - expectedNet);
+        result.FundActionPercentage.Should().BeApproximately(Math.Abs((double)(actualNet - expectedNet)) / (double)actualNet * 100, 0.01);
     }
 
     [Fact]

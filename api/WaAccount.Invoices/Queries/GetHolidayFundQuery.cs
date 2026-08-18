@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
+using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Services;
 
 namespace WaAccount.Invoices.Queries;

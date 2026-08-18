@@ -21,7 +21,7 @@ public class HolidayFundCalculatorTests
             InvoiceDate: new DateTime(2026, 1, 31),
             SaleDate: new DateTime(2026, 1, 31),
             PaymentDueBy: new DateTime(2026, 2, 14),
-            HourlyRate: 200,
+            HourlyRate: new Amount(200),
             ManagementHours: 30, // 20%
             CodingHours: 120, // 80%
             AdditionalServices: null,
@@ -29,9 +29,9 @@ public class HolidayFundCalculatorTests
 
         var result = _calculator.Calculate(invoiceData);
 
-        result.ExpectedNetIncome.Should().Be(200 * 150 - (200 * 150 * 0.0933m) - 3261m);
-        result.ActualNetIncome.Should().Be(result.ExpectedNetIncome);
-        result.FundActionAmount.Should().Be(0);
+        result.EstimatedBaselineNetIncome.Should().Be(200 * 150 - (200 * 150 * 0.0933m) - 3261m);
+        result.EstimatedCurrentNetIncome.Should().Be(result.EstimatedBaselineNetIncome);
+        result.EstimatedFundActionAmount.Should().Be(0);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class HolidayFundCalculatorTests
             InvoiceDate: new DateTime(2026, 1, 31),
             SaleDate: new DateTime(2026, 1, 31),
             PaymentDueBy: new DateTime(2026, 2, 14),
-            HourlyRate: 200,
+            HourlyRate: new Amount(200),
             ManagementHours: 34,
             CodingHours: 136,
             AdditionalServices: null,
@@ -55,8 +55,9 @@ public class HolidayFundCalculatorTests
         var diffGross = actualGross - expectedGross;
         var expectedFundAmount = diffGross - (diffGross * 0.0933m);
 
-        result.FundActionAmount.Should().Be(expectedFundAmount);
-        result.FundActionAmount.Should().BeGreaterThan(0);
+        result.EstimatedFundActionAmount.Should().Be(expectedFundAmount);
+        result.EstimatedFundActionAmount.Should().BeGreaterThan(0);
+        result.FundActionPercentage.Should().BeApproximately((double)(20m / 170m) * 100.0, 0.0001);
     }
 
     [Fact]
@@ -67,7 +68,7 @@ public class HolidayFundCalculatorTests
             InvoiceDate: new DateTime(2026, 1, 31),
             SaleDate: new DateTime(2026, 1, 31),
             PaymentDueBy: new DateTime(2026, 2, 14),
-            HourlyRate: 200,
+            HourlyRate: new Amount(200),
             ManagementHours: 26,
             CodingHours: 104,
             AdditionalServices: null,
@@ -80,7 +81,8 @@ public class HolidayFundCalculatorTests
         var diffGross = actualGross - expectedGross;
         var expectedFundAmount = diffGross - (diffGross * 0.0933m);
 
-        result.FundActionAmount.Should().Be(expectedFundAmount);
-        result.FundActionAmount.Should().BeLessThan(0);
+        result.EstimatedFundActionAmount.Should().Be(expectedFundAmount);
+        result.EstimatedFundActionAmount.Should().BeLessThan(0);
+        result.FundActionPercentage.Should().BeApproximately(-(double)(20m / 130m) * 100.0, 0.0001);
     }
 }

@@ -22,7 +22,7 @@ public class InvoiceDataNamingTests
             InvoiceDate: new DateTime(2026, 5, 31),
             SaleDate: new DateTime(2026, 5, 31),
             PaymentDueBy: new DateTime(2026, 6, 14),
-            HourlyRate: 100,
+            HourlyRate: new Amount(100),
             ManagementHours: 20,
             CodingHours: 80,
             AdditionalServices: null,

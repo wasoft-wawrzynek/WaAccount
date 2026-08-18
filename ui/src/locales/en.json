@@ -80,10 +80,15 @@
       "total": "Total",
       "holidayFund": {
         "title": "Holiday Fund",
+        "expectedGross": "Expected Gross Income",
+        "actualGross": "Actual Gross Income",
+        "grossPercentage": "Gross Target Achieved",
         "expected": "Expected Income (Net Payload)",
         "actual": "Actual Income (Net Payload)",
         "actionDeposit": "Deposit to fund",
-        "actionWithdraw": "Withdraw from fund"
+        "actionDepositPercentage": "Percentage of net to deposit",
+        "actionWithdraw": "Withdraw from fund",
+        "actionWithdrawPercentage": "Recommended % to bolster"
       }
     },
     "result": {

@@ -80,10 +80,15 @@
       "total": "Suma",
       "holidayFund": {
         "title": "Fundusz Urlopowy",
+        "expectedGross": "Zakładany dochód brutto",
+        "actualGross": "Rzeczywisty dochód brutto",
+        "grossPercentage": "Procent wyrobionej normy (brutto)",
         "expected": "Zakładany dochód (na rękę)",
         "actual": "Rzeczywisty dochód (na rękę)",
         "actionDeposit": "Odłóż na poduszkę",
-        "actionWithdraw": "Wypłać z poduszki"
+        "actionDepositPercentage": "Część wypłaty do odłożenia",
+        "actionWithdraw": "Wypłać z poduszki",
+        "actionWithdrawPercentage": "Rekomendowany % dorzutki"
       }
     },
     "result": {

@@ -84,7 +84,11 @@ export interface InvoicePreview {
 }
 
 export interface HolidayFundCalculation {
-  expectedNetIncome: number;
-  actualNetIncome: number;
-  fundActionAmount: number;
+  baselineGrossIncome: number;
+  currentGrossIncome: number;
+  grossIncomePercentage: number;
+  estimatedBaselineNetIncome: number;
+  estimatedCurrentNetIncome: number;
+  estimatedFundActionAmount: number;
+  fundActionPercentage: number;
 }
