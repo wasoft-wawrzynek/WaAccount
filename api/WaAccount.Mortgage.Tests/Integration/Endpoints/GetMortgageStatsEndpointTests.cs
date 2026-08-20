@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using WaAccount.Mortgage.Dto;
+using WaAccount.Mortgage.Queries;
 using WaAccount.Mortgage.Tests.TestData;
 
 namespace WaAccount.Mortgage.Tests.Integration.Endpoints;
@@ -66,6 +67,38 @@ public class GetMortgageStatsEndpointTests
         var stats = await timelineClient.GetMortgageStatsAsync(mortgageId);
 
         VerifyStatsFromTimeline(stats, timeline);
+    }
+
+    [Fact]
+    public async Task GetMortgageStats_WhenTargetMonthlyPaymentIsSet_UsesRoundedSuggestedOverpayment()
+    {
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("integration-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var mortgageFunctions = ownerContext.Mortgages.Functions;
+
+        var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+
+        var trancheIdsByAmount = (await disbursementClient.GetDisbursementsAsync(mortgageId)).ToDictionary(t => t.Amount, t => t.Id);
+        foreach (var tranche in MortgageWorkflowTestData.Disbursements)
+        {
+            var trancheId = trancheIdsByAmount[tranche.Amount];
+            await disbursementClient.SetDisbursementDateAsync(mortgageId, trancheId, tranche.Date);
+        }
+
+        await rateClient.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
+
+        const decimal targetMonthlyPayment = 8000m;
+        await mortgageFunctions.UpdateSettings(HttpRequestFactory.CreateJson(new UpdateMortgageSettingsRequest { TargetMonthlyPayment = targetMonthlyPayment }), mortgageId);
+
+        var result = await ownerContext.Timeline.Functions.GetMortgageStats(HttpRequestFactory.Create(), mortgageId);
+
+        var stats = ((OkObjectResult)result).Value.Should().BeOfType<MortgageStats>().Subject;
+        var expectedSuggestedOverpayment = Math.Round(Math.Max(0m, targetMonthlyPayment - stats.NextInstallment.Amount) / 10m, MidpointRounding.AwayFromZero) * 10m;
+
+        stats.NextInstallment.SuggestedOverpayment.Should().Be(expectedSuggestedOverpayment);
     }
 
     private static void VerifyStatsFromTimeline(MortgageStats stats, MortgageTimeline timeline)

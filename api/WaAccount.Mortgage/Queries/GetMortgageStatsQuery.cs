@@ -39,10 +39,10 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
 
         var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
         decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
-        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue 
-            ? Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount) 
+        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue
+            ? NormalizeSuggestedOverpayment(Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount))
             : null;
-            
+
         DateTime? nextDate = nextInstallmentEntry != null 
             ? ScheduleHelper.GetNearestBusinessDay(nextInstallmentEntry.PaymentDate) 
             : null;
@@ -173,5 +173,15 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             new ProgressMetric(installmentsPaidCount, installmentsTotalCount),
             new DecimalProgressMetric(principalPaid, totalPlannedPrincipal)
         );
+    }
+    
+    private static decimal? NormalizeSuggestedOverpayment(decimal? suggestedOverpayment)
+    {
+        if (!suggestedOverpayment.HasValue)
+        {
+            return null;
+        }
+
+        return Math.Round(suggestedOverpayment.Value / 10m, MidpointRounding.AwayFromZero) * 10m;
     }
 }
