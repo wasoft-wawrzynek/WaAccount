@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import { InvoicesModule } from '../modules/invoices/InvoicesModule';
+import { InvoicesModule } from '../modules/invoices';
 import { DegiroModule } from '../modules/degiro';
 import { MortgageModule } from '../modules/mortgage';
 import { MainTopBar } from '../components/MainTopBar';

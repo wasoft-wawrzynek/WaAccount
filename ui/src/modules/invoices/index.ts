@@ -1,1 +1,1 @@
-export { InvoicesModule } from './InvoicesModule';
+export { Module as InvoicesModule } from './Module';

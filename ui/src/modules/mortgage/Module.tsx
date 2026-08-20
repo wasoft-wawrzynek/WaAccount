@@ -5,7 +5,7 @@ import { AdminPanelView } from './admin/AdminPanelView';
 import { AdminScreen } from './admin/AdminScreen';
 import { MortgageDetailLayout } from './detail/MortgageDetailLayout';
 
-export function MortgageModule() {
+export function Module() {
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { InvoiceStatusResponse } from '../../api/index';
+import type { InvoiceStatusResponse } from '../../../api/index';
 
 export function InvoiceStatusCards({ status }: { status: InvoiceStatusResponse }) {
   const { t } = useTranslation();
