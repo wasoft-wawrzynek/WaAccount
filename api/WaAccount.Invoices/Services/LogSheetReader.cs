@@ -14,9 +14,10 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 {
     public async Task<bool> IsTimeLogReady(int year, int month)
     {
+        var hourlyRate = await ReadHourlyRate(year, month);
         var managementHours = await ReadManagementHours(year, month);
         var codingHours = await ReadCodingHours(year, month);
-        return managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
+        return hourlyRate.HasValue && hourlyRate > 0 && managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
     }
 
     public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null)
@@ -30,7 +31,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 
         if (hourlyRate is null || managementHours is null || codingHours is null)
         {
-            throw new InvalidOperationException("Time log sheet is not ready. Please, fill in hourly rate, additional services and hours.");
+            throw new InvalidOperationException("Time log sheet is not ready. Please, fill in hourly rate and hours.");
         }
 
         return new InvoiceData(

@@ -14,7 +14,7 @@ namespace WaAccount.Invoices.Tests.Integration;
 public class GetHolidayFundQueryHandlerTests
 {
     private const int Year = 2026;
-    private const int Month = 3;
+    private const int Month = 7;
     private const string PurchaseNumber = "PO-2026-001";
 
     private readonly IInvoiceDataProvider _invoiceDataProvider = Substitute.For<IInvoiceDataProvider>();
