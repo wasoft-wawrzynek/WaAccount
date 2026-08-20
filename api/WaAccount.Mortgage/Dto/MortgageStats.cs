@@ -25,7 +25,7 @@ public record DecimalProgressMetric(decimal Paid, decimal Total)
     public decimal Percentage => MathHelper.Percentage(Paid, Total);
 }
 
-public record NextInstallmentStats(decimal Amount, decimal? SuggestedOverpayment, DateTime? Date, int? DaysLeft);
+public record NextInstallmentStats(decimal Amount, decimal? SuggestedOverpayment, DateTime? Date, int? DaysLeft, bool OverpaymentRegistered);
 
 public record PaymentsToDateStats(
     PaymentStats Installments,

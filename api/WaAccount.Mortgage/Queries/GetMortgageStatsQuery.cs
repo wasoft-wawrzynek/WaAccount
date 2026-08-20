@@ -37,20 +37,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
 
         var progress = BuildProgress(mortgage, installmentsAsOfToday.Count, principalPaid);
 
-        var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
-        decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
-        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue
-            ? NormalizeSuggestedOverpayment(Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount))
-            : null;
-
-        DateTime? nextDate = nextInstallmentEntry != null 
-            ? ScheduleHelper.GetNearestBusinessDay(nextInstallmentEntry.PaymentDate) 
-            : null;
-        int? daysLeft = nextDate.HasValue 
-            ? (int)(nextDate.Value.Date - today).TotalDays 
-            : null;
-
-        var nextInstallment = new NextInstallmentStats(nextInstallmentAmount, suggestedOverpayment, nextDate, daysLeft);
+        var nextInstallment = BuildNextInstallmentStats(mortgage, sortedEntries, today);
 
         var paymentsToDate = new PaymentsToDateStats(
             Installments: BuildCurrentInstallments(installmentsAsOfToday),
@@ -175,6 +162,31 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
         );
     }
     
+    private static NextInstallmentStats BuildNextInstallmentStats(MortgageModel mortgage, IReadOnlyList<ScheduleEntryModel> sortedEntries, DateTime today)
+    {
+        var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
+        decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
+        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue
+            ? NormalizeSuggestedOverpayment(Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount))
+            : null;
+
+        DateTime? nextDate = nextInstallmentEntry != null 
+            ? ScheduleHelper.GetNearestBusinessDay(nextInstallmentEntry.PaymentDate) 
+            : null;
+        int? daysLeft = nextDate.HasValue 
+            ? (int)(nextDate.Value.Date - today).TotalDays 
+            : null;
+
+        var overpaymentRegistered = false;
+        if (nextDate.HasValue)
+        {
+            var maxScanDate = nextDate.Value.Date.AddDays(7);
+            overpaymentRegistered = mortgage.Overpayments.Any(o => o.PaymentDate.Date >= nextDate.Value.Date && o.PaymentDate.Date <= maxScanDate);
+        }
+
+        return new NextInstallmentStats(nextInstallmentAmount, suggestedOverpayment, nextDate, daysLeft, overpaymentRegistered);
+    }
+
     private static decimal? NormalizeSuggestedOverpayment(decimal? suggestedOverpayment)
     {
         if (!suggestedOverpayment.HasValue)

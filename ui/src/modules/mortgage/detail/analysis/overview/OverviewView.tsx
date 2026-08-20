@@ -150,8 +150,9 @@ export function OverviewView({ mortgageId }: Props) {
                     variant="softPrimary"
                     size="sm"
                     onClick={() => setShowAddModal(true)}
+                    disabled={stats.nextInstallment.overpaymentRegistered}
                   >
-                    {t('common.add')}
+                    {stats.nextInstallment.overpaymentRegistered ? t('common.added') : t('common.add')}
                   </AppButton>
                 </div>
               ) : (
