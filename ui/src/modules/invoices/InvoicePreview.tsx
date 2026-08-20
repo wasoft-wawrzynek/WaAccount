@@ -27,8 +27,18 @@ export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {
           <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.net')}</span>
           <span className="text-dark-400 dark:text-gray-500 text-xs font-semibold uppercase tracking-wider text-right">{t('invoices.status.gross')}</span>
         </div>
-        <AmountRow label={t('invoices.status.management')} net={invoice.managementNet} gross={invoice.managementGross} />
-        <AmountRow label={t('invoices.status.coding')} net={invoice.codingNet} gross={invoice.codingGross} />
+        <AmountRow 
+          label={t('invoices.status.management')} 
+          details={`${invoice.managementHours}h × ${formatPln(invoice.hourlyRate)}/h`}
+          net={invoice.managementNet} 
+          gross={invoice.managementGross} 
+        />
+        <AmountRow 
+          label={t('invoices.status.coding')} 
+          details={`${invoice.codingHours}h × ${formatPln(invoice.hourlyRate)}/h`}
+          net={invoice.codingNet} 
+          gross={invoice.codingGross} 
+        />
         <div className="grid grid-cols-3 gap-4 py-1 border-t border-light-300/50 dark:border-dark-600/50">
           <span className="font-bold text-dark-900 dark:text-white">{t('invoices.status.total')}</span>
           <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(invoice.totalNet)}</span>
@@ -48,10 +58,13 @@ function InfoBlock({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AmountRow({ label, net, gross }: { label: string; net: number; gross: number }) {
+function AmountRow({ label, details, net, gross }: { label: string; details?: string; net: number; gross: number }) {
   return (
     <div className="grid grid-cols-3 gap-4 py-1">
-      <span className="text-dark-500 dark:text-gray-400">{label}</span>
+      <div className="flex flex-col">
+        <span className="text-dark-500 dark:text-gray-400">{label}</span>
+        {details && <span className="text-xs text-dark-400 dark:text-gray-500">{details}</span>}
+      </div>
       <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(net)}</span>
       <span className="font-bold text-dark-900 dark:text-white text-right">{formatPln(gross)}</span>
     </div>

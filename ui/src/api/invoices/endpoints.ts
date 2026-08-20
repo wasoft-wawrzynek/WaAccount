@@ -9,6 +9,7 @@ import type {
   InvoiceStatusResponse,
   ProcessInvoiceRequest,
   ProcessInvoiceResponse,
+  HolidayFundCalculation,
 } from './models';
 
 /**
@@ -19,6 +20,46 @@ export const getInvoiceStatus = async (
   month: number
 ): Promise<InvoiceStatusResponse> => {
   return apiClient.get<InvoiceStatusResponse>(`/invoices/status/${year}/${month}`);
+};
+
+const holidayFundPromiseCache: Record<string, Promise<HolidayFundCalculation | null> | undefined> = {};
+
+/**
+ * Get holiday fund status for given month and year
+ */
+export const getHolidayFundStatus = async (
+  year: number,
+  month: number
+): Promise<HolidayFundCalculation | null> => {
+  const cacheKey = `${year}-${month}`;
+  
+  const cachedPromise = holidayFundPromiseCache[cacheKey];
+  if (cachedPromise) {
+    return cachedPromise;
+  }
+
+  const promise = (async () => {
+    try {
+      const result = await apiClient.get<HolidayFundCalculation>(`/invoices/holiday-fund/${year}/${month}`);
+      if (!result || (result as any) === '') {
+        return null;
+      }
+      return result;
+    } catch (err: any) {
+      if (err?.response?.status === 204 || err?.status === 204) {
+        return null;
+      }
+      throw err;
+    } finally {
+      // Clear cache shortly after resolving to allow future refetches
+      setTimeout(() => {
+        delete holidayFundPromiseCache[cacheKey];
+      }, 2000);
+    }
+  })();
+  
+  holidayFundPromiseCache[cacheKey] = promise;
+  return promise;
 };
 
 /**

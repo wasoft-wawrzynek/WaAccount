@@ -7,9 +7,10 @@
  * Invoice details for generation and processing
  */
 export interface InvoiceDetails {
-  baseAmountNet: number;
+  hourlyRate: number;
+  codingHours: number;
+  managementHours: number;
   additionalServicesNet?: number | null;
-  managementPercentage: number;
   purchaseNumber: string;
 }
 
@@ -67,6 +68,9 @@ export interface InvoicePreview {
   invoiceNumber: string;
   invoiceDate: string;
   paymentDueBy: string;
+  hourlyRate: number;
+  managementHours: number;
+  codingHours: number;
   baseAmountNet: number;
   managementNet: number;
   managementGross: number;
@@ -76,4 +80,12 @@ export interface InvoicePreview {
   totalNet: number;
   totalGross: number;
   purchaseNumber: string;
+  holidayFund?: HolidayFundCalculation;
+}
+
+export interface HolidayFundCalculation {
+  baselineGrossIncome: number;
+  currentGrossIncome: number;
+  grossIncomePercentage: number;
+  fundActionAmount: number;
 }

@@ -503,7 +503,7 @@
          x="0 4.4492188 11.113281 15.5625 21.339844 25.339844 27.5625 31.5625 33.785156 38.234375 42.683594 44.460938 48.910156 51.132812 55.582031 60.03125 62.253906 66.703125 71.152344 73.375 77.824219 82.273438 86.722656 91.171875 93.394531 95.617188"
          y="11.0098"
          sodipodi:role="line"
-         id="tspan54">umowy z dnia 28.06.2019 / </tspan><tspan
+         id="tspan54">umowy z dnia 07.04.2026 / </tspan><tspan
          style="font-style:italic;font-variant:normal;font-weight:100;font-size:8px;font-family:Inter;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="97.839844 103.17578 105.83984 110.28906 112.51172 116.96094 120.96094 124.96094 126.73828 131.1875 135.63672 140.08594"
          y="11.0098"
@@ -513,7 +513,7 @@
          x="0 4 8.4492188 11.113281 15.113281 16.890625 20.890625 25.339844 29.339844 31.5625 34.226562 36.449219 40.449219 44.898438 49.347656 51.570312 54.234375 58.683594 62.683594 64.90625 67.128906 69.792969 74.242188 78.691406 80.914062 85.363281 87.585938 89.808594 94.257812 98.707031 100.92969 105.37891 109.82812 112.05078 116.5 120.94922 125.39844 129.84766"
          y="22.0098"
          sodipodi:role="line"
-         id="tspan56">services - contract (date: 28.06.2019)</tspan></text>
+         id="tspan56">services - contract (date: 07.04.2026)</tspan></text>
     <path
        id="path56"
        d="M 274.961,-323.059 V -357.48"
@@ -527,20 +527,12 @@
     <text
        id="text57"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,376.44,442.16001)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="0 4.4492188"
+       transform="matrix(1.3333333,0,0,1.3333333,385.5,442.16001)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
          y="0"
          sodipodi:role="line"
-         id="tspan58">us</tspan><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="8.4492188"
-         y="0"
-         id="tspan59">ł</tspan><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="10.226562"
-         y="0"
-         id="tspan60">.</tspan></text>
+         id="tspan58">godz.</tspan></text>
     <path
        id="path60"
        d="M 334.488,-323.059 V -357.48"
@@ -549,11 +541,11 @@
     <text
        id="text60"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,436.62667,442.16001)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,425.2,442.16001)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
-         id="tspan61">1</tspan></text>
+         id="tspan61">{{management_hours}}</tspan></text>
     <path
        id="path61"
        d="M 388.352,-323.059 V -357.48"
@@ -648,7 +640,7 @@
          x="0 4.4492188 11.113281 15.5625 21.339844 25.339844 27.5625 31.5625 33.785156 38.234375 42.683594 44.460938 48.910156 51.132812 55.582031 60.03125 62.253906 66.703125 71.152344 73.375 77.824219 82.273438 86.722656 91.171875 93.394531 95.617188"
          y="11"
          sodipodi:role="line"
-         id="tspan74">umowy z dnia 28.06.2019 / </tspan><tspan
+         id="tspan74">umowy z dnia 07.04.2026 / </tspan><tspan
          style="font-style:italic;font-variant:normal;font-weight:100;font-size:8px;font-family:Inter;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="97.839844 103.17578 105.83984 110.28906 112.51172 116.96094 120.96094 124.96094 126.73828 131.1875 135.63672 140.08594"
          y="11"
@@ -658,7 +650,7 @@
          x="0 4 8.4492188 11.113281 15.113281 16.890625 20.890625 25.339844 29.339844 31.5625 34.226562 36.449219 40.449219 44.898438 49.347656 51.570312 54.234375 58.683594 62.683594 64.90625 67.128906 69.792969 74.242188 78.691406 80.914062 85.363281 87.585938 89.808594 94.257812 98.707031 100.92969 105.37891 109.82812 112.05078 116.5 120.94922 125.39844 129.84766"
          y="22.010201"
          sodipodi:role="line"
-         id="tspan76">services - contract (date: 28.06.2019)</tspan></text>
+         id="tspan76">services - contract (date: 07.04.2026)</tspan></text>
     <path
        id="path76"
        d="m 274.961,-357.48 v -34.418"
@@ -672,12 +664,12 @@
     <text
        id="text77"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,375.90667,488.05334)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
-         x="0 4 8 10.222656"
+       transform="matrix(1.3333333,0,0,1.3333333,385.5,488.05334)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+         x="0"
          y="0"
          sodipodi:role="line"
-         id="tspan78">szt.</tspan></text>
+         id="tspan78">godz.</tspan></text>
     <path
        id="path78"
        d="m 334.488,-357.48 v -34.418"
@@ -686,11 +678,11 @@
     <text
        id="text78"
        xml:space="preserve"
-       transform="matrix(1.3333333,0,0,1.3333333,436.62667,488.05334)"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
+       transform="matrix(1.3333333,0,0,1.3333333,425.2,488.05334)"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:8px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none"
          x="0"
          y="0"
-         id="tspan79">1</tspan></text>
+         id="tspan79">{{coding_hours}}</tspan></text>
     <path
        id="path79"
        d="m 388.352,-357.48 v -34.418"
@@ -1265,14 +1257,14 @@
        id="text86"
        xml:space="preserve"
        inkscape:label="coding-unit-price"
-       x="466.02667"
+       x="481.9"
        y="488.05334"
-       style="font-size:10.6667px;stroke-width:1.33333"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
+       style="font-size:10.6667px;stroke-width:1.33333;text-anchor:middle"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
          sodipodi:role="line"
          id="tspan86"
-         x="466.02667"
-         y="488.05334">{{coding_netto}}</tspan></text>
+         x="481.9"
+         y="488.05334">{{hourly_rate}}</tspan></text>
     <text
        id="text76"
        xml:space="preserve"
@@ -1313,14 +1305,14 @@
        id="text85"
        xml:space="preserve"
        inkscape:label="management-unit-price"
-       x="466.02667"
+       x="481.9"
        y="442.16"
-       style="font-size:10.6667px;stroke-width:1.33333"><tspan
-         style="font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
+       style="font-size:10.6667px;stroke-width:1.33333;text-anchor:middle"><tspan
+         style="text-anchor:middle;font-variant:normal;font-weight:normal;font-size:10.6667px;font-family:Jura;writing-mode:lr-tb;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1.33333"
          sodipodi:role="line"
          id="tspan85"
-         x="466.02667"
-         y="442.16">{{management_netto}}</tspan></text>
+         x="481.9"
+         y="442.16">{{hourly_rate}}</tspan></text>
     <text
        id="text56"
        xml:space="preserve"

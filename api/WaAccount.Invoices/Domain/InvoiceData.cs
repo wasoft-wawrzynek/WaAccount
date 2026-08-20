@@ -7,11 +7,14 @@ public record InvoiceData(
     DateTime InvoiceDate, 
     DateTime SaleDate, 
     DateTime PaymentDueBy, 
-    Amount Management,
-    Amount Coding, 
+    Amount HourlyRate,
+    double ManagementHours,
+    double CodingHours,
     Amount? AdditionalServices,
     string PurchaseNumber)
 {
+    public Amount Management => HourlyRate * ManagementHours;
+    public Amount Coding => HourlyRate * CodingHours;
     public Amount Total => Management + Coding + (AdditionalServices ?? new Amount(0));
 
     public string FileName => InvoiceExtensions.BuildFileName(InvoiceNumber);

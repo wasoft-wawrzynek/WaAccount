@@ -14,22 +14,24 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 {
     public async Task<bool> IsTimeLogReady(int year, int month)
     {
-        var managementHours = await ReadNumber($"{year}!AG{3 + 7 * (month - 1)}");
-        var codingHours = await ReadNumber($"{year}!AG{4 + 7 * (month - 1)}");
-        return managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
+        var hourlyRate = await ReadHourlyRate(year, month);
+        var managementHours = await ReadManagementHours(year, month);
+        var codingHours = await ReadCodingHours(year, month);
+        return hourlyRate.HasValue && hourlyRate > 0 && managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
     }
 
     public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null)
     {
-        var baseAmount = await ReadBaseAmount(year, month);
-        var additionalServices = await ReadAdditionalServicesCellNumber(year, month);
-        var managementRatio = await ReadManagementRatio(year, month);
+        var hourlyRate = await ReadHourlyRate(year, month);
+        var additionalServices = await ReadAdditionalServices(year, month);
+        var managementHours = await ReadManagementHours(year, month);
+        var codingHours = await ReadCodingHours(year, month);
 
         // TODO: Extend validation and stop processing, if Google Sheet data is not ready
 
-        if (baseAmount is null || managementRatio is null)
+        if (hourlyRate is null || managementHours is null || codingHours is null)
         {
-            throw new InvalidOperationException("Time log sheet is not ready. Please, fill in base amount, additional services and hours.");
+            throw new InvalidOperationException("Time log sheet is not ready. Please, fill in hourly rate and hours.");
         }
 
         return new InvoiceData(
@@ -37,33 +39,25 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
             InvoiceDate: invoiceDate ?? StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: saleDate ?? StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
-            Management: new Amount(baseAmount.Net * managementRatio.Value),
-            Coding: new Amount(baseAmount.Net * (1 - managementRatio.Value)),
+            HourlyRate: new Amount(hourlyRate.Value),
+            ManagementHours: managementHours.Value,
+            CodingHours: codingHours.Value,
             AdditionalServices: additionalServices,
             PurchaseNumber: purchaseNumber
         );
     }
 
-    private async Task<Amount?> ReadBaseAmount(int year, int month) => await ReadAmount($"{year}!V{1 + 7 * (month - 1)}");
+    private async Task<double?> ReadCodingHours(int year, int month) => await ReadNumber($"{year}!AG{4 + 7 * (month - 1)}");
 
-    private async Task<Amount?> ReadAdditionalServicesCellNumber(int year, int month) => await ReadAmount($"{year}!AB{1 + 7 * (month - 1)}");
+    private async Task<double?> ReadManagementHours(int year, int month) => await ReadNumber($"{year}!AG{3 + 7 * (month - 1)}");
 
-    private async Task<double?> ReadManagementRatio(int year, int month)
+    private async Task<double?> ReadHourlyRate(int year, int month)
     {
-        var cellCoordinates = $"{year}!AH{3 + 7 * (month - 1)}";
-
-        var managementRatioString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
-        if (string.IsNullOrEmpty(managementRatioString))
-        {
-            return null;
-        }
-
-        if (!StringFormatHelpers.TryParsePercent(managementRatioString, out var codingRatio))
-        {
-            return null;
-        }
-        return codingRatio;
+        var amount = await ReadAmount($"{year}!V{1 + 7 * (month - 1)}");
+        return amount?.Net;
     }
+
+    private async Task<Amount?> ReadAdditionalServices(int year, int month) => await ReadAmount($"{year}!AB{1 + 7 * (month - 1)}");
 
     private async Task<Amount?> ReadAmount(string cellCoordinates)
     {

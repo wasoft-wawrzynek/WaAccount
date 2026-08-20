@@ -1,7 +1,8 @@
 ﻿namespace WaAccount.Invoices.Dto;
 
 public record InvoiceDetails(
-    float BaseAmountNet,
+    double HourlyRate,
+    double CodingHours,
+    double ManagementHours,
     float? AdditionalServicesNet,
-    float ManagementPercentage,
     string PurchaseNumber);

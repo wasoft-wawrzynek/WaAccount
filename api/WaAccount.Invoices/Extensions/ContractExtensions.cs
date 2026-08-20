@@ -13,8 +13,9 @@ public static class ContractExtensions
             InvoiceDate: StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
-            Coding: new Amount(dto.BaseAmountNet * (1 - dto.ManagementPercentage)), 
-            Management: new Amount(dto.BaseAmountNet * dto.ManagementPercentage),
+            HourlyRate: new Amount(dto.HourlyRate),
+            CodingHours: dto.CodingHours,
+            ManagementHours: dto.ManagementHours,
             AdditionalServices: dto.AdditionalServicesNet.HasValue ? new Amount(dto.AdditionalServicesNet.Value) : null,
             PurchaseNumber: dto.PurchaseNumber);
     }

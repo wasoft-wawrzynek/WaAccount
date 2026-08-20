@@ -7,6 +7,7 @@ import { buildPeriodOptions, parsePeriod } from './helpers';
 import { InvoiceStatusCards } from './InvoiceStatusCards';
 import { InvoicePreview } from './InvoicePreview';
 import { ProcessInvoiceModal } from './ProcessInvoiceModal';
+import { HolidayFundCard } from './HolidayFundCard';
 
 export function InvoicesModule() {
   const { t, i18n } = useTranslation();
@@ -87,7 +88,12 @@ export function InvoicesModule() {
               value={selectedPeriod}
               options={periodOptions}
               placeholder={t('invoices.form.periodPlaceholder')}
-              onChange={setSelectedPeriod}
+              onChange={(val) => {
+                setStatus(null);
+                setResult(null);
+                setError('');
+                setSelectedPeriod(val);
+              }}
               size="lg"
               required
             />
@@ -97,12 +103,22 @@ export function InvoicesModule() {
 
         {loading && <StatusLoading />}
 
-        {status && !loading && (
+        {selectedPeriod && !loading && (() => {
+          const { year, month } = parsePeriod(selectedPeriod);
+          if (status && (status.year !== year || status.month !== month)) return null;
+          
+          return (
           <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-            <InvoiceStatusCards status={status} />
-            {status.invoice && <InvoicePreview invoice={status.invoice} />}
+            {status && (
+              <>
+                <InvoiceStatusCards status={status} />
+                {status.invoice && <InvoicePreview invoice={status.invoice} />}
+              </>
+            )}
+            <HolidayFundCard year={year} month={month} />
           </div>
-        )}
+          );
+        })()}
       </form>
 
       {error && <ErrorBanner message={error} />}

@@ -24,6 +24,21 @@ public class InvoicesFunctions(ISender sender, UserContext userContext, IInvoice
         return new OkObjectResult(result);
     }
 
+    [Function("Invoices_GetHolidayFundStatus")]
+    public async Task<IActionResult> GetHolidayFundStatus([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "invoices/holiday-fund/{year:int}/{month:int}")] HttpRequest request, int year, int month)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var result = await sender.Send(new GetHolidayFundQuery(year, month));
+        if (result == null)
+        {
+            return new NoContentResult();
+        }
+
+        return new OkObjectResult(result);
+    }
+
     [Function("Invoices_DownloadInvoice")]
     public async Task<IActionResult> DownloadInvoice([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "invoices/download")] HttpRequest request)
     {
