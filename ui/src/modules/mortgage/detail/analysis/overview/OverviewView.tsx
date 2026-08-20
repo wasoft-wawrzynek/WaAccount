@@ -4,6 +4,8 @@ import { getMortgageStats } from '../../../../../api/mortgage/endpoints';
 import type { MortgageStats } from '../../../../../api/mortgage/models';
 import type { ApiError } from '../../../../../api';
 import { formatCurrency, formatDate } from '../../../shared/helpers';
+import { AddOverpaymentModal } from '../../setup/overpayments/AddOverpaymentModal';
+import { AppButton } from '../../../../../components/ui/AppButton';
 
 interface Props {
   mortgageId: number;
@@ -18,6 +20,7 @@ export function OverviewView({ mortgageId }: Props) {
   const [stats, setStats] = useState<MortgageStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showAddModal, setShowAddModal] = useState(false);
 
   const loadStats = useCallback(async () => {
     try {
@@ -139,9 +142,18 @@ export function OverviewView({ mortgageId }: Props) {
             <div>
               <p className="text-xs font-semibold text-dark-500 dark:text-dark-400 mb-1">{t('mortgage.overview.nextInstallment.suggestedOverpayment')}</p>
               {stats.nextInstallment.suggestedOverpayment !== null ? (
-                <p className="text-lg font-bold text-primary-600 dark:text-primary-400">
-                  {formatCurrency(stats.nextInstallment.suggestedOverpayment)}
-                </p>
+                <div className="flex items-center gap-3">
+                  <p className="text-lg font-bold text-primary-600 dark:text-primary-400">
+                    {formatCurrency(stats.nextInstallment.suggestedOverpayment)}
+                  </p>
+                  <AppButton 
+                    variant="softPrimary"
+                    size="sm"
+                    onClick={() => setShowAddModal(true)}
+                  >
+                    {t('common.add')}
+                  </AppButton>
+                </div>
               ) : (
                 <p className="text-sm font-medium text-dark-400 dark:text-dark-500 italic">
                   {t('mortgage.overview.nextInstallment.noSuggestion')}
@@ -226,6 +238,16 @@ export function OverviewView({ mortgageId }: Props) {
           )}
         </div>
       </div>
+
+      {showAddModal && stats.nextInstallment.date !== null && stats.nextInstallment.suggestedOverpayment !== null && (
+        <AddOverpaymentModal
+          mortgageId={mortgageId}
+          initialDate={stats.nextInstallment.date.slice(0, 10)}
+          initialAmount={stats.nextInstallment.suggestedOverpayment.toString()}
+          onSuccess={() => { setShowAddModal(false); loadStats(); }}
+          onCancel={() => setShowAddModal(false)}
+        />
+      )}
     </section>
   );
 }
