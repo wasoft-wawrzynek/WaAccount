@@ -30,13 +30,13 @@ const inferCadenceInMonths = (rows: EditableRateRow[]): number | null => {
   const first = new Date(rows[0].effectiveDate);
   const second = new Date(rows[1].effectiveDate);
   if (Number.isNaN(first.getTime()) || Number.isNaN(second.getTime())) return null;
-  const monthDiff = (second.getUTCFullYear() - first.getUTCFullYear()) * 12 + (second.getUTCMonth() - first.getUTCMonth());
+  const monthDiff = Math.abs((second.getUTCFullYear() - first.getUTCFullYear()) * 12 + (second.getUTCMonth() - first.getUTCMonth()));
   return monthDiff > 0 ? monthDiff : null;
 };
 
 const mapRateChangesToRows = (source: InterestRateChange[]): EditableRateRow[] =>
   [...source]
-    .sort((a, b) => new Date(a.effectiveDate).getTime() - new Date(b.effectiveDate).getTime())
+    .sort((a, b) => new Date(b.effectiveDate).getTime() - new Date(a.effectiveDate).getTime())
     .map((item, index) => ({
       key: `existing-${item.id}-${index}`,
       ratePercent: normalizePercent(item.newWiborRate),
