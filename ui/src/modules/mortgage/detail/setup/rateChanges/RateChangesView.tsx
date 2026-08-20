@@ -61,9 +61,22 @@ export function RateChangesView({ mortgageId, onBack, onSuccess, hideBackButton 
   const [baselineRows, setBaselineRows] = useState<EditableRateRow[]>([]);
   const [baselineFirstDate, setBaselineFirstDate] = useState('');
 
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getRateChanges(mortgageId);
+      setRateChangesResult(data);
+    } catch (err) {
+      setError((err as ApiError).message || t('common.error'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     let isActive = true;
-    const load = async () => {
+    const loadInitial = async () => {
       setLoading(true);
       setError('');
       try {
@@ -75,7 +88,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess, hideBackButton 
         if (isActive) setLoading(false);
       }
     };
-    void load();
+    void loadInitial();
     return () => { isActive = false; };
   }, [mortgageId, t]);
 
@@ -145,6 +158,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess, hideBackButton 
     setError('');
     try {
       await setInterestRates(mortgageId, { firstRateDate: fromInputDateToIso(draftFirstDate), rates: parsedRates });
+      await load();
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
@@ -202,7 +216,7 @@ export function RateChangesView({ mortgageId, onBack, onSuccess, hideBackButton 
           mortgageId={mortgageId}
           existingRateChanges={rateChangesResult.rateChanges}
           cadenceInMonths={cadenceInMonths}
-          onSuccess={() => { setShowAddModal(false); onSuccess(); }}
+          onSuccess={() => { setShowAddModal(false); load(); onSuccess(); }}
           onCancel={() => setShowAddModal(false)}
         />
       )}
