@@ -17,7 +17,7 @@ export function Module() {
       <Routes>
         <Route path="/" element={
           <MortgageListView
-            onSelectMortgage={(m) => navigate(`/mortgage/${m.id}/analysis/stats`)}
+            onSelectMortgage={(m) => navigate(`/mortgage/${m.id}/analysis/overview`)}
             onCreateNew={() => navigate('/mortgage/new')}
             onOpenAdmin={() => navigate('/mortgage/admin')}
             autoSelect={autoSelect}
@@ -25,7 +25,7 @@ export function Module() {
         } />
         <Route path="new" element={
           <CreateMortgageView
-            onCreated={(id) => navigate(`/mortgage/${id}/analysis/stats`)}
+            onCreated={(id) => navigate(`/mortgage/${id}/analysis/overview`)}
             onBack={() => navigate('/mortgage', { state: { skipAutoSelect: true } })}
           />
         } />

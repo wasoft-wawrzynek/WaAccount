@@ -265,7 +265,7 @@
         "setup": "Konfiguracja"
       },
       "sections": {
-        "stats": "Przegląd",
+        "overview": "Przegląd",
         "timeline": "Harmonogram",
         "disbursements": "Transze",
         "rateChanges": "Oprocentowanie",
@@ -471,7 +471,7 @@
         "ownerCannotRemove": "Właściciel nie może zostać usunięty z własnego kredytu"
       }
     },
-    "stats": {
+    "overview": {
       "title": "Podsumowanie kredytu",
       "balance": "Aktualne saldo kredytu",
       "progress": {
