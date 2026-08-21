@@ -1,5 +1,6 @@
 using System;
 using MediatR;
+using WaAccount.Common.Extensions;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Domain;
 using WaAccount.Mortgage.Dto;
@@ -167,7 +168,7 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
         var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
         decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
         decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue
-            ? NormalizeSuggestedOverpayment(Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount))
+            ? Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount).RoundToTens()
             : null;
 
         DateTime? nextDate = nextInstallmentEntry != null 
@@ -185,15 +186,5 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
         }
 
         return new NextInstallmentStats(nextInstallmentAmount, suggestedOverpayment, nextDate, daysLeft, overpaymentRegistered);
-    }
-
-    private static decimal? NormalizeSuggestedOverpayment(decimal? suggestedOverpayment)
-    {
-        if (!suggestedOverpayment.HasValue)
-        {
-            return null;
-        }
-
-        return Math.Round(suggestedOverpayment.Value / 10m, MidpointRounding.AwayFromZero) * 10m;
     }
 }
