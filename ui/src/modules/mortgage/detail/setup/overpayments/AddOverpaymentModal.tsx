@@ -8,16 +8,18 @@ import { QuickAddModal } from '../../../shared/components/QuickAddModal';
 
 interface Props {
   mortgageId: number;
+  initialDate?: string;
+  initialAmount?: string;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
 const getTodayInputDate = () => new Date().toISOString().slice(0, 10);
 
-export function AddOverpaymentModal({ mortgageId, onSuccess, onCancel }: Props) {
+export function AddOverpaymentModal({ mortgageId, initialDate, initialAmount, onSuccess, onCancel }: Props) {
   const { t } = useTranslation();
-  const [paymentDate, setPaymentDate] = useState(getTodayInputDate());
-  const [amount, setAmount] = useState('');
+  const [paymentDate, setPaymentDate] = useState(initialDate || getTodayInputDate());
+  const [amount, setAmount] = useState(initialAmount || '');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
 

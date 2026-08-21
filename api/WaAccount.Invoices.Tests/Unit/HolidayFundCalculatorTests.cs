@@ -1,4 +1,5 @@
 using FluentAssertions;
+using WaAccount.Common.Extensions;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Services;
 
@@ -31,7 +32,7 @@ public class HolidayFundCalculatorTests
 
         var expectedGross = 150m * 200m * 1.23m;
         var actualGross = 150m * 200m - 300m; // IncomeCost is 300
-        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
+        var diffGross = (actualGross * 1.23m - expectedGross).RoundToTens();
 
         result.FundActionAmount.Should().Be(diffGross);
     }
@@ -54,7 +55,7 @@ public class HolidayFundCalculatorTests
 
         var expectedGross = 150m * 200m * 1.23m;
         var actualGross = 170m * 200m - 300m;
-        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
+        var diffGross = (actualGross * 1.23m - expectedGross).RoundToTens();
 
         result.FundActionAmount.Should().Be(diffGross);
         result.FundActionAmount.Should().BeGreaterThan(0);
@@ -78,7 +79,7 @@ public class HolidayFundCalculatorTests
 
         var expectedGross = 150m * 200m * 1.23m;
         var actualGross = 130m * 200m - 300m;
-        var diffGross = Math.Round(actualGross * 1.23m - expectedGross);
+        var diffGross = (actualGross * 1.23m - expectedGross).RoundToTens();
 
         result.FundActionAmount.Should().Be(diffGross);
         result.FundActionAmount.Should().BeLessThan(0);

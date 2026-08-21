@@ -37,7 +37,7 @@ export function MortgageDetailLayout() {
       <Routes>
         <Route path="analysis/*" element={<AnalysisScreen mortgageId={id} />} />
         <Route path="setup/*" element={<SetupScreen mortgageId={id} />} />
-        <Route path="*" element={<Navigate to="analysis/timeline" replace />} />
+        <Route path="*" element={<Navigate to="analysis/overview" replace />} />
       </Routes>
     </div>
   );

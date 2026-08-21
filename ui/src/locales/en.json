@@ -9,6 +9,7 @@
     "discard": "Discard",
     "cancel": "Cancel",
     "add": "Add",
+    "added": "Added",
     "delete": "Delete"
   },
   "app": {
@@ -265,7 +266,7 @@
         "setup": "Setup"
       },
       "sections": {
-        "stats": "Overview",
+        "overview": "Overview",
         "timeline": "Timeline",
         "disbursements": "Disbursements",
         "rateChanges": "Rate Changes",
@@ -471,7 +472,7 @@
         "ownerCannotRemove": "Owner cannot be unassigned from their own mortgage"
       }
     },
-    "stats": {
+    "overview": {
       "title": "Mortgage Summary",
       "balance": "Current Balance",
       "progress": {

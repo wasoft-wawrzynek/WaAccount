@@ -1,3 +1,4 @@
+using WaAccount.Common.Extensions;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Dto;
 
@@ -18,7 +19,7 @@ public class HolidayFundCalculator : IHolidayFundCalculator
         var expectedGrossIncome = (decimal)invoiceData.HourlyRate.Gross * (decimal)ExpectedMonthlyHours;
         var actualGrossIncome = (decimal)(invoiceData.Total - IncomeCost).Gross;
 
-        var fundActionAmount = Math.Round(actualGrossIncome - expectedGrossIncome);
+        var fundActionAmount = (actualGrossIncome - expectedGrossIncome).RoundToTens();
 
         var grossIncomePercentage = expectedGrossIncome > 0 
             ? (double)(actualGrossIncome / expectedGrossIncome) * 100.0 

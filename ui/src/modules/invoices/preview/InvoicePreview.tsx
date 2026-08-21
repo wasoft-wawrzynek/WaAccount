@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { InvoicePreview as InvoicePreviewModel } from '../../api/index';
+import type { InvoicePreview as InvoicePreviewModel } from '../../../api/index';
 import { formatPln, formatDate } from './helpers';
 
 export function InvoicePreview({ invoice }: { invoice: InvoicePreviewModel }) {

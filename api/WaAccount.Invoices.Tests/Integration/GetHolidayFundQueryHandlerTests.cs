@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using WaAccount.Common.Extensions;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Dto;
@@ -76,7 +77,7 @@ public class GetHolidayFundQueryHandlerTests
         result!.BaselineGrossIncome.Should().Be(expectedGross);
         result.CurrentGrossIncome.Should().Be(actualGross);
         result.GrossIncomePercentage.Should().BeApproximately(65.66, 0.01);
-        result.FundActionAmount.Should().Be(Math.Round(actualGross - expectedGross));
+        result.FundActionAmount.Should().Be((actualGross - expectedGross).RoundToTens());
     }
 
     [Fact]

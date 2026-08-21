@@ -5,7 +5,7 @@ import { AdminPanelView } from './admin/AdminPanelView';
 import { AdminScreen } from './admin/AdminScreen';
 import { MortgageDetailLayout } from './detail/MortgageDetailLayout';
 
-export function MortgageModule() {
+export function Module() {
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -17,7 +17,7 @@ export function MortgageModule() {
       <Routes>
         <Route path="/" element={
           <MortgageListView
-            onSelectMortgage={(m) => navigate(`/mortgage/${m.id}/analysis/timeline`)}
+            onSelectMortgage={(m) => navigate(`/mortgage/${m.id}/analysis/overview`)}
             onCreateNew={() => navigate('/mortgage/new')}
             onOpenAdmin={() => navigate('/mortgage/admin')}
             autoSelect={autoSelect}
@@ -25,7 +25,7 @@ export function MortgageModule() {
         } />
         <Route path="new" element={
           <CreateMortgageView
-            onCreated={(id) => navigate(`/mortgage/${id}/analysis/timeline`)}
+            onCreated={(id) => navigate(`/mortgage/${id}/analysis/overview`)}
             onBack={() => navigate('/mortgage', { state: { skipAutoSelect: true } })}
           />
         } />

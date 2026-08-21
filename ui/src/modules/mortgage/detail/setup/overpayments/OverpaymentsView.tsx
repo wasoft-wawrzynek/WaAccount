@@ -38,9 +38,22 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess, hideBackButton
   const [baselineRows, setBaselineRows] = useState<EditableOverpayment[]>([]);
   const [draftRows, setDraftRows] = useState<EditableOverpayment[]>([]);
 
+  const load = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getOverpayments(mortgageId);
+      setOverpayments(data);
+    } catch (err) {
+      setError((err as ApiError).message || t('common.error'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     let isActive = true;
-    const load = async () => {
+    const loadInitial = async () => {
       setLoading(true);
       setError('');
       try {
@@ -53,7 +66,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess, hideBackButton
         if (isActive) setLoading(false);
       }
     };
-    void load();
+    void loadInitial();
     return () => { isActive = false; };
   }, [mortgageId, t]);
 
@@ -139,6 +152,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess, hideBackButton
         const dateChanged = row.paymentDate !== baseline.paymentDate;
         if (amountChanged || dateChanged) await updateOverpayment(mortgageId, row.id as number, payload);
       }
+      await load();
       onSuccess();
     } catch (err) {
       setError((err as ApiError).message || t('common.error'));
@@ -191,7 +205,7 @@ export function OverpaymentsView({ mortgageId, onBack, onSuccess, hideBackButton
       {showAddModal && (
         <AddOverpaymentModal
           mortgageId={mortgageId}
-          onSuccess={() => { setShowAddModal(false); onSuccess(); }}
+          onSuccess={() => { setShowAddModal(false); load(); onSuccess(); }}
           onCancel={() => setShowAddModal(false)}
         />
       )}

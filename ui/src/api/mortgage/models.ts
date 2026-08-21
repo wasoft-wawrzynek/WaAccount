@@ -80,6 +80,7 @@ export interface NextInstallmentStats {
   suggestedOverpayment: number | null;
   date: string | null;
   daysLeft: number | null;
+  overpaymentRegistered: boolean;
 }
 
 export interface PaymentsToDateStats {

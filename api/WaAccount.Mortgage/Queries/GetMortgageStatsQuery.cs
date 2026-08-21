@@ -1,5 +1,6 @@
 using System;
 using MediatR;
+using WaAccount.Common.Extensions;
 using WaAccount.Mortgage.Database.Repositories;
 using WaAccount.Mortgage.Domain;
 using WaAccount.Mortgage.Dto;
@@ -37,42 +38,29 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
 
         var progress = BuildProgress(mortgage, installmentsAsOfToday.Count, principalPaid);
 
-        var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
-        decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
-        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue 
-            ? Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount) 
-            : null;
-            
-        DateTime? nextDate = nextInstallmentEntry != null 
-            ? ScheduleHelper.GetNearestBusinessDay(nextInstallmentEntry.PaymentDate) 
-            : null;
-        int? daysLeft = nextDate.HasValue 
-            ? (int)(nextDate.Value.Date - today).TotalDays 
-            : null;
-
-        var nextInstallment = new NextInstallmentStats(nextInstallmentAmount, suggestedOverpayment, nextDate, daysLeft);
+        var nextInstallment = BuildNextInstallmentStats(mortgage, sortedEntries, today);
 
         var paymentsToDate = new PaymentsToDateStats(
             Installments: BuildCurrentInstallments(installmentsAsOfToday),
             Overpayments: BuildCurrentOverpayments(overpaymentsAsOfToday)
         );
 
-        MortgageEstimates? estimates = null;
-        if (mortgage.TargetMonthlyPayment.HasValue)
-        {
-            estimates = GenerateEstimates(mortgage, mortgage.TargetMonthlyPayment.Value, today, currentBalance);
-        }
+        var estimates = GenerateEstimates(mortgage, mortgage.TargetMonthlyPayment, today, currentBalance);
 
         return new MortgageStats(currentBalance, progress, nextInstallment, paymentsToDate, estimates);
     }
 
-    private MortgageEstimates GenerateEstimates(MortgageModel mortgage, decimal targetMonthlyPayment, DateTime today, decimal currentBalance)
+    private MortgageEstimates? GenerateEstimates(MortgageModel mortgage, decimal? targetMonthlyPayment, DateTime today, decimal currentBalance)
     {
+        if (!targetMonthlyPayment.HasValue)
+        {
+            return null;
+        }
         var context = ScheduleContextBuilder.FromDatabase()
             .FromMortgage(mortgage)
             .Build();
 
-        context.Projection = new ProjectionConfig(targetMonthlyPayment, today);
+        context.Projection = new ProjectionConfig(targetMonthlyPayment.Value, today);
 
         var result = new ScheduleGenerator().Generate(context);
 
@@ -173,5 +161,30 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             new ProgressMetric(installmentsPaidCount, installmentsTotalCount),
             new DecimalProgressMetric(principalPaid, totalPlannedPrincipal)
         );
+    }
+    
+    private static NextInstallmentStats BuildNextInstallmentStats(MortgageModel mortgage, IReadOnlyList<ScheduleEntryModel> sortedEntries, DateTime today)
+    {
+        var nextInstallmentEntry = sortedEntries.FirstOrDefault(e => e.PaymentDate.Date > today && e.InstallmentAmount > 0);
+        decimal nextInstallmentAmount = nextInstallmentEntry?.InstallmentAmount ?? 0m;
+        decimal? suggestedOverpayment = mortgage.TargetMonthlyPayment.HasValue
+            ? Math.Max(0m, mortgage.TargetMonthlyPayment.Value - nextInstallmentAmount).RoundToTens()
+            : null;
+
+        DateTime? nextDate = nextInstallmentEntry != null 
+            ? ScheduleHelper.GetNearestBusinessDay(nextInstallmentEntry.PaymentDate) 
+            : null;
+        int? daysLeft = nextDate.HasValue 
+            ? (int)(nextDate.Value.Date - today).TotalDays 
+            : null;
+
+        var overpaymentRegistered = false;
+        if (nextDate.HasValue)
+        {
+            var maxScanDate = nextDate.Value.Date.AddDays(7);
+            overpaymentRegistered = mortgage.Overpayments.Any(o => o.PaymentDate.Date >= nextDate.Value.Date && o.PaymentDate.Date <= maxScanDate);
+        }
+
+        return new NextInstallmentStats(nextInstallmentAmount, suggestedOverpayment, nextDate, daysLeft, overpaymentRegistered);
     }
 }

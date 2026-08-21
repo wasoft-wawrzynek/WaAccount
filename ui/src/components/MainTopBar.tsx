@@ -77,7 +77,7 @@ export function MainTopBar() {
   };
 
   return (
-    <div className="mb-8 sm:mb-12">
+    <div>
       <div className="sm:hidden mb-6">
         <div className="relative overflow-hidden rounded-[1.75rem] border border-primary-600/20 bg-white/80 px-4 py-3 shadow-[0_24px_80px_-40px_rgba(101,204,0,0.45)] backdrop-blur-xl dark:border-primary-500/20 dark:bg-dark-900/80">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(132,255,0,0.18),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(0,0,0,0.08),transparent_40%)] dark:bg-[radial-gradient(circle_at_top_right,rgba(132,255,0,0.18),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.04),transparent_40%)]" />

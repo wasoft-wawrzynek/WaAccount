@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getHolidayFundStatus } from '../../api/index';
-import type { HolidayFundCalculation } from '../../api/index';
+import { getHolidayFundStatus } from '../../../api/index';
+import type { HolidayFundCalculation } from '../../../api/index';
 import { formatPln } from './helpers';
 
 export function HolidayFundCard({ year, month }: { year: number; month: number }) {

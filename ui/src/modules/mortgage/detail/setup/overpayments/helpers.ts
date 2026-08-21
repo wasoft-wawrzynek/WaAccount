@@ -14,12 +14,12 @@ export interface EditableOverpayment {
 export const mapOverpaymentsToDraftRows = (rows: Overpayment[]): EditableOverpayment[] =>
   [...rows]
     .sort((a, b) => {
-      const dateDiff = new Date(a.paymentDate).getTime() - new Date(b.paymentDate).getTime();
+      const dateDiff = new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime();
       if (dateDiff !== 0) {
         return dateDiff;
       }
 
-      return a.id - b.id;
+      return b.id - a.id;
     })
     .map((row) => ({
       key: `existing-${row.id}`,

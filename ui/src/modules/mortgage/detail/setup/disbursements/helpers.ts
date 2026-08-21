@@ -10,7 +10,7 @@ export interface EditableDisbursement {
 
 export const mapDisbursementsToDraftRows = (rows: Disbursement[]): EditableDisbursement[] =>
   [...rows]
-    .sort((a, b) => a.id - b.id)
+    .sort((a, b) => b.id - a.id)
     .map((row) => {
       const normalized = toInputDate(row.disbursementDate);
       return {

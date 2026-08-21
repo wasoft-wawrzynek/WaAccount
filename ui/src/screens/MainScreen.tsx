@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
-import { InvoicesModule } from '../modules/invoices/InvoicesModule';
+import { InvoicesModule } from '../modules/invoices';
 import { DegiroModule } from '../modules/degiro';
 import { MortgageModule } from '../modules/mortgage';
 import { MainTopBar } from '../components/MainTopBar';
@@ -25,7 +25,7 @@ export function MainScreen() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-light-50 via-light-100 to-white dark:from-black dark:via-dark-900 dark:to-dark-800 transition-colors duration-500">
-      <div className="flex flex-col flex-1 container mx-auto px-3 sm:px-4 py-4 sm:py-8 md:py-12 max-w-screen-2xl overflow-x-hidden relative z-0">
+      <div className="flex flex-col flex-1 container mx-auto px-3 sm:px-4 py-4 md:py-6 max-w-screen-2xl overflow-x-hidden relative z-0">
         <MainTopBar />
 
         {/* Main Card */}

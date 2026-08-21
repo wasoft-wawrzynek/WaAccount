@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { getInvoiceStatus, processInvoice } from '../../api/index';
 import type { InvoiceStatusResponse, ProcessInvoiceResponse, ApiError } from '../../api/index';
 import { AppSelect } from '../../components/ui/AppSelect';
-import { buildPeriodOptions, parsePeriod } from './helpers';
-import { InvoiceStatusCards } from './InvoiceStatusCards';
-import { InvoicePreview } from './InvoicePreview';
-import { ProcessInvoiceModal } from './ProcessInvoiceModal';
-import { HolidayFundCard } from './HolidayFundCard';
+import { buildPeriodOptions, parsePeriod } from './preview/helpers';
+import { InvoiceStatusCards } from './preview/InvoiceStatusCards';
+import { InvoicePreview } from './preview/InvoicePreview';
+import { ProcessInvoiceModal } from './preview/ProcessInvoiceModal';
+import { HolidayFundCard } from './preview/HolidayFundCard';
 
-export function InvoicesModule() {
+export function Module() {
   const { t, i18n } = useTranslation();
   const [selectedPeriod, setSelectedPeriod] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
