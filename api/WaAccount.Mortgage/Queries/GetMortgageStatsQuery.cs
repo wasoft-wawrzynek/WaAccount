@@ -44,22 +44,22 @@ public class GetMortgageStatsQueryHandler(IMortgageRepository mortgageRepository
             Overpayments: BuildCurrentOverpayments(overpaymentsAsOfToday)
         );
 
-        MortgageEstimates? estimates = null;
-        if (mortgage.TargetMonthlyPayment.HasValue)
-        {
-            estimates = GenerateEstimates(mortgage, mortgage.TargetMonthlyPayment.Value, today, currentBalance);
-        }
+        var estimates = GenerateEstimates(mortgage, mortgage.TargetMonthlyPayment, today, currentBalance);
 
         return new MortgageStats(currentBalance, progress, nextInstallment, paymentsToDate, estimates);
     }
 
-    private MortgageEstimates GenerateEstimates(MortgageModel mortgage, decimal targetMonthlyPayment, DateTime today, decimal currentBalance)
+    private MortgageEstimates? GenerateEstimates(MortgageModel mortgage, decimal? targetMonthlyPayment, DateTime today, decimal currentBalance)
     {
+        if (!targetMonthlyPayment.HasValue)
+        {
+            return null;
+        }
         var context = ScheduleContextBuilder.FromDatabase()
             .FromMortgage(mortgage)
             .Build();
 
-        context.Projection = new ProjectionConfig(targetMonthlyPayment, today);
+        context.Projection = new ProjectionConfig(targetMonthlyPayment.Value, today);
 
         var result = new ScheduleGenerator().Generate(context);
 

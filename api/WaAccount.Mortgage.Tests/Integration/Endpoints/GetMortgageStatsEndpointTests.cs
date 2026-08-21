@@ -70,6 +70,42 @@ public class GetMortgageStatsEndpointTests
     }
 
     [Fact]
+    public async Task GetMortgageStats_WhenOverpaymentIsRegisteredNearNextInstallment_ReturnsOverpaymentRegisteredTrue()
+    {
+        await using var factory = TestContextFactory.Create();
+        var ownerContext = factory.CreateContext("integration-user");
+        var mortgageClient = ownerContext.Mortgages;
+        var disbursementClient = ownerContext.Disbursements;
+        var rateClient = ownerContext.Rates;
+        var overpaymentClient = ownerContext.Overpayments;
+        var timelineClient = ownerContext.Timeline;
+
+        var mortgageId = await mortgageClient.CreateMortgageAsync(MortgageWorkflowTestData.CreateMortgageRequest);
+
+        var trancheIdsByAmount = (await disbursementClient.GetDisbursementsAsync(mortgageId)).ToDictionary(t => t.Amount, t => t.Id);
+        foreach (var tranche in MortgageWorkflowTestData.Disbursements)
+        {
+            var trancheId = trancheIdsByAmount[tranche.Amount];
+            await disbursementClient.SetDisbursementDateAsync(mortgageId, trancheId, tranche.Date);
+        }
+
+        await rateClient.SetInterestRatesAsync(mortgageId, MortgageWorkflowTestData.InitialRateDate, MortgageWorkflowTestData.InterestRateChanges);
+
+        var timeline = await timelineClient.GetMortgageTimelineAsync(mortgageId);
+        var today = DateTime.UtcNow.Date;
+        var nextInstallmentEvent = timeline.Events.OfType<InstallmentTimelineEvent>().FirstOrDefault(e => e.Date.Date > today && e.InstallmentAmount > 0);
+        
+        nextInstallmentEvent.Should().NotBeNull();
+        var overpaymentDate = nextInstallmentEvent!.Date.AddDays(2); // Within 7 days
+
+        await overpaymentClient.AddOverpaymentAsync(mortgageId, overpaymentDate, 5000m);
+
+        var stats = await timelineClient.GetMortgageStatsAsync(mortgageId);
+        
+        stats.NextInstallment.OverpaymentRegistered.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task GetMortgageStats_WhenTargetMonthlyPaymentIsSet_UsesRoundedSuggestedOverpayment()
     {
         await using var factory = TestContextFactory.Create();
@@ -155,5 +191,13 @@ public class GetMortgageStatsEndpointTests
 
         var nextInstallmentEvent = installmentEvents.FirstOrDefault(e => e.Date.Date > today && e.InstallmentAmount > 0);
         stats.NextInstallment.Amount.Should().Be(nextInstallmentEvent?.InstallmentAmount ?? 0m);
+
+        bool expectedOverpaymentRegistered = false;
+        if (nextInstallmentEvent != null)
+        {
+            var maxScanDate = nextInstallmentEvent.Date.Date.AddDays(7);
+            expectedOverpaymentRegistered = overpaymentEvents.Any(o => o.Date.Date >= nextInstallmentEvent.Date.Date && o.Date.Date <= maxScanDate);
+        }
+        stats.NextInstallment.OverpaymentRegistered.Should().Be(expectedOverpaymentRegistered);
     }
 }
