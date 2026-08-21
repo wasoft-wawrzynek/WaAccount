@@ -28,11 +28,10 @@ export function Module() {
   };
 
   return (
-    <div className="p-3 sm:p-8 md:p-12 space-y-8">
-      <div className="space-y-4">
-        {activeView === 'history' && (
-          <HistoryView
-            actionsRight={(
+    <div className="space-y-6">
+      {activeView === 'history' && (
+        <HistoryView
+          actionsRight={(
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -57,18 +56,17 @@ export function Module() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 17v-6m3 6v-3m3 3V7m5 10a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h12a2 2 0 012 2v10z" />
                   </svg>
                 </button>
-              </div>
-            )}
-          />
-        )}
-        {activeView === 'import' && <ImportView onBack={() => setActiveView('history')} />}
-        {activeView === 'reports' && (
-          <ReportsView
-            onBack={() => setActiveView('history')}
-            onBusyChange={setReportsBusy}
-          />
-        )}
-      </div>
+            </div>
+          )}
+        />
+      )}
+      {activeView === 'import' && <ImportView onBack={() => setActiveView('history')} />}
+      {activeView === 'reports' && (
+        <ReportsView
+          onBack={() => setActiveView('history')}
+          onBusyChange={setReportsBusy}
+        />
+      )}
     </div>
   );
 }

@@ -64,28 +64,28 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
       {isExpanded && (
         <div className="px-3 sm:px-6 pb-3 sm:pb-6 space-y-3 sm:space-y-5 border-t border-primary-600/20 dark:border-primary-500/20 pt-3 sm:pt-5">
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+            <div className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-2">
               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.soldQuantity')}</p>
               <p className="text-base sm:text-lg font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{sale.quantity ?? '—'}</p>
             </div>
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+            <div className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-2">
               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.sellPricePerUnit')}</p>
               <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalPrice}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnPrice}</p>
             </div>
-            <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+            <div className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-2">
               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.saleTotalAmount')}</p>
               <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalAmount}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnAmount}</p>
             </div>
-            <div className={`rounded-xl border ${gainLossIndicatorClass.split(' ').slice(0, 4).join(' ')} p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40`}>
+            <div className={`border-l-4 ${isNegativeGainLoss ? 'border-red-500' : 'border-green-500'} pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-2`}>
               <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400 truncate">{t('degiro.sales.totalGainLoss')}</p>
               <p className="text-sm font-bold text-dark-900 dark:text-white mt-1 sm:mt-2">{originalGainLoss}</p>
               <p className="text-xs text-light-700 dark:text-gray-400">{plnGainLoss}</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40">
+          <div className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-3 sm:py-4">
             <p className="text-xs uppercase tracking-wide font-bold text-light-700 dark:text-gray-400">{t('degiro.common.exchangeRate')}</p>
             <p className="text-sm font-semibold text-dark-900 dark:text-white mt-1 sm:mt-2">
               {sale.exchangeRate && sale.exchangeRate.rate
@@ -100,7 +100,7 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
           <div className="space-y-3">
             <h4 className="text-base sm:text-lg font-black text-dark-900 dark:text-primary-300">{t('degiro.sales.purchaseLots.title')}</h4>
             {sale.allocations.length === 0 && (
-              <div className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40 text-sm text-light-700 dark:text-gray-300">
+              <div className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-3 sm:py-4 text-sm text-light-700 dark:text-gray-300">
                 {t('degiro.sales.purchaseLots.empty')}
               </div>
             )}
@@ -126,7 +126,7 @@ export function SaleListItem({ sale, saleIndex, isExpanded, onToggle }: SaleList
               return (
                 <div
                   key={`${sale.transactionDate}-${allocation.purchaseDate}-${allocationIndex}`}
-                  className="rounded-xl border border-primary-600/20 dark:border-primary-500/20 p-3 sm:p-4 bg-white/30 dark:bg-dark-900/40"
+                  className="border-l-4 border-primary-500 pl-3 sm:pl-4 bg-white/10 dark:bg-dark-900/20 py-3 sm:py-4"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-4">
                     <div>
