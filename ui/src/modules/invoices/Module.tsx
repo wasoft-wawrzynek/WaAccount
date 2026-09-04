@@ -65,7 +65,7 @@ export function Module() {
   };
 
   return (
-    <div className="p-3 sm:p-8 md:p-12">
+    <div className="space-y-8">
       {showModal && selectedPeriod && (() => {
         const { year, month } = parsePeriod(selectedPeriod);
         return (

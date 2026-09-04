@@ -68,7 +68,7 @@ export function ComparisonSummaryCard({ comparison }: Props) {
   ];
 
   return (
-    <div className="rounded-xl border border-dark-200/70 dark:border-slate-700/80 bg-white/45 dark:bg-slate-900/35 p-3 md:p-4">
+    <div className="border-l-4 border-primary-500 bg-white/30 dark:bg-slate-900/20 p-3 md:p-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         {items.map((item) => {
           const diffBg =
@@ -83,7 +83,7 @@ export function ComparisonSummaryCard({ comparison }: Props) {
               <div className="text-[11px] font-black uppercase tracking-[0.12em] text-dark-700 dark:text-slate-300">
                 {item.label}
               </div>
-              <div className={`rounded-lg px-3 py-2 text-center ${diffBg}`}>
+              <div className={`px-3 py-2 text-center ${diffBg}`}>
                 <span className="text-lg md:text-xl font-black tabular-nums">
                   {item.diff > 0 ? '+' : ''}{formatCurrency(item.diff)}
                 </span>

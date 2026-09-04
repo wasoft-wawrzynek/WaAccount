@@ -14,7 +14,7 @@ export function ProjectionSummaryCards({
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-      <div className="bg-white/30 dark:bg-dark-800/40 border border-primary-600/20 dark:border-primary-500/15 rounded-2xl p-4">
+      <div className="bg-white/20 dark:bg-dark-800/20 border-l-4 border-primary-500 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400 mb-1">
           {t("mortgage.projection.summary.payoffDate")}
         </p>
@@ -31,7 +31,7 @@ export function ProjectionSummaryCards({
         )}
       </div>
 
-      <div className="bg-white/30 dark:bg-dark-800/40 border border-primary-600/20 dark:border-primary-500/15 rounded-2xl p-4">
+      <div className="bg-white/20 dark:bg-dark-800/20 border-l-4 border-primary-500 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400 mb-1">
           {t("mortgage.projection.summary.totalInterest")}
         </p>
@@ -46,7 +46,7 @@ export function ProjectionSummaryCards({
         )}
       </div>
 
-      <div className="bg-white/30 dark:bg-dark-800/40 border border-primary-600/20 dark:border-primary-500/15 rounded-2xl p-4 col-span-2 sm:col-span-1">
+      <div className="bg-white/20 dark:bg-dark-800/20 border-l-4 border-primary-500 p-4 col-span-2 sm:col-span-1">
         <p className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400 mb-1">
           {t("mortgage.projection.summary.totalCost")}
         </p>
@@ -66,11 +66,11 @@ export function ProjectionSummaryCards({
 
       {result.balanceMilestones.length > 0 && (
         <div className="col-span-2 sm:col-span-3 px-1 pt-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400 mb-3">
             {t("mortgage.projection.summary.balanceMilestones")}
           </p>
 
-          <div className="mt-3 overflow-hidden rounded-2xl bg-white/20 dark:bg-dark-900/20 divide-y divide-dark-200/60 dark:divide-dark-700/60">
+          <div className="bg-white/10 dark:bg-dark-900/10 divide-y divide-dark-200/60 dark:divide-dark-700/60">
             {result.balanceMilestones.map((milestone, index) => (
               <div
                 key={`${milestone.thresholdAmount}-${milestone.crossedOn}`}

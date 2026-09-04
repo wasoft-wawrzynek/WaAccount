@@ -61,7 +61,7 @@ export function HolidayFundCard({ year, month }: { year: number; month: number }
         />
       </div>
 
-      <div className="mt-4 p-4 rounded-xl bg-primary-50/50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800">
+      <div className="mt-4 p-4 border-l-4 border-primary-500 bg-primary-50/30 dark:bg-primary-900/5">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="font-medium text-dark-700 dark:text-gray-300">
