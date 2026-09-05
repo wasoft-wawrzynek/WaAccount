@@ -560,7 +560,8 @@
       "targetAmount": "Target amount ({{currency}})",
       "note": "Note",
       "crossCurrencyHint": "Enter the exact amount in the target currency as converted by the bank.",
-      "sameAccountError": "Source and target accounts must be different."
+      "sameAccountError": "Source and target accounts must be different.",
+      "fromAccount": "from"
     },
     "summary": {
       "totalValue": "Total portfolio value",

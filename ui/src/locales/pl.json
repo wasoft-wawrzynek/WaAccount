@@ -562,7 +562,8 @@
       "targetAmount": "Kwota docelowa ({{currency}})",
       "note": "Notatka",
       "crossCurrencyHint": "Wprowadź dokładną kwotę w walucie docelowej zgodnie z przeliczeniem banku.",
-      "sameAccountError": "Konto źródłowe i docelowe muszą być różne."
+      "sameAccountError": "Konto źródłowe i docelowe muszą być różne.",
+      "fromAccount": "z"
     },
     "summary": {
       "totalValue": "Łączna wartość portfela",

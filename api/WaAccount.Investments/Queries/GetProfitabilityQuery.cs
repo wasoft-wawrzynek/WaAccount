@@ -31,7 +31,8 @@ public class GetProfitabilityQueryHandler(IRetirementAccountRepository accountRe
             return new AccountProfitabilityDto(account.Id, account.Name, account.Currency, new List<YearProfitabilityDto>());
         }
 
-        var years = Enumerable.Range(accountTxs.Min(t => t.Date.Year), DateTime.UtcNow.Year - accountTxs.Min(t => t.Date.Year) + 1);
+        var firstYear = accountTxs.Min(t => t.Date.Year);
+        var years = Enumerable.Range(firstYear, DateTime.UtcNow.Year - firstYear + 1);
         var yearlyResults = new List<YearProfitabilityDto>();
 
         decimal runningValuePln = 0;

@@ -82,7 +82,7 @@ export function TransferForm({ onDone, onCancel }: Props) {
       <div>
         <label className={labelClass}>
           {t('investments.transfer.amountPln')}
-          {sourceAccount && ` (z: ${sourceAccount.name})`}
+          {sourceAccount && ` (${t('investments.transfer.fromAccount')}: ${sourceAccount.name})`}
         </label>
         <input type="number" step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
       </div>

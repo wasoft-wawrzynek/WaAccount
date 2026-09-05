@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createAccount, updateAccount } from '../../../api/investments/endpoints';
 import type { AccountDto, AccountType, LiquidityType, CreateAccountRequest, UpdateAccountRequest } from '../../../api/investments/models';
-import { inputClass, labelClass } from '../shared/helpers';
-import { ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
+import { inputClass, labelClass, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
 
 const ACCOUNT_TYPES: AccountType[] = ['Savings', 'Bonds', 'Fund', 'ETF', 'Crypto', 'Currency', 'Other'];
 const LIQUIDITY_TYPES: LiquidityType[] = ['Immediate', 'Short', 'Locked'];
@@ -80,7 +79,7 @@ export function AccountForm({ account, onSaved, onCancel }: Props) {
       <div>
         <label className={labelClass}>{t('investments.accounts.accountType')}</label>
         <select className={inputClass} value={accountType} onChange={e => setAccountType(e.target.value as AccountType)}>
-          {ACCOUNT_TYPES.map(t => <option key={t} value={t}>{ACCOUNT_TYPE_LABELS[t]}</option>)}
+          {ACCOUNT_TYPES.map(at => <option key={at} value={at}>{ACCOUNT_TYPE_LABELS[at]}</option>)}
         </select>
       </div>
 

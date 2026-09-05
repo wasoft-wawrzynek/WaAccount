@@ -39,7 +39,6 @@ public class GetAccountsQueryHandler(IRetirementAccountRepository accountReposit
         var isPlnAccount = string.Equals(account.Currency, "PLN", StringComparison.OrdinalIgnoreCase);
         decimal valuePln = 0;
         decimal valueForeign = 0;
-        DateTime? lastSnapshotDate = null;
 
         var accountTransactions = allTransactions
             .Where(t => t.AccountId == account.Id || t.TargetAccountId == account.Id)
@@ -56,7 +55,6 @@ public class GetAccountsQueryHandler(IRetirementAccountRepository accountReposit
                     {
                         valuePln = t.AmountPln;
                         valueForeign = t.AmountForeign ?? t.AmountPln;
-                        lastSnapshotDate = t.Date;
                     }
                     break;
 
