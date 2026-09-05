@@ -31,7 +31,8 @@
     "modules": {
       "invoices": "Faktury",
       "degiro": "Degiro",
-      "mortgage": "Kredyt"
+      "mortgage": "Kredyt",
+      "investments": "Inwestycje emerytalne"
     }
   },
   "auth": {
@@ -508,6 +509,98 @@
         "milestone": "Próg {{amount}}",
         "noData": "Ustaw docelową miesięczną płatność w ustawieniach, aby zobaczyć estymacje."
       }
+    }
+  },
+  "investments": {
+    "back": "Wróć",
+    "nav": {
+      "accounts": "Konta",
+      "summary": "Podsumowanie",
+      "diversification": "Dywersyfikacja",
+      "profitability": "Rentowność",
+      "loans": "Pożyczki własne"
+    },
+    "accounts": {
+      "title": "Konta inwestycyjne",
+      "addNew": "Dodaj konto",
+      "edit": "Edytuj konto",
+      "empty": "Brak kont. Dodaj pierwsze konto inwestycyjne.",
+      "noTransactions": "Brak transakcji.",
+      "transactions": "Transakcje",
+      "name": "Nazwa",
+      "description": "Opis",
+      "currency": "Waluta",
+      "accountType": "Typ konta",
+      "liquidityType": "Dostępność środków",
+      "sortOrder": "Kolejność",
+      "isActive": "Aktywne",
+      "deactivate": "Dezaktywuj konto",
+      "confirmDeactivate": "Czy na pewno chcesz dezaktywować to konto?",
+      "showInactive": "Pokaż nieaktywne ({{count}})"
+    },
+    "transactions": {
+      "date": "Data",
+      "type": "Typ",
+      "amountPln": "Kwota (PLN)",
+      "amountForeign": "Kwota ({{currency}})",
+      "amount": "Kwota",
+      "note": "Notatka",
+      "deposit": "Wpłata zewnętrzna",
+      "withdrawal": "Wypłata zewnętrzna",
+      "interest": "Odsetki / dywidenda",
+      "snapshot": "Wycena portfela",
+      "valuePln": "Wartość (PLN)",
+      "snapshotHint": "Zapisz aktualną wartość portfela. Dla kont walutowych kurs NBP zostanie pobrany automatycznie.",
+      "snapshotNbpHint": "Kurs NBP zostanie pobrany automatycznie dla wybranej daty."
+    },
+    "transfer": {
+      "title": "Transfer wewnętrzny",
+      "date": "Data",
+      "source": "Z konta",
+      "target": "Na konto",
+      "amountPln": "Kwota (PLN)",
+      "targetAmount": "Kwota docelowa ({{currency}})",
+      "note": "Notatka",
+      "crossCurrencyHint": "Wprowadź dokładną kwotę w walucie docelowej zgodnie z przeliczeniem banku.",
+      "sameAccountError": "Konto źródłowe i docelowe muszą być różne."
+    },
+    "summary": {
+      "totalValue": "Łączna wartość portfela",
+      "share": "Udział"
+    },
+    "diversification": {
+      "pln": "W złotówkach (PLN)",
+      "foreign": "W walutach obcych",
+      "byCurrency": "Według waluty",
+      "byType": "Według typu konta",
+      "byLiquidity": "Według dostępności"
+    },
+    "profitability": {
+      "noData": "Brak danych do analizy rentowności.",
+      "year": "Rok",
+      "startValue": "Wartość pocz.",
+      "netInvested": "Netto wpłacone",
+      "endValue": "Wartość końc.",
+      "gainLoss": "Zysk / strata",
+      "return": "Zwrot %"
+    },
+    "loans": {
+      "title": "Pożyczki własne",
+      "addNew": "Nowa pożyczka",
+      "empty": "Brak pożyczek własnych.",
+      "noTransactions": "Brak transakcji.",
+      "name": "Nazwa",
+      "interestRate": "Oprocentowanie (%)",
+      "rate": "Oprocentowanie: {{rate}}%",
+      "transactions": "Historia",
+      "repay": "Spłata",
+      "withdraw": "Nowe pobranie",
+      "capitalise": "Kapitalizacja odsetek",
+      "active": "Aktywna",
+      "inactive": "Nieaktywna",
+      "confirmCapitalise": "Czy na pewno chcesz dodać odsetki do salda pożyczki?",
+      "capitaliseHint": "Doda {{rate}}% od aktualnego salda ({{balance}}) do salda pożyczki.",
+      "capitaliseAction": "Kapitalizuj odsetki"
     }
   }
 }

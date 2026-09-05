@@ -12,6 +12,7 @@ const MODULE_ROUTES: Record<AppModule, string> = {
   mortgage: '/mortgage',
   degiro: '/degiro',
   invoices: '/invoices',
+  investments: '/investments',
 };
 
 export function MainTopBar() {

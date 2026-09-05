@@ -7,7 +7,7 @@ import type { AppModule } from './modules/helpers';
 import { useTranslation } from 'react-i18next';
 import { WasoftLogo } from './components/icons/WasoftLogo';
 
-const ALL_MODULES: AppModule[] = ['mortgage', 'degiro', 'invoices'];
+const ALL_MODULES: AppModule[] = ['mortgage', 'degiro', 'invoices', 'investments'];
 
 function App() {
   const { user, loading: authLoading, login, logout, hasRole } = useAuth();
@@ -52,6 +52,8 @@ function App() {
       <Route path="/degiro/*" element={<Navigate to="/degiro" replace />} />
       <Route path="/mortgage" element={guard('mortgage')} />
       <Route path="/mortgage/*" element={hasRole('mortgage') ? <MainScreen /> : <Navigate to={`/${defaultModule}`} replace />} />
+      <Route path="/investments" element={guard('investments')} />
+      <Route path="/investments/*" element={hasRole('investments') ? <MainScreen /> : <Navigate to={`/${defaultModule}`} replace />} />
       <Route path="*" element={<Navigate to={`/${defaultModule}`} replace />} />
     </Routes>
   );

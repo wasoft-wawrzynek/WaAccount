@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using WaAccount.Api.Extensions;
 using WaAccount.Degiro.Extensions;
 using WaAccount.Invoices.Extensions;
+using WaAccount.Investments.Extensions;
 using WaAccount.Mortgage.Extensions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
@@ -17,10 +18,12 @@ builder
 builder.Services
     .AddInvoices(builder.Configuration)
     .AddDegiro(builder.Configuration)
-    .AddMortgage(builder.Configuration);
+    .AddMortgage(builder.Configuration)
+    .AddInvestments(builder.Configuration);
 
 var host = builder.Build();
 host.Services
     .RunDegiro()
-    .RunMortgage();
+    .RunMortgage()
+    .RunInvestments();
 host.Run();

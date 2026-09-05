@@ -31,7 +31,8 @@
     "modules": {
       "invoices": "Invoices",
       "degiro": "Degiro",
-      "mortgage": "Mortgage"
+      "mortgage": "Mortgage",
+      "investments": "Retirement Investments"
     }
   },
   "auth": {
@@ -506,6 +507,98 @@
         "milestone": "Drop below {{amount}}",
         "noData": "Set a target monthly payment in settings to view estimates."
       }
+    }
+  },
+  "investments": {
+    "back": "Back",
+    "nav": {
+      "accounts": "Accounts",
+      "summary": "Summary",
+      "diversification": "Diversification",
+      "profitability": "Profitability",
+      "loans": "Self-loans"
+    },
+    "accounts": {
+      "title": "Investment Accounts",
+      "addNew": "Add account",
+      "edit": "Edit account",
+      "empty": "No accounts. Add your first investment account.",
+      "noTransactions": "No transactions.",
+      "transactions": "Transactions",
+      "name": "Name",
+      "description": "Description",
+      "currency": "Currency",
+      "accountType": "Account type",
+      "liquidityType": "Liquidity",
+      "sortOrder": "Sort order",
+      "isActive": "Active",
+      "deactivate": "Deactivate account",
+      "confirmDeactivate": "Are you sure you want to deactivate this account?",
+      "showInactive": "Show inactive ({{count}})"
+    },
+    "transactions": {
+      "date": "Date",
+      "type": "Type",
+      "amountPln": "Amount (PLN)",
+      "amountForeign": "Amount ({{currency}})",
+      "amount": "Amount",
+      "note": "Note",
+      "deposit": "External deposit",
+      "withdrawal": "External withdrawal",
+      "interest": "Interest / dividend",
+      "snapshot": "Portfolio snapshot",
+      "valuePln": "Value (PLN)",
+      "snapshotHint": "Record the current portfolio value. For foreign-currency accounts, the NBP rate will be fetched automatically.",
+      "snapshotNbpHint": "NBP exchange rate will be fetched automatically for the selected date."
+    },
+    "transfer": {
+      "title": "Internal transfer",
+      "date": "Date",
+      "source": "From account",
+      "target": "To account",
+      "amountPln": "Amount (PLN)",
+      "targetAmount": "Target amount ({{currency}})",
+      "note": "Note",
+      "crossCurrencyHint": "Enter the exact amount in the target currency as converted by the bank.",
+      "sameAccountError": "Source and target accounts must be different."
+    },
+    "summary": {
+      "totalValue": "Total portfolio value",
+      "share": "Share"
+    },
+    "diversification": {
+      "pln": "In PLN",
+      "foreign": "In foreign currencies",
+      "byCurrency": "By currency",
+      "byType": "By account type",
+      "byLiquidity": "By liquidity"
+    },
+    "profitability": {
+      "noData": "No data for profitability analysis.",
+      "year": "Year",
+      "startValue": "Start value",
+      "netInvested": "Net invested",
+      "endValue": "End value",
+      "gainLoss": "Gain / loss",
+      "return": "Return %"
+    },
+    "loans": {
+      "title": "Self-loans",
+      "addNew": "New loan",
+      "empty": "No self-loans.",
+      "noTransactions": "No transactions.",
+      "name": "Name",
+      "interestRate": "Interest rate (%)",
+      "rate": "Rate: {{rate}}%",
+      "transactions": "History",
+      "repay": "Repayment",
+      "withdraw": "New withdrawal",
+      "capitalise": "Capitalise interest",
+      "active": "Active",
+      "inactive": "Inactive",
+      "confirmCapitalise": "Are you sure you want to add interest to the loan balance?",
+      "capitaliseHint": "Will add {{rate}}% of the current balance ({{balance}}) to the loan.",
+      "capitaliseAction": "Capitalise interest"
     }
   }
 }
