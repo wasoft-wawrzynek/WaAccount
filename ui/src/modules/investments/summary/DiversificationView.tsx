@@ -13,7 +13,6 @@ function BreakdownBar({ percentage }: { percentage: number }) {
 }
 
 function BreakdownTable({ title, rows }: { title: string; rows: { label: string; valuePln: number; percentage: number }[] }) {
-  const { t } = useTranslation();
   return (
     <div className="rounded-2xl border border-light-200 bg-white/80 p-5 dark:border-dark-700 dark:bg-dark-800/80">
       <p className="mb-4 text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{title}</p>
