@@ -10,15 +10,15 @@ namespace WaAccount.Degiro.Tests.TestSupport;
 
 internal sealed class ImportTestHarness : IAsyncDisposable
 {
-    private readonly InvestmentsDbContext _dbContext;
+    private readonly DegiroDbContext _dbContext;
 
     internal ImportTestHarness()
     {
-        var options = new DbContextOptionsBuilder<InvestmentsDbContext>()
+        var options = new DbContextOptionsBuilder<DegiroDbContext>()
             .UseInMemoryDatabase($"WaAccount.Degiro.Tests.Import-{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new InvestmentsDbContext(options);
+        _dbContext = new DegiroDbContext(options);
 
         var userRepository = new UserRepository(_dbContext);
         var transactionRepository = new TransactionRepository(_dbContext);
@@ -45,7 +45,7 @@ internal sealed class ImportTestHarness : IAsyncDisposable
         Handler = new ImportFromCsvCommandHandler(userRepository, transactionRepository, processorFactory);
     }
 
-    internal InvestmentsDbContext DbContext => _dbContext;
+    internal DegiroDbContext DbContext => _dbContext;
 
     internal ImportFromCsvCommandHandler Handler { get; }
 

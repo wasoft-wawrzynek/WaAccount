@@ -10,9 +10,9 @@ public interface IPositionRepository
 	Task UpdateAsync(Position position, CancellationToken cancellationToken = default);
 }
 
-public class PositionRepository(InvestmentsDbContext dbContext) : IPositionRepository
+public class PositionRepository(DegiroDbContext dbContext) : IPositionRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<Position?> GetByUserAndProductAsync(
 		string userId,

@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("Configuration value 'Degiro:ConnectionString' is missing or empty.");
         }
 
-        services.AddDbContext<InvestmentsDbContext>(options =>
+        services.AddDbContext<DegiroDbContext>(options =>
             options.UseNpgsql(connectionString, npgsqlOptions =>
                 npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName)));
         services.AddRepositories();
@@ -28,7 +28,7 @@ public static class ServiceCollectionExtensions
     public static IServiceProvider MigrateDegiroDatabase(this IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<InvestmentsDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<DegiroDbContext>();
         dbContext.Database.Migrate();
 
         return serviceProvider;

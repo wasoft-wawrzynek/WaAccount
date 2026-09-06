@@ -10,7 +10,7 @@ using WaAccount.Degiro.Database;
 
 namespace WaAccount.Degiro.Database.Migrations
 {
-    [DbContext(typeof(InvestmentsDbContext))]
+    [DbContext(typeof(DegiroDbContext))]
     partial class InvestmentsDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

@@ -3,13 +3,13 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace WaAccount.Degiro.Database;
 
-public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<InvestmentsDbContext>
+public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<DegiroDbContext>
 {
     private const string SchemaName = "degiro";
 
-    public InvestmentsDbContext CreateDbContext(string[] args)
+    public DegiroDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<InvestmentsDbContext>();
+        var optionsBuilder = new DbContextOptionsBuilder<DegiroDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("Degiro__ConnectionString");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
@@ -19,6 +19,6 @@ public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<Investmen
         optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
             npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName));
 
-        return new InvestmentsDbContext(optionsBuilder.Options);
+        return new DegiroDbContext(optionsBuilder.Options);
     }
 }
