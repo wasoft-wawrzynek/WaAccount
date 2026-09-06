@@ -13,8 +13,8 @@ public class DeactivateAccountCommandHandler(IRetirementAccountRepository reposi
         var account = await repository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
 
-        var deactivated = account with { IsActive = false };
-        await repository.UpdateAsync(deactivated, cancellationToken);
+        account.IsActive = false;
+        await repository.UpdateAsync(account, cancellationToken);
 
         logger.LogInformation("Deactivated account {AccountId} for user {UserId}", command.AccountId, command.UserId);
     }

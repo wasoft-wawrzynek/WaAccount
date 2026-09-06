@@ -14,18 +14,15 @@ public class UpdateAccountCommandHandler(IRetirementAccountRepository repository
         var account = await repository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
 
-        var updated = account with
-        {
-            Name = command.Request.Name,
-            Description = command.Request.Description,
-            Currency = command.Request.Currency,
-            AccountType = command.Request.AccountType,
-            LiquidityType = command.Request.LiquidityType,
-            IsActive = command.Request.IsActive,
-            SortOrder = command.Request.SortOrder
-        };
+        account.Name = command.Request.Name;
+        account.Description = command.Request.Description;
+        account.Currency = command.Request.Currency;
+        account.AccountType = command.Request.AccountType;
+        account.LiquidityType = command.Request.LiquidityType;
+        account.IsActive = command.Request.IsActive;
+        account.SortOrder = command.Request.SortOrder;
 
-        await repository.UpdateAsync(updated, cancellationToken);
+        await repository.UpdateAsync(account, cancellationToken);
 
         logger.LogInformation("Updated account {AccountId} for user {UserId}", command.AccountId, command.UserId);
     }
