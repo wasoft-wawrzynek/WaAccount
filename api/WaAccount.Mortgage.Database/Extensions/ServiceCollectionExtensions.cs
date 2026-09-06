@@ -7,6 +7,8 @@ namespace WaAccount.Mortgage.Database.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    private const string SchemaName = "mortgage";
+
     public static IServiceCollection AddMortgageDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetSection("Mortgage")["ConnectionString"];
@@ -15,7 +17,9 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("Configuration value 'Mortgage:ConnectionString' is missing or empty.");
         }
 
-        services.AddDbContext<MortgageDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<MortgageDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName)));
         services.AddRepositories();
 
         return services;

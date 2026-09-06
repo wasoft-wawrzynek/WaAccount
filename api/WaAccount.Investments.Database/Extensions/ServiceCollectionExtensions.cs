@@ -7,6 +7,8 @@ namespace WaAccount.Investments.Database.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    private const string SchemaName = "investments";
+
     public static IServiceCollection AddInvestmentsDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetSection("Investments")["ConnectionString"];
@@ -15,7 +17,9 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("Configuration value 'Investments:ConnectionString' is missing or empty.");
         }
 
-        services.AddDbContext<InvestmentsDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<InvestmentsDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName)));
         services.AddRepositories();
 
         return services;

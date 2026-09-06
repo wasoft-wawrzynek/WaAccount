@@ -17,6 +17,7 @@ namespace WaAccount.Degiro.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("degiro")
                 .HasAnnotation("ProductVersion", "9.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -45,7 +46,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ExchangeRates");
+                    b.ToTable("ExchangeRates", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.FinancialProduct", b =>
@@ -72,7 +73,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FinancialProducts");
+                    b.ToTable("FinancialProducts", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.LotAllocation", b =>
@@ -121,7 +122,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasIndex("SaleTransactionId");
 
-                    b.ToTable("LotAllocations");
+                    b.ToTable("LotAllocations", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.Position", b =>
@@ -158,7 +159,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Positions");
+                    b.ToTable("Positions", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.PurchaseLot", b =>
@@ -211,7 +212,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("PurchaseLots");
+                    b.ToTable("PurchaseLots", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.Transaction", b =>
@@ -283,7 +284,7 @@ namespace WaAccount.Degiro.Database.Migrations
                         .HasDatabaseName("IX_Transactions_UserId_ImportKey")
                         .HasFilter("\"ImportKey\" IS NOT NULL");
 
-                    b.ToTable("Transactions");
+                    b.ToTable("Transactions", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.User", b =>
@@ -301,7 +302,7 @@ namespace WaAccount.Degiro.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", "degiro");
                 });
 
             modelBuilder.Entity("WaAccount.Degiro.Database.Models.LotAllocation", b =>

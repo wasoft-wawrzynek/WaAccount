@@ -5,6 +5,8 @@ namespace WaAccount.Degiro.Database;
 
 public class InvestmentsDbContext : DbContext
 {
+    private const string SchemaName = "degiro";
+
     public InvestmentsDbContext(DbContextOptions<InvestmentsDbContext> options)
         : base(options)
     {
@@ -21,6 +23,7 @@ public class InvestmentsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(SchemaName);
 
         modelBuilder.Entity<Transaction>()
             .HasIndex(t => new { t.UserId, t.ImportKey })

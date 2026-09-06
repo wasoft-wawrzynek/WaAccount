@@ -17,6 +17,7 @@ namespace WaAccount.Investments.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("investments")
                 .HasAnnotation("ProductVersion", "9.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -67,7 +68,7 @@ namespace WaAccount.Investments.Database.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_RetirementAccounts_UserId");
 
-                    b.ToTable("RetirementAccounts", (string)null);
+                    b.ToTable("RetirementAccounts", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.RetirementTransaction", b =>
@@ -118,7 +119,7 @@ namespace WaAccount.Investments.Database.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_RetirementTransactions_UserId");
 
-                    b.ToTable("RetirementTransactions", (string)null);
+                    b.ToTable("RetirementTransactions", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.SelfLoan", b =>
@@ -151,7 +152,7 @@ namespace WaAccount.Investments.Database.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_SelfLoans_UserId");
 
-                    b.ToTable("SelfLoans", (string)null);
+                    b.ToTable("SelfLoans", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.SelfLoanTransaction", b =>
@@ -182,7 +183,7 @@ namespace WaAccount.Investments.Database.Migrations
                     b.HasIndex("SelfLoanId")
                         .HasDatabaseName("IX_SelfLoanTransactions_SelfLoanId");
 
-                    b.ToTable("SelfLoanTransactions", (string)null);
+                    b.ToTable("SelfLoanTransactions", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.RetirementTransaction", b =>

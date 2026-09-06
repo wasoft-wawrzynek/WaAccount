@@ -5,6 +5,8 @@ namespace WaAccount.Investments.Database;
 
 public class InvestmentsDbContext : DbContext
 {
+    private const string SchemaName = "investments";
+
     public InvestmentsDbContext(DbContextOptions<InvestmentsDbContext> options)
         : base(options)
     {
@@ -18,6 +20,7 @@ public class InvestmentsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(SchemaName);
 
         modelBuilder.Entity<RetirementAccount>()
             .ToTable("RetirementAccounts")

@@ -5,6 +5,8 @@ namespace WaAccount.Degiro.Database;
 
 public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<InvestmentsDbContext>
 {
+    private const string SchemaName = "degiro";
+
     public InvestmentsDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<InvestmentsDbContext>();
@@ -14,7 +16,8 @@ public class InvestmentsDbContextFactory : IDesignTimeDbContextFactory<Investmen
             connectionString = "Host=localhost;Database=WaAccount.Degiro;Username=postgres;Password=postgres";
         }
 
-        optionsBuilder.UseNpgsql(connectionString);
+        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName));
 
         return new InvestmentsDbContext(optionsBuilder.Options);
     }
