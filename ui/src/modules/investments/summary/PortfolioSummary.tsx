@@ -23,12 +23,12 @@ export function PortfolioSummary() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-primary-600/20 bg-white/80 p-6 shadow-lg dark:border-primary-500/20 dark:bg-dark-800/80">
+      <div className="rounded-lg border border-primary-600/25 bg-white/35 p-6 dark:border-primary-500/25 dark:bg-dark-900/25">
         <p className="text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{t('investments.summary.totalValue')}</p>
         <p className="mt-2 text-4xl font-black tabular-nums text-dark-900 dark:text-white">{formatPln(data.totalValuePln)}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-light-200 dark:border-dark-700">
+      <div className="overflow-x-auto rounded-lg border border-light-200 dark:border-dark-700">
         <table className="w-full text-sm">
           <thead className="bg-light-50 dark:bg-dark-900/50">
             <tr>

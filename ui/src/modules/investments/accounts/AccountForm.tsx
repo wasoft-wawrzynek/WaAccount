@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { createAccount, updateAccount } from '../../../api/investments/endpoints';
 import type { AccountDto, AccountType, LiquidityType, CreateAccountRequest, UpdateAccountRequest } from '../../../api/investments/models';
 import { inputClass, labelClass, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
+import { AppSelect } from '../../../components/ui/AppSelect';
 
 const ACCOUNT_TYPES: AccountType[] = ['Savings', 'Bonds', 'Fund', 'ETF', 'Crypto', 'Currency', 'Other'];
 const LIQUIDITY_TYPES: LiquidityType[] = ['Immediate', 'Short', 'Locked'];
@@ -65,10 +66,15 @@ export function AccountForm({ account, onSaved, onCancel }: Props) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className={labelClass}>{t('investments.accounts.currency')}</label>
-          <select className={inputClass} value={currency} onChange={e => setCurrency(e.target.value)}>
-            {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
-            <option value="__custom">Inna...</option>
-          </select>
+          <AppSelect
+            value={currency}
+            options={[
+              ...CURRENCIES.map(c => ({ value: c, label: c })),
+              { value: '__custom', label: 'Inna...' },
+            ]}
+            onChange={setCurrency}
+            required
+          />
         </div>
         <div>
           <label className={labelClass}>{t('investments.accounts.sortOrder')}</label>
@@ -78,16 +84,22 @@ export function AccountForm({ account, onSaved, onCancel }: Props) {
 
       <div>
         <label className={labelClass}>{t('investments.accounts.accountType')}</label>
-        <select className={inputClass} value={accountType} onChange={e => setAccountType(e.target.value as AccountType)}>
-          {ACCOUNT_TYPES.map(at => <option key={at} value={at}>{ACCOUNT_TYPE_LABELS[at]}</option>)}
-        </select>
+        <AppSelect
+          value={accountType}
+          options={ACCOUNT_TYPES.map(at => ({ value: at, label: ACCOUNT_TYPE_LABELS[at] ?? at }))}
+          onChange={(value) => setAccountType(value as AccountType)}
+          required
+        />
       </div>
 
       <div>
         <label className={labelClass}>{t('investments.accounts.liquidityType')}</label>
-        <select className={inputClass} value={liquidityType} onChange={e => setLiquidityType(e.target.value as LiquidityType)}>
-          {LIQUIDITY_TYPES.map(l => <option key={l} value={l}>{LIQUIDITY_TYPE_LABELS[l]}</option>)}
-        </select>
+        <AppSelect
+          value={liquidityType}
+          options={LIQUIDITY_TYPES.map(l => ({ value: l, label: LIQUIDITY_TYPE_LABELS[l] ?? l }))}
+          onChange={(value) => setLiquidityType(value as LiquidityType)}
+          required
+        />
       </div>
 
       {account && (

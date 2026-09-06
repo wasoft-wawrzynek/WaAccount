@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TabStrip } from '../../components/TabStrip';
 import { AccountList } from './accounts/AccountList';
 import { AccountForm } from './accounts/AccountForm';
 import { AccountDetail } from './accounts/AccountDetail';
@@ -40,25 +41,12 @@ export function Module() {
 
   return (
     <div className="space-y-6">
-      {/* Navigation tabs */}
-      <div className="flex flex-wrap gap-2">
-        {views.map(v => (
-          <button
-            key={v.id}
-            type="button"
-            onClick={() => goToList(v.id)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
-              activeView === v.id
-                ? 'bg-dark-900 text-white dark:bg-primary-500 dark:text-black'
-                : 'border border-light-300 text-dark-700 hover:bg-light-100 dark:border-dark-600 dark:text-gray-300 dark:hover:bg-dark-800'
-            }`}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
+      <TabStrip
+        value={activeView ?? 'accounts'}
+        onChange={goToList}
+        options={views.map(v => ({ value: v.id, label: v.label }))}
+      />
 
-      {/* Screens */}
       {screen.type === 'list' && screen.view === 'accounts' && (
         <AccountList
           onSelectAccount={(account) => setScreen({ type: 'accountDetail', account })}

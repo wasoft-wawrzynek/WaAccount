@@ -14,7 +14,7 @@ function BreakdownBar({ percentage }: { percentage: number }) {
 
 function BreakdownTable({ title, rows }: { title: string; rows: { label: string; valuePln: number; percentage: number }[] }) {
   return (
-    <div className="rounded-2xl border border-light-200 bg-white/80 p-5 dark:border-dark-700 dark:bg-dark-800/80">
+    <div className="rounded-lg border border-light-200 bg-white/30 p-5 dark:border-dark-700 dark:bg-dark-900/25">
       <p className="mb-4 text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{title}</p>
       <div className="space-y-3">
         {rows.map(row => (
@@ -57,13 +57,13 @@ export function DiversificationView() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-primary-600/20 bg-white/80 p-5 dark:border-primary-500/20 dark:bg-dark-800/80">
+        <div className="rounded-lg border border-primary-600/25 bg-white/30 p-5 dark:border-primary-500/25 dark:bg-dark-900/25">
           <p className="text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{t('investments.diversification.pln')}</p>
           <p className="mt-2 text-2xl font-black tabular-nums text-dark-900 dark:text-white">{formatPln(data.plnValuePln)}</p>
           <BreakdownBar percentage={plnPct} />
           <p className="mt-1 text-xs tabular-nums text-light-500 dark:text-gray-500">{plnPct.toFixed(1)}%</p>
         </div>
-        <div className="rounded-2xl border border-primary-600/20 bg-white/80 p-5 dark:border-primary-500/20 dark:bg-dark-800/80">
+        <div className="rounded-lg border border-primary-600/25 bg-white/30 p-5 dark:border-primary-500/25 dark:bg-dark-900/25">
           <p className="text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{t('investments.diversification.foreign')}</p>
           <p className="mt-2 text-2xl font-black tabular-nums text-dark-900 dark:text-white">{formatPln(data.foreignValuePln)}</p>
           <BreakdownBar percentage={foreignPct} />

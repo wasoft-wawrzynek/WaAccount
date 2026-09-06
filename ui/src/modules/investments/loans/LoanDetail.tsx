@@ -115,7 +115,7 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated }: Props) {
       {tab === 'transactions' && (
         loading ? <p className="text-sm text-light-500">{t('common.processing')}</p> :
         !detail?.transactions.length ? <p className="text-sm text-light-500">{t('investments.loans.noTransactions')}</p> :
-        <div className="overflow-x-auto rounded-2xl border border-light-200 dark:border-dark-700">
+        <div className="overflow-x-auto rounded-lg border border-light-200 dark:border-dark-700">
           <table className="w-full text-sm">
             <thead className="bg-light-50 dark:bg-dark-900/50">
               <tr>

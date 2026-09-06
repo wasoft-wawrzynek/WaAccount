@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getAccounts, recordTransfer } from '../../../api/investments/endpoints';
 import type { AccountDto } from '../../../api/investments/models';
 import { inputClass, labelClass, today } from '../shared/helpers';
+import { AppSelect } from '../../../components/ui/AppSelect';
 
 interface Props {
   onDone: () => void;
@@ -67,16 +68,24 @@ export function TransferForm({ onDone, onCancel }: Props) {
 
       <div>
         <label className={labelClass}>{t('investments.transfer.source')}</label>
-        <select className={inputClass} value={sourceId} onChange={e => setSourceId(e.target.value)}>
-          {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        <AppSelect
+          value={sourceId}
+          options={accounts.map(a => ({ value: a.id, label: `${a.name} (${a.currency})` }))}
+          onChange={setSourceId}
+          disabled={accounts.length === 0}
+          required
+        />
       </div>
 
       <div>
         <label className={labelClass}>{t('investments.transfer.target')}</label>
-        <select className={inputClass} value={targetId} onChange={e => setTargetId(e.target.value)}>
-          {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        <AppSelect
+          value={targetId}
+          options={accounts.map(a => ({ value: a.id, label: `${a.name} (${a.currency})` }))}
+          onChange={setTargetId}
+          disabled={accounts.length === 0}
+          required
+        />
       </div>
 
       <div>

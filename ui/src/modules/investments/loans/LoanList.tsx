@@ -61,7 +61,7 @@ export function LoanList({ onSelectLoan, refreshKey }: Props) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleCreate} className="max-w-sm space-y-4 rounded-2xl border border-light-200 bg-white/80 p-5 dark:border-dark-700 dark:bg-dark-800/80">
+        <form onSubmit={handleCreate} className="max-w-sm space-y-4 rounded-lg border border-light-200 bg-white/30 p-5 dark:border-dark-700 dark:bg-dark-900/25">
           <div>
             <label className={labelClass}>{t('investments.loans.name')}</label>
             <input className={inputClass} value={name} onChange={e => setName(e.target.value)} required />
@@ -94,7 +94,7 @@ export function LoanList({ onSelectLoan, refreshKey }: Props) {
             key={loan.id}
             type="button"
             onClick={() => onSelectLoan(loan)}
-            className="rounded-2xl border border-primary-600/15 bg-white/80 p-5 text-left shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg dark:border-primary-500/15 dark:bg-dark-800/80"
+            className="rounded-lg border border-primary-600/20 bg-white/30 p-5 text-left transition-colors hover:border-primary-600/35 dark:border-primary-500/20 dark:bg-dark-900/25"
           >
             <div className="flex items-start justify-between gap-3">
               <p className="font-black text-dark-900 dark:text-white">{loan.name}</p>

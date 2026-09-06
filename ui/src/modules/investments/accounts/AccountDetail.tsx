@@ -162,7 +162,7 @@ export function AccountDetail({ account, onBack, onUpdated }: Props) {
           {Object.entries(groupedByMonth).sort(([a], [b]) => b.localeCompare(a)).map(([month, txs]) => (
             <div key={month}>
               <p className="mb-2 text-xs font-black uppercase tracking-widest text-light-500 dark:text-gray-500">{month}</p>
-              <div className="overflow-x-auto rounded-2xl border border-light-200 dark:border-dark-700">
+              <div className="overflow-x-auto rounded-lg border border-light-200 dark:border-dark-700">
                 <table className="w-full text-sm">
                   <thead className="bg-light-50 dark:bg-dark-900/50">
                     <tr>

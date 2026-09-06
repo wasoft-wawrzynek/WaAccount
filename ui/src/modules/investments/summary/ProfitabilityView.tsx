@@ -34,7 +34,7 @@ export function ProfitabilityView() {
           <h3 className="mb-3 text-base font-black text-dark-900 dark:text-white">
             {account.accountName} <span className="text-xs font-bold text-light-500 dark:text-gray-500">({account.currency})</span>
           </h3>
-          <div className="overflow-x-auto rounded-2xl border border-light-200 dark:border-dark-700">
+          <div className="overflow-x-auto rounded-lg border border-light-200 dark:border-dark-700">
             <table className="w-full text-sm">
               <thead className="bg-light-50 dark:bg-dark-900/50">
                 <tr>

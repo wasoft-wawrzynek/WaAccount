@@ -56,16 +56,23 @@ export function AccountList({ onSelectAccount, onCreateNew, onTransfer, refreshK
           <button
             type="button"
             onClick={onTransfer}
-            className="rounded-xl border border-primary-600/30 bg-white/70 px-4 py-2 text-sm font-bold text-dark-700 transition-colors hover:bg-white dark:border-primary-500/30 dark:bg-dark-800/70 dark:text-gray-200 dark:hover:bg-dark-800"
+            title={t('investments.transfer.title')}
+            className="flex items-center gap-2 px-3 py-2 border-2 border-primary-600/30 dark:border-primary-500/30 text-primary-700 dark:text-primary-400 font-bold rounded-xl hover:border-primary-600/60 dark:hover:border-primary-500/60 hover:bg-primary-600/5 dark:hover:bg-primary-500/5 transition-all duration-200"
           >
-            {t('investments.transfer.title')}
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+            <span>{t('investments.transfer.title')}</span>
           </button>
           <button
             type="button"
             onClick={onCreateNew}
-            className="rounded-xl bg-dark-900 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-dark-800 dark:bg-primary-500 dark:text-black dark:hover:bg-primary-400"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-400 text-black font-bold rounded-xl shadow-lg hover:from-primary-400 hover:to-primary-500 transition-all duration-300"
           >
-            {t('investments.accounts.addNew')}
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>{t('investments.accounts.addNew')}</span>
           </button>
         </div>
       </div>
@@ -87,7 +94,7 @@ export function AccountList({ onSelectAccount, onCreateNew, onTransfer, refreshK
             key={account.id}
             type="button"
             onClick={() => onSelectAccount(account)}
-            className="group relative overflow-hidden rounded-2xl border border-primary-600/15 bg-white/80 p-5 text-left shadow-md transition-all hover:-translate-y-0.5 hover:border-primary-600/30 hover:shadow-lg dark:border-primary-500/15 dark:bg-dark-800/80"
+            className="group relative overflow-hidden rounded-lg border border-primary-600/20 bg-white/30 p-5 text-left transition-colors hover:border-primary-600/35 dark:border-primary-500/20 dark:bg-dark-900/25"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -131,7 +138,7 @@ export function AccountList({ onSelectAccount, onCreateNew, onTransfer, refreshK
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {inactive.map(account => (
-              <div key={account.id} className="rounded-2xl border border-light-200 bg-light-50/50 p-4 opacity-60 dark:border-dark-700 dark:bg-dark-900/50">
+              <div key={account.id} className="rounded-lg border border-light-200 bg-light-50/30 p-4 opacity-60 dark:border-dark-700 dark:bg-dark-900/30">
                 <p className="font-bold text-dark-700 dark:text-gray-300">{account.name}</p>
                 <p className="text-xs text-light-500 dark:text-gray-500">{ACCOUNT_TYPE_LABELS[account.accountType]} · {account.currency}</p>
               </div>
