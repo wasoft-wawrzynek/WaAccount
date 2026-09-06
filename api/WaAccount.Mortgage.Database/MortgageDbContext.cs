@@ -5,6 +5,8 @@ namespace WaAccount.Mortgage.Database;
 
 public class MortgageDbContext : DbContext
 {
+    private const string SchemaName = "mortgage";
+
     public MortgageDbContext(DbContextOptions<MortgageDbContext> options)
         : base(options)
     {
@@ -23,6 +25,7 @@ public class MortgageDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(SchemaName);
 
         // Configure User
         modelBuilder.Entity<User>()

@@ -17,6 +17,7 @@ namespace WaAccount.Mortgage.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("mortgage")
                 .HasAnnotation("ProductVersion", "9.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -35,7 +36,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_MortgageUsers_UserId");
 
-                    b.ToTable("MortgageUsers", (string)null);
+                    b.ToTable("MortgageUsers", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Disbursement", b =>
@@ -63,7 +64,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("MortgageId")
                         .HasDatabaseName("IX_Disbursements_MortgageId");
 
-                    b.ToTable("Disbursements", (string)null);
+                    b.ToTable("Disbursements", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Installment", b =>
@@ -115,7 +116,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("ScenarioId", "InstallmentNumber")
                         .HasDatabaseName("IX_Installments_ScenarioId_InstallmentNumber");
 
-                    b.ToTable("Installments", (string)null);
+                    b.ToTable("Installments", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.InterestRateChange", b =>
@@ -143,7 +144,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("MortgageId")
                         .HasDatabaseName("IX_InterestRateChanges_MortgageId");
 
-                    b.ToTable("InterestRateChanges", (string)null);
+                    b.ToTable("InterestRateChanges", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Mortgage", b =>
@@ -188,7 +189,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("OwnerId")
                         .HasDatabaseName("IX_Mortgages_OwnerId");
 
-                    b.ToTable("Mortgages", (string)null);
+                    b.ToTable("Mortgages", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Overpayment", b =>
@@ -222,7 +223,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                     b.HasIndex("MortgageId")
                         .HasDatabaseName("IX_Overpayments_MortgageId");
 
-                    b.ToTable("Overpayments", (string)null);
+                    b.ToTable("Overpayments", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.Scenario", b =>
@@ -256,7 +257,7 @@ namespace WaAccount.Mortgage.Database.Migrations
                         .HasDatabaseName("IX_Scenario_MainPerMortgage")
                         .HasFilter("\"IsMain\" = TRUE");
 
-                    b.ToTable("Scenarios", (string)null);
+                    b.ToTable("Scenarios", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioDisbursement", b =>
@@ -271,7 +272,7 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.HasIndex("DisbursementId");
 
-                    b.ToTable("ScenarioDisbursements", (string)null);
+                    b.ToTable("ScenarioDisbursements", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.ScenarioOverpayment", b =>
@@ -286,7 +287,7 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.HasIndex("OverpaymentId");
 
-                    b.ToTable("ScenarioOverpayments", (string)null);
+                    b.ToTable("ScenarioOverpayments", "mortgage");
                 });
 
             modelBuilder.Entity("WaAccount.Mortgage.Database.Models.User", b =>
@@ -307,7 +308,7 @@ namespace WaAccount.Mortgage.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", "mortgage");
                 });
 
             modelBuilder.Entity("MortgageUsers", b =>
