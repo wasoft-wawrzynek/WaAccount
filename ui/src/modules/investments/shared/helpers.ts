@@ -1,4 +1,4 @@
-export { inputClass, labelClass, compactInputClass, tableCellClass, tableHeaderClass } from '../../mortgage/shared/styles';
+export { inputClass, labelClass, compactInputClass, tableCellClass, tableHeaderClass } from '../../../components/ui/formStyles';
 
 export const formatPln = (value: number): string =>
   new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN', maximumFractionDigits: 2 }).format(value);
