@@ -5,6 +5,7 @@ import type { CreateMortgageRequest, CreateMortgageDisbursement, WiborFrequency 
 import type { ApiError } from '../../../api';
 import { BusySpinnerIcon, BackButton, ErrorAlert } from '../shared/components/EditorCommon';
 import { AppSelect } from '../../../components/ui/AppSelect';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 import { inputClass, labelClass } from '../shared/styles';
 import { MortgageDisbursementsSection } from './MortgageDisbursementsSection';
 
@@ -74,8 +75,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
           <div>
             <label className={labelClass}>{t('mortgage.create.totalInstallmentsLabel')}</label>
-            <input
-              type="number"
+            <AppNumberInput
               min="1"
               max="600"
               value={totalInstallments}
@@ -87,8 +87,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
           <div>
             <label className={labelClass}>{t('mortgage.create.gracePeriodMonthsLabel')}</label>
-            <input
-              type="number"
+            <AppNumberInput
               min="0"
               max="60"
               value={gracePeriodMonths}
@@ -100,8 +99,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
 
           <div>
             <label className={labelClass}>{t('mortgage.create.installmentDayLabel')}</label>
-            <input
-              type="number"
+            <AppNumberInput
               min="1"
               max="28"
               value={installmentDay}
@@ -114,8 +112,7 @@ export function CreateMortgageView({ onCreated, onBack }: Props) {
           <div>
             <label className={labelClass}>{t('mortgage.create.bankMarginLabel')}</label>
             <div className="relative">
-              <input
-                type="number"
+              <AppNumberInput
                 step="0.001"
                 min="0"
                 max="100"

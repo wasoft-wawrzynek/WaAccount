@@ -174,7 +174,7 @@ export function AppSelect({
           ref={listRef}
           role="listbox"
           id={listboxId}
-          className="absolute z-50 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border-2 border-primary-600/20 dark:border-primary-500/20 bg-white/95 dark:bg-dark-800/95 backdrop-blur-xl shadow-2xl shadow-black/20 dark:shadow-black/50 py-1 scrollbar-thin"
+          className="absolute z-50 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border-2 border-primary-600/20 dark:border-primary-500/20 bg-white/95 dark:bg-dark-800/95 backdrop-blur-xl shadow-2xl shadow-black/20 dark:shadow-black/50 py-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.primary.600)_theme(colors.light.200)] dark:[scrollbar-color:theme(colors.primary.500)_theme(colors.dark.700)] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-light-200/70 dark:[&::-webkit-scrollbar-track]:bg-dark-700/70 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary-600/70 dark:[&::-webkit-scrollbar-thumb]:bg-primary-500/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-primary-600 dark:hover:[&::-webkit-scrollbar-thumb]:bg-primary-500"
         >
           {options.map((opt, i) => {
             const isSelected = String(opt.value) === stringValue;

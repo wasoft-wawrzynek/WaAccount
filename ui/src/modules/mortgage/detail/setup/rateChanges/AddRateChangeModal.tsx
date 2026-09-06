@@ -6,6 +6,7 @@ import type { ApiError } from '../../../../../api';
 import { fromInputDateToIso, toInputDate } from '../../../shared/helpers';
 import { inputClass, labelClass } from '../../../shared/styles';
 import { QuickAddModal } from '../../../shared/components/QuickAddModal';
+import { AppNumberInput } from '../../../../../components/ui/AppNumberInput';
 
 interface Props {
   mortgageId: number;
@@ -118,9 +119,8 @@ export function AddRateChangeModal({ mortgageId, existingRateChanges, cadenceInM
           {t('mortgage.rateChange.history.wiborRate')}
         </label>
         <div className="relative">
-          <input
+          <AppNumberInput
             id="wibor-rate"
-            type="number"
             min="0"
             step="0.01"
             value={ratePercent}

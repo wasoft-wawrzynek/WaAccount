@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { compactInputClass, tableHeaderClass } from '../../../shared/styles';
 import { IconButton } from '../../../../../components/ui/IconButton';
+import { AppNumberInput } from '../../../../../components/ui/AppNumberInput';
 import { formatDate } from '../../../shared/helpers';
 
 interface EditableRateRow {
@@ -152,8 +153,7 @@ export function RateChangesTable({
                     </span>
                     {isEditMode ? (
                       <div className="relative w-28">
-                        <input
-                          type="number"
+                        <AppNumberInput
                           value={row.ratePercent}
                           onChange={(e) => onRateChange(row.key, e.target.value)}
                           onBlur={() => onRateBlur(row.key)}
@@ -259,8 +259,7 @@ export function RateChangesTable({
                   {isEditMode ? (
                     <div className="ml-auto w-40">
                       <div className="relative">
-                        <input
-                          type="number"
+                        <AppNumberInput
                           value={row.ratePercent}
                           onChange={(e) => onRateChange(row.key, e.target.value)}
                           onBlur={() => onRateBlur(row.key)}

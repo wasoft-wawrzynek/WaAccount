@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getLoans, createLoan } from '../../../api/investments/endpoints';
 import type { SelfLoanDto } from '../../../api/investments/models';
 import { formatPln, inputClass, labelClass } from '../shared/helpers';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface Props {
   onSelectLoan: (loan: SelfLoanDto) => void;
@@ -68,7 +69,7 @@ export function LoanList({ onSelectLoan, refreshKey }: Props) {
           </div>
           <div>
             <label className={labelClass}>{t('investments.loans.interestRate')}</label>
-            <input type="number" step="0.1" min="0" className={inputClass} value={rate} onChange={e => setRate(e.target.value)} required />
+            <AppNumberInput step="0.1" min="0" className={inputClass} value={rate} onChange={e => setRate(e.target.value)} required />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex gap-3">

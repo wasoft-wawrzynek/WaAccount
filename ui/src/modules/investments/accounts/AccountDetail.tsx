@@ -14,6 +14,7 @@ import {
   inputClass, labelClass, today,
 } from '../shared/helpers';
 import { AccountForm } from './AccountForm';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface Props {
   account: AccountDto;
@@ -203,7 +204,7 @@ export function AccountDetail({ account, onBack, onUpdated }: Props) {
           </div>
           <div>
             <label className={labelClass}>{t('investments.transactions.amountPln')}</label>
-            <input type="number" step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
+            <AppNumberInput step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
           </div>
           <div>
             <label className={labelClass}>{t('investments.transactions.note')}</label>
@@ -223,12 +224,12 @@ export function AccountDetail({ account, onBack, onUpdated }: Props) {
           </div>
           <div>
             <label className={labelClass}>{t('investments.transactions.amountPln')}</label>
-            <input type="number" step="0.01" min="0" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
+            <AppNumberInput step="0.01" min="0" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
           </div>
           {!isPlnAccount && (
             <div>
               <label className={labelClass}>{t('investments.transactions.amountForeign', { currency: account.currency })}</label>
-              <input type="number" step="0.0001" min="0" className={inputClass} value={amountForeign} onChange={e => setAmountForeign(e.target.value)} />
+              <AppNumberInput step="0.0001" min="0" className={inputClass} value={amountForeign} onChange={e => setAmountForeign(e.target.value)} />
             </div>
           )}
           <div>
@@ -254,8 +255,8 @@ export function AccountDetail({ account, onBack, onUpdated }: Props) {
                 ? t('investments.transactions.valuePln')
                 : t('investments.transactions.amountForeign', { currency: account.currency })}
             </label>
-            <input
-              type="number" step="0.0001" min="0" className={inputClass}
+            <AppNumberInput
+              step="0.0001" min="0" className={inputClass}
               value={isPlnAccount ? amountPln : amountForeign}
               onChange={e => isPlnAccount ? setAmountPln(e.target.value) : setAmountForeign(e.target.value)}
               required

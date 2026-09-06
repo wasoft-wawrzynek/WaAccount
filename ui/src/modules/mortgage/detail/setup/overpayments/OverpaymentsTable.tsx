@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { compactInputClass, tableCellClass, tableHeaderClass } from '../../../shared/styles';
 import { IconButton } from '../../../../../components/ui/IconButton';
+import { AppNumberInput } from '../../../../../components/ui/AppNumberInput';
 import { formatCurrency, formatDate } from '../../../shared/helpers';
 import type { EditableOverpayment } from './helpers';
 
@@ -87,8 +88,7 @@ export function OverpaymentsTable({
                     </span>
                     {isEditMode ? (
                       <div className="relative w-36">
-                        <input
-                          type="number"
+                        <AppNumberInput
                           min="0.01"
                           step="0.01"
                           value={row.amount}
@@ -178,8 +178,7 @@ export function OverpaymentsTable({
               <td className={`${tableCellClass} text-right`}>
                 {isEditMode ? (
                   <div className="ml-auto w-40 relative">
-                    <input
-                      type="number"
+                    <AppNumberInput
                       min="0.01"
                       step="0.01"
                       value={row.amount}

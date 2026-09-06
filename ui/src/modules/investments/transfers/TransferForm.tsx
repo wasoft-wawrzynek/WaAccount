@@ -4,6 +4,7 @@ import { getAccounts, recordTransfer } from '../../../api/investments/endpoints'
 import type { AccountDto } from '../../../api/investments/models';
 import { inputClass, labelClass, today } from '../shared/helpers';
 import { AppSelect } from '../../../components/ui/AppSelect';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface Props {
   onDone: () => void;
@@ -93,7 +94,7 @@ export function TransferForm({ onDone, onCancel }: Props) {
           {t('investments.transfer.amountPln')}
           {sourceAccount && ` (${t('investments.transfer.fromAccount')}: ${sourceAccount.name})`}
         </label>
-        <input type="number" step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
+        <AppNumberInput step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required />
       </div>
 
       {isCrossCurrency && (
@@ -101,7 +102,7 @@ export function TransferForm({ onDone, onCancel }: Props) {
           <label className={labelClass}>
             {t('investments.transfer.targetAmount', { currency: targetAccount!.currency })}
           </label>
-          <input type="number" step="0.0001" min="0.0001" className={inputClass} value={targetAmountForeign} onChange={e => setTargetAmountForeign(e.target.value)} required />
+          <AppNumberInput step="0.0001" min="0.0001" className={inputClass} value={targetAmountForeign} onChange={e => setTargetAmountForeign(e.target.value)} required />
           <p className="mt-1 text-xs text-light-500 dark:text-gray-500">{t('investments.transfer.crossCurrencyHint')}</p>
         </div>
       )}

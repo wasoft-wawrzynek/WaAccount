@@ -4,6 +4,7 @@ import { createAccount, updateAccount } from '../../../api/investments/endpoints
 import type { AccountDto, AccountType, LiquidityType, CreateAccountRequest, UpdateAccountRequest } from '../../../api/investments/models';
 import { inputClass, labelClass, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
 import { AppSelect } from '../../../components/ui/AppSelect';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 const ACCOUNT_TYPES: AccountType[] = ['Savings', 'Bonds', 'Fund', 'ETF', 'Crypto', 'Currency', 'Other'];
 const LIQUIDITY_TYPES: LiquidityType[] = ['Immediate', 'Short', 'Locked'];
@@ -78,7 +79,7 @@ export function AccountForm({ account, onSaved, onCancel }: Props) {
         </div>
         <div>
           <label className={labelClass}>{t('investments.accounts.sortOrder')}</label>
-          <input type="number" className={inputClass} value={sortOrder} onChange={e => setSortOrder(Number(e.target.value))} />
+          <AppNumberInput className={inputClass} value={sortOrder} onChange={e => setSortOrder(Number(e.target.value))} />
         </div>
       </div>
 

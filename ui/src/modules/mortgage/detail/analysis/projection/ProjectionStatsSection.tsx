@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../../../components/ui/AppButton';
+import { AppNumberInput } from '../../../../../components/ui/AppNumberInput';
 import { formatCurrency } from '../../../shared/helpers';
 import { ErrorAlert } from '../../../shared/components/EditorCommon';
 import { SUGGESTION_KEYS, type ProjectionStats, type SuggestionKey } from './types';
@@ -102,9 +103,8 @@ export function ProjectionStatsSection({
                 {t('mortgage.projection.monthlyPaymentLabel')}
               </label>
               <div className="relative">
-                <input
+                <AppNumberInput
                   id="monthly-payment-input"
-                  type="number"
                   min="0"
                   step="100"
                   value={monthlyPayment}

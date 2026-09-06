@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { inputClass, labelClass } from '../shared/styles';
 import { IconButton } from '../../../components/ui/IconButton';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface DisbursementEntry {
   amount: string;
@@ -46,8 +47,7 @@ export function MortgageDisbursementsSection({ disbursements, onAdd, onRemove, o
         >
           <div className="flex-1">
             <label className={labelClass}>{t('mortgage.create.trancheAmountLabel')}</label>
-            <input
-              type="number"
+            <AppNumberInput
               min="1"
               step="0.01"
               value={disbursement.amount}

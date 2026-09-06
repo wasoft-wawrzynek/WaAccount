@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getLoanDetail, recordLoanRepayment, recordLoanWithdrawal, capitaliseLoanInterest } from '../../../api/investments/endpoints';
 import type { SelfLoanDto, SelfLoanDetailDto } from '../../../api/investments/models';
 import { formatPln, formatDate, inputClass, labelClass, today } from '../shared/helpers';
+import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface Props {
   loan: SelfLoanDto;
@@ -147,7 +148,7 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated }: Props) {
           </div>
           <div>
             <label className={labelClass}>{t('investments.transactions.amountPln')}</label>
-            <input type="number" step="0.01" min="0.01" className={inputClass} value={amount} onChange={e => setAmount(e.target.value)} required />
+            <AppNumberInput step="0.01" min="0.01" className={inputClass} value={amount} onChange={e => setAmount(e.target.value)} required />
           </div>
           <div>
             <label className={labelClass}>{t('investments.transactions.note')}</label>

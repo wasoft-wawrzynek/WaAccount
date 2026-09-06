@@ -6,6 +6,7 @@ import { EditorViewHeader } from '../../../shared/components/EditorViewHeader';
 import { ErrorAlert, LoadingSpinner } from '../../../shared/components/EditorCommon';
 import { MobileEditorFab } from '../../../shared/components/MobileEditorFab';
 import { inputClass, labelClass } from '../../../shared/styles';
+import { AppNumberInput } from '../../../../../components/ui/AppNumberInput';
 
 interface Props {
   mortgageId: number;
@@ -113,8 +114,7 @@ export function SettingsView({ mortgageId, onBack, onSuccess, hideBackButton = f
           {t('mortgage.settings.targetMonthlyPaymentHint')}
         </p>
         {isEditMode ? (
-          <input
-            type="number"
+          <AppNumberInput
             min="0"
             step="0.01"
             value={draftValue}
