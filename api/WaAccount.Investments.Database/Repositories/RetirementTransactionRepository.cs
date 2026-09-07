@@ -11,6 +11,9 @@ public interface IRetirementTransactionRepository
     /// <summary>Returns all transactions for a user (all accounts).</summary>
     Task<List<RetirementTransaction>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>Returns all transactions for a set of account IDs (used for shared/read-only views).</summary>
+    Task<List<RetirementTransaction>> GetByAccountIdsAsync(IEnumerable<int> accountIds, CancellationToken cancellationToken = default);
+
     /// <summary>Adds a new transaction.</summary>
     Task<RetirementTransaction> AddAsync(RetirementTransaction transaction, CancellationToken cancellationToken = default);
 
@@ -35,6 +38,18 @@ public class RetirementTransactionRepository(InvestmentsDbContext dbContext) : I
         return await dbContext.RetirementTransactions
             .AsNoTracking()
             .Where(t => t.UserId == userId)
+            .OrderByDescending(t => t.Date)
+            .ThenByDescending(t => t.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<RetirementTransaction>> GetByAccountIdsAsync(IEnumerable<int> accountIds, CancellationToken cancellationToken = default)
+    {
+        var idSet = accountIds.ToHashSet();
+        return await dbContext.RetirementTransactions
+            .AsNoTracking()
+            .Where(t => (t.AccountId.HasValue && idSet.Contains(t.AccountId.Value))
+                     || (t.TargetAccountId.HasValue && idSet.Contains(t.TargetAccountId.Value)))
             .OrderByDescending(t => t.Date)
             .ThenByDescending(t => t.CreatedAt)
             .ToListAsync(cancellationToken);

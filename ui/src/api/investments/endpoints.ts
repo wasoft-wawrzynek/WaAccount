@@ -1,8 +1,11 @@
 import { apiClient } from '../client';
 import type {
   AccountDto,
+  AccountAccessDto,
   CreateAccountRequest,
   UpdateAccountRequest,
+  GrantAccountAccessRequest,
+  ReorderAccountsRequest,
   TransactionDto,
   RecordExternalDepositRequest,
   RecordExternalWithdrawalRequest,
@@ -15,6 +18,7 @@ import type {
   SelfLoanDto,
   SelfLoanDetailDto,
   CreateSelfLoanRequest,
+  UpdateSelfLoanRequest,
   RecordSelfLoanRepaymentRequest,
   RecordSelfLoanWithdrawalRequest,
 } from './models';
@@ -30,6 +34,18 @@ export const updateAccount = (id: number, request: UpdateAccountRequest): Promis
 
 export const deactivateAccount = (id: number): Promise<void> =>
   apiClient.delete<void>(`/investments/accounts/${id}`);
+
+export const reorderAccounts = (request: ReorderAccountsRequest): Promise<void> =>
+  apiClient.put<void>('/investments/accounts/reorder', request);
+
+export const getAccountAccess = (id: number): Promise<AccountAccessDto[]> =>
+  apiClient.get<AccountAccessDto[]>(`/investments/accounts/${id}/access`);
+
+export const grantAccountAccess = (id: number, request: GrantAccountAccessRequest): Promise<{ id: number }> =>
+  apiClient.post<{ id: number }>(`/investments/accounts/${id}/access`, request);
+
+export const revokeAccountAccess = (accountId: number, accessId: number): Promise<void> =>
+  apiClient.delete<void>(`/investments/accounts/${accountId}/access/${accessId}`);
 
 export const getAccountTransactions = (id: number): Promise<TransactionDto[]> =>
   apiClient.get<TransactionDto[]>(`/investments/accounts/${id}/transactions`);
@@ -66,6 +82,9 @@ export const getLoanDetail = (id: number): Promise<SelfLoanDetailDto> =>
 
 export const createLoan = (request: CreateSelfLoanRequest): Promise<{ id: number }> =>
   apiClient.post<{ id: number }>('/investments/loans', request);
+
+export const updateLoan = (id: number, request: UpdateSelfLoanRequest): Promise<void> =>
+  apiClient.put<void>(`/investments/loans/${id}`, request);
 
 export const recordLoanRepayment = (id: number, request: RecordSelfLoanRepaymentRequest): Promise<{ id: number }> =>
   apiClient.post<{ id: number }>(`/investments/loans/${id}/repay`, request);

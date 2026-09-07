@@ -23,6 +23,40 @@ namespace WaAccount.Investments.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.AccountAccess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OwnerUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SharedWithUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("IX_AccountAccesses_AccountId");
+
+                    b.HasIndex("AccountId", "SharedWithUserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AccountAccesses_AccountId_UserId");
+
+                    b.ToTable("AccountAccesses", "investments");
+                });
+
             modelBuilder.Entity("WaAccount.Investments.Database.Models.RetirementAccount", b =>
                 {
                     b.Property<int>("Id")
@@ -184,6 +218,17 @@ namespace WaAccount.Investments.Database.Migrations
                         .HasDatabaseName("IX_SelfLoanTransactions_SelfLoanId");
 
                     b.ToTable("SelfLoanTransactions", "investments");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.AccountAccess", b =>
+                {
+                    b.HasOne("WaAccount.Investments.Database.Models.RetirementAccount", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.RetirementTransaction", b =>

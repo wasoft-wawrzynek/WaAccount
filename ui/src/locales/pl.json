@@ -513,6 +513,10 @@
   },
   "investments": {
     "back": "Wróć",
+    "mode": {
+      "analysis": "Analiza",
+      "config": "Konfiguracja"
+    },
     "nav": {
       "accounts": "Konta",
       "summary": "Podsumowanie",
@@ -523,6 +527,7 @@
     "accounts": {
       "title": "Konta inwestycyjne",
       "addNew": "Dodaj konto",
+      "addNewHint": "Skonfiguruj nowe konto inwestycyjne",
       "edit": "Edytuj konto",
       "empty": "Brak kont. Dodaj pierwsze konto inwestycyjne.",
       "noTransactions": "Brak transakcji.",
@@ -531,12 +536,26 @@
       "description": "Opis",
       "currency": "Waluta",
       "accountType": "Typ konta",
+      "typeHintInterest": "Konto tylko odsetkowe — wartość nominalna nie spada, przyjmuje wyłącznie wpływ odsetek.",
+      "typeHintMarket": "Konto rynkowe — wartość portfela zmienia się dynamicznie, wymaga miesięcznej wyceny.",
       "liquidityType": "Dostępność środków",
-      "sortOrder": "Kolejność",
       "isActive": "Aktywne",
+      "isActiveHint": "Nieaktywne konta są ukryte w trybie analizy",
+      "dragHint": "Przeciągnij, aby zmienić kolejność",
+      "readOnly": "tylko odczyt",
       "deactivate": "Dezaktywuj konto",
       "confirmDeactivate": "Czy na pewno chcesz dezaktywować to konto?",
       "showInactive": "Pokaż nieaktywne ({{count}})"
+    },
+    "access": {
+      "title": "Dostęp użytkowników",
+      "hint": "Udostępnij konto innemu użytkownikowi (tylko do odczytu)",
+      "empty": "Nikt nie ma dostępu do tego konta.",
+      "addUser": "Dodaj użytkownika",
+      "userIdPlaceholder": "ID użytkownika",
+      "grant": "Dodaj",
+      "revoke": "Usuń dostęp",
+      "confirmRevoke": "Czy na pewno chcesz usunąć dostęp tego użytkownika?"
     },
     "transactions": {
       "date": "Data",
@@ -588,10 +607,13 @@
     "loans": {
       "title": "Pożyczki własne",
       "addNew": "Nowa pożyczka",
+      "addNewHint": "Zarejestruj nową pożyczkę własną",
+      "edit": "Edytuj pożyczkę",
       "empty": "Brak pożyczek własnych.",
       "noTransactions": "Brak transakcji.",
       "name": "Nazwa",
       "interestRate": "Oprocentowanie (%)",
+      "interestRateHint": "Roczne oprocentowanie doliczane przy kapitalizacji",
       "rate": "Oprocentowanie: {{rate}}%",
       "transactions": "Historia",
       "repay": "Spłata",
@@ -599,6 +621,8 @@
       "capitalise": "Kapitalizacja odsetek",
       "active": "Aktywna",
       "inactive": "Nieaktywna",
+      "isActive": "Aktywna",
+      "showInactive": "Pokaż nieaktywne",
       "confirmCapitalise": "Czy na pewno chcesz dodać odsetki do salda pożyczki?",
       "capitaliseHint": "Doda {{rate}}% od aktualnego salda ({{balance}}) do salda pożyczki.",
       "capitaliseAction": "Kapitalizuj odsetki"

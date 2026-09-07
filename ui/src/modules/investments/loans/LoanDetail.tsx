@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getLoanDetail, recordLoanRepayment, recordLoanWithdrawal, capitaliseLoanInterest } from '../../../api/investments/endpoints';
+import { getLoanDetail, recordLoanRepayment, recordLoanWithdrawal, capitaliseLoanInterest, updateLoan } from '../../../api/investments/endpoints';
 import type { SelfLoanDto, SelfLoanDetailDto } from '../../../api/investments/models';
 import { formatPln, formatDate, inputClass, labelClass, today } from '../shared/helpers';
 import { AppNumberInput } from '../../../components/ui/AppNumberInput';
@@ -9,20 +9,25 @@ interface Props {
   loan: SelfLoanDto;
   onBack: () => void;
   onUpdated: () => void;
+  isConfigMode?: boolean;
 }
 
-type Tab = 'transactions' | 'repay' | 'withdraw' | 'capitalise';
+type Tab = 'transactions' | 'repay' | 'withdraw' | 'capitalise' | 'edit';
 
-export function LoanDetail({ loan: initialLoan, onBack, onUpdated }: Props) {
+export function LoanDetail({ loan: initialLoan, onBack, onUpdated, isConfigMode }: Props) {
   const { t } = useTranslation();
   const [detail, setDetail] = useState<SelfLoanDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<Tab>('transactions');
+  const [tab, setTab] = useState<Tab>(isConfigMode ? 'edit' : 'transactions');
   const [date, setDate] = useState(today());
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // edit form state
+  const [editName, setEditName] = useState(initialLoan.name);
+  const [editRate, setEditRate] = useState(String(initialLoan.interestRatePercent));
+  const [editActive, setEditActive] = useState(initialLoan.isActive);
 
   const load = useCallback(async () => {
     try {
@@ -70,14 +75,31 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated }: Props) {
     finally { setSaving(false); }
   };
 
+  const handleEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      await updateLoan(initialLoan.id, { name: editName, interestRatePercent: Number(editRate), isActive: editActive });
+      onUpdated();
+    } catch { setError(t('common.error')); }
+    finally { setSaving(false); }
+  };
+
   const currentLoan = detail?.loan ?? initialLoan;
 
-  const tabs: { id: Tab; label: string }[] = [
+  const analysisTabs: { id: Tab; label: string }[] = [
     { id: 'transactions', label: t('investments.loans.transactions') },
     { id: 'repay', label: t('investments.loans.repay') },
     { id: 'withdraw', label: t('investments.loans.withdraw') },
     { id: 'capitalise', label: t('investments.loans.capitalise') },
   ];
+
+  const configTabs: { id: Tab; label: string }[] = [
+    { id: 'edit', label: t('investments.loans.edit') },
+  ];
+
+  const tabs = isConfigMode ? configTabs : analysisTabs;
 
   return (
     <div className="space-y-6">
@@ -112,6 +134,27 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated }: Props) {
       </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      {tab === 'edit' && (
+        <form onSubmit={handleEdit} className="max-w-lg space-y-5">
+          <div>
+            <label className={labelClass}>{t('investments.loans.name')}</label>
+            <input className={inputClass} value={editName} onChange={e => setEditName(e.target.value)} required autoFocus />
+          </div>
+          <div>
+            <label className={labelClass}>{t('investments.loans.interestRate')}</label>
+            <AppNumberInput step="0.1" min="0" className={inputClass} value={editRate} onChange={e => setEditRate(e.target.value)} required />
+          </div>
+          <div className="flex items-center gap-3">
+            <input type="checkbox" id="loanActive" checked={editActive} onChange={e => setEditActive(e.target.checked)} className="h-4 w-4 rounded" />
+            <label htmlFor="loanActive" className={labelClass}>{t('investments.loans.isActive')}</label>
+          </div>
+          <button type="submit" disabled={saving} className="flex items-center gap-2 rounded-xl bg-dark-900 px-6 py-3 font-bold text-white disabled:opacity-50 dark:bg-primary-500 dark:text-black">
+            {saving && <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>}
+            {saving ? t('common.saving') : t('common.save')}
+          </button>
+        </form>
+      )}
 
       {tab === 'transactions' && (
         loading ? <p className="text-sm text-light-500">{t('common.processing')}</p> :

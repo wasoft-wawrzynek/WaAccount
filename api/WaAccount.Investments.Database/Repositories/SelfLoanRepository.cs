@@ -16,6 +16,9 @@ public interface ISelfLoanRepository
 
     /// <summary>Adds a transaction to a self-loan.</summary>
     Task<SelfLoanTransaction> AddTransactionAsync(SelfLoanTransaction transaction, CancellationToken cancellationToken = default);
+
+    /// <summary>Updates loan metadata.</summary>
+    Task UpdateAsync(SelfLoan loan, CancellationToken cancellationToken = default);
 }
 
 public class SelfLoanRepository(InvestmentsDbContext dbContext) : ISelfLoanRepository
@@ -50,5 +53,11 @@ public class SelfLoanRepository(InvestmentsDbContext dbContext) : ISelfLoanRepos
         dbContext.SelfLoanTransactions.Add(transaction);
         await dbContext.SaveChangesAsync(cancellationToken);
         return transaction;
+    }
+
+    public async Task UpdateAsync(SelfLoan loan, CancellationToken cancellationToken = default)
+    {
+        dbContext.SelfLoans.Update(loan);
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

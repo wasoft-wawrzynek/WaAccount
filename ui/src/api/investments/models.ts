@@ -1,4 +1,4 @@
-export type AccountType = 'Savings' | 'Bonds' | 'Fund' | 'ETF' | 'Crypto' | 'Currency' | 'Other';
+export type AccountType = 'InterestBearing' | 'MarketValue';
 export type LiquidityType = 'Immediate' | 'Short' | 'Locked';
 export type TransactionType =
   | 'ExternalDeposit'
@@ -18,6 +18,7 @@ export interface AccountDto {
   sortOrder: number;
   currentValuePln: number;
   currentValueForeign: number | null;
+  isReadOnly: boolean;
 }
 
 export interface TransactionDto {
@@ -174,6 +175,12 @@ export interface CreateSelfLoanRequest {
   interestRatePercent: number | null;
 }
 
+export interface UpdateSelfLoanRequest {
+  name: string;
+  interestRatePercent: number;
+  isActive: boolean;
+}
+
 export interface RecordSelfLoanRepaymentRequest {
   date: string;
   amount: number;
@@ -184,4 +191,17 @@ export interface RecordSelfLoanWithdrawalRequest {
   date: string;
   amount: number;
   note: string | null;
+}
+
+export interface AccountAccessDto {
+  id: number;
+  sharedWithUserId: string;
+}
+
+export interface GrantAccountAccessRequest {
+  sharedWithUserId: string;
+}
+
+export interface ReorderAccountsRequest {
+  orderedIds: number[];
 }

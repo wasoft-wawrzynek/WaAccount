@@ -197,6 +197,19 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
         return new ObjectResult(new { id = loanId }) { StatusCode = StatusCodes.Status201Created };
     }
 
+    [Function("Investments_UpdateSelfLoan")]
+    public async Task<IActionResult> UpdateSelfLoan([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/loans/{id:int}")] HttpRequest request, int id)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var body = await request.ReadFromJsonAsync<UpdateSelfLoanRequest>();
+        if (body == null) return new BadRequestObjectResult("Invalid request body.");
+
+        await sender.Send(new UpdateSelfLoanCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        return new OkResult();
+    }
+
     [Function("Investments_RecordLoanRepayment")]
     public async Task<IActionResult> RecordLoanRepayment([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loans/{id:int}/repay")] HttpRequest request, int id)
     {
@@ -231,5 +244,51 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
 
         var interest = await sender.Send(new CapitaliseSelfLoanInterestCommand(userContext.UserId!, id), request.HttpContext.RequestAborted);
         return new OkObjectResult(new { interest });
+    }
+
+    [Function("Investments_GetAccountAccess")]
+    public async Task<IActionResult> GetAccountAccess([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/accounts/{id:int}/access")] HttpRequest request, int id)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var result = await sender.Send(new GetAccountAccessQuery(userContext.UserId!, id), request.HttpContext.RequestAborted);
+        return new OkObjectResult(result);
+    }
+
+    [Function("Investments_GrantAccountAccess")]
+    public async Task<IActionResult> GrantAccountAccess([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts/{id:int}/access")] HttpRequest request, int id)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var body = await request.ReadFromJsonAsync<GrantAccountAccessRequest>();
+        if (body == null) return new BadRequestObjectResult("Invalid request body.");
+
+        var accessId = await sender.Send(new GrantAccountAccessCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        return new ObjectResult(new { id = accessId }) { StatusCode = StatusCodes.Status201Created };
+    }
+
+    [Function("Investments_RevokeAccountAccess")]
+    public async Task<IActionResult> RevokeAccountAccess([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "investments/accounts/{id:int}/access/{accessId:int}")] HttpRequest request, int id, int accessId)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        await sender.Send(new RevokeAccountAccessCommand(userContext.UserId!, id, accessId), request.HttpContext.RequestAborted);
+        return new OkResult();
+    }
+
+    [Function("Investments_ReorderAccounts")]
+    public async Task<IActionResult> ReorderAccounts([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/accounts/reorder")] HttpRequest request)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var body = await request.ReadFromJsonAsync<ReorderAccountsRequest>();
+        if (body == null) return new BadRequestObjectResult("Invalid request body.");
+
+        await sender.Send(new ReorderAccountsCommand(userContext.UserId!, body), request.HttpContext.RequestAborted);
+        return new OkResult();
     }
 }

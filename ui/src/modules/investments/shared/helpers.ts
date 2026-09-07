@@ -24,14 +24,12 @@ export const formatDate = (value: string): string => {
 export const today = (): string => new Date().toISOString().slice(0, 10);
 
 export const ACCOUNT_TYPE_LABELS: Record<string, string> = {
-  Savings: 'Konto oszczędnościowe',
-  Bonds: 'Obligacje',
-  Fund: 'Fundusz inwestycyjny',
-  ETF: 'ETF',
-  Crypto: 'Kryptowaluty',
-  Currency: 'Waluty',
-  Other: 'Inne',
+  InterestBearing: 'Oprocentowane (odsetki)',
+  MarketValue: 'Zmienne wyceny (rynek)',
 };
+
+/** Returns true for accounts that gain value through interest/fixed income (never lose nominal value). */
+export const isInterestBearing = (accountType: string): boolean => accountType === 'InterestBearing';
 
 export const LIQUIDITY_TYPE_LABELS: Record<string, string> = {
   Immediate: 'Natychmiastowa',

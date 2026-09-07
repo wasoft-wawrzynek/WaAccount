@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRetirementAccountRepository, RetirementAccountRepository>();
         services.AddScoped<IRetirementTransactionRepository, RetirementTransactionRepository>();
         services.AddScoped<ISelfLoanRepository, SelfLoanRepository>();
+        services.AddScoped<AccountAccessRepository>();
         return services;
     }
 }

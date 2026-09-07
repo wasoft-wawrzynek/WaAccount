@@ -511,6 +511,10 @@
   },
   "investments": {
     "back": "Back",
+    "mode": {
+      "analysis": "Analysis",
+      "config": "Configuration"
+    },
     "nav": {
       "accounts": "Accounts",
       "summary": "Summary",
@@ -521,6 +525,7 @@
     "accounts": {
       "title": "Investment Accounts",
       "addNew": "Add account",
+      "addNewHint": "Configure a new investment account",
       "edit": "Edit account",
       "empty": "No accounts. Add your first investment account.",
       "noTransactions": "No transactions.",
@@ -529,12 +534,26 @@
       "description": "Description",
       "currency": "Currency",
       "accountType": "Account type",
+      "typeHintInterest": "Interest-bearing account — nominal value never decreases, only interest is credited.",
+      "typeHintMarket": "Market-value account — portfolio value fluctuates and requires monthly snapshots.",
       "liquidityType": "Liquidity",
-      "sortOrder": "Sort order",
       "isActive": "Active",
+      "isActiveHint": "Inactive accounts are hidden in analysis mode",
+      "dragHint": "Drag to reorder",
+      "readOnly": "read only",
       "deactivate": "Deactivate account",
       "confirmDeactivate": "Are you sure you want to deactivate this account?",
       "showInactive": "Show inactive ({{count}})"
+    },
+    "access": {
+      "title": "User access",
+      "hint": "Share this account with another user (read-only)",
+      "empty": "No users have access to this account.",
+      "addUser": "Add user",
+      "userIdPlaceholder": "User ID",
+      "grant": "Add",
+      "revoke": "Revoke access",
+      "confirmRevoke": "Are you sure you want to revoke access for this user?"
     },
     "transactions": {
       "date": "Date",
@@ -586,10 +605,13 @@
     "loans": {
       "title": "Self-loans",
       "addNew": "New loan",
+      "addNewHint": "Register a new self-loan",
+      "edit": "Edit loan",
       "empty": "No self-loans.",
       "noTransactions": "No transactions.",
       "name": "Name",
       "interestRate": "Interest rate (%)",
+      "interestRateHint": "Annual interest rate applied at capitalisation",
       "rate": "Rate: {{rate}}%",
       "transactions": "History",
       "repay": "Repayment",
@@ -597,6 +619,8 @@
       "capitalise": "Capitalise interest",
       "active": "Active",
       "inactive": "Inactive",
+      "isActive": "Active",
+      "showInactive": "Show inactive",
       "confirmCapitalise": "Are you sure you want to add interest to the loan balance?",
       "capitaliseHint": "Will add {{rate}}% of the current balance ({{balance}}) to the loan.",
       "capitaliseAction": "Capitalise interest"

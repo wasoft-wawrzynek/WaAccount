@@ -7,17 +7,31 @@ namespace WaAccount.Investments.Queries;
 
 public record GetAccountsQuery(string UserId) : IRequest<IReadOnlyList<AccountDto>>;
 
-public class GetAccountsQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetAccountsQuery, IReadOnlyList<AccountDto>>
+public class GetAccountsQueryHandler(
+    IRetirementAccountRepository accountRepository,
+    IRetirementTransactionRepository transactionRepository,
+    AccountAccessRepository accessRepository) : IRequestHandler<GetAccountsQuery, IReadOnlyList<AccountDto>>
 {
     public async Task<IReadOnlyList<AccountDto>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
     {
-        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
+        // Own accounts
+        var ownAccounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var transactions = await transactionRepository.GetByUserIdAsync(request.UserId, cancellationToken);
+        var result = ownAccounts.Select(a => MapToDto(a, transactions, isReadOnly: false)).ToList();
 
-        return accounts.Select(a => MapToDto(a, transactions)).ToList();
+        // Shared read-only accounts
+        var sharedIds = await accessRepository.GetAccessibleAccountIdsAsync(request.UserId, cancellationToken);
+        if (sharedIds.Count > 0)
+        {
+            var sharedAccounts = await accountRepository.GetByIdsAsync(sharedIds, cancellationToken);
+            var sharedTransactions = await transactionRepository.GetByAccountIdsAsync(sharedIds, cancellationToken);
+            result.AddRange(sharedAccounts.Select(a => MapToDto(a, sharedTransactions, isReadOnly: true)));
+        }
+
+        return result;
     }
 
-    internal static AccountDto MapToDto(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions)
+    internal static AccountDto MapToDto(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions, bool isReadOnly = false)
     {
         var (valuePln, valueForeign) = CalculateCurrentValue(account, allTransactions);
         return new AccountDto(
@@ -30,7 +44,8 @@ public class GetAccountsQueryHandler(IRetirementAccountRepository accountReposit
             account.IsActive,
             account.SortOrder,
             valuePln,
-            valueForeign
+            valueForeign,
+            isReadOnly
         );
     }
 

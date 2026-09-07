@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WaAccount.Investments.Database.Models;
 
 namespace WaAccount.Investments.Dto;
@@ -12,15 +13,16 @@ public record AccountDto(
     bool IsActive,
     int SortOrder,
     decimal CurrentValuePln,
-    decimal? CurrentValueForeign
+    decimal? CurrentValueForeign,
+    bool IsReadOnly
 );
 
 public record CreateAccountRequest(
     string Name,
     string? Description,
     string Currency,
-    AccountType AccountType,
-    LiquidityType LiquidityType,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] AccountType AccountType,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] LiquidityType LiquidityType,
     int SortOrder
 );
 
@@ -28,8 +30,8 @@ public record UpdateAccountRequest(
     string Name,
     string? Description,
     string Currency,
-    AccountType AccountType,
-    LiquidityType LiquidityType,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] AccountType AccountType,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] LiquidityType LiquidityType,
     bool IsActive,
     int SortOrder
 );
@@ -159,4 +161,23 @@ public record RecordSelfLoanWithdrawalRequest(
     DateTime Date,
     decimal Amount,
     string? Note
+);
+
+public record AccountAccessDto(
+    int Id,
+    string SharedWithUserId
+);
+
+public record GrantAccountAccessRequest(
+    string SharedWithUserId
+);
+
+public record ReorderAccountsRequest(
+    IReadOnlyList<int> OrderedIds
+);
+
+public record UpdateSelfLoanRequest(
+    string Name,
+    decimal InterestRatePercent,
+    bool IsActive
 );

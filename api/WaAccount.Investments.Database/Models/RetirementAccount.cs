@@ -1,14 +1,21 @@
 namespace WaAccount.Investments.Database.Models;
 
+/// <summary>
+/// Describes how a retirement account accumulates value — not the specific instrument.
+/// </summary>
 public enum AccountType
 {
-    Savings,
-    Bonds,
-    Fund,
-    ETF,
-    Crypto,
-    Currency,
-    Other
+    /// <summary>
+    /// Accounts that only earn interest or fixed-income proceeds (savings accounts, bonds).
+    /// They never lose nominal value; the only growth action is recording interest credit.
+    /// </summary>
+    InterestBearing,
+
+    /// <summary>
+    /// Accounts whose market value changes continuously — gains and losses (funds, ETFs, crypto, currencies).
+    /// Require periodic portfolio value snapshots.
+    /// </summary>
+    MarketValue
 }
 
 public enum LiquidityType

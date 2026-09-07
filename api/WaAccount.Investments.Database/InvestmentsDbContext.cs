@@ -16,6 +16,7 @@ public class InvestmentsDbContext : DbContext
     public DbSet<RetirementTransaction> RetirementTransactions { get; set; } = null!;
     public DbSet<SelfLoan> SelfLoans { get; set; } = null!;
     public DbSet<SelfLoanTransaction> SelfLoanTransactions { get; set; } = null!;
+    public DbSet<AccountAccess> AccountAccesses { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -91,5 +92,24 @@ public class InvestmentsDbContext : DbContext
         modelBuilder.Entity<SelfLoanTransaction>()
             .HasIndex(t => t.SelfLoanId)
             .HasDatabaseName("IX_SelfLoanTransactions_SelfLoanId");
+
+        modelBuilder.Entity<AccountAccess>()
+            .ToTable("AccountAccesses")
+            .HasKey(a => a.Id);
+
+        modelBuilder.Entity<AccountAccess>()
+            .HasIndex(a => a.AccountId)
+            .HasDatabaseName("IX_AccountAccesses_AccountId");
+
+        modelBuilder.Entity<AccountAccess>()
+            .HasIndex(a => new { a.AccountId, a.SharedWithUserId })
+            .IsUnique()
+            .HasDatabaseName("IX_AccountAccesses_AccountId_UserId");
+
+        modelBuilder.Entity<AccountAccess>()
+            .HasOne(a => a.Account)
+            .WithMany()
+            .HasForeignKey(a => a.AccountId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
