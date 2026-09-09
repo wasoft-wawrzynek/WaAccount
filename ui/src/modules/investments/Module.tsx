@@ -4,7 +4,7 @@ import { TabStrip } from '../../components/TabStrip';
 import { AccountList } from './accounts/AccountList';
 import { AccountForm } from './accounts/AccountForm';
 import { AccountDetail } from './accounts/AccountDetail';
-import { TransferForm } from './transfers/TransferForm';
+import { TransferDialog } from './transfers/TransferDialog';
 import { PortfolioSummary } from './summary/PortfolioSummary';
 import { DiversificationView } from './summary/DiversificationView';
 import { ProfitabilityView } from './summary/ProfitabilityView';
@@ -15,32 +15,40 @@ import type { AccountDto, SelfLoanDto } from '../../api/investments/models';
 
 type Mode = 'analysis' | 'config';
 type AnalysisView = 'accounts' | 'summary' | 'diversification' | 'profitability' | 'loans';
-
-type AnalysisScreen =
-  | { type: 'list'; view: AnalysisView }
-  | { type: 'accountDetail'; account: AccountDto }
-  | { type: 'loanDetail'; loan: SelfLoanDto }
-  | { type: 'transfer' };
-
 type ConfigSection = 'accounts' | 'loans';
-
-type ConfigScreen =
-  | { type: 'list'; section: ConfigSection }
-  | { type: 'newAccount' }
-  | { type: 'accountDetail'; account: AccountDto }
-  | { type: 'newLoan' }
-  | { type: 'loanDetail'; loan: SelfLoanDto };
 
 export function Module() {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>('analysis');
-  const [analysisScreen, setAnalysisScreen] = useState<AnalysisScreen>({ type: 'list', view: 'accounts' });
-  const [configScreen, setConfigScreen] = useState<ConfigScreen>({ type: 'list', section: 'accounts' });
+
+  // Analysis state
+  const [analysisView, setAnalysisView] = useState<AnalysisView>('accounts');
+  const [selectedAnalysisAccount, setSelectedAnalysisAccount] = useState<AccountDto | null>(null);
+  const [selectedAnalysisLoan, setSelectedAnalysisLoan] = useState<SelfLoanDto | null>(null);
+  const [showTransferDialog, setShowTransferDialog] = useState(false);
+
+  // Config state
+  const [configSection, setConfigSection] = useState<ConfigSection>('accounts');
+  const [showNewAccountForm, setShowNewAccountForm] = useState(false);
+  const [showNewLoanForm, setShowNewLoanForm] = useState(false);
+  const [selectedConfigAccount, setSelectedConfigAccount] = useState<AccountDto | null>(null);
+  const [selectedConfigLoan, setSelectedConfigLoan] = useState<SelfLoanDto | null>(null);
+
   const [accountsRefreshKey, setAccountsRefreshKey] = useState(0);
   const [loansRefreshKey, setLoansRefreshKey] = useState(0);
 
   const refreshAccounts = () => setAccountsRefreshKey(k => k + 1);
   const refreshLoans = () => setLoansRefreshKey(k => k + 1);
+
+  const handleModeChange = (newMode: Mode) => {
+    setMode(newMode);
+    setSelectedAnalysisAccount(null);
+    setSelectedAnalysisLoan(null);
+    setSelectedConfigAccount(null);
+    setSelectedConfigLoan(null);
+    setShowNewAccountForm(false);
+    setShowNewLoanForm(false);
+  };
 
   const analysisViews: { id: AnalysisView; label: string }[] = [
     { id: 'accounts', label: t('investments.nav.accounts') },
@@ -49,171 +57,178 @@ export function Module() {
     { id: 'profitability', label: t('investments.nav.profitability') },
     { id: 'loans', label: t('investments.nav.loans') },
   ];
-
   const configSections: { id: ConfigSection; label: string }[] = [
     { id: 'accounts', label: t('investments.nav.accounts') },
     { id: 'loans', label: t('investments.nav.loans') },
   ];
 
-  const handleModeChange = (newMode: Mode) => {
-    setMode(newMode);
-    if (newMode === 'analysis') setAnalysisScreen({ type: 'list', view: 'accounts' });
-    if (newMode === 'config') setConfigScreen({ type: 'list', section: 'accounts' });
-  };
-
-  const activeAnalysisView = analysisScreen.type === 'list' ? analysisScreen.view : null;
-  const activeConfigSection = configScreen.type === 'list' ? configScreen.section : null;
-
   const activeItemClass =
-    'flex items-center gap-1.5 rounded-lg bg-dark-900 px-3 py-1.5 text-sm font-bold text-white dark:bg-primary-500 dark:text-black';
+    'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-primary-500 text-black shadow-sm shadow-primary-500/30 text-xs sm:text-sm font-bold transition-all duration-200';
   const inactiveItemClass =
-    'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold text-dark-700 transition-colors hover:bg-light-200 dark:text-gray-400 dark:hover:bg-dark-700';
+    'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-dark-500 dark:text-gray-400 hover:text-dark-900 dark:hover:text-gray-200 text-xs sm:text-sm font-semibold transition-colors duration-150';
 
-  return (
-    <div className="space-y-6">
-      {/* Mode toggle */}
-      <div className="flex items-center justify-between">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-light-100 p-1 dark:bg-dark-800">
+  const analysisIcon = (
+    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+    </svg>
+  );
+  const configIcon = (
+    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  );
+  const transferIcon = (
+    <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+    </svg>
+  );
+
+  // ── shared header row ──────────────────────────────────────────────────────
+  const header = (
+    <div className="flex items-center gap-3 mb-4">
+      <h2 className="text-xl font-black text-dark-900 dark:text-primary-400 flex-1 truncate min-w-0">
+        {t('investments.title')}
+      </h2>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {mode === 'analysis' && (
           <button
             type="button"
-            onClick={() => handleModeChange('analysis')}
-            className={mode === 'analysis' ? activeItemClass : inactiveItemClass}
+            onClick={() => setShowTransferDialog(true)}
+            title={t('investments.transfer.title')}
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-light-300 text-dark-500 dark:border-dark-600 dark:text-gray-400 hover:text-dark-900 dark:hover:text-gray-200 text-xs sm:text-sm font-semibold transition-colors duration-150"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
+            {transferIcon}
+            <span className="hidden sm:inline">{t('investments.transfer.title')}</span>
+          </button>
+        )}
+        <div className="flex p-1 rounded-xl bg-light-100/70 dark:bg-black/50 border border-primary-600/20 dark:border-primary-500/20">
+          <button type="button" onClick={() => handleModeChange('analysis')} className={mode === 'analysis' ? activeItemClass : inactiveItemClass} title={t('investments.mode.analysis')}>
+            {analysisIcon}
             <span className="hidden sm:inline">{t('investments.mode.analysis')}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => handleModeChange('config')}
-            className={mode === 'config' ? activeItemClass : inactiveItemClass}
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
+          <button type="button" onClick={() => handleModeChange('config')} className={mode === 'config' ? activeItemClass : inactiveItemClass} title={t('investments.mode.config')}>
+            {configIcon}
             <span className="hidden sm:inline">{t('investments.mode.config')}</span>
           </button>
         </div>
       </div>
+    </div>
+  );
 
-      {/* ─── ANALYSIS MODE ─── */}
-      {mode === 'analysis' && (
-        <>
-          {(analysisScreen.type === 'list' || analysisScreen.type === 'transfer') && (
-            <TabStrip
-              value={activeAnalysisView ?? 'accounts'}
-              onChange={(v) => setAnalysisScreen({ type: 'list', view: v as AnalysisView })}
-              options={analysisViews.map(v => ({ value: v.id, label: v.label }))}
-            />
-          )}
+  return (
+    <div>
+      {header}
 
-          {analysisScreen.type === 'list' && analysisScreen.view === 'accounts' && (
-            <AccountList
-              onSelectAccount={(account) => setAnalysisScreen({ type: 'accountDetail', account })}
-              onTransfer={() => setAnalysisScreen({ type: 'transfer' })}
-              refreshKey={accountsRefreshKey}
-            />
-          )}
-
-          {analysisScreen.type === 'list' && analysisScreen.view === 'summary' && <PortfolioSummary />}
-          {analysisScreen.type === 'list' && analysisScreen.view === 'diversification' && <DiversificationView />}
-          {analysisScreen.type === 'list' && analysisScreen.view === 'profitability' && <ProfitabilityView />}
-
-          {analysisScreen.type === 'list' && analysisScreen.view === 'loans' && (
-            <LoanList
-              onSelectLoan={(loan) => setAnalysisScreen({ type: 'loanDetail', loan })}
-              refreshKey={loansRefreshKey}
-            />
-          )}
-
-          {analysisScreen.type === 'accountDetail' && (
-            <AccountDetail
-              account={analysisScreen.account}
-              onBack={() => setAnalysisScreen({ type: 'list', view: 'accounts' })}
-              onUpdated={refreshAccounts}
-            />
-          )}
-
-          {analysisScreen.type === 'transfer' && (
-            <TransferForm
-              onDone={() => { refreshAccounts(); setAnalysisScreen({ type: 'list', view: 'accounts' }); }}
-              onCancel={() => setAnalysisScreen({ type: 'list', view: 'accounts' })}
-            />
-          )}
-
-          {analysisScreen.type === 'loanDetail' && (
-            <LoanDetail
-              loan={analysisScreen.loan}
-              onBack={() => setAnalysisScreen({ type: 'list', view: 'loans' })}
-              onUpdated={refreshLoans}
-            />
-          )}
-        </>
+      {/* Transfer dialog */}
+      {showTransferDialog && (
+        <TransferDialog
+          onDone={() => { refreshAccounts(); setShowTransferDialog(false); }}
+          onClose={() => setShowTransferDialog(false)}
+        />
       )}
 
-      {/* ─── CONFIG MODE ─── */}
-      {mode === 'config' && (
-        <>
-          {configScreen.type === 'list' && (
-            <TabStrip
-              value={activeConfigSection ?? 'accounts'}
-              onChange={(v) => setConfigScreen({ type: 'list', section: v as ConfigSection })}
-              options={configSections.map(s => ({ value: s.id, label: s.label }))}
-            />
-          )}
-
-          {configScreen.type === 'list' && configScreen.section === 'accounts' && (
+      {/* ── ANALYSIS MODE ─────────────────────────────────────────────── */}
+      {mode === 'analysis' && !selectedAnalysisAccount && !selectedAnalysisLoan && (
+        <TabStrip
+          value={analysisView}
+          onChange={(v) => setAnalysisView(v as AnalysisView)}
+          options={analysisViews.map(v => ({ value: v.id, label: v.label }))}
+        />
+      )}
+      {mode === 'analysis' && (
+        <div className="mt-6">
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'accounts' && (
             <AccountList
-              isConfigMode
-              onSelectAccount={(account) => setConfigScreen({ type: 'accountDetail', account })}
-              onCreateNew={() => setConfigScreen({ type: 'newAccount' })}
+              onSelectAccount={setSelectedAnalysisAccount}
               refreshKey={accountsRefreshKey}
             />
           )}
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'summary' && <PortfolioSummary />}
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'diversification' && <DiversificationView />}
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'profitability' && <ProfitabilityView />}
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'loans' && (
+            <LoanList onSelectLoan={setSelectedAnalysisLoan} refreshKey={loansRefreshKey} />
+          )}
+          {selectedAnalysisAccount && (
+            <AccountDetail
+              account={selectedAnalysisAccount}
+              onBack={() => setSelectedAnalysisAccount(null)}
+              onUpdated={refreshAccounts}
+            />
+          )}
+          {selectedAnalysisLoan && (
+            <LoanDetail
+              loan={selectedAnalysisLoan}
+              onBack={() => setSelectedAnalysisLoan(null)}
+              onUpdated={refreshLoans}
+            />
+          )}
+        </div>
+      )}
 
-          {configScreen.type === 'list' && configScreen.section === 'loans' && (
-            <LoanList
+      {/* ── CONFIG MODE ───────────────────────────────────────────────── */}
+      {mode === 'config' && !selectedConfigAccount && !selectedConfigLoan && (
+        <TabStrip
+          value={configSection}
+          onChange={(v) => {
+            setConfigSection(v as ConfigSection);
+            setShowNewAccountForm(false);
+            setShowNewLoanForm(false);
+          }}
+          options={configSections.map(s => ({ value: s.id, label: s.label }))}
+        />
+      )}
+      {mode === 'config' && (
+        <div className="mt-6">
+          {/* Accounts section */}
+          {!selectedConfigAccount && !selectedConfigLoan && configSection === 'accounts' && !showNewAccountForm && (
+            <AccountList
               isConfigMode
-              onSelectLoan={(loan) => setConfigScreen({ type: 'loanDetail', loan })}
-              onCreateNew={() => setConfigScreen({ type: 'newLoan' })}
-              refreshKey={loansRefreshKey}
+              onSelectAccount={setSelectedConfigAccount}
+              onCreateNew={() => setShowNewAccountForm(true)}
+              refreshKey={accountsRefreshKey}
             />
           )}
-
-          {configScreen.type === 'newAccount' && (
+          {!selectedConfigAccount && configSection === 'accounts' && showNewAccountForm && (
             <AccountForm
-              onSaved={() => { refreshAccounts(); setConfigScreen({ type: 'list', section: 'accounts' }); }}
-              onCancel={() => setConfigScreen({ type: 'list', section: 'accounts' })}
+              onSaved={() => { refreshAccounts(); setShowNewAccountForm(false); }}
+              onCancel={() => setShowNewAccountForm(false)}
             />
           )}
-
-          {configScreen.type === 'accountDetail' && (
+          {selectedConfigAccount && (
             <AccountDetail
               isConfigMode
-              account={configScreen.account}
-              onBack={() => setConfigScreen({ type: 'list', section: 'accounts' })}
+              account={selectedConfigAccount}
+              onBack={() => setSelectedConfigAccount(null)}
               onUpdated={refreshAccounts}
             />
           )}
 
-          {configScreen.type === 'newLoan' && (
-            <LoanForm
-              onSaved={() => { refreshLoans(); setConfigScreen({ type: 'list', section: 'loans' }); }}
-              onCancel={() => setConfigScreen({ type: 'list', section: 'loans' })}
+          {/* Loans section */}
+          {!selectedConfigAccount && !selectedConfigLoan && configSection === 'loans' && !showNewLoanForm && (
+            <LoanList
+              isConfigMode
+              onSelectLoan={setSelectedConfigLoan}
+              onCreateNew={() => setShowNewLoanForm(true)}
+              refreshKey={loansRefreshKey}
             />
           )}
-
-          {configScreen.type === 'loanDetail' && (
+          {!selectedConfigLoan && configSection === 'loans' && showNewLoanForm && (
+            <LoanForm
+              onSaved={() => { refreshLoans(); setShowNewLoanForm(false); }}
+              onCancel={() => setShowNewLoanForm(false)}
+            />
+          )}
+          {selectedConfigLoan && (
             <LoanDetail
               isConfigMode
-              loan={configScreen.loan}
-              onBack={() => setConfigScreen({ type: 'list', section: 'loans' })}
+              loan={selectedConfigLoan}
+              onBack={() => setSelectedConfigLoan(null)}
               onUpdated={refreshLoans}
             />
           )}
-        </>
+        </div>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createAccount, updateAccount } from '../../../api/investments/endpoints';
 import type { AccountDto, AccountType, LiquidityType, CreateAccountRequest, UpdateAccountRequest } from '../../../api/investments/models';
+import { AccountTypeEnum, LiquidityTypeEnum } from '../../../api/investments/models';
 import { inputClass, labelClass, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
 import { AppSelect } from '../../../components/ui/AppSelect';
 
@@ -32,10 +33,10 @@ export function AccountForm({ account, onSaved, onCancel }: Props) {
     setError(null);
     try {
       if (account) {
-        const req: UpdateAccountRequest = { name, description: description || null, currency, accountType, liquidityType, isActive, sortOrder: account.sortOrder };
+        const req: UpdateAccountRequest = { name, description: description || null, currency, accountType: AccountTypeEnum[accountType], liquidityType: LiquidityTypeEnum[liquidityType], isActive, sortOrder: account.sortOrder };
         await updateAccount(account.id, req);
       } else {
-        const req: CreateAccountRequest = { name, description: description || null, currency, accountType, liquidityType, sortOrder: 0 };
+        const req: CreateAccountRequest = { name, description: description || null, currency, accountType: AccountTypeEnum[accountType], liquidityType: LiquidityTypeEnum[liquidityType], sortOrder: 0 };
         await createAccount(req);
       }
       onSaved();

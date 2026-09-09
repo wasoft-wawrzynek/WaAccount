@@ -7,6 +7,19 @@ export type TransactionType =
   | 'InterestCredit'
   | 'PortfolioValuationSnapshot';
 
+/** Numeric values matching the C# AccountType enum */
+export const AccountTypeEnum = {
+  InterestBearing: 0,
+  MarketValue: 1,
+} as const;
+
+/** Numeric values matching the C# LiquidityType enum */
+export const LiquidityTypeEnum = {
+  Immediate: 0,
+  Short: 1,
+  Locked: 2,
+} as const;
+
 export interface AccountDto {
   id: number;
   name: string;
@@ -121,8 +134,8 @@ export interface CreateAccountRequest {
   name: string;
   description: string | null;
   currency: string;
-  accountType: AccountType;
-  liquidityType: LiquidityType;
+  accountType: number;
+  liquidityType: number;
   sortOrder: number;
 }
 
@@ -130,8 +143,8 @@ export interface UpdateAccountRequest {
   name: string;
   description: string | null;
   currency: string;
-  accountType: AccountType;
-  liquidityType: LiquidityType;
+  accountType: number;
+  liquidityType: number;
   isActive: boolean;
   sortOrder: number;
 }

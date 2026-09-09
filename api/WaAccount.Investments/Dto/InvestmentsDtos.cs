@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using WaAccount.Investments.Database.Models;
 
 namespace WaAccount.Investments.Dto;
@@ -21,8 +20,8 @@ public record CreateAccountRequest(
     string Name,
     string? Description,
     string Currency,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] AccountType AccountType,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] LiquidityType LiquidityType,
+    AccountType AccountType,
+    LiquidityType LiquidityType,
     int SortOrder
 );
 
@@ -30,8 +29,8 @@ public record UpdateAccountRequest(
     string Name,
     string? Description,
     string Currency,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] AccountType AccountType,
-    [property: JsonConverter(typeof(JsonStringEnumConverter))] LiquidityType LiquidityType,
+    AccountType AccountType,
+    LiquidityType LiquidityType,
     bool IsActive,
     int SortOrder
 );

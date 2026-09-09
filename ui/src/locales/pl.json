@@ -512,6 +512,7 @@
     }
   },
   "investments": {
+    "title": "Inwestycje emerytalne",
     "back": "Wróć",
     "mode": {
       "analysis": "Analiza",
@@ -526,7 +527,7 @@
     },
     "accounts": {
       "title": "Konta inwestycyjne",
-      "addNew": "Dodaj konto",
+      "addNew": "Nowe",
       "addNewHint": "Skonfiguruj nowe konto inwestycyjne",
       "edit": "Edytuj konto",
       "empty": "Brak kont. Dodaj pierwsze konto inwestycyjne.",
@@ -606,7 +607,7 @@
     },
     "loans": {
       "title": "Pożyczki własne",
-      "addNew": "Nowa pożyczka",
+      "addNew": "Nowe",
       "addNewHint": "Zarejestruj nową pożyczkę własną",
       "edit": "Edytuj pożyczkę",
       "empty": "Brak pożyczek własnych.",
