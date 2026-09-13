@@ -44,6 +44,8 @@ export interface TransactionDto {
   targetAccountName: string | null;
   amountPln: number;
   amountForeign: number | null;
+  selfLoanId: number | null;
+  selfLoanName: string | null;
   note: string | null;
 }
 
@@ -129,7 +131,19 @@ export interface SelfLoanDetailDto {
   transactions: SelfLoanTransactionDto[];
 }
 
-// Requests
+export interface ExternalTransactionDto {
+  id: number;
+  date: string;
+  transactionType: TransactionType;
+  accountId: number;
+  accountName: string;
+  amountPln: number;
+  selfLoanId: number | null;
+  selfLoanName: string | null;
+  note: string | null;
+}
+
+
 export interface CreateAccountRequest {
   name: string;
   description: string | null;
@@ -150,12 +164,14 @@ export interface UpdateAccountRequest {
 }
 
 export interface RecordExternalDepositRequest {
+  accountId: number;
   date: string;
   amountPln: number;
   note: string | null;
 }
 
 export interface RecordExternalWithdrawalRequest {
+  accountId: number;
   date: string;
   amountPln: number;
   note: string | null;
@@ -194,15 +210,19 @@ export interface UpdateSelfLoanRequest {
   isActive: boolean;
 }
 
-export interface RecordSelfLoanRepaymentRequest {
+export interface RecordLoanRepaymentRequest {
+  accountId: number;
+  loanId: number;
   date: string;
-  amount: number;
+  amountPln: number;
   note: string | null;
 }
 
-export interface RecordSelfLoanWithdrawalRequest {
+export interface RecordLoanWithdrawalRequest {
+  accountId: number;
+  loanId: number;
   date: string;
-  amount: number;
+  amountPln: number;
   note: string | null;
 }
 

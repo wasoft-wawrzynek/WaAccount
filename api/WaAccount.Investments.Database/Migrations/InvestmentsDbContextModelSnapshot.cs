@@ -131,6 +131,9 @@ namespace WaAccount.Investments.Database.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("text");
 
+                    b.Property<int?>("SelfLoanId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("TargetAccountId")
                         .HasColumnType("integer");
 
@@ -146,6 +149,9 @@ namespace WaAccount.Investments.Database.Migrations
 
                     b.HasIndex("AccountId")
                         .HasDatabaseName("IX_RetirementTransactions_AccountId");
+
+                    b.HasIndex("SelfLoanId")
+                        .HasDatabaseName("IX_RetirementTransactions_SelfLoanId");
 
                     b.HasIndex("TargetAccountId")
                         .HasDatabaseName("IX_RetirementTransactions_TargetAccountId");
@@ -238,12 +244,19 @@ namespace WaAccount.Investments.Database.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("WaAccount.Investments.Database.Models.SelfLoan", "SelfLoan")
+                        .WithMany()
+                        .HasForeignKey("SelfLoanId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("WaAccount.Investments.Database.Models.RetirementAccount", "TargetAccount")
                         .WithMany("IncomingTransfers")
                         .HasForeignKey("TargetAccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Account");
+
+                    b.Navigation("SelfLoan");
 
                     b.Navigation("TargetAccount");
                 });

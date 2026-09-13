@@ -68,8 +68,19 @@ public class InvestmentsDbContext : DbContext
             .HasDatabaseName("IX_RetirementTransactions_TargetAccountId");
 
         modelBuilder.Entity<RetirementTransaction>()
+            .HasIndex(t => t.SelfLoanId)
+            .HasDatabaseName("IX_RetirementTransactions_SelfLoanId");
+
+        modelBuilder.Entity<RetirementTransaction>()
             .Property(t => t.TransactionType)
             .HasConversion<string>();
+
+        modelBuilder.Entity<RetirementTransaction>()
+            .HasOne(t => t.SelfLoan)
+            .WithMany()
+            .HasForeignKey(t => t.SelfLoanId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .IsRequired(false);
 
         modelBuilder.Entity<SelfLoan>()
             .ToTable("SelfLoans")

@@ -12,5 +12,7 @@ public record Transaction(
     string? TargetAccountName,
     decimal AmountPln,
     decimal? AmountForeign,
+    int? SelfLoanId,
+    string? SelfLoanName,
     string? Note
 );

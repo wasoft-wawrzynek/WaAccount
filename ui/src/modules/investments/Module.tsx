@@ -11,10 +11,11 @@ import { ProfitabilityView } from './summary/ProfitabilityView';
 import { LoanList } from './loans/LoanList';
 import { LoanDetail } from './loans/LoanDetail';
 import { LoanForm } from './loans/LoanForm';
+import { OperationsView } from './operations/OperationsView';
 import type { AccountDto, SelfLoanDto } from '../../api/investments/models';
 
 type Mode = 'analysis' | 'config';
-type AnalysisView = 'accounts' | 'summary' | 'diversification' | 'profitability' | 'loans';
+type AnalysisView = 'accounts' | 'summary' | 'diversification' | 'profitability' | 'loans' | 'operations';
 type ConfigSection = 'accounts' | 'loans';
 
 export function Module() {
@@ -56,6 +57,7 @@ export function Module() {
     { id: 'diversification', label: t('investments.nav.diversification') },
     { id: 'profitability', label: t('investments.nav.profitability') },
     { id: 'loans', label: t('investments.nav.loans') },
+    { id: 'operations', label: t('investments.nav.operations') },
   ];
   const configSections: { id: ConfigSection; label: string }[] = [
     { id: 'accounts', label: t('investments.nav.accounts') },
@@ -149,6 +151,9 @@ export function Module() {
           {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'profitability' && <ProfitabilityView />}
           {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'loans' && (
             <LoanList onSelectLoan={setSelectedAnalysisLoan} refreshKey={loansRefreshKey} />
+          )}
+          {!selectedAnalysisAccount && !selectedAnalysisLoan && analysisView === 'operations' && (
+            <OperationsView />
           )}
           {selectedAnalysisAccount && (
             <AccountDetail

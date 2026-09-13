@@ -70,7 +70,7 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
     }
 
     [Function("Investments_RecordDeposit")]
-    public async Task<IActionResult> RecordDeposit([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts/{id:int}/deposit")] HttpRequest request, int id)
+    public async Task<IActionResult> RecordDeposit([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/deposit")] HttpRequest request)
     {
         if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
@@ -78,12 +78,12 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
         var body = await request.ReadFromJsonAsync<RecordExternalDepositRequest>();
         if (body == null) return new BadRequestObjectResult("Invalid request body.");
 
-        var txId = await sender.Send(new RecordExternalDepositCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        var txId = await sender.Send(new RecordExternalDepositCommand(userContext.UserId!, body), request.HttpContext.RequestAborted);
         return new ObjectResult(new { id = txId }) { StatusCode = StatusCodes.Status201Created };
     }
 
     [Function("Investments_RecordWithdrawal")]
-    public async Task<IActionResult> RecordWithdrawal([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts/{id:int}/withdrawal")] HttpRequest request, int id)
+    public async Task<IActionResult> RecordWithdrawal([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/withdrawal")] HttpRequest request)
     {
         if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
@@ -91,7 +91,7 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
         var body = await request.ReadFromJsonAsync<RecordExternalWithdrawalRequest>();
         if (body == null) return new BadRequestObjectResult("Invalid request body.");
 
-        var txId = await sender.Send(new RecordExternalWithdrawalCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        var txId = await sender.Send(new RecordExternalWithdrawalCommand(userContext.UserId!, body), request.HttpContext.RequestAborted);
         return new ObjectResult(new { id = txId }) { StatusCode = StatusCodes.Status201Created };
     }
 
@@ -211,29 +211,39 @@ public class InvestmentsFunctions(ILogger<InvestmentsFunctions> logger, UserCont
     }
 
     [Function("Investments_RecordLoanRepayment")]
-    public async Task<IActionResult> RecordLoanRepayment([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loans/{id:int}/repay")] HttpRequest request, int id)
+    public async Task<IActionResult> RecordLoanRepayment([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loan-repayment")] HttpRequest request)
     {
         if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
-        var body = await request.ReadFromJsonAsync<RecordSelfLoanRepaymentRequest>();
+        var body = await request.ReadFromJsonAsync<RecordLoanRepaymentRequest>();
         if (body == null) return new BadRequestObjectResult("Invalid request body.");
 
-        var txId = await sender.Send(new RecordSelfLoanRepaymentCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        var txId = await sender.Send(new RecordLoanRepaymentCommand(userContext.UserId!, body), request.HttpContext.RequestAborted);
         return new ObjectResult(new { id = txId }) { StatusCode = StatusCodes.Status201Created };
     }
 
     [Function("Investments_RecordLoanWithdrawal")]
-    public async Task<IActionResult> RecordLoanWithdrawal([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loans/{id:int}/withdraw")] HttpRequest request, int id)
+    public async Task<IActionResult> RecordLoanWithdrawal([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loan-withdrawal")] HttpRequest request)
     {
         if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
             return new StatusCodeResult(StatusCodes.Status403Forbidden);
 
-        var body = await request.ReadFromJsonAsync<RecordSelfLoanWithdrawalRequest>();
+        var body = await request.ReadFromJsonAsync<RecordLoanWithdrawalRequest>();
         if (body == null) return new BadRequestObjectResult("Invalid request body.");
 
-        var txId = await sender.Send(new RecordSelfLoanWithdrawalCommand(userContext.UserId!, id, body), request.HttpContext.RequestAborted);
+        var txId = await sender.Send(new RecordLoanWithdrawalCommand(userContext.UserId!, body), request.HttpContext.RequestAborted);
         return new ObjectResult(new { id = txId }) { StatusCode = StatusCodes.Status201Created };
+    }
+
+    [Function("Investments_GetHistory")]
+    public async Task<IActionResult> GetHistory([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/history")] HttpRequest request)
+    {
+        if (!await accessService.IsEnabledAsync(userContext.UserId ?? string.Empty, request.HttpContext.RequestAborted))
+            return new StatusCodeResult(StatusCodes.Status403Forbidden);
+
+        var result = await sender.Send(new GetExternalTransactionsQuery(userContext.UserId!), request.HttpContext.RequestAborted);
+        return new OkObjectResult(result);
     }
 
     [Function("Investments_CapitaliseLoanInterest")]

@@ -7,6 +7,7 @@ import type {
   GrantAccountAccessRequest,
   ReorderAccountsRequest,
   TransactionDto,
+  ExternalTransactionDto,
   RecordExternalDepositRequest,
   RecordExternalWithdrawalRequest,
   RecordInternalTransferRequest,
@@ -19,8 +20,8 @@ import type {
   SelfLoanDetailDto,
   CreateSelfLoanRequest,
   UpdateSelfLoanRequest,
-  RecordSelfLoanRepaymentRequest,
-  RecordSelfLoanWithdrawalRequest,
+  RecordLoanRepaymentRequest,
+  RecordLoanWithdrawalRequest,
 } from './models';
 
 export const getAccounts = (): Promise<AccountDto[]> =>
@@ -50,11 +51,11 @@ export const revokeAccountAccess = (accountId: number, accessId: number): Promis
 export const getAccountTransactions = (id: number): Promise<TransactionDto[]> =>
   apiClient.get<TransactionDto[]>(`/investments/accounts/${id}/transactions`);
 
-export const recordDeposit = (id: number, request: RecordExternalDepositRequest): Promise<{ id: number }> =>
-  apiClient.post<{ id: number }>(`/investments/accounts/${id}/deposit`, request);
+export const recordDeposit = (request: RecordExternalDepositRequest): Promise<{ id: number }> =>
+  apiClient.post<{ id: number }>('/investments/deposit', request);
 
-export const recordWithdrawal = (id: number, request: RecordExternalWithdrawalRequest): Promise<{ id: number }> =>
-  apiClient.post<{ id: number }>(`/investments/accounts/${id}/withdrawal`, request);
+export const recordWithdrawal = (request: RecordExternalWithdrawalRequest): Promise<{ id: number }> =>
+  apiClient.post<{ id: number }>('/investments/withdrawal', request);
 
 export const recordTransfer = (request: RecordInternalTransferRequest): Promise<{ id: number }> =>
   apiClient.post<{ id: number }>('/investments/transfer', request);
@@ -74,6 +75,9 @@ export const getDiversification = (): Promise<DiversificationDto> =>
 export const getProfitability = (): Promise<ProfitabilityDto> =>
   apiClient.get<ProfitabilityDto>('/investments/profitability');
 
+export const getHistory = (): Promise<ExternalTransactionDto[]> =>
+  apiClient.get<ExternalTransactionDto[]>('/investments/history');
+
 export const getLoans = (): Promise<SelfLoanDto[]> =>
   apiClient.get<SelfLoanDto[]>('/investments/loans');
 
@@ -86,11 +90,11 @@ export const createLoan = (request: CreateSelfLoanRequest): Promise<{ id: number
 export const updateLoan = (id: number, request: UpdateSelfLoanRequest): Promise<void> =>
   apiClient.put<void>(`/investments/loans/${id}`, request);
 
-export const recordLoanRepayment = (id: number, request: RecordSelfLoanRepaymentRequest): Promise<{ id: number }> =>
-  apiClient.post<{ id: number }>(`/investments/loans/${id}/repay`, request);
+export const recordLoanRepayment = (request: RecordLoanRepaymentRequest): Promise<{ id: number }> =>
+  apiClient.post<{ id: number }>('/investments/loan-repayment', request);
 
-export const recordLoanWithdrawal = (id: number, request: RecordSelfLoanWithdrawalRequest): Promise<{ id: number }> =>
-  apiClient.post<{ id: number }>(`/investments/loans/${id}/withdraw`, request);
+export const recordLoanWithdrawal = (request: RecordLoanWithdrawalRequest): Promise<{ id: number }> =>
+  apiClient.post<{ id: number }>('/investments/loan-withdrawal', request);
 
 export const capitaliseLoanInterest = (id: number): Promise<{ interest: number }> =>
   apiClient.post<{ interest: number }>(`/investments/loans/${id}/capitalise-interest`);

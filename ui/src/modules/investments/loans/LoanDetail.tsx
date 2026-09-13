@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getLoanDetail, recordLoanRepayment, recordLoanWithdrawal, capitaliseLoanInterest, updateLoan } from '../../../api/investments/endpoints';
+import { getLoanDetail, capitaliseLoanInterest, updateLoan } from '../../../api/investments/endpoints';
 import type { SelfLoanDto, SelfLoanDetailDto } from '../../../api/investments/models';
-import { formatPln, formatDate, inputClass, labelClass, today } from '../shared/helpers';
+import { formatPln, formatDate, inputClass, labelClass } from '../shared/helpers';
 import { AppNumberInput } from '../../../components/ui/AppNumberInput';
 
 interface Props {
@@ -12,16 +12,13 @@ interface Props {
   isConfigMode?: boolean;
 }
 
-type Tab = 'transactions' | 'repay' | 'withdraw' | 'capitalise' | 'edit';
+type Tab = 'transactions' | 'capitalise' | 'edit';
 
 export function LoanDetail({ loan: initialLoan, onBack, onUpdated, isConfigMode }: Props) {
   const { t } = useTranslation();
   const [detail, setDetail] = useState<SelfLoanDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>(isConfigMode ? 'edit' : 'transactions');
-  const [date, setDate] = useState(today());
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // edit form state
@@ -42,28 +39,6 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated, isConfigMode 
   }, [initialLoan.id, t]);
 
   useEffect(() => { load(); }, [load]);
-
-  const resetForm = () => { setDate(today()); setAmount(''); setNote(''); };
-
-  const handleRepay = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await recordLoanRepayment(initialLoan.id, { date, amount: Number(amount), note: note || null });
-      resetForm(); onUpdated(); load(); setTab('transactions');
-    } catch { setError(t('common.error')); }
-    finally { setSaving(false); }
-  };
-
-  const handleWithdraw = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await recordLoanWithdrawal(initialLoan.id, { date, amount: Number(amount), note: note || null });
-      resetForm(); onUpdated(); load(); setTab('transactions');
-    } catch { setError(t('common.error')); }
-    finally { setSaving(false); }
-  };
 
   const handleCapitalise = async () => {
     if (!window.confirm(t('investments.loans.confirmCapitalise'))) return;
@@ -90,8 +65,6 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated, isConfigMode 
 
   const analysisTabs: { id: Tab; label: string }[] = [
     { id: 'transactions', label: t('investments.loans.transactions') },
-    { id: 'repay', label: t('investments.loans.repay') },
-    { id: 'withdraw', label: t('investments.loans.withdraw') },
     { id: 'capitalise', label: t('investments.loans.capitalise') },
   ];
 
@@ -183,25 +156,7 @@ export function LoanDetail({ loan: initialLoan, onBack, onUpdated, isConfigMode 
         </div>
       )}
 
-      {(tab === 'repay' || tab === 'withdraw') && (
-        <form onSubmit={tab === 'repay' ? handleRepay : handleWithdraw} className="max-w-md space-y-4">
-          <div>
-            <label className={labelClass}>{t('investments.transactions.date')}</label>
-            <input type="date" className={inputClass} value={date} onChange={e => setDate(e.target.value)} required />
-          </div>
-          <div>
-            <label className={labelClass}>{t('investments.transactions.amountPln')}</label>
-            <AppNumberInput step="0.01" min="0.01" className={inputClass} value={amount} onChange={e => setAmount(e.target.value)} required />
-          </div>
-          <div>
-            <label className={labelClass}>{t('investments.transactions.note')}</label>
-            <input className={inputClass} value={note} onChange={e => setNote(e.target.value)} />
-          </div>
-          <button type="submit" disabled={saving} className="rounded-xl bg-dark-900 px-6 py-3 font-bold text-white disabled:opacity-50 dark:bg-primary-500 dark:text-black">
-            {saving ? t('common.saving') : t('common.save')}
-          </button>
-        </form>
-      )}
+
 
       {tab === 'capitalise' && (
         <div className="max-w-md space-y-4">

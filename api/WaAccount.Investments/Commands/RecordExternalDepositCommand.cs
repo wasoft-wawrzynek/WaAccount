@@ -6,14 +6,14 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Commands;
 
-public record RecordExternalDepositCommand(string UserId, int AccountId, RecordExternalDepositRequest Request) : IRequest<int>;
+public record RecordExternalDepositCommand(string UserId, RecordExternalDepositRequest Request) : IRequest<int>;
 
 public class RecordExternalDepositCommandHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository, ILogger<RecordExternalDepositCommandHandler> logger) : IRequestHandler<RecordExternalDepositCommand, int>
 {
     public async Task<int> Handle(RecordExternalDepositCommand command, CancellationToken cancellationToken)
     {
-        var account = await accountRepository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
+        var account = await accountRepository.GetByIdAsync(command.Request.AccountId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Account {command.Request.AccountId} not found.");
 
         var transaction = new RetirementTransaction
         {
@@ -27,7 +27,7 @@ public class RecordExternalDepositCommandHandler(IRetirementAccountRepository ac
         };
 
         var saved = await transactionRepository.AddAsync(transaction, cancellationToken);
-        logger.LogInformation("Recorded external deposit of {AmountPln} PLN to account {AccountId}", command.Request.AmountPln, command.AccountId);
+        logger.LogInformation("Recorded external deposit of {AmountPln} PLN to account {AccountId}", command.Request.AmountPln, command.Request.AccountId);
         return saved.Id;
     }
 }

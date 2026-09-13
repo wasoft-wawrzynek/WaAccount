@@ -19,9 +19,11 @@ public class RetirementTransaction
     public int? TargetAccountId { get; set; }
     public decimal AmountPln { get; set; }
     public decimal? AmountForeign { get; set; }
+    public int? SelfLoanId { get; set; }
     public string? Note { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public RetirementAccount? Account { get; set; }
     public RetirementAccount? TargetAccount { get; set; }
+    public SelfLoan? SelfLoan { get; set; }
 }

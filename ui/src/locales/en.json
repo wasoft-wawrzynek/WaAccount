@@ -521,7 +521,8 @@
       "summary": "Summary",
       "diversification": "Diversification",
       "profitability": "Profitability",
-      "loans": "Self-loans"
+      "loans": "Self-loans",
+      "operations": "Operations"
     },
     "accounts": {
       "title": "Investment Accounts",
@@ -625,6 +626,23 @@
       "confirmCapitalise": "Are you sure you want to add interest to the loan balance?",
       "capitaliseHint": "Will add {{rate}}% of the current balance ({{balance}}) to the loan.",
       "capitaliseAction": "Capitalise interest"
+    },
+    "operations": {
+      "title": "Retirement operations history",
+      "type": "Operation type",
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal",
+      "loanRepayment": "Loan repayment",
+      "loanWithdrawal": "Loan withdrawal",
+      "account": "Account",
+      "loan": "Loan",
+      "date": "Date",
+      "amount": "Amount (PLN)",
+      "note": "Note",
+      "selectAccount": "Select account",
+      "selectLoan": "Select loan",
+      "noHistory": "No operations.",
+      "record": "Record"
     }
   }
 }

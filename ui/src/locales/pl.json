@@ -523,7 +523,8 @@
       "summary": "Podsumowanie",
       "diversification": "Dywersyfikacja",
       "profitability": "Rentowność",
-      "loans": "Pożyczki własne"
+      "loans": "Pożyczki własne",
+      "operations": "Historia operacji"
     },
     "accounts": {
       "title": "Konta inwestycyjne",
@@ -627,6 +628,23 @@
       "confirmCapitalise": "Czy na pewno chcesz dodać odsetki do salda pożyczki?",
       "capitaliseHint": "Doda {{rate}}% od aktualnego salda ({{balance}}) do salda pożyczki.",
       "capitaliseAction": "Kapitalizuj odsetki"
+    },
+    "operations": {
+      "title": "Historia operacji emerytalnych",
+      "type": "Typ operacji",
+      "deposit": "Depozyt",
+      "withdrawal": "Wypłata",
+      "loanRepayment": "Spłata pożyczki",
+      "loanWithdrawal": "Zaciągnięcie pożyczki",
+      "account": "Konto",
+      "loan": "Pożyczka",
+      "date": "Data",
+      "amount": "Kwota (PLN)",
+      "note": "Notatka",
+      "selectAccount": "Wybierz konto",
+      "selectLoan": "Wybierz pożyczkę",
+      "noHistory": "Brak operacji.",
+      "record": "Zarejestruj"
     }
   }
 }

@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getAccountTransactions,
-  recordDeposit,
-  recordWithdrawal,
   recordInterest,
   recordSnapshot,
 } from '../../../api/investments/endpoints';
@@ -25,7 +23,7 @@ interface Props {
   isConfigMode?: boolean;
 }
 
-type AnalysisTab = 'transactions' | 'deposit' | 'withdrawal' | 'interest' | 'snapshot';
+type AnalysisTab = 'transactions' | 'interest' | 'snapshot';
 type ConfigTab = 'edit' | 'access';
 type Tab = AnalysisTab | ConfigTab;
 
@@ -66,22 +64,6 @@ export function AccountDetail({ account, onBack, onUpdated, isConfigMode = false
 
   const resetForm = () => { setDate(today()); setAmountPln(''); setAmountForeign(''); setNote(''); };
 
-  const handleDeposit = async (e: React.FormEvent) => {
-    e.preventDefault(); setSaving(true);
-    try {
-      await recordDeposit(account.id, { date, amountPln: Number(amountPln), note: note || null });
-      resetForm(); onUpdated(); loadTransactions(); setTab('transactions');
-    } catch { setError(t('common.error')); } finally { setSaving(false); }
-  };
-
-  const handleWithdrawal = async (e: React.FormEvent) => {
-    e.preventDefault(); setSaving(true);
-    try {
-      await recordWithdrawal(account.id, { date, amountPln: Number(amountPln), note: note || null });
-      resetForm(); onUpdated(); loadTransactions(); setTab('transactions');
-    } catch { setError(t('common.error')); } finally { setSaving(false); }
-  };
-
   const handleInterest = async (e: React.FormEvent) => {
     e.preventDefault(); setSaving(true);
     try {
@@ -106,11 +88,8 @@ export function AccountDetail({ account, onBack, onUpdated, isConfigMode = false
     } catch { setError(t('common.error')); } finally { setSaving(false); }
   };
 
-  // Analysis tabs: hide snapshot for interest-bearing accounts
   const analysisTabs: { id: AnalysisTab; label: string }[] = [
     { id: 'transactions', label: t('investments.accounts.transactions') },
-    { id: 'deposit', label: t('investments.transactions.deposit') },
-    { id: 'withdrawal', label: t('investments.transactions.withdrawal') },
     { id: 'interest', label: t('investments.transactions.interest') },
     ...(!interestBearing ? [{ id: 'snapshot' as AnalysisTab, label: t('investments.transactions.snapshot') }] : []),
   ];
@@ -216,19 +195,7 @@ export function AccountDetail({ account, onBack, onUpdated, isConfigMode = false
         </div>
       )}
 
-      {(tab === 'deposit' || tab === 'withdrawal') && !account.isReadOnly && (
-        <form onSubmit={tab === 'deposit' ? handleDeposit : handleWithdrawal} className="max-w-md space-y-4">
-          <div><label className={labelClass}>{t('investments.transactions.date')}</label>
-            <input type="date" className={inputClass} value={date} onChange={e => setDate(e.target.value)} required /></div>
-          <div><label className={labelClass}>{t('investments.transactions.amountPln')}</label>
-            <AppNumberInput step="0.01" min="0.01" className={inputClass} value={amountPln} onChange={e => setAmountPln(e.target.value)} required /></div>
-          <div><label className={labelClass}>{t('investments.transactions.note')}</label>
-            <input className={inputClass} value={note} onChange={e => setNote(e.target.value)} /></div>
-          <button type="submit" disabled={saving} className="rounded-xl bg-dark-900 px-6 py-3 font-bold text-white disabled:opacity-50 dark:bg-primary-500 dark:text-black">
-            {saving ? t('common.saving') : t('common.save')}
-          </button>
-        </form>
-      )}
+
 
       {tab === 'interest' && !account.isReadOnly && (
         <form onSubmit={handleInterest} className="max-w-md space-y-4">
