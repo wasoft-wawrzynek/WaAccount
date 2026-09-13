@@ -15,7 +15,7 @@ public class RecordSelfLoanWithdrawalCommandHandler(ISelfLoanRepository reposito
         var loan = await repository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Self-loan {command.LoanId} not found.");
 
-        var transaction = new SelfLoanTransaction
+        var transaction = new WaAccount.Investments.Database.Models.SelfLoanTransaction
         {
             SelfLoanId = loan.Id,
             Date = command.Request.Date,

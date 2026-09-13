@@ -4,11 +4,11 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Queries;
 
-public record GetDiversificationQuery(string UserId) : IRequest<DiversificationDto>;
+public record GetDiversificationQuery(string UserId) : IRequest<Diversification>;
 
-public class GetDiversificationQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetDiversificationQuery, DiversificationDto>
+public class GetDiversificationQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetDiversificationQuery, Diversification>
 {
-    public async Task<DiversificationDto> Handle(GetDiversificationQuery request, CancellationToken cancellationToken)
+    public async Task<Diversification> Handle(GetDiversificationQuery request, CancellationToken cancellationToken)
     {
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var transactions = await transactionRepository.GetByUserIdAsync(request.UserId, cancellationToken);
@@ -33,7 +33,7 @@ public class GetDiversificationQueryHandler(IRetirementAccountRepository account
             .Select(g =>
             {
                 var value = g.Sum(a => valuesById[a.Id]);
-                return new CurrencyBreakdownDto(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
+                return new CurrencyBreakdown(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
             })
             .OrderByDescending(c => c.ValuePln)
             .ToList();
@@ -43,7 +43,7 @@ public class GetDiversificationQueryHandler(IRetirementAccountRepository account
             .Select(g =>
             {
                 var value = g.Sum(a => valuesById[a.Id]);
-                return new LiquidityBreakdownDto(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
+                return new LiquidityBreakdown(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
             })
             .OrderByDescending(l => l.ValuePln)
             .ToList();
@@ -53,11 +53,11 @@ public class GetDiversificationQueryHandler(IRetirementAccountRepository account
             .Select(g =>
             {
                 var value = g.Sum(a => valuesById[a.Id]);
-                return new TypeBreakdownDto(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
+                return new TypeBreakdown(g.Key, value, total == 0 ? 0 : Math.Round(value / total * 100, 2));
             })
             .OrderByDescending(t => t.ValuePln)
             .ToList();
 
-        return new DiversificationDto(total, plnValue, foreignValue, byCurrency, byLiquidity, byType);
+        return new Diversification(total, plnValue, foreignValue, byCurrency, byLiquidity, byType);
     }
 }

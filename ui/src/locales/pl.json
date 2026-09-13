@@ -527,7 +527,7 @@
     },
     "accounts": {
       "title": "Konta inwestycyjne",
-      "addNew": "Nowe",
+      "addNew": "Nowe konto",
       "addNewHint": "Skonfiguruj nowe konto inwestycyjne",
       "edit": "Edytuj konto",
       "empty": "Brak kont. Dodaj pierwsze konto inwestycyjne.",
@@ -607,7 +607,7 @@
     },
     "loans": {
       "title": "Pożyczki własne",
-      "addNew": "Nowe",
+      "addNew": "Nowa pożyczka",
       "addNewHint": "Zarejestruj nową pożyczkę własną",
       "edit": "Edytuj pożyczkę",
       "empty": "Brak pożyczek własnych.",

@@ -15,7 +15,7 @@ public class CreateSelfLoanCommandHandler(ISelfLoanRepository repository, IConfi
     {
         var defaultRate = configuration.GetValue<decimal?>("Investments:SelfLoanInterestRate") ?? 2m;
 
-        var loan = new SelfLoan
+        var loan = new WaAccount.Investments.Database.Models.SelfLoan
         {
             UserId = command.UserId,
             Name = command.Request.Name,

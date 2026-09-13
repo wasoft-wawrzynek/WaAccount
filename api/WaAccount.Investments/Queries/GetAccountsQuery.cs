@@ -5,14 +5,14 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Queries;
 
-public record GetAccountsQuery(string UserId) : IRequest<IReadOnlyList<AccountDto>>;
+public record GetAccountsQuery(string UserId) : IRequest<IReadOnlyList<Account>>;
 
 public class GetAccountsQueryHandler(
     IRetirementAccountRepository accountRepository,
     IRetirementTransactionRepository transactionRepository,
-    AccountAccessRepository accessRepository) : IRequestHandler<GetAccountsQuery, IReadOnlyList<AccountDto>>
+    AccountAccessRepository accessRepository) : IRequestHandler<GetAccountsQuery, IReadOnlyList<Account>>
 {
-    public async Task<IReadOnlyList<AccountDto>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Account>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
     {
         // Own accounts
         var ownAccounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
@@ -31,10 +31,10 @@ public class GetAccountsQueryHandler(
         return result;
     }
 
-    internal static AccountDto MapToDto(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions, bool isReadOnly = false)
+    internal static Account MapToDto(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions, bool isReadOnly = false)
     {
         var (valuePln, valueForeign) = CalculateCurrentValue(account, allTransactions);
-        return new AccountDto(
+        return new Account(
             account.Id,
             account.Name,
             account.Description,

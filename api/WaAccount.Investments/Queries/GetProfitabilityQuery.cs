@@ -5,21 +5,21 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Queries;
 
-public record GetProfitabilityQuery(string UserId) : IRequest<ProfitabilityDto>;
+public record GetProfitabilityQuery(string UserId) : IRequest<Profitability>;
 
-public class GetProfitabilityQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetProfitabilityQuery, ProfitabilityDto>
+public class GetProfitabilityQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetProfitabilityQuery, Profitability>
 {
-    public async Task<ProfitabilityDto> Handle(GetProfitabilityQuery request, CancellationToken cancellationToken)
+    public async Task<Profitability> Handle(GetProfitabilityQuery request, CancellationToken cancellationToken)
     {
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var transactions = await transactionRepository.GetByUserIdAsync(request.UserId, cancellationToken);
 
         var result = accounts.Select(a => ComputeAccountProfitability(a, transactions)).ToList();
 
-        return new ProfitabilityDto(result);
+        return new Profitability(result);
     }
 
-    private static AccountProfitabilityDto ComputeAccountProfitability(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions)
+    private static AccountProfitability ComputeAccountProfitability(RetirementAccount account, IEnumerable<RetirementTransaction> allTransactions)
     {
         var accountTxs = allTransactions
             .Where(t => t.AccountId == account.Id || t.TargetAccountId == account.Id)
@@ -28,12 +28,12 @@ public class GetProfitabilityQueryHandler(IRetirementAccountRepository accountRe
 
         if (!accountTxs.Any())
         {
-            return new AccountProfitabilityDto(account.Id, account.Name, account.Currency, new List<YearProfitabilityDto>());
+            return new AccountProfitability(account.Id, account.Name, account.Currency, new List<YearProfitability>());
         }
 
         var firstYear = accountTxs.Min(t => t.Date.Year);
         var years = Enumerable.Range(firstYear, DateTime.UtcNow.Year - firstYear + 1);
-        var yearlyResults = new List<YearProfitabilityDto>();
+        var yearlyResults = new List<YearProfitability>();
 
         decimal runningValuePln = 0;
 
@@ -81,9 +81,9 @@ public class GetProfitabilityQueryHandler(IRetirementAccountRepository accountRe
             var baseForReturn = startValue + netInvested;
             decimal? returnPct = baseForReturn == 0 ? null : Math.Round(gainLoss / baseForReturn * 100, 2);
 
-            yearlyResults.Add(new YearProfitabilityDto(year, startValue, endValue, netInvested, gainLoss, returnPct));
+            yearlyResults.Add(new YearProfitability(year, startValue, endValue, netInvested, gainLoss, returnPct));
         }
 
-        return new AccountProfitabilityDto(account.Id, account.Name, account.Currency, yearlyResults);
+        return new AccountProfitability(account.Id, account.Name, account.Currency, yearlyResults);
     }
 }

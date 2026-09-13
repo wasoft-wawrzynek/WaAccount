@@ -5,11 +5,11 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Queries;
 
-public record GetAccountTransactionsQuery(string UserId, int AccountId) : IRequest<IReadOnlyList<TransactionDto>>;
+public record GetAccountTransactionsQuery(string UserId, int AccountId) : IRequest<IReadOnlyList<Transaction>>;
 
-public class GetAccountTransactionsQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<TransactionDto>>
+public class GetAccountTransactionsQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<Transaction>>
 {
-    public async Task<IReadOnlyList<TransactionDto>> Handle(GetAccountTransactionsQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Transaction>> Handle(GetAccountTransactionsQuery request, CancellationToken cancellationToken)
     {
         var account = await accountRepository.GetByIdAsync(request.AccountId, request.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {request.AccountId} not found.");
@@ -22,9 +22,9 @@ public class GetAccountTransactionsQueryHandler(IRetirementAccountRepository acc
         return transactions.Select(t => MapToDto(t, accountNames)).ToList();
     }
 
-    private static TransactionDto MapToDto(RetirementTransaction t, Dictionary<int, string> accountNames)
+    private static Transaction MapToDto(RetirementTransaction t, Dictionary<int, string> accountNames)
     {
-        return new TransactionDto(
+        return new Transaction(
             t.Id,
             t.Date,
             t.TransactionType.ToString(),

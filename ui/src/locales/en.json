@@ -525,7 +525,7 @@
     },
     "accounts": {
       "title": "Investment Accounts",
-      "addNew": "New",
+      "addNew": "New account",
       "addNewHint": "Configure a new investment account",
       "edit": "Edit account",
       "empty": "No accounts. Add your first investment account.",
@@ -605,7 +605,7 @@
     },
     "loans": {
       "title": "Self-loans",
-      "addNew": "New",
+      "addNew": "New loan",
       "addNewHint": "Register a new self-loan",
       "edit": "Edit loan",
       "empty": "No self-loans.",

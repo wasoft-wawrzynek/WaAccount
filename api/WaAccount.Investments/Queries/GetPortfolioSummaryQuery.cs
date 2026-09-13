@@ -4,11 +4,11 @@ using WaAccount.Investments.Dto;
 
 namespace WaAccount.Investments.Queries;
 
-public record GetPortfolioSummaryQuery(string UserId) : IRequest<PortfolioSummaryDto>;
+public record GetPortfolioSummaryQuery(string UserId) : IRequest<PortfolioSummary>;
 
-public class GetPortfolioSummaryQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetPortfolioSummaryQuery, PortfolioSummaryDto>
+public class GetPortfolioSummaryQueryHandler(IRetirementAccountRepository accountRepository, IRetirementTransactionRepository transactionRepository) : IRequestHandler<GetPortfolioSummaryQuery, PortfolioSummary>
 {
-    public async Task<PortfolioSummaryDto> Handle(GetPortfolioSummaryQuery request, CancellationToken cancellationToken)
+    public async Task<PortfolioSummary> Handle(GetPortfolioSummaryQuery request, CancellationToken cancellationToken)
     {
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var transactions = await transactionRepository.GetByUserIdAsync(request.UserId, cancellationToken);
@@ -18,7 +18,7 @@ public class GetPortfolioSummaryQueryHandler(IRetirementAccountRepository accoun
         var accountSummaries = activeAccounts.Select(a =>
         {
             var (valuePln, valueForeign) = GetAccountsQueryHandler.CalculateCurrentValue(a, transactions);
-            return new AccountSummaryDto(
+            return new AccountSummary(
                 a.Id,
                 a.Name,
                 a.Currency,
@@ -31,6 +31,6 @@ public class GetPortfolioSummaryQueryHandler(IRetirementAccountRepository accoun
 
         var total = accountSummaries.Sum(a => a.CurrentValuePln);
 
-        return new PortfolioSummaryDto(total, accountSummaries);
+        return new PortfolioSummary(total, accountSummaries);
     }
 }

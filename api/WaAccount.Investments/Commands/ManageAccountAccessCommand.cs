@@ -23,7 +23,7 @@ public class GrantAccountAccessCommandHandler(
         if (existing != null)
             return existing.Id;
 
-        var access = new AccountAccess
+        var access = new WaAccount.Investments.Database.Models.AccountAccess
         {
             AccountId = command.AccountId,
             OwnerUserId = command.OwnerUserId,
@@ -37,9 +37,7 @@ public class GrantAccountAccessCommandHandler(
 
 public record RevokeAccountAccessCommand(string OwnerUserId, int AccountId, int AccessId) : IRequest;
 
-public class RevokeAccountAccessCommandHandler(
-    IRetirementAccountRepository accountRepository,
-    AccountAccessRepository accessRepository) : IRequestHandler<RevokeAccountAccessCommand>
+public class RevokeAccountAccessCommandHandler(IRetirementAccountRepository accountRepository, AccountAccessRepository accessRepository) : IRequestHandler<RevokeAccountAccessCommand>
 {
     public async Task Handle(RevokeAccountAccessCommand command, CancellationToken cancellationToken)
     {
