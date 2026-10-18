@@ -530,6 +530,7 @@
       "title": "Konta inwestycyjne",
       "addNew": "Nowe konto",
       "addNewHint": "Skonfiguruj nowe konto inwestycyjne",
+      "create": "Utwórz konto",
       "edit": "Edytuj konto",
       "empty": "Brak kont. Dodaj pierwsze konto inwestycyjne.",
       "noTransactions": "Brak transakcji.",
@@ -538,6 +539,10 @@
       "description": "Opis",
       "currency": "Waluta",
       "accountType": "Typ konta",
+      "accountTypes": {
+        "InterestBearing": "Oprocentowane (odsetki)",
+        "MarketValue": "Zmienne wyceny (rynek)"
+      },
       "typeHintInterest": "Konto tylko odsetkowe — wartość nominalna nie spada, przyjmuje wyłącznie wpływ odsetek.",
       "typeHintMarket": "Konto rynkowe — wartość portfela zmienia się dynamicznie, wymaga miesięcznej wyceny.",
       "liquidityType": "Dostępność środków",

@@ -528,6 +528,7 @@
       "title": "Investment Accounts",
       "addNew": "New account",
       "addNewHint": "Configure a new investment account",
+      "create": "Create account",
       "edit": "Edit account",
       "empty": "No accounts. Add your first investment account.",
       "noTransactions": "No transactions.",
@@ -536,6 +537,10 @@
       "description": "Description",
       "currency": "Currency",
       "accountType": "Account type",
+      "accountTypes": {
+        "InterestBearing": "Interest-bearing",
+        "MarketValue": "Market value"
+      },
       "typeHintInterest": "Interest-bearing account — nominal value never decreases, only interest is credited.",
       "typeHintMarket": "Market-value account — portfolio value fluctuates and requires monthly snapshots.",
       "liquidityType": "Liquidity",

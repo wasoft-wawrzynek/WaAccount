@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getProfitability } from '../../../api/investments/endpoints';
-import type { ProfitabilityDto } from '../../../api/investments/models';
-import { formatPln, formatPercent } from '../shared/helpers';
+import { getProfitability } from '../../../../api/investments/endpoints';
+import type { ProfitabilityDto } from '../../../../api/investments/models';
+import { formatPln, formatPercent } from '../../shared/helpers';
 
 export function ProfitabilityView() {
   const { t } = useTranslation();

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDiversification } from '../../../api/investments/endpoints';
-import type { DiversificationDto } from '../../../api/investments/models';
-import { formatPln, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
+import { getDiversification } from '../../../../api/investments/endpoints';
+import type { DiversificationDto } from '../../../../api/investments/models';
+import { formatPln, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../../shared/helpers';
 
 function BreakdownBar({ percentage }: { percentage: number }) {
   return (

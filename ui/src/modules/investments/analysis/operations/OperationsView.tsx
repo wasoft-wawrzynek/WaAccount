@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   getAccounts, getLoans, getHistory,
   recordDeposit, recordWithdrawal, recordLoanRepayment, recordLoanWithdrawal,
-} from '../../../api/investments/endpoints';
-import type { AccountDto, SelfLoanDto, ExternalTransactionDto } from '../../../api/investments/models';
-import { inputClass, labelClass, today, formatPln, formatDate } from '../shared/helpers';
-import { AppSelect } from '../../../components/ui/AppSelect';
-import { AppNumberInput } from '../../../components/ui/AppNumberInput';
+} from '../../../../api/investments/endpoints';
+import type { AccountDto, SelfLoanDto, ExternalTransactionDto } from '../../../../api/investments/models';
+import { inputClass, labelClass, today, formatPln, formatDate } from '../../shared/helpers';
+import { AppSelect } from '../../../../components/ui/AppSelect';
+import { AppNumberInput } from '../../../../components/ui/AppNumberInput';
 
 type OperationType = 'deposit' | 'withdrawal' | 'loanRepayment' | 'loanWithdrawal';
 

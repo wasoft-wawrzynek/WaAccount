@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getAccounts, recordTransfer } from '../../../api/investments/endpoints';
-import type { AccountDto } from '../../../api/investments/models';
-import { inputClass, labelClass, today } from '../shared/helpers';
-import { AppSelect } from '../../../components/ui/AppSelect';
-import { AppNumberInput } from '../../../components/ui/AppNumberInput';
+import { getAccounts, recordTransfer } from '../../../../api/investments/endpoints';
+import type { AccountDto } from '../../../../api/investments/models';
+import { inputClass, labelClass, today } from '../../shared/helpers';
+import { AppSelect } from '../../../../components/ui/AppSelect';
+import { AppNumberInput } from '../../../../components/ui/AppNumberInput';
 
 interface Props {
   onDone: () => void;
@@ -140,3 +140,5 @@ export function TransferDialog({ onDone, onClose }: Props) {
     </div>
   );
 }
+
+export default TransferDialog;

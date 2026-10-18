@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPortfolioSummary } from '../../../api/investments/endpoints';
-import type { PortfolioSummaryDto } from '../../../api/investments/models';
-import { formatPln, formatForeign, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../shared/helpers';
+import { getPortfolioSummary } from '../../../../api/investments/endpoints';
+import type { PortfolioSummaryDto } from '../../../../api/investments/models';
+import { formatPln, formatForeign, ACCOUNT_TYPE_LABELS, LIQUIDITY_TYPE_LABELS } from '../../shared/helpers';
 
 export function PortfolioSummary() {
   const { t } = useTranslation();

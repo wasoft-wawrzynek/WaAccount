@@ -71,10 +71,14 @@ export function AppSelect({
     setTouched(true);
   }, []);
 
+  // close when clicking outside the trigger or the list
   useEffect(() => {
-    if (!open) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) close();
+      if (!open) return;
+      const target = e.target as Node;
+      if (containerRef.current && containerRef.current.contains(target)) return;
+      if (listRef.current && listRef.current.contains(target)) return;
+      close();
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -85,6 +89,30 @@ export function AppSelect({
     const item = listRef.current.children[highlightIndex] as HTMLElement | undefined;
     item?.scrollIntoView({ block: 'nearest' });
   }, [open, highlightIndex]);
+
+  // dropdown positioning: compute fixed coordinates so the list is not clipped by modal overflow
+  const [dropStyle, setDropStyle] = useState<{ top: number; left: number; minWidth: number; maxWidth: number } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const compute = () => {
+      const el = containerRef.current;
+      if (!el) return setDropStyle(null);
+      const rect = el.getBoundingClientRect();
+      const left = Math.max(8, rect.left);
+      const top = rect.bottom + 8; // small offset
+      const minWidth = Math.max(120, rect.width);
+      const maxWidth = Math.max(minWidth, window.innerWidth - left - 12);
+      setDropStyle({ top, left, minWidth, maxWidth });
+    };
+    compute();
+    window.addEventListener('resize', compute);
+    window.addEventListener('scroll', compute, { passive: true });
+    return () => {
+      window.removeEventListener('resize', compute);
+      window.removeEventListener('scroll', compute as EventListenerOrEventListenerObject);
+    };
+  }, [open]);
 
   const handleSelect = (opt: SelectOption) => {
     onChange?.(String(opt.value));
@@ -169,12 +197,13 @@ export function AppSelect({
         </span>
       )}
 
-      {open && (
+      {open && dropStyle && (
         <ul
           ref={listRef}
           role="listbox"
           id={listboxId}
-          className="absolute z-50 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border-2 border-primary-600/20 dark:border-primary-500/20 bg-white/95 dark:bg-dark-800/95 backdrop-blur-xl shadow-2xl shadow-black/20 dark:shadow-black/50 py-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.primary.600)_theme(colors.light.200)] dark:[scrollbar-color:theme(colors.primary.500)_theme(colors.dark.700)] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-light-200/70 dark:[&::-webkit-scrollbar-track]:bg-dark-700/70 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary-600/70 dark:[&::-webkit-scrollbar-thumb]:bg-primary-500/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-primary-600 dark:hover:[&::-webkit-scrollbar-thumb]:bg-primary-500"
+          style={{ position: 'fixed', top: dropStyle.top, left: dropStyle.left, minWidth: dropStyle.minWidth, maxWidth: dropStyle.maxWidth }}
+          className="z-50 mt-1.5 max-h-64 overflow-y-auto rounded-xl border-2 border-primary-600/20 dark:border-primary-500/20 bg-white/95 dark:bg-dark-800/95 backdrop-blur-xl shadow-2xl shadow-black/20 dark:shadow-black/50 py-1 [scrollbar-width:thin] [scrollbar-color:theme(colors.primary.600)_theme(colors.light.200)] dark:[scrollbar-color:theme(colors.primary.500)_theme(colors.dark.700)] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-light-200/70 dark:[&::-webkit-scrollbar-track]:bg-dark-700/70 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-primary-600/70 dark:[&::-webkit-scrollbar-thumb]:bg-primary-500/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-primary-600 dark:hover:[&::-webkit-scrollbar-thumb]:bg-primary-500"
         >
           {options.map((opt, i) => {
             const isSelected = String(opt.value) === stringValue;
