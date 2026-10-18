@@ -3,11 +3,11 @@ using WaAccount.Degiro.Database.Models;
 
 namespace WaAccount.Degiro.Database;
 
-public class InvestmentsDbContext : DbContext
+public class DegiroDbContext : DbContext
 {
     private const string SchemaName = "degiro";
 
-    public InvestmentsDbContext(DbContextOptions<InvestmentsDbContext> options)
+    public DegiroDbContext(DbContextOptions<DegiroDbContext> options)
         : base(options)
     {
     }

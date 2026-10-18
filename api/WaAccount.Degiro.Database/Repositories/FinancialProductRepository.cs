@@ -9,9 +9,9 @@ public interface IFinancialProductRepository
 	Task<FinancialProduct> AddAsync(string isin, string name, CancellationToken cancellationToken = default);
 }
 
-public class FinancialProductRepository(InvestmentsDbContext dbContext) : IFinancialProductRepository
+public class FinancialProductRepository(DegiroDbContext dbContext) : IFinancialProductRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<FinancialProduct?> GetByIsinAsync(string isin, CancellationToken cancellationToken = default)
 	{

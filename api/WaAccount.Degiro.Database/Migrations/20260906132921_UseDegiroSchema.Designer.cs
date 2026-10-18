@@ -11,7 +11,7 @@ using WaAccount.Degiro.Database;
 
 namespace WaAccount.Degiro.Database.Migrations
 {
-    [DbContext(typeof(InvestmentsDbContext))]
+    [DbContext(typeof(DegiroDbContext))]
     [Migration("20260906132921_UseDegiroSchema")]
     partial class UseDegiroSchema
     {
