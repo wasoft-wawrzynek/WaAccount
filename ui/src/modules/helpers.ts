@@ -1,4 +1,4 @@
-export type AppModule = 'invoices' | 'degiro' | 'mortgage';
+export type AppModule = 'invoices' | 'degiro' | 'mortgage' | 'investments';
 
 export function getActiveModule(pathname: string): AppModule {
   if (pathname.startsWith('/invoices')) {
@@ -7,6 +7,10 @@ export function getActiveModule(pathname: string): AppModule {
 
   if (pathname.startsWith('/mortgage')) {
     return 'mortgage';
+  }
+
+  if (pathname.startsWith('/investments')) {
+    return 'investments';
   }
 
   return 'degiro';

@@ -19,3 +19,7 @@ export * from './degiro/endpoints';
 export * from './mortgage/models';
 export * from './mortgage/endpoints';
 
+// Investments module
+export * from './investments/models';
+export * from './investments/endpoints';
+

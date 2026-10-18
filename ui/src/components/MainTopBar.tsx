@@ -10,6 +10,7 @@ import { getActiveModule, type AppModule } from '../modules/helpers';
 
 const MODULE_ROUTES: Record<AppModule, string> = {
   mortgage: '/mortgage',
+  investments: '/investments',
   degiro: '/degiro',
   invoices: '/invoices',
 };

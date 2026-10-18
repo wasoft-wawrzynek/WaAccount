@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { InvoicesModule } from '../modules/invoices';
 import { DegiroModule } from '../modules/degiro';
 import { MortgageModule } from '../modules/mortgage';
+import { InvestmentsModule } from '../modules/investments';
 import { MainTopBar } from '../components/MainTopBar';
 import { getActiveModule } from '../modules/helpers';
 
@@ -13,6 +14,10 @@ function ActiveModuleView({ module }: { module: ReturnType<typeof getActiveModul
 
   if (module === 'mortgage') {
     return <MortgageModule />;
+  }
+
+  if (module === 'investments') {
+    return <InvestmentsModule />;
   }
 
   return <DegiroModule />;

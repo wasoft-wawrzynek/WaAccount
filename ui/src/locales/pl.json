@@ -1,6 +1,7 @@
 {
   "common": {
     "error": "Wystąpił błąd",
+    "loading": "Ładowanie...",
     "processing": "Przetwarzanie...",
     "logout": "Wyloguj się",
     "edit": "Edytuj",
@@ -31,7 +32,8 @@
     "modules": {
       "invoices": "Faktury",
       "degiro": "Degiro",
-      "mortgage": "Kredyt"
+      "mortgage": "Kredyt",
+      "investments": "Inwestycje"
     }
   },
   "auth": {
@@ -226,6 +228,59 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Wygeneruj i pobierz plik Excel od razu."
       }
+    }
+  },
+  "investments": {
+    "title": "Inwestycje",
+    "description": "Śledź wpłaty emerytalne i pożyczki własne pobrane z tego funduszu.",
+    "mode": {
+      "analysis": "Analiza",
+      "edit": "Edycja"
+    },
+    "types": {
+      "Deposit": "Wpłata",
+      "Withdrawal": "Wypłata",
+      "LoanDisbursement": "Wypłata z pożyczki",
+      "LoanRepayment": "Spłata pożyczki",
+      "LoanInterestAccrual": "Roczne odsetki"
+    },
+    "analysis": {
+      "cards": {
+        "mainBalance": "Saldo główne",
+        "totalDeposited": "Suma wpłat",
+        "totalInLoans": "Aktualnie w pożyczkach",
+        "activeLoans": "Aktywne pożyczki"
+      },
+      "loansTitle": "Pożyczki",
+      "manageButton": "Zarządzaj w trybie edycji",
+      "noLoans": "Brak pożyczek.",
+      "historyTitle": "Historia operacji",
+      "noHistory": "Brak operacji.",
+      "table": {
+        "date": "Data",
+        "type": "Typ",
+        "loan": "Pożyczka",
+        "amount": "Kwota",
+        "mainAfter": "Saldo główne po operacji"
+      }
+    },
+    "edit": {
+      "loansTitle": "Zarządzanie pożyczkami",
+      "operationsTitle": "Operacje",
+      "loanNamePlaceholder": "Nazwa pożyczki",
+      "loanPurposePlaceholder": "Cel pożyczki",
+      "typeLabel": "Typ operacji",
+      "amountLabel": "Kwota",
+      "dateLabel": "Data",
+      "loanLabel": "Pożyczka",
+      "interestYearLabel": "Rok odsetek",
+      "notesLabel": "Notatka",
+      "loanNameRequired": "Nazwa pożyczki jest wymagana.",
+      "amountPositive": "Kwota musi być większa od zera.",
+      "loanRequired": "Wybierz pożyczkę dla tej operacji.",
+      "interestYearRequired": "Rok odsetek jest wymagany.",
+      "confirmDeleteLoan": "Usunąć pożyczkę '{{name}}'?",
+      "confirmDeleteOperation": "Usunąć tę operację?"
     }
   },
   "mortgage": {

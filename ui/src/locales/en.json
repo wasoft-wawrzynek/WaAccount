@@ -1,6 +1,7 @@
 {
   "common": {
     "error": "Error occurred",
+    "loading": "Loading...",
     "processing": "Processing...",
     "logout": "Logout",
     "edit": "Edit",
@@ -31,7 +32,8 @@
     "modules": {
       "invoices": "Invoices",
       "degiro": "Degiro",
-      "mortgage": "Mortgage"
+      "mortgage": "Mortgage",
+      "investments": "Investments"
     }
   },
   "auth": {
@@ -226,6 +228,59 @@
         "excel": "Excel (.xlsx)",
         "excelDescription": "Generate and download an Excel file instantly."
       }
+    }
+  },
+  "investments": {
+    "title": "Investments",
+    "description": "Track retirement deposits and personal loans taken from this fund.",
+    "mode": {
+      "analysis": "Analysis",
+      "edit": "Edit"
+    },
+    "types": {
+      "Deposit": "Deposit",
+      "Withdrawal": "Withdrawal",
+      "LoanDisbursement": "Loan withdrawal",
+      "LoanRepayment": "Loan repayment",
+      "LoanInterestAccrual": "Annual interest"
+    },
+    "analysis": {
+      "cards": {
+        "mainBalance": "Main balance",
+        "totalDeposited": "Total deposited",
+        "totalInLoans": "Currently in loans",
+        "activeLoans": "Active loans"
+      },
+      "loansTitle": "Loans",
+      "manageButton": "Manage in edit mode",
+      "noLoans": "No loans yet.",
+      "historyTitle": "Operation history",
+      "noHistory": "No operations yet.",
+      "table": {
+        "date": "Date",
+        "type": "Type",
+        "loan": "Loan",
+        "amount": "Amount",
+        "mainAfter": "Main balance after"
+      }
+    },
+    "edit": {
+      "loansTitle": "Loan management",
+      "operationsTitle": "Operations",
+      "loanNamePlaceholder": "Loan name",
+      "loanPurposePlaceholder": "Loan purpose",
+      "typeLabel": "Operation type",
+      "amountLabel": "Amount",
+      "dateLabel": "Date",
+      "loanLabel": "Loan",
+      "interestYearLabel": "Interest year",
+      "notesLabel": "Notes",
+      "loanNameRequired": "Loan name is required.",
+      "amountPositive": "Amount must be greater than 0.",
+      "loanRequired": "Select a loan for this operation.",
+      "interestYearRequired": "Interest year is required.",
+      "confirmDeleteLoan": "Delete loan '{{name}}'?",
+      "confirmDeleteOperation": "Delete this operation?"
     }
   },
   "mortgage": {

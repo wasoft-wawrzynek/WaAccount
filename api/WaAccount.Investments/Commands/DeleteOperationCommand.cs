@@ -1,0 +1,29 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Services;
+
+namespace WaAccount.Investments.Commands;
+
+public record DeleteOperationCommand(int OperationId, string UserId) : IRequest;
+
+public class DeleteOperationCommandHandler(IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<DeleteOperationCommandHandler> logger) : IRequestHandler<DeleteOperationCommand>
+{
+    public async Task Handle(DeleteOperationCommand command, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(command.UserId))
+        {
+            throw new InvalidOperationException("User id is required.");
+        }
+
+        var operation = await operationRepository.GetByIdAsync(command.OperationId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Operation {command.OperationId} not found.");
+
+        var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
+        var simulatedOperations = existingOperations.Where(item => item.Id != command.OperationId).ToList();
+        ledgerService.BuildState(simulatedOperations);
+
+        await operationRepository.DeleteAsync(operation, cancellationToken);
+        logger.LogInformation("Deleted investment operation {OperationId} for user {UserId}.", command.OperationId, command.UserId);
+    }
+}

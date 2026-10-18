@@ -23,6 +23,8 @@
     "Degiro__BaseFolderId": "<google-drive-base-folder-id>",
     "Degiro__PitExportPathFormat": "/{year}/Degiro/Degiro_rozliczenie_{year}",
     "Mortgage__ConnectionString": "<secret>",
+    "Investments__ConnectionString": "<secret>",
+    "Investments__SelfLoanInterestRate": "2",
     // Shared module settings
     "GoogleApi__ApplicationName": "WaAccount",
     "GoogleApi__ClientId": "<secret>",
