@@ -7,6 +7,8 @@ namespace WaAccount.Degiro.Database.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    private const string SchemaName = "degiro";
+
     public static IServiceCollection AddDegiroDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetSection("Degiro")["ConnectionString"];
@@ -15,7 +17,9 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("Configuration value 'Degiro:ConnectionString' is missing or empty.");
         }
 
-        services.AddDbContext<InvestmentsDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<DegiroDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", SchemaName)));
         services.AddRepositories();
 
         return services;
@@ -24,7 +28,7 @@ public static class ServiceCollectionExtensions
     public static IServiceProvider MigrateDegiroDatabase(this IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<InvestmentsDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<DegiroDbContext>();
         dbContext.Database.Migrate();
 
         return serviceProvider;

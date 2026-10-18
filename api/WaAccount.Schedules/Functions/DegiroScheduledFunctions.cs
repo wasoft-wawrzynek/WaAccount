@@ -5,7 +5,7 @@ using WaAccount.Degiro.Database;
 
 namespace WaAccount.Schedules.Functions;
 
-public class DegiroScheduledFunctions(ILogger<DegiroScheduledFunctions> logger, InvestmentsDbContext dbContext)
+public class DegiroScheduledFunctions(ILogger<DegiroScheduledFunctions> logger, DegiroDbContext dbContext)
 {
     [Function("Degiro_KeepAlive")]
     public async Task KeepAlive([TimerTrigger("0 30 2 * * *")] TimerInfo timerInfo, CancellationToken cancellationToken)

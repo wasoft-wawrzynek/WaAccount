@@ -9,9 +9,9 @@ public interface IUserRepository
 	Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default);
 }
 
-public class UserRepository(InvestmentsDbContext dbContext) : IUserRepository
+public class UserRepository(DegiroDbContext dbContext) : IUserRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default)
 	{

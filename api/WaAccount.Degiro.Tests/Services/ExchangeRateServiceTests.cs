@@ -147,11 +147,11 @@ public class ExchangeRateServiceTests
     [Fact]
     public async Task ExchangeRateRepository_GetLastBeforeDateAsync_UsesRateDateNotPublishDate()
     {
-        var options = new DbContextOptionsBuilder<InvestmentsDbContext>()
+        var options = new DbContextOptionsBuilder<DegiroDbContext>()
             .UseInMemoryDatabase($"ExchangeRateRepositoryTests-{Guid.NewGuid()}")
             .Options;
 
-        await using var dbContext = new InvestmentsDbContext(options);
+        await using var dbContext = new DegiroDbContext(options);
         dbContext.ExchangeRates.AddRange(
             new ExchangeRate
             {

@@ -9,9 +9,9 @@ public interface IExchangeRateRepository
 	Task AddRangeAsync(List<ExchangeRate> rates, CancellationToken cancellationToken = default);
 }
 
-public class ExchangeRateRepository(InvestmentsDbContext dbContext) : IExchangeRateRepository
+public class ExchangeRateRepository(DegiroDbContext dbContext) : IExchangeRateRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<ExchangeRate?> GetLastBeforeDateAsync(string currencyCode, DateTime date, CancellationToken cancellationToken = default)
 	{

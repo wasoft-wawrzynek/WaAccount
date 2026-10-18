@@ -10,9 +10,9 @@ public interface IPurchaseLotRepository
 	Task UpdateAsync(PurchaseLot lot, CancellationToken cancellationToken = default);
 }
 
-public class PurchaseLotRepository(InvestmentsDbContext dbContext) : IPurchaseLotRepository
+public class PurchaseLotRepository(DegiroDbContext dbContext) : IPurchaseLotRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<PurchaseLot> AddAsync(PurchaseLot lot, CancellationToken cancellationToken = default)
 	{

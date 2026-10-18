@@ -3,9 +3,11 @@ using WaAccount.Degiro.Database.Models;
 
 namespace WaAccount.Degiro.Database;
 
-public class InvestmentsDbContext : DbContext
+public class DegiroDbContext : DbContext
 {
-    public InvestmentsDbContext(DbContextOptions<InvestmentsDbContext> options)
+    private const string SchemaName = "degiro";
+
+    public DegiroDbContext(DbContextOptions<DegiroDbContext> options)
         : base(options)
     {
     }
@@ -21,6 +23,7 @@ public class InvestmentsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(SchemaName);
 
         modelBuilder.Entity<Transaction>()
             .HasIndex(t => new { t.UserId, t.ImportKey })

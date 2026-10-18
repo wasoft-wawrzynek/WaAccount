@@ -28,9 +28,9 @@ public interface ITransactionRepository
 	Task<List<Transaction>> GetFeesAsync(string userId, CancellationToken cancellationToken = default);
 }
 
-public class TransactionRepository(InvestmentsDbContext dbContext) : ITransactionRepository
+public class TransactionRepository(DegiroDbContext dbContext) : ITransactionRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<Transaction> AddAsync(Transaction transaction, CancellationToken cancellationToken = default)
 	{

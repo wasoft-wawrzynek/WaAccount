@@ -16,9 +16,9 @@ public interface ILotAllocationRepository
 	Task<List<LotAllocation>> GetSalesAllocationsAsync(string userId, CancellationToken cancellationToken = default);
 }
 
-public class LotAllocationRepository(InvestmentsDbContext dbContext) : ILotAllocationRepository
+public class LotAllocationRepository(DegiroDbContext dbContext) : ILotAllocationRepository
 {
-	private readonly InvestmentsDbContext _dbContext = dbContext;
+	private readonly DegiroDbContext _dbContext = dbContext;
 
 	public async Task<LotAllocation> AddAsync(LotAllocation allocation, CancellationToken cancellationToken = default)
 	{
