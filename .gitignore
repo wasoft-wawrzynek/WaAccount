@@ -1,0 +1,9 @@
+﻿# Dependencies
+node_modules/
+
+# Supabase database snapshots
+snapshots/
+
+# Environment variables
+.env.local
+.env*.local
