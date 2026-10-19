@@ -267,6 +267,12 @@
     "edit": {
       "loansTitle": "Zarządzanie pożyczkami",
       "operationsTitle": "Operacje",
+      "addLoanButton": "Dodaj pożyczkę",
+      "addOperationButton": "Dodaj operację",
+      "addLoanTitle": "Dodaj pożyczkę",
+      "editLoanTitle": "Edytuj pożyczkę",
+      "addOperationTitle": "Dodaj operację",
+      "editOperationTitle": "Edytuj operację",
       "loanNamePlaceholder": "Nazwa pożyczki",
       "loanPurposePlaceholder": "Cel pożyczki",
       "typeLabel": "Typ operacji",

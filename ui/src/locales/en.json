@@ -267,6 +267,12 @@
     "edit": {
       "loansTitle": "Loan management",
       "operationsTitle": "Operations",
+      "addLoanButton": "Add loan",
+      "addOperationButton": "Add operation",
+      "addLoanTitle": "Add loan",
+      "editLoanTitle": "Edit loan",
+      "addOperationTitle": "Add operation",
+      "editOperationTitle": "Edit operation",
       "loanNamePlaceholder": "Loan name",
       "loanPurposePlaceholder": "Loan purpose",
       "typeLabel": "Operation type",
