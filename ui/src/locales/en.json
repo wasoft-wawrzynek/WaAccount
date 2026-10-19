@@ -11,7 +11,11 @@
     "cancel": "Cancel",
     "add": "Add",
     "added": "Added",
-    "delete": "Delete"
+    "delete": "Delete",
+    "workspaceMode": {
+      "analysis": "Analysis",
+      "edit": "Edit"
+    }
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
@@ -233,10 +237,6 @@
   "investments": {
     "title": "Investments",
     "description": "Track retirement deposits and personal loans taken from this fund.",
-    "mode": {
-      "analysis": "Analysis",
-      "edit": "Edit"
-    },
     "types": {
       "Deposit": "Deposit",
       "Withdrawal": "Withdrawal",
@@ -316,10 +316,6 @@
     },
     "workspace": {
       "currentMortgage": "Mortgage",
-      "mode": {
-        "analysis": "Analysis",
-        "setup": "Setup"
-      },
       "sections": {
         "overview": "Overview",
         "timeline": "Timeline",

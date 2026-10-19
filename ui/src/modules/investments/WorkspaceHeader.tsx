@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { SegmentedSwitcher } from '../../components/SegmentedSwitcher';
+import { WorkspaceModeSwitch, type WorkspaceMode } from '../../components/WorkspaceModeSwitch';
 
-export type InvestmentsMode = 'analysis' | 'edit';
+export type InvestmentsMode = WorkspaceMode;
 
 interface Props {
   mode: InvestmentsMode;
@@ -17,13 +17,9 @@ export function WorkspaceHeader({ mode, onModeChange }: Props) {
         <h2 className="text-2xl font-black text-dark-900 dark:text-primary-400">
           {t('investments.title')}
         </h2>
-        <SegmentedSwitcher
+        <WorkspaceModeSwitch
           value={mode}
           onChange={onModeChange}
-          options={[
-            { value: 'analysis', label: t('investments.mode.analysis') },
-            { value: 'edit', label: t('investments.mode.edit') },
-          ]}
         />
       </div>
       <p className="text-sm text-light-600 dark:text-gray-400">

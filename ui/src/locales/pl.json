@@ -11,7 +11,11 @@
     "cancel": "Anuluj",
     "add": "Dodaj",
     "added": "Dodano",
-    "delete": "Usuń"
+    "delete": "Usuń",
+    "workspaceMode": {
+      "analysis": "Analiza",
+      "edit": "Edycja"
+    }
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
@@ -233,10 +237,6 @@
   "investments": {
     "title": "Inwestycje",
     "description": "Śledź wpłaty emerytalne i pożyczki własne pobrane z tego funduszu.",
-    "mode": {
-      "analysis": "Analiza",
-      "edit": "Edycja"
-    },
     "types": {
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
@@ -316,10 +316,6 @@
     },
     "workspace": {
       "currentMortgage": "Kredyt",
-      "mode": {
-        "analysis": "Analiza",
-        "setup": "Konfiguracja"
-      },
       "sections": {
         "overview": "Przegląd",
         "timeline": "Harmonogram",

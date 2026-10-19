@@ -32,6 +32,12 @@
 - **Code Comments**: Do not add comments explaining single lines of logic. Code should be self-explanatory.
 - Keep comments meaningful and focused on "why" rather than "what".
 
+## Frontend State Management
+
+- Treat `useRef` as a last resort.
+- Prefer state, props, callbacks, and context for passing or reacting to values.
+- Use refs only for imperative DOM access or for mutable values that must not trigger rerenders.
+
 ## Project Structure
 
 The solution consists of multiple projects:
