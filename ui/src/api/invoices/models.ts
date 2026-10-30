@@ -42,10 +42,11 @@ export interface ProcessInvoiceRequest {
  * Process invoice response
  */
 export interface ProcessInvoiceResponse {
-  success: boolean;
+  resultType?: string;
   message?: string;
-  data?: any;
-  [key: string]: any;
+  driveFileUrl?: string | null;
+  recipientEmail?: string | null;
+  error?: string | null;
 }
 
 /**
@@ -55,10 +56,17 @@ export interface InvoiceStatusResponse {
   year: number;
   month: number;
   isTimeLogReady: boolean;
+  timeLogReadiness?: TimeLogReadiness | null;
   isAlreadyGenerated: boolean;
   timeLogSheetUrl?: string | null;
   driveFileUrl?: string | null;
   invoice?: InvoicePreview;
+}
+
+export interface TimeLogReadiness {
+  businessDaysTotal: number;
+  businessDaysCompleted: number;
+  missingDates: string[];
 }
 
 /**

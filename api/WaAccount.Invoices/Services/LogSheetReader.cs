@@ -7,6 +7,7 @@ namespace WaAccount.Invoices.Services;
 public interface IInvoiceDataProvider
 {
     Task<bool> IsTimeLogReady(int year, int month);
+    Task<TimeLogReadiness> GetTimeLogReadiness(int year, int month);
     Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null);
 }
 
@@ -28,13 +29,15 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 
     public async Task<bool> IsTimeLogReady(int year, int month)
     {
-        var readiness = await ReadTimeLogReadiness(year, month);
+        var readiness = await GetTimeLogReadiness(year, month);
         return readiness.IsReady;
     }
 
+    public async Task<TimeLogReadiness> GetTimeLogReadiness(int year, int month) => await ReadTimeLogReadiness(year, month);
+
     public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null)
     {
-        var readiness = await ReadTimeLogReadiness(year, month);
+        var readiness = await GetTimeLogReadiness(year, month);
         if (!readiness.IsReady)
         {
             throw new InvalidOperationException(TimeLogNotReadyMessage);
@@ -61,17 +64,20 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         var managementHours = await ReadManagementHours(year, month);
         var codingHours = await ReadCodingHours(year, month);
 
-        if (hourlyRate is null || hourlyRate <= 0 || !managementHours.HasValue || !codingHours.HasValue)
-        {
-            return new TimeLogReadiness(hourlyRate, managementHours, codingHours, false);
-        }
+        var completion = await ReadBusinessDayCompletion(year, month);
 
-        var areBusinessDaysCompleted = await AreBusinessDaysCompleted(year, month);
-        return new TimeLogReadiness(hourlyRate, managementHours, codingHours, areBusinessDaysCompleted);
+        return new TimeLogReadiness(
+            HourlyRate: hourlyRate,
+            ManagementHours: managementHours,
+            CodingHours: codingHours,
+            BusinessDaysTotal: completion.Total,
+            BusinessDaysCompleted: completion.Completed,
+            MissingBusinessDates: completion.MissingDates);
     }
 
-    private async Task<bool> AreBusinessDaysCompleted(int year, int month)
+    private async Task<BusinessDayCompletion> ReadBusinessDayCompletion(int year, int month)
     {
+        var businessDays = GetBusinessDays(year, month);
         var managementHoursRow = GetMonthRowNumber(month, ManagementHoursRowOffset);
         var codingHoursRow = GetMonthRowNumber(month, CodingHoursRowOffset);
         var range = $"{DailyHoursStartColumn}{managementHoursRow}:{DailyHoursEndColumn}{codingHoursRow}";
@@ -79,29 +85,27 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         var rows = await sheetService.GetRangeValuesAsync($"{year}", range);
         if (rows is null || rows.Count < 2)
         {
-            return false;
+            return new BusinessDayCompletion(businessDays.Count, 0, businessDays);
         }
 
         var managementDayValues = rows[0];
         var codingDayValues = rows[1];
-        var daysInMonth = DateTime.DaysInMonth(year, month);
+        var missingDates = new List<DateOnly>();
+        var completed = 0;
 
-        for (var day = 1; day <= daysInMonth; day++)
+        foreach (var businessDay in businessDays)
         {
-            var date = new DateTime(year, month, day);
-            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            var dayIndex = businessDay.Day - 1;
+            if (HasNumberAtIndex(managementDayValues, dayIndex) && HasNumberAtIndex(codingDayValues, dayIndex))
             {
+                completed++;
                 continue;
             }
 
-            var dayIndex = day - 1;
-            if (!HasNumberAtIndex(managementDayValues, dayIndex) || !HasNumberAtIndex(codingDayValues, dayIndex))
-            {
-                return false;
-            }
+            missingDates.Add(businessDay);
         }
 
-        return true;
+        return new BusinessDayCompletion(businessDays.Count, completed, missingDates);
     }
 
     private static bool HasNumberAtIndex(IList<object> rowValues, int index)
@@ -112,6 +116,25 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         }
 
         return StringFormatHelpers.TryParseNumber(rowValues[index]?.ToString(), out _);
+    }
+
+    private static List<DateOnly> GetBusinessDays(int year, int month)
+    {
+        var daysInMonth = DateTime.DaysInMonth(year, month);
+        var businessDays = new List<DateOnly>();
+
+        for (var day = 1; day <= daysInMonth; day++)
+        {
+            var date = new DateTime(year, month, day);
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            businessDays.Add(DateOnly.FromDateTime(date));
+        }
+
+        return businessDays;
     }
 
     private static int GetMonthRowNumber(int month, int rowOffset) => rowOffset + MonthSectionHeight * (month - 1);
@@ -158,8 +181,5 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         return cellValue;
     }
 
-    private sealed record TimeLogReadiness(double? HourlyRate, double? ManagementHours, double? CodingHours, bool AreBusinessDaysCompleted)
-    {
-        public bool IsReady => HourlyRate is > 0 && ManagementHours.HasValue && CodingHours.HasValue && AreBusinessDaysCompleted;
-    }
+    private sealed record BusinessDayCompletion(int Total, int Completed, IReadOnlyList<DateOnly> MissingDates);
 }

@@ -95,6 +95,48 @@ public class LogSheetReaderTests
     }
 
     [Fact]
+    public async Task GetTimeLogReadiness_WhenSomeBusinessDaysAreMissing_ReturnsMissingDatesAndProgress()
+    {
+        SetupMonthlySummaryCells(hourlyRate: "192,92 zł", managementHours: "23,0", codingHours: "17,0");
+
+        var managementDailyHours = BuildDailyHoursRow("1,0");
+        var codingDailyHours = BuildDailyHoursRow("1,0");
+
+        var firstMissingDayIndex = GetNthBusinessDayIndex(2);
+        var secondMissingDayIndex = GetNthBusinessDayIndex(4);
+
+        managementDailyHours[firstMissingDayIndex] = string.Empty;
+        codingDailyHours[secondMissingDayIndex] = string.Empty;
+
+        SetupDailyHoursRows(managementDailyHours, codingDailyHours);
+
+        var readiness = await _reader.GetTimeLogReadiness(Year, Month);
+
+        readiness.IsReady.Should().BeFalse();
+        readiness.BusinessDaysTotal.Should().BeGreaterThan(0);
+        readiness.BusinessDaysCompleted.Should().Be(readiness.BusinessDaysTotal - 2);
+        readiness.MissingBusinessDates.Should().Equal(
+            new DateOnly(Year, Month, firstMissingDayIndex + 1),
+            new DateOnly(Year, Month, secondMissingDayIndex + 1));
+    }
+
+    [Fact]
+    public async Task GetTimeLogReadiness_WhenAllBusinessDaysAreFilled_ReturnsNoMissingDates()
+    {
+        SetupMonthlySummaryCells(hourlyRate: "192,92 zł", managementHours: "0", codingHours: "0");
+
+        var managementDailyHours = BuildDailyHoursRow("0");
+        var codingDailyHours = BuildDailyHoursRow("0");
+        SetupDailyHoursRows(managementDailyHours, codingDailyHours);
+
+        var readiness = await _reader.GetTimeLogReadiness(Year, Month);
+
+        readiness.IsReady.Should().BeTrue();
+        readiness.MissingBusinessDates.Should().BeEmpty();
+        readiness.BusinessDaysCompleted.Should().Be(readiness.BusinessDaysTotal);
+    }
+
+    [Fact]
     public async Task GetInvoiceDataAsync_WhenTimeLogIsNotReady_ThrowsInvalidOperationException()
     {
         SetupMonthlySummaryCells(hourlyRate: "192,92 zł", managementHours: "23,0", codingHours: "17,0");
@@ -149,5 +191,33 @@ public class LogSheetReaderTests
         }
 
         throw new InvalidOperationException("No business day found for the selected month.");
+    }
+
+    private static int GetNthBusinessDayIndex(int businessDayOrdinal)
+    {
+        if (businessDayOrdinal <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(businessDayOrdinal));
+        }
+
+        var daysInMonth = DateTime.DaysInMonth(Year, Month);
+        var currentBusinessDay = 0;
+
+        for (var day = 1; day <= daysInMonth; day++)
+        {
+            var date = new DateTime(Year, Month, day);
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            currentBusinessDay++;
+            if (currentBusinessDay == businessDayOrdinal)
+            {
+                return day - 1;
+            }
+        }
+
+        throw new InvalidOperationException("Business day ordinal is outside selected month.");
     }
 }
