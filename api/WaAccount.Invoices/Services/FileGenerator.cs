@@ -4,6 +4,7 @@ using QuestPDF.Helpers;
 using System.Text.RegularExpressions;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Extensions;
+using WaAccount.Invoices.Helpers;
 
 namespace WaAccount.Invoices.Services;
 
@@ -27,8 +28,11 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
         return ConvertSvgToPdf(content);
     }
 
-    private string ReplacePlaceholders(string content, InvoiceData invoiceData)
+    internal string ReplacePlaceholders(string content, InvoiceData invoiceData)
     {
+        var totalInWords = AmountInWordsHelper.ToPolishZlotyInWords(invoiceData.Total.Gross);
+        var (totalInWordsLine1, totalInWordsLine2) = SplitInWords(totalInWords);
+
         var replacements = new Dictionary<string, string>
         {
             { "purchase_number", invoiceData.PurchaseNumber },
@@ -46,6 +50,8 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             { "invoice_date", invoiceData.InvoiceDate.ToDateString() },
             { "sale_date", invoiceData.SaleDate.ToDateString() },
             { "invoice_number", invoiceData.InvoiceNumber },
+            { "total_in_words_line1", totalInWordsLine1 },
+            { "total_in_words_line2", totalInWordsLine2 },
         };
 
         var missingKeys = new List<string>();
@@ -68,6 +74,30 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
         }
 
         return content;
+    }
+
+    private static (string FirstLine, string SecondLine) SplitInWords(string text, int firstLineLimit = 30)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        var normalized = Regex.Replace(text.Trim(), @"\s+", " ");
+        if (normalized.Length <= firstLineLimit)
+        {
+            return (normalized, string.Empty);
+        }
+
+        var splitIndex = normalized.LastIndexOf(' ', firstLineLimit);
+        if (splitIndex <= 0)
+        {
+            return (normalized, string.Empty);
+        }
+
+        return (
+            normalized[..splitIndex].TrimEnd(),
+            normalized[(splitIndex + 1)..].TrimStart());
     }
 
     private byte[] ConvertSvgToPdf(string svgContent)
