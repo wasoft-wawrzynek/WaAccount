@@ -67,6 +67,12 @@
       "loading": "Loading invoice status...",
       "timeLogReady": "Time log filled",
       "timeLogNotReady": "Time log not filled yet",
+      "timeLogMissingDatesTitle": "Missing business days",
+      "timeLogProgress": "Completed {{completed}} of {{total}} business days.",
+      "timeLogMissingDatesSummary": "Entries are missing for {{count}} business days.",
+      "timeLogShowMissingDates": "Show dates ({{count}})",
+      "timeLogHideMissingDates": "Hide dates",
+      "timeLogNoMissingDatesHint": "No missing dates were detected. Check hourly rate and monthly totals.",
       "open": "Open",
       "alreadyGenerated": "Invoice already generated",
       "notGenerated": "Invoice not yet generated",
@@ -89,7 +95,18 @@
       }
     },
     "result": {
-      "title": "Result"
+      "title": "Result",
+      "successTitle": "Invoice processed",
+      "successDescription": "The invoice is ready and saved in Google Drive.",
+      "alreadyProcessedTitle": "Invoice already exists",
+      "alreadyProcessedDescription": "An invoice for the selected period was generated earlier.",
+      "reminderSentTitle": "Reminder sent",
+      "reminderSentDescription": "The time log is not complete yet. A reminder email has been sent.",
+      "unknownTitle": "Operation completed",
+      "unknownDescription": "The operation has finished.",
+      "recipient": "Recipient",
+      "openInvoice": "Open invoice",
+      "openTimeLog": "Open time log"
     }
   },
   "degiro": {

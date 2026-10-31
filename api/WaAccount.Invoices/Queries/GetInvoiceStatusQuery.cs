@@ -22,13 +22,20 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
         var baseFolderId = options.Value.BaseFolderId;
 
         var driveFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
-        var isTimeLogReady = await invoiceDataProvider.IsTimeLogReady(query.Year, query.Month);
+        var timeLogReadiness = await invoiceDataProvider.GetTimeLogReadiness(query.Year, query.Month);
+        var isTimeLogReady = timeLogReadiness.IsReady;
 
         var response = new InvoiceStatusResponse
         {
             Year = query.Year,
             Month = query.Month,
             IsTimeLogReady = isTimeLogReady,
+            TimeLogReadiness = new TimeLogReadinessDetails
+            {
+                BusinessDaysTotal = timeLogReadiness.BusinessDaysTotal,
+                BusinessDaysCompleted = timeLogReadiness.BusinessDaysCompleted,
+                MissingDates = [.. timeLogReadiness.MissingBusinessDates.Select(date => date.ToString("yyyy-MM-dd"))]
+            },
             IsAlreadyGenerated = driveFileUrl is not null,
             DriveFileUrl = driveFileUrl,
             TimeLogSheetUrl = $"https://docs.google.com/spreadsheets/d/{options.Value.SpreadsheetId}"
