@@ -6,7 +6,9 @@ public class InvestmentOperation
 
     public string UserId { get; set; } = null!;
 
-    public int? LoanId { get; set; }
+    public int? SourceAccountId { get; set; }
+
+    public int? DestinationAccountId { get; set; }
 
     public InvestmentOperationType Type { get; set; }
 
@@ -24,5 +26,7 @@ public class InvestmentOperation
 
     public User User { get; set; } = null!;
 
-    public Loan? Loan { get; set; }
+    public InvestmentAccount? SourceAccount { get; set; }
+
+    public InvestmentAccount? DestinationAccount { get; set; }
 }

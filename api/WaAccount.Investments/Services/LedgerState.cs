@@ -16,6 +16,8 @@ public class LedgerState
 
     public decimal TotalInLoans { get; set; }
 
+    public Dictionary<int, decimal> AccountBalances { get; set; } = [];
+
     public Dictionary<int, decimal> LoanBalances { get; set; } = [];
 
     public List<LedgerOperationProjection> Operations { get; set; } = [];
@@ -26,6 +28,10 @@ public class LedgerOperationProjection
     public InvestmentOperation Operation { get; set; } = null!;
 
     public decimal MainBalanceAfter { get; set; }
+
+    public decimal? SourceAccountBalanceAfter { get; set; }
+
+    public decimal? DestinationAccountBalanceAfter { get; set; }
 
     public decimal? LoanBalanceAfter { get; set; }
 }

@@ -11,7 +11,7 @@ interface OperationTypeOption {
   label: string;
 }
 
-interface LoanOption {
+interface AccountOption {
   value: string;
   label: string;
 }
@@ -24,17 +24,21 @@ interface Props {
   operationType: InvestmentOperationType;
   operationAmount: string;
   operationDate: string;
-  selectedLoanId: string;
+  sourceAccountId: string;
+  destinationAccountId: string;
   interestYear: string;
   operationNotes: string;
-  requiresLoan: boolean;
+  requiresSourceAccount: boolean;
+  requiresDestinationAccount: boolean;
   requiresInterestYear: boolean;
   operationTypeOptions: OperationTypeOption[];
-  loanOptions: LoanOption[];
+  sourceAccountOptions: AccountOption[];
+  destinationAccountOptions: AccountOption[];
   onOperationTypeChange: (value: InvestmentOperationType) => void;
   onOperationAmountChange: (value: string) => void;
   onOperationDateChange: (value: string) => void;
-  onSelectedLoanIdChange: (value: string) => void;
+  onSourceAccountIdChange: (value: string) => void;
+  onDestinationAccountIdChange: (value: string) => void;
   onInterestYearChange: (value: string) => void;
   onOperationNotesChange: (value: string) => void;
   onClose: () => void;
@@ -49,17 +53,21 @@ export function OperationModal({
   operationType,
   operationAmount,
   operationDate,
-  selectedLoanId,
+  sourceAccountId,
+  destinationAccountId,
   interestYear,
   operationNotes,
-  requiresLoan,
+  requiresSourceAccount,
+  requiresDestinationAccount,
   requiresInterestYear,
   operationTypeOptions,
-  loanOptions,
+  sourceAccountOptions,
+  destinationAccountOptions,
   onOperationTypeChange,
   onOperationAmountChange,
   onOperationDateChange,
-  onSelectedLoanIdChange,
+  onSourceAccountIdChange,
+  onDestinationAccountIdChange,
   onInterestYearChange,
   onOperationNotesChange,
   onClose,
@@ -105,13 +113,24 @@ export function OperationModal({
           />
         </div>
 
-        {requiresLoan ? (
+        {requiresSourceAccount ? (
           <div>
-            <label className={labelClass}>{t('investments.edit.loanLabel')}</label>
+            <label className={labelClass}>{t('investments.edit.sourceAccountLabel')}</label>
             <AppSelect
-              value={selectedLoanId}
-              onChange={onSelectedLoanIdChange}
-              options={loanOptions}
+              value={sourceAccountId}
+              onChange={onSourceAccountIdChange}
+              options={sourceAccountOptions}
+            />
+          </div>
+        ) : null}
+
+        {requiresDestinationAccount ? (
+          <div>
+            <label className={labelClass}>{t('investments.edit.destinationAccountLabel')}</label>
+            <AppSelect
+              value={destinationAccountId}
+              onChange={onDestinationAccountIdChange}
+              options={destinationAccountOptions}
             />
           </div>
         ) : null}

@@ -47,7 +47,8 @@ export function OperationsSection({
               <tr className="text-left text-light-600 dark:text-gray-400 border-b border-primary-600/15 dark:border-primary-500/15">
                 <th className="py-2 pr-3">{t('investments.analysis.table.date')}</th>
                 <th className="py-2 pr-3">{t('investments.analysis.table.type')}</th>
-                <th className="py-2 pr-3">{t('investments.analysis.table.loan')}</th>
+                <th className="py-2 pr-3">{t('investments.analysis.table.sourceAccount')}</th>
+                <th className="py-2 pr-3">{t('investments.analysis.table.destinationAccount')}</th>
                 <th className="py-2 pr-3">{t('investments.analysis.table.amount')}</th>
                 <th className="py-2 pr-3"></th>
               </tr>
@@ -57,7 +58,8 @@ export function OperationsSection({
                 <tr key={item.id} className="border-b border-primary-600/10 dark:border-primary-500/10">
                   <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{formatDate(item.date)}</td>
                   <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{t(`investments.types.${item.type}`)}</td>
-                  <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.loanName ?? '—'}</td>
+                  <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.sourceAccountName ?? '—'}</td>
+                  <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.destinationAccountName ?? '—'}</td>
                   <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatCurrency(item.amount)}</td>
                   <td className="py-2 pr-3">
                     <div className="flex items-center gap-2 justify-end">

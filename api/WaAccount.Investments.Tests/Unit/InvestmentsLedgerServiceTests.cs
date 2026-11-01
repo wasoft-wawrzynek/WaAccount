@@ -10,7 +10,13 @@ public class InvestmentsLedgerServiceTests
     [Fact]
     public void BuildState_WhenDepositWithdrawalAndLoanOperationsAreProvided_ComputesBalances()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]));
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+            [10] = InvestmentAccountKind.Loan,
+        };
+
         var operations = new List<InvestmentOperation>
         {
             new()
@@ -19,6 +25,7 @@ public class InvestmentsLedgerServiceTests
                 UserId = "u1",
                 Type = InvestmentOperationType.Deposit,
                 Amount = 1000m,
+                DestinationAccountId = 1,
                 Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
             },
             new()
@@ -26,7 +33,8 @@ public class InvestmentsLedgerServiceTests
                 Id = 2,
                 UserId = "u1",
                 Type = InvestmentOperationType.LoanDisbursement,
-                LoanId = 10,
+                SourceAccountId = 1,
+                DestinationAccountId = 10,
                 Amount = 200m,
                 Date = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc)
             },
@@ -35,7 +43,8 @@ public class InvestmentsLedgerServiceTests
                 Id = 3,
                 UserId = "u1",
                 Type = InvestmentOperationType.LoanRepayment,
-                LoanId = 10,
+                SourceAccountId = 10,
+                DestinationAccountId = 1,
                 Amount = 50m,
                 Date = new DateTime(2026, 1, 8, 0, 0, 0, DateTimeKind.Utc)
             },
@@ -44,12 +53,13 @@ public class InvestmentsLedgerServiceTests
                 Id = 4,
                 UserId = "u1",
                 Type = InvestmentOperationType.Withdrawal,
+                SourceAccountId = 1,
                 Amount = 100m,
                 Date = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc)
             }
         };
 
-        var state = service.BuildState(operations);
+        var state = service.BuildState(operations, accountKindsById);
 
         state.MainBalance.Should().Be(750m);
         state.TotalDeposited.Should().Be(1000m);
@@ -65,7 +75,12 @@ public class InvestmentsLedgerServiceTests
     [Fact]
     public void BuildState_WhenMainBalanceWouldGoNegative_Throws()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]));
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+        };
+
         var operations = new List<InvestmentOperation>
         {
             new()
@@ -73,21 +88,28 @@ public class InvestmentsLedgerServiceTests
                 Id = 1,
                 UserId = "u1",
                 Type = InvestmentOperationType.Withdrawal,
+                SourceAccountId = 1,
                 Amount = 10m,
                 Date = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc)
             }
         };
 
-        var action = () => service.BuildState(operations);
+        var action = () => service.BuildState(operations, accountKindsById);
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Main investment balance cannot be negative*");
+            .WithMessage("*balance cannot be negative*");
     }
 
     [Fact]
     public void BuildState_WhenRepaymentExceedsLoanBalance_Throws()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]));
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+            [11] = InvestmentAccountKind.Loan,
+        };
+
         var operations = new List<InvestmentOperation>
         {
             new()
@@ -96,6 +118,7 @@ public class InvestmentsLedgerServiceTests
                 UserId = "u1",
                 Type = InvestmentOperationType.Deposit,
                 Amount = 1000m,
+                DestinationAccountId = 1,
                 Date = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc)
             },
             new()
@@ -103,7 +126,8 @@ public class InvestmentsLedgerServiceTests
                 Id = 2,
                 UserId = "u1",
                 Type = InvestmentOperationType.LoanDisbursement,
-                LoanId = 11,
+                SourceAccountId = 1,
+                DestinationAccountId = 11,
                 Amount = 100m,
                 Date = new DateTime(2026, 3, 2, 0, 0, 0, DateTimeKind.Utc)
             },
@@ -112,16 +136,17 @@ public class InvestmentsLedgerServiceTests
                 Id = 3,
                 UserId = "u1",
                 Type = InvestmentOperationType.LoanRepayment,
-                LoanId = 11,
+                SourceAccountId = 11,
+                DestinationAccountId = 1,
                 Amount = 120m,
                 Date = new DateTime(2026, 3, 3, 0, 0, 0, DateTimeKind.Utc)
             }
         };
 
-        var action = () => service.BuildState(operations);
+        var action = () => service.BuildState(operations, accountKindsById);
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Loan repayment exceeds current loan balance*");
+            .WithMessage("*balance cannot be negative*");
     }
 
     private sealed class StubOperationRepository(List<InvestmentOperation> operations) : IInvestmentOperationRepository
@@ -129,14 +154,14 @@ public class InvestmentsLedgerServiceTests
         public Task<List<InvestmentOperation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.Where(item => item.UserId == userId).ToList());
 
-        public Task<List<InvestmentOperation>> GetByLoanIdAsync(string userId, int loanId, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Where(item => item.UserId == userId && item.LoanId == loanId).ToList());
+        public Task<List<InvestmentOperation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
+            => Task.FromResult(operations.Where(item => item.UserId == userId && (item.SourceAccountId == accountId || item.DestinationAccountId == accountId)).ToList());
 
         public Task<InvestmentOperation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.FirstOrDefault(item => item.UserId == userId && item.Id == operationId));
 
-        public Task<bool> HasInterestAccrualAsync(int loanId, int year, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Any(item => item.LoanId == loanId && item.InterestYear == year && item.Type == InvestmentOperationType.LoanInterestAccrual));
+        public Task<bool> HasInterestAccrualAsync(int destinationAccountId, int year, CancellationToken cancellationToken = default)
+            => Task.FromResult(operations.Any(item => item.DestinationAccountId == destinationAccountId && item.InterestYear == year && item.Type == InvestmentOperationType.LoanInterestAccrual));
 
         public Task<InvestmentOperation> AddAsync(InvestmentOperation operation, CancellationToken cancellationToken = default)
         {
@@ -148,6 +173,27 @@ public class InvestmentsLedgerServiceTests
             => Task.CompletedTask;
 
         public Task DeleteAsync(InvestmentOperation operation, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+    }
+
+    private sealed class StubAccountRepository(List<InvestmentAccount> accounts) : IInvestmentAccountRepository
+    {
+        public Task<List<InvestmentAccount>> GetByUserIdAsync(string userId, bool includeArchived, CancellationToken cancellationToken = default)
+            => Task.FromResult(accounts.Where(item => item.UserId == userId && (includeArchived || !item.IsArchived)).ToList());
+
+        public Task<InvestmentAccount?> GetByIdAsync(int accountId, string userId, CancellationToken cancellationToken = default)
+            => Task.FromResult(accounts.FirstOrDefault(item => item.UserId == userId && item.Id == accountId));
+
+        public Task<List<InvestmentAccount>> GetByIdsAsync(string userId, IReadOnlyCollection<int> accountIds, CancellationToken cancellationToken = default)
+            => Task.FromResult(accounts.Where(item => item.UserId == userId && accountIds.Contains(item.Id)).ToList());
+
+        public Task<InvestmentAccount> AddAsync(InvestmentAccount account, CancellationToken cancellationToken = default)
+        {
+            accounts.Add(account);
+            return Task.FromResult(account);
+        }
+
+        public Task UpdateAsync(InvestmentAccount account, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
     }
 }

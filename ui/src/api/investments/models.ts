@@ -5,6 +5,10 @@ export type InvestmentOperationType =
   | 'LoanRepayment'
   | 'LoanInterestAccrual';
 
+export type InvestmentAccountKind = 'CapitalProtected' | 'MarketValued' | 'Loan';
+
+export type InvestmentAccountLiquidity = 'Instant' | 'Delayed' | 'LockedUntilRetirement';
+
 export interface InvestmentsSummary {
   mainBalance: number;
   totalDeposited: number;
@@ -21,8 +25,10 @@ export interface OperationItem {
   type: InvestmentOperationType;
   amount: number;
   date: string;
-  loanId: number | null;
-  loanName: string | null;
+  sourceAccountId: number | null;
+  sourceAccountName: string | null;
+  destinationAccountId: number | null;
+  destinationAccountName: string | null;
   interestYear: number | null;
   notes: string | null;
   mainBalanceAfter: number;
@@ -44,6 +50,32 @@ export interface LoanDetails extends LoanItem {
   operations: OperationItem[];
 }
 
+export interface AccountItem {
+  id: number;
+  name: string;
+  purpose: string;
+  currencyCode: string;
+  kind: InvestmentAccountKind;
+  liquidity: InvestmentAccountLiquidity;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateAccountRequest {
+  name: string;
+  currencyCode: string;
+  kind: InvestmentAccountKind;
+  liquidity: InvestmentAccountLiquidity;
+}
+
+export interface UpdateAccountRequest {
+  name: string;
+  currencyCode: string;
+  kind: InvestmentAccountKind;
+  liquidity: InvestmentAccountLiquidity;
+}
+
 export interface CreateLoanRequest {
   name: string;
   purpose: string;
@@ -58,7 +90,8 @@ export interface CreateOperationRequest {
   type: InvestmentOperationType;
   amount: number;
   date: string;
-  loanId?: number;
+  sourceAccountId?: number;
+  destinationAccountId?: number;
   interestYear?: number;
   notes?: string;
 }
@@ -67,7 +100,8 @@ export interface UpdateOperationRequest {
   type: InvestmentOperationType;
   amount: number;
   date: string;
-  loanId?: number;
+  sourceAccountId?: number;
+  destinationAccountId?: number;
   interestYear?: number;
   notes?: string;
 }

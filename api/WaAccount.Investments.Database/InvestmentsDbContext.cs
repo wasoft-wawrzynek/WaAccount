@@ -14,7 +14,7 @@ public class InvestmentsDbContext : DbContext
 
     public DbSet<User> Users { get; set; } = null!;
 
-    public DbSet<Loan> Loans { get; set; } = null!;
+    public DbSet<InvestmentAccount> Accounts { get; set; } = null!;
 
     public DbSet<InvestmentOperation> Operations { get; set; } = null!;
 
@@ -28,7 +28,7 @@ public class InvestmentsDbContext : DbContext
             .HasKey(item => item.Id);
 
         modelBuilder.Entity<User>()
-            .HasMany(item => item.Loans)
+            .HasMany(item => item.Accounts)
             .WithOne(item => item.User)
             .HasForeignKey(item => item.UserId)
             .OnDelete(DeleteBehavior.Cascade);
@@ -39,21 +39,40 @@ public class InvestmentsDbContext : DbContext
             .HasForeignKey(item => item.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Loan>()
-            .ToTable("Loans")
+        modelBuilder.Entity<InvestmentAccount>()
+            .ToTable("Accounts", tableBuilder =>
+            {
+                tableBuilder.HasCheckConstraint("CK_Accounts_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
+            })
             .HasKey(item => item.Id);
 
-        modelBuilder.Entity<Loan>()
-            .HasIndex(item => item.UserId)
-            .HasDatabaseName("IX_Loans_UserId");
+        modelBuilder.Entity<InvestmentAccount>()
+            .HasIndex(item => new { item.UserId, item.IsArchived })
+            .HasDatabaseName("IX_Accounts_UserId_IsArchived");
 
-        modelBuilder.Entity<Loan>()
+        modelBuilder.Entity<InvestmentAccount>()
             .Property(item => item.Name)
             .HasMaxLength(120);
 
-        modelBuilder.Entity<Loan>()
+        modelBuilder.Entity<InvestmentAccount>()
             .Property(item => item.Purpose)
             .HasMaxLength(500);
+
+        modelBuilder.Entity<InvestmentAccount>()
+            .Property(item => item.CurrencyCode)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<InvestmentAccount>()
+            .HasMany(item => item.SourceOperations)
+            .WithOne(item => item.SourceAccount)
+            .HasForeignKey(item => item.SourceAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<InvestmentAccount>()
+            .HasMany(item => item.DestinationOperations)
+            .WithOne(item => item.DestinationAccount)
+            .HasForeignKey(item => item.DestinationAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<InvestmentOperation>()
             .ToTable("InvestmentOperations", tableBuilder =>
@@ -61,9 +80,10 @@ public class InvestmentsDbContext : DbContext
                 tableBuilder.HasCheckConstraint("CK_InvestmentOperations_Amount_Positive", "\"Amount\" > 0");
                 tableBuilder.HasCheckConstraint(
                     "CK_InvestmentOperations_Consistency",
-                    "(\"Type\" IN (0, 1) AND \"LoanId\" IS NULL AND \"InterestYear\" IS NULL) OR " +
-                    "(\"Type\" IN (2, 3) AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR " +
-                    "(\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
+                    "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR " +
+                    "(\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL) OR " +
+                    "(\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL) OR " +
+                    "(\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
             })
             .HasKey(item => item.Id);
 
@@ -72,20 +92,18 @@ public class InvestmentsDbContext : DbContext
             .HasDatabaseName("IX_InvestmentOperations_User_Date_Id");
 
         modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => item.LoanId)
-            .HasDatabaseName("IX_InvestmentOperations_LoanId");
+            .HasIndex(item => item.SourceAccountId)
+            .HasDatabaseName("IX_InvestmentOperations_SourceAccountId");
 
         modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => new { item.LoanId, item.InterestYear, item.Type })
-            .HasDatabaseName("IX_InvestmentOperations_Loan_InterestYear_Type")
+            .HasIndex(item => item.DestinationAccountId)
+            .HasDatabaseName("IX_InvestmentOperations_DestinationAccountId");
+
+        modelBuilder.Entity<InvestmentOperation>()
+            .HasIndex(item => new { item.DestinationAccountId, item.InterestYear, item.Type })
+            .HasDatabaseName("IX_InvestmentOperations_LoanInterest_Year")
             .IsUnique()
-            .HasFilter("\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
-
-        modelBuilder.Entity<InvestmentOperation>()
-            .HasOne(item => item.Loan)
-            .WithMany(item => item.Operations)
-            .HasForeignKey(item => item.LoanId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasFilter("\"Type\" = 4 AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
 
         modelBuilder.Entity<InvestmentOperation>()
             .Property(item => item.Notes)

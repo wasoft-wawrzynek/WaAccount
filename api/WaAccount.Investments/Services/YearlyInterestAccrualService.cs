@@ -27,7 +27,7 @@ public class YearlyInterestAccrualResult
     public decimal TotalAccruedAmount { get; set; }
 }
 
-public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanRepository loanRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
+public class YearlyInterestAccrualService(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
 {
     public async Task<YearlyInterestAccrualResult> AccrueForYearAsync(int year, CancellationToken cancellationToken = default)
     {
@@ -49,13 +49,15 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
             result.ProcessedUsers++;
 
             var state = await ledgerService.BuildStateAsync(user.Id, cancellationToken);
-            var loans = await loanRepository.GetByUserIdAsync(user.Id, cancellationToken);
+            var loans = (await accountRepository.GetByUserIdAsync(user.Id, includeArchived: false, cancellationToken))
+                .Where(item => item.Kind == InvestmentAccountKind.Loan)
+                .ToList();
 
             foreach (var loan in loans)
             {
                 result.ProcessedLoans++;
 
-                if (!state.LoanBalances.TryGetValue(loan.Id, out var loanBalance) || loanBalance <= 0)
+                if (!state.AccountBalances.TryGetValue(loan.Id, out var loanBalance) || loanBalance <= 0)
                 {
                     result.SkippedOperations++;
                     continue;
@@ -77,7 +79,7 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
                 var operation = new InvestmentOperation
                 {
                     UserId = user.Id,
-                    LoanId = loan.Id,
+                    DestinationAccountId = loan.Id,
                     Type = InvestmentOperationType.LoanInterestAccrual,
                     Amount = interestAmount,
                     Date = accrualTimestampUtc,

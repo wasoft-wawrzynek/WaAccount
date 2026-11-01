@@ -244,6 +244,16 @@
       "LoanRepayment": "Spłata pożyczki",
       "LoanInterestAccrual": "Roczne odsetki"
     },
+    "accountKind": {
+      "CapitalProtected": "Kapitał gwarantowany",
+      "MarketValued": "Wycena rynkowa",
+      "Loan": "Pożyczka"
+    },
+    "accountLiquidity": {
+      "Instant": "Natychmiastowa",
+      "Delayed": "Opóźniona realizacja",
+      "LockedUntilRetirement": "Zablokowane do emerytury"
+    },
     "analysis": {
       "cards": {
         "mainBalance": "Saldo główne",
@@ -251,6 +261,7 @@
         "totalInLoans": "Aktualnie w pożyczkach",
         "activeLoans": "Aktywne pożyczki"
       },
+      "accountsTitle": "Konta",
       "loansTitle": "Pożyczki",
       "manageButton": "Zarządzaj w trybie edycji",
       "noLoans": "Brak pożyczek.",
@@ -259,32 +270,53 @@
       "table": {
         "date": "Data",
         "type": "Typ",
+        "sourceAccount": "Konto źródłowe",
+        "destinationAccount": "Konto docelowe",
         "loan": "Pożyczka",
         "amount": "Kwota",
         "mainAfter": "Saldo główne po operacji"
       }
     },
     "edit": {
+      "accountsTitle": "Konta i instrumenty",
       "loansTitle": "Zarządzanie pożyczkami",
       "operationsTitle": "Operacje",
+      "addAccountButton": "Dodaj konto",
+      "archiveAccountButton": "Archiwizuj konto",
       "addLoanButton": "Dodaj pożyczkę",
       "addOperationButton": "Dodaj operację",
+      "accountAddTitle": "Dodaj konto",
+      "accountEditTitle": "Edytuj konto",
       "addLoanTitle": "Dodaj pożyczkę",
       "editLoanTitle": "Edytuj pożyczkę",
       "addOperationTitle": "Dodaj operację",
       "editOperationTitle": "Edytuj operację",
+      "accountNameLabel": "Nazwa konta",
+      "accountNamePlaceholder": "Nazwa konta lub instrumentu",
+      "accountCurrencyLabel": "Waluta",
+      "accountKindLabel": "Typ",
+      "accountLiquidityLabel": "Dostępność",
       "loanNamePlaceholder": "Nazwa pożyczki",
       "loanPurposePlaceholder": "Cel pożyczki",
       "typeLabel": "Typ operacji",
       "amountLabel": "Kwota",
       "dateLabel": "Data",
+      "sourceAccountLabel": "Konto źródłowe",
+      "destinationAccountLabel": "Konto docelowe",
       "loanLabel": "Pożyczka",
       "interestYearLabel": "Rok odsetek",
       "notesLabel": "Notatka",
+      "noAccounts": "Brak kont.",
+      "accountNameRequired": "Nazwa konta jest wymagana.",
+      "accountCurrencyInvalid": "Waluta musi być 3-literowym kodem, np. PLN.",
       "loanNameRequired": "Nazwa pożyczki jest wymagana.",
       "amountPositive": "Kwota musi być większa od zera.",
+      "sourceAccountRequired": "Wybierz konto źródłowe dla tej operacji.",
+      "destinationAccountRequired": "Wybierz konto docelowe dla tej operacji.",
+      "accountsMustDiffer": "Konto źródłowe i docelowe muszą być różne.",
       "loanRequired": "Wybierz pożyczkę dla tej operacji.",
       "interestYearRequired": "Rok odsetek jest wymagany.",
+      "confirmArchiveAccount": "Zarchiwizować konto '{{name}}'?",
       "confirmDeleteLoan": "Usunąć pożyczkę '{{name}}'?",
       "confirmDeleteOperation": "Usunąć tę operację?"
     }

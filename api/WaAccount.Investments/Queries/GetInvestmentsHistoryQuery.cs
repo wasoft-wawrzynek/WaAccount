@@ -7,7 +7,7 @@ namespace WaAccount.Investments.Queries;
 
 public record GetInvestmentsHistoryQuery(string UserId) : IRequest<List<OperationItem>>;
 
-public class GetInvestmentsHistoryQueryHandler(ILoanRepository loanRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetInvestmentsHistoryQuery, List<OperationItem>>
+public class GetInvestmentsHistoryQueryHandler(IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetInvestmentsHistoryQuery, List<OperationItem>>
 {
     public async Task<List<OperationItem>> Handle(GetInvestmentsHistoryQuery request, CancellationToken cancellationToken)
     {
@@ -17,12 +17,13 @@ public class GetInvestmentsHistoryQueryHandler(ILoanRepository loanRepository, I
         }
 
         var operations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
-        var state = ledgerService.BuildState(operations);
-        var loans = await loanRepository.GetByUserIdAsync(request.UserId, cancellationToken);
-        var loanNames = OperationMapping.CreateLoanNameLookup(loans);
+        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
+        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
+        var state = ledgerService.BuildState(operations, accountKindsById);
+        var accountNames = OperationMapping.CreateAccountNameLookup(accounts);
 
         return state.Operations
-            .Select(projection => OperationMapping.ToItem(projection, loanNames))
+            .Select(projection => OperationMapping.ToItem(projection, accountNames))
             .ToList();
     }
 }

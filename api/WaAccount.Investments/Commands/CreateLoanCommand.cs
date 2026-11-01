@@ -3,12 +3,13 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Commands;
 
 public record CreateLoanCommand(string UserId, string? UserName, string? IdentityProvider, CreateLoanRequest Request) : IRequest<int>;
 
-public class CreateLoanCommandHandler(IUserRepository userRepository, ILoanRepository loanRepository, ILogger<CreateLoanCommandHandler> logger) : IRequestHandler<CreateLoanCommand, int>
+public class CreateLoanCommandHandler(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, ILogger<CreateLoanCommandHandler> logger) : IRequestHandler<CreateLoanCommand, int>
 {
     public async Task<int> Handle(CreateLoanCommand command, CancellationToken cancellationToken)
     {
@@ -33,18 +34,22 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, ILoanRepos
         }
 
         var now = DateTime.UtcNow;
-        var loan = new Loan
+        var loanAccount = new InvestmentAccount
         {
             UserId = command.UserId,
-            Name = command.Request.Name.Trim(),
-            Purpose = command.Request.Purpose?.Trim() ?? string.Empty,
+            Name = InvestmentAccountRules.NormalizeName(command.Request.Name),
+            Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose),
+            CurrencyCode = "PLN",
+            Kind = InvestmentAccountKind.Loan,
+            Liquidity = InvestmentAccountLiquidity.Delayed,
+            IsArchived = false,
             CreatedAt = now,
             UpdatedAt = now
         };
 
-        var saved = await loanRepository.AddAsync(loan, cancellationToken);
+        var saved = await accountRepository.AddAsync(loanAccount, cancellationToken);
 
-        logger.LogInformation("Created investment loan {LoanId} for user {UserId}.", saved.Id, command.UserId);
+        logger.LogInformation("Created loan account {AccountId} for user {UserId}.", saved.Id, command.UserId);
         return saved.Id;
     }
 }

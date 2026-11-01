@@ -17,17 +17,34 @@ public class YearlyInterestAccrualServiceTests
     {
         await using var dbContext = CreateDbContext();
         var userRepository = new UserRepository(dbContext);
-        var loanRepository = new LoanRepository(dbContext);
+        var accountRepository = new InvestmentAccountRepository(dbContext);
         var operationRepository = new InvestmentOperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository);
+        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
-        var loan = await loanRepository.AddAsync(new Loan
+        var savings = await accountRepository.AddAsync(new InvestmentAccount
+        {
+            UserId = "u1",
+            Name = "Savings",
+            Purpose = string.Empty,
+            CurrencyCode = "PLN",
+            Kind = InvestmentAccountKind.CapitalProtected,
+            Liquidity = InvestmentAccountLiquidity.Instant,
+            IsArchived = false,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        });
+
+        var loan = await accountRepository.AddAsync(new InvestmentAccount
         {
             UserId = "u1",
             Name = "Emergency Loan",
             Purpose = "Unexpected expense",
+            CurrencyCode = "PLN",
+            Kind = InvestmentAccountKind.Loan,
+            Liquidity = InvestmentAccountLiquidity.Delayed,
+            IsArchived = false,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         });
@@ -36,6 +53,7 @@ public class YearlyInterestAccrualServiceTests
         {
             UserId = "u1",
             Type = InvestmentOperationType.Deposit,
+            DestinationAccountId = savings.Id,
             Amount = 1000m,
             Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
             CreatedAt = DateTime.UtcNow,
@@ -45,8 +63,9 @@ public class YearlyInterestAccrualServiceTests
         await operationRepository.AddAsync(new InvestmentOperation
         {
             UserId = "u1",
-            LoanId = loan.Id,
             Type = InvestmentOperationType.LoanDisbursement,
+            SourceAccountId = savings.Id,
+            DestinationAccountId = loan.Id,
             Amount = 500m,
             Date = new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc),
             CreatedAt = DateTime.UtcNow,
@@ -56,7 +75,7 @@ public class YearlyInterestAccrualServiceTests
         var options = Options.Create(new InvestmentsOptions { SelfLoanInterestRate = 2m });
         var service = new YearlyInterestAccrualService(
             userRepository,
-            loanRepository,
+            accountRepository,
             operationRepository,
             ledgerService,
             options,
@@ -76,7 +95,11 @@ public class YearlyInterestAccrualServiceTests
             .OrderBy(item => item.Id)
             .ToListAsync();
 
-        operations.Should().ContainSingle(item => item.Type == InvestmentOperationType.LoanInterestAccrual && item.InterestYear == 2026 && item.Amount == 10m);
+        operations.Should().ContainSingle(item =>
+            item.Type == InvestmentOperationType.LoanInterestAccrual &&
+            item.InterestYear == 2026 &&
+            item.DestinationAccountId == loan.Id &&
+            item.Amount == 10m);
     }
 
     private static InvestmentsDbContext CreateDbContext()

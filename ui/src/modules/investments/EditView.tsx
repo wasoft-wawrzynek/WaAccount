@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { AccountModal } from './edit/AccountModal';
+import { AccountsSection } from './edit/AccountsSection';
 import { LoanModal } from './edit/LoanModal';
 import { LoansSection } from './edit/LoansSection';
 import { OperationModal } from './edit/OperationModal';
@@ -25,6 +27,14 @@ export function EditView({ onChanged }: Props) {
         </div>
       ) : null}
 
+      <AccountsSection
+        accounts={controller.accounts}
+        saving={controller.saving}
+        onAddAccount={controller.openAddAccountModal}
+        onEditAccount={controller.onEditAccount}
+        onArchiveAccount={controller.onArchiveAccount}
+      />
+
       <LoansSection
         loans={controller.loans}
         saving={controller.saving}
@@ -39,6 +49,25 @@ export function EditView({ onChanged }: Props) {
         onAddOperation={controller.openAddOperationModal}
         onEditOperation={controller.onEditOperation}
         onDeleteOperation={controller.onDeleteOperation}
+      />
+
+      <AccountModal
+        open={controller.isAccountModalOpen}
+        saving={controller.saving}
+        isEditing={controller.isEditingAccount}
+        error={controller.accountModalError}
+        name={controller.accountName}
+        currencyCode={controller.accountCurrencyCode}
+        kind={controller.accountKind}
+        liquidity={controller.accountLiquidity}
+        kindOptions={controller.accountKindOptions}
+        liquidityOptions={controller.accountLiquidityOptions}
+        setName={controller.setAccountName}
+        setCurrencyCode={controller.setAccountCurrencyCode}
+        setKind={controller.setAccountKind}
+        setLiquidity={controller.setAccountLiquidity}
+        onClose={controller.closeAccountModal}
+        onSubmit={controller.submitAccount}
       />
 
       <LoanModal
@@ -62,17 +91,21 @@ export function EditView({ onChanged }: Props) {
         operationType={controller.operationType}
         operationAmount={controller.operationAmount}
         operationDate={controller.operationDate}
-        selectedLoanId={controller.selectedLoanId}
+        sourceAccountId={controller.sourceAccountId}
+        destinationAccountId={controller.destinationAccountId}
         interestYear={controller.interestYear}
         operationNotes={controller.operationNotes}
-        requiresLoan={controller.requiresLoan}
+        requiresSourceAccount={controller.requiresSourceAccount}
+        requiresDestinationAccount={controller.requiresDestinationAccount}
         requiresInterestYear={controller.requiresInterestYear}
         operationTypeOptions={controller.operationTypeOptions}
-        loanOptions={controller.loanOptions}
+        sourceAccountOptions={controller.sourceAccountOptions}
+        destinationAccountOptions={controller.destinationAccountOptions}
         onOperationTypeChange={controller.setOperationType}
         onOperationAmountChange={controller.setOperationAmount}
         onOperationDateChange={controller.setOperationDate}
-        onSelectedLoanIdChange={controller.setSelectedLoanId}
+        onSourceAccountIdChange={controller.setSourceAccountId}
+        onDestinationAccountIdChange={controller.setDestinationAccountId}
         onInterestYearChange={controller.setInterestYear}
         onOperationNotesChange={controller.setOperationNotes}
         onClose={controller.closeOperationModal}

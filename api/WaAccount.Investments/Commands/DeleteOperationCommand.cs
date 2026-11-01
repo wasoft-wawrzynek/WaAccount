@@ -7,7 +7,7 @@ namespace WaAccount.Investments.Commands;
 
 public record DeleteOperationCommand(int OperationId, string UserId) : IRequest;
 
-public class DeleteOperationCommandHandler(IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<DeleteOperationCommandHandler> logger) : IRequestHandler<DeleteOperationCommand>
+public class DeleteOperationCommandHandler(IInvestmentOperationRepository operationRepository, IInvestmentAccountRepository accountRepository, IInvestmentsLedgerService ledgerService, ILogger<DeleteOperationCommandHandler> logger) : IRequestHandler<DeleteOperationCommand>
 {
     public async Task Handle(DeleteOperationCommand command, CancellationToken cancellationToken)
     {
@@ -21,7 +21,9 @@ public class DeleteOperationCommandHandler(IInvestmentOperationRepository operat
 
         var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
         var simulatedOperations = existingOperations.Where(item => item.Id != command.OperationId).ToList();
-        ledgerService.BuildState(simulatedOperations);
+        var accounts = await accountRepository.GetByUserIdAsync(command.UserId, includeArchived: true, cancellationToken);
+        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
+        ledgerService.BuildState(simulatedOperations, accountKindsById);
 
         await operationRepository.DeleteAsync(operation, cancellationToken);
         logger.LogInformation("Deleted investment operation {OperationId} for user {UserId}.", command.OperationId, command.UserId);

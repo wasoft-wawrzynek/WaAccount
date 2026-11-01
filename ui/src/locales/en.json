@@ -244,6 +244,16 @@
       "LoanRepayment": "Loan repayment",
       "LoanInterestAccrual": "Annual interest"
     },
+    "accountKind": {
+      "CapitalProtected": "Capital protected",
+      "MarketValued": "Market valued",
+      "Loan": "Loan"
+    },
+    "accountLiquidity": {
+      "Instant": "Instant",
+      "Delayed": "Delayed settlement",
+      "LockedUntilRetirement": "Locked until retirement"
+    },
     "analysis": {
       "cards": {
         "mainBalance": "Main balance",
@@ -251,6 +261,7 @@
         "totalInLoans": "Currently in loans",
         "activeLoans": "Active loans"
       },
+      "accountsTitle": "Accounts",
       "loansTitle": "Loans",
       "manageButton": "Manage in edit mode",
       "noLoans": "No loans yet.",
@@ -259,32 +270,53 @@
       "table": {
         "date": "Date",
         "type": "Type",
+        "sourceAccount": "Source account",
+        "destinationAccount": "Destination account",
         "loan": "Loan",
         "amount": "Amount",
         "mainAfter": "Main balance after"
       }
     },
     "edit": {
+      "accountsTitle": "Accounts and instruments",
       "loansTitle": "Loan management",
       "operationsTitle": "Operations",
+      "addAccountButton": "Add account",
+      "archiveAccountButton": "Archive account",
       "addLoanButton": "Add loan",
       "addOperationButton": "Add operation",
+      "accountAddTitle": "Add account",
+      "accountEditTitle": "Edit account",
       "addLoanTitle": "Add loan",
       "editLoanTitle": "Edit loan",
       "addOperationTitle": "Add operation",
       "editOperationTitle": "Edit operation",
+      "accountNameLabel": "Account name",
+      "accountNamePlaceholder": "Account or instrument name",
+      "accountCurrencyLabel": "Currency",
+      "accountKindLabel": "Type",
+      "accountLiquidityLabel": "Availability",
       "loanNamePlaceholder": "Loan name",
       "loanPurposePlaceholder": "Loan purpose",
       "typeLabel": "Operation type",
       "amountLabel": "Amount",
       "dateLabel": "Date",
+      "sourceAccountLabel": "Source account",
+      "destinationAccountLabel": "Destination account",
       "loanLabel": "Loan",
       "interestYearLabel": "Interest year",
       "notesLabel": "Notes",
+      "noAccounts": "No accounts yet.",
+      "accountNameRequired": "Account name is required.",
+      "accountCurrencyInvalid": "Currency must be a 3-letter code, for example PLN.",
       "loanNameRequired": "Loan name is required.",
       "amountPositive": "Amount must be greater than 0.",
+      "sourceAccountRequired": "Select a source account for this operation.",
+      "destinationAccountRequired": "Select a destination account for this operation.",
+      "accountsMustDiffer": "Source and destination account must be different.",
       "loanRequired": "Select a loan for this operation.",
       "interestYearRequired": "Interest year is required.",
+      "confirmArchiveAccount": "Archive account '{{name}}'?",
       "confirmDeleteLoan": "Delete loan '{{name}}'?",
       "confirmDeleteOperation": "Delete this operation?"
     }

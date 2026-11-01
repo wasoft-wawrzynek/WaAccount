@@ -8,7 +8,9 @@ public class CreateOperationRequest
 
     public DateTime Date { get; set; }
 
-    public int? LoanId { get; set; }
+    public int? SourceAccountId { get; set; }
+
+    public int? DestinationAccountId { get; set; }
 
     public int? InterestYear { get; set; }
 

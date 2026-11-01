@@ -31,7 +31,7 @@ namespace WaAccount.Investments.Database.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Loans",
+                name: "Accounts",
                 schema: "investments",
                 columns: table => new
                 {
@@ -40,14 +40,19 @@ namespace WaAccount.Investments.Database.Migrations
                     UserId = table.Column<string>(type: "text", nullable: false),
                     Name = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     Purpose = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    Kind = table.Column<int>(type: "integer", nullable: false),
+                    Liquidity = table.Column<int>(type: "integer", nullable: false),
+                    IsArchived = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Loans", x => x.Id);
+                    table.PrimaryKey("PK_Accounts", x => x.Id);
+                    table.CheckConstraint("CK_Accounts_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
                     table.ForeignKey(
-                        name: "FK_Loans_Users_UserId",
+                        name: "FK_Accounts_Users_UserId",
                         column: x => x.UserId,
                         principalSchema: "investments",
                         principalTable: "Users",
@@ -63,7 +68,8 @@ namespace WaAccount.Investments.Database.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     UserId = table.Column<string>(type: "text", nullable: false),
-                    LoanId = table.Column<int>(type: "integer", nullable: true),
+                    SourceAccountId = table.Column<int>(type: "integer", nullable: true),
+                    DestinationAccountId = table.Column<int>(type: "integer", nullable: true),
                     Type = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
                     Date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -76,12 +82,19 @@ namespace WaAccount.Investments.Database.Migrations
                 {
                     table.PrimaryKey("PK_InvestmentOperations", x => x.Id);
                     table.CheckConstraint("CK_InvestmentOperations_Amount_Positive", "\"Amount\" > 0");
-                    table.CheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" IN (0, 1) AND \"LoanId\" IS NULL AND \"InterestYear\" IS NULL) OR (\"Type\" IN (2, 3) AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR (\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
+                    table.CheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR (\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL) OR (\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL) OR (\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
                     table.ForeignKey(
-                        name: "FK_InvestmentOperations_Loans_LoanId",
-                        column: x => x.LoanId,
+                        name: "FK_InvestmentOperations_Accounts_DestinationAccountId",
+                        column: x => x.DestinationAccountId,
                         principalSchema: "investments",
-                        principalTable: "Loans",
+                        principalTable: "Accounts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_InvestmentOperations_Accounts_SourceAccountId",
+                        column: x => x.SourceAccountId,
+                        principalSchema: "investments",
+                        principalTable: "Accounts",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -94,18 +107,16 @@ namespace WaAccount.Investments.Database.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvestmentOperations_Loan_InterestYear_Type",
+                name: "IX_Accounts_UserId_IsArchived",
                 schema: "investments",
-                table: "InvestmentOperations",
-                columns: new[] { "LoanId", "InterestYear", "Type" },
-                unique: true,
-                filter: "\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
+                table: "Accounts",
+                columns: new[] { "UserId", "IsArchived" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_InvestmentOperations_LoanId",
+                name: "IX_InvestmentOperations_DestinationAccountId",
                 schema: "investments",
                 table: "InvestmentOperations",
-                column: "LoanId");
+                column: "DestinationAccountId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_InvestmentOperations_User_Date_Id",
@@ -114,10 +125,18 @@ namespace WaAccount.Investments.Database.Migrations
                 columns: new[] { "UserId", "Date", "Id" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Loans_UserId",
+                name: "IX_InvestmentOperations_SourceAccountId",
                 schema: "investments",
-                table: "Loans",
-                column: "UserId");
+                table: "InvestmentOperations",
+                column: "SourceAccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_InvestmentOperations_LoanInterest_Year",
+                schema: "investments",
+                table: "InvestmentOperations",
+                columns: new[] { "DestinationAccountId", "InterestYear", "Type" },
+                unique: true,
+                filter: "\"Type\" = 4 AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
         }
 
         /// <inheritdoc />
@@ -128,7 +147,7 @@ namespace WaAccount.Investments.Database.Migrations
                 schema: "investments");
 
             migrationBuilder.DropTable(
-                name: "Loans",
+                name: "Accounts",
                 schema: "investments");
 
             migrationBuilder.DropTable(

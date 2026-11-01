@@ -10,7 +10,7 @@ public class User
 
     public DateTime CreatedAt { get; set; }
 
-    public ICollection<Loan> Loans { get; set; } = new List<Loan>();
+    public ICollection<InvestmentAccount> Accounts { get; set; } = new List<InvestmentAccount>();
 
     public ICollection<InvestmentOperation> Operations { get; set; } = new List<InvestmentOperation>();
 }

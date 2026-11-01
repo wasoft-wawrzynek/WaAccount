@@ -1,13 +1,15 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Commands;
 
 public record UpdateLoanCommand(int LoanId, string UserId, UpdateLoanRequest Request) : IRequest;
 
-public class UpdateLoanCommandHandler(ILoanRepository loanRepository, ILogger<UpdateLoanCommandHandler> logger) : IRequestHandler<UpdateLoanCommand>
+public class UpdateLoanCommandHandler(IInvestmentAccountRepository accountRepository, ILogger<UpdateLoanCommandHandler> logger) : IRequestHandler<UpdateLoanCommand>
 {
     public async Task Handle(UpdateLoanCommand command, CancellationToken cancellationToken)
     {
@@ -21,14 +23,19 @@ public class UpdateLoanCommandHandler(ILoanRepository loanRepository, ILogger<Up
             throw new InvalidOperationException("Loan name is required.");
         }
 
-        var loan = await loanRepository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Loan {command.LoanId} not found.");
+        var loan = await accountRepository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Loan account {command.LoanId} not found.");
 
-        loan.Name = command.Request.Name.Trim();
-        loan.Purpose = command.Request.Purpose?.Trim() ?? string.Empty;
+        if (loan.Kind != InvestmentAccountKind.Loan)
+        {
+            throw new InvalidOperationException($"Account {command.LoanId} is not a loan account.");
+        }
+
+        loan.Name = InvestmentAccountRules.NormalizeName(command.Request.Name);
+        loan.Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose);
         loan.UpdatedAt = DateTime.UtcNow;
 
-        await loanRepository.UpdateAsync(loan, cancellationToken);
-        logger.LogInformation("Updated investment loan {LoanId} for user {UserId}.", command.LoanId, command.UserId);
+        await accountRepository.UpdateAsync(loan, cancellationToken);
+        logger.LogInformation("Updated loan account {LoanId} for user {UserId}.", command.LoanId, command.UserId);
     }
 }

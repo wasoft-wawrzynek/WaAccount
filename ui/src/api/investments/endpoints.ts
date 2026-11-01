@@ -1,6 +1,9 @@
 import { apiClient } from '../client';
 import { investmentsCache, CACHE_KEYS } from './investmentsCache';
 import type {
+  AccountItem,
+  CreateAccountRequest,
+  UpdateAccountRequest,
   InvestmentsSummary,
   OperationItem,
   LoanItem,
@@ -10,6 +13,38 @@ import type {
   CreateOperationRequest,
   UpdateOperationRequest,
 } from './models';
+
+export const getInvestmentsAccounts = async (includeArchived = false): Promise<AccountItem[]> => {
+  if (!includeArchived) {
+    const cached = investmentsCache.get<AccountItem[]>(CACHE_KEYS.accounts);
+    if (cached) return cached;
+  }
+
+  const query = includeArchived ? '?includeArchived=true' : '';
+  const data = await apiClient.get<AccountItem[]>(`/investments/accounts${query}`);
+
+  if (!includeArchived) {
+    investmentsCache.set(CACHE_KEYS.accounts, data);
+  }
+
+  return data;
+};
+
+export const createInvestmentsAccount = async (request: CreateAccountRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/accounts', request);
+  investmentsCache.invalidate(CACHE_KEYS.accounts);
+  return id;
+};
+
+export const updateInvestmentsAccount = async (accountId: number, request: UpdateAccountRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/accounts/${accountId}`, request);
+  investmentsCache.invalidate(CACHE_KEYS.accounts);
+};
+
+export const archiveInvestmentsAccount = async (accountId: number): Promise<void> => {
+  await apiClient.post<void>(`/investments/accounts/${accountId}/archive`, {});
+  investmentsCache.invalidate(CACHE_KEYS.accounts);
+};
 
 export const getInvestmentsSummary = async (): Promise<InvestmentsSummary> => {
   const cached = investmentsCache.get<InvestmentsSummary>(CACHE_KEYS.summary);

@@ -10,9 +10,13 @@ public class OperationItem
 
     public DateTime Date { get; set; }
 
-    public int? LoanId { get; set; }
+    public int? SourceAccountId { get; set; }
 
-    public string? LoanName { get; set; }
+    public string? SourceAccountName { get; set; }
+
+    public int? DestinationAccountId { get; set; }
+
+    public string? DestinationAccountName { get; set; }
 
     public int? InterestYear { get; set; }
 

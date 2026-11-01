@@ -6,7 +6,7 @@ namespace WaAccount.Investments.Queries;
 
 internal static class OperationMapping
 {
-    public static OperationItem ToItem(LedgerOperationProjection projection, IReadOnlyDictionary<int, string> loanNames)
+    public static OperationItem ToItem(LedgerOperationProjection projection, IReadOnlyDictionary<int, string> accountNames)
     {
         var operation = projection.Operation;
 
@@ -16,8 +16,14 @@ internal static class OperationMapping
             Type = operation.Type.ToString(),
             Amount = operation.Amount,
             Date = operation.Date,
-            LoanId = operation.LoanId,
-            LoanName = operation.LoanId.HasValue && loanNames.TryGetValue(operation.LoanId.Value, out var loanName) ? loanName : null,
+            SourceAccountId = operation.SourceAccountId,
+            SourceAccountName = operation.SourceAccountId.HasValue && accountNames.TryGetValue(operation.SourceAccountId.Value, out var sourceName)
+                ? sourceName
+                : null,
+            DestinationAccountId = operation.DestinationAccountId,
+            DestinationAccountName = operation.DestinationAccountId.HasValue && accountNames.TryGetValue(operation.DestinationAccountId.Value, out var destinationName)
+                ? destinationName
+                : null,
             InterestYear = operation.InterestYear,
             Notes = operation.Notes,
             MainBalanceAfter = projection.MainBalanceAfter,
@@ -27,8 +33,8 @@ internal static class OperationMapping
         };
     }
 
-    public static Dictionary<int, string> CreateLoanNameLookup(IEnumerable<Loan> loans)
+    public static Dictionary<int, string> CreateAccountNameLookup(IEnumerable<InvestmentAccount> accounts)
     {
-        return loans.ToDictionary(item => item.Id, item => item.Name, comparer: EqualityComparer<int>.Default);
+        return accounts.ToDictionary(item => item.Id, item => item.Name, comparer: EqualityComparer<int>.Default);
     }
 }

@@ -7,11 +7,11 @@ public interface IInvestmentOperationRepository
 {
     Task<List<InvestmentOperation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
 
-    Task<List<InvestmentOperation>> GetByLoanIdAsync(string userId, int loanId, CancellationToken cancellationToken = default);
+    Task<List<InvestmentOperation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default);
 
     Task<InvestmentOperation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default);
 
-    Task<bool> HasInterestAccrualAsync(int loanId, int year, CancellationToken cancellationToken = default);
+    Task<bool> HasInterestAccrualAsync(int destinationAccountId, int year, CancellationToken cancellationToken = default);
 
     Task<InvestmentOperation> AddAsync(InvestmentOperation operation, CancellationToken cancellationToken = default);
 
@@ -32,11 +32,13 @@ public class InvestmentOperationRepository(InvestmentsDbContext dbContext) : IIn
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<InvestmentOperation>> GetByLoanIdAsync(string userId, int loanId, CancellationToken cancellationToken = default)
+    public async Task<List<InvestmentOperation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
     {
         return await dbContext.Operations
             .AsNoTracking()
-            .Where(item => item.UserId == userId && item.LoanId == loanId)
+            .Where(item =>
+                item.UserId == userId &&
+                (item.SourceAccountId == accountId || item.DestinationAccountId == accountId))
             .OrderBy(item => item.Date)
             .ThenBy(item => item.Id)
             .ToListAsync(cancellationToken);
@@ -49,12 +51,12 @@ public class InvestmentOperationRepository(InvestmentsDbContext dbContext) : IIn
             .FirstOrDefaultAsync(item => item.Id == operationId && item.UserId == userId, cancellationToken);
     }
 
-    public async Task<bool> HasInterestAccrualAsync(int loanId, int year, CancellationToken cancellationToken = default)
+    public async Task<bool> HasInterestAccrualAsync(int destinationAccountId, int year, CancellationToken cancellationToken = default)
     {
         return await dbContext.Operations
             .AsNoTracking()
             .AnyAsync(item =>
-                item.LoanId == loanId &&
+                item.DestinationAccountId == destinationAccountId &&
                 item.InterestYear == year &&
                 item.Type == InvestmentOperationType.LoanInterestAccrual,
                 cancellationToken);

@@ -23,7 +23,7 @@ namespace WaAccount.Investments.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentOperation", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -31,66 +31,22 @@ namespace WaAccount.Investments.Database.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("Date")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("InterestYear")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("LoanId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Notes")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserId")
+                    b.Property<string>("CurrencyCode")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
 
-                    b.HasKey("Id");
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
 
-                    b.HasIndex("LoanId")
-                        .HasDatabaseName("IX_InvestmentOperations_LoanId");
-
-                    b.HasIndex("LoanId", "InterestYear", "Type")
-                        .IsUnique()
-                        .HasDatabaseName("IX_InvestmentOperations_Loan_InterestYear_Type")
-                        .HasFilter("\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
-
-                    b.HasIndex("UserId", "Date", "Id")
-                        .HasDatabaseName("IX_InvestmentOperations_User_Date_Id");
-
-                    b.ToTable("InvestmentOperations", "investments", t =>
-                        {
-                            t.HasCheckConstraint("CK_InvestmentOperations_Amount_Positive", "\"Amount\" > 0");
-
-                            t.HasCheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" IN (0, 1) AND \"LoanId\" IS NULL AND \"InterestYear\" IS NULL) OR (\"Type\" IN (2, 3) AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR (\"Type\" = 4 AND \"LoanId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
-                        });
-                });
-
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("Kind")
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<int>("Liquidity")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -111,10 +67,77 @@ namespace WaAccount.Investments.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("IX_Loans_UserId");
+                    b.HasIndex("UserId", "IsArchived")
+                        .HasDatabaseName("IX_Accounts_UserId_IsArchived");
 
-                    b.ToTable("Loans", "investments");
+                    b.ToTable("Accounts", "investments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Accounts_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
+                        });
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DestinationAccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("InterestYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("SourceAccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationAccountId")
+                        .HasDatabaseName("IX_InvestmentOperations_DestinationAccountId");
+
+                    b.HasIndex("DestinationAccountId", "InterestYear", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("IX_InvestmentOperations_LoanInterest_Year")
+                        .HasFilter("\"Type\" = 4 AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
+
+                    b.HasIndex("SourceAccountId")
+                        .HasDatabaseName("IX_InvestmentOperations_SourceAccountId");
+
+                    b.HasIndex("UserId", "Date", "Id")
+                        .HasDatabaseName("IX_InvestmentOperations_User_Date_Id");
+
+                    b.ToTable("InvestmentOperations", "investments", t =>
+                        {
+                            t.HasCheckConstraint("CK_InvestmentOperations_Amount_Positive", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR (\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL) OR (\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL) OR (\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.User", b =>
@@ -138,11 +161,27 @@ namespace WaAccount.Investments.Database.Migrations
                     b.ToTable("Users", "investments");
                 });
 
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
+                {
+                    b.HasOne("WaAccount.Investments.Database.Models.User", "User")
+                        .WithMany("Accounts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentOperation", b =>
                 {
-                    b.HasOne("WaAccount.Investments.Database.Models.Loan", "Loan")
-                        .WithMany("Operations")
-                        .HasForeignKey("LoanId")
+                    b.HasOne("WaAccount.Investments.Database.Models.InvestmentAccount", "DestinationAccount")
+                        .WithMany("DestinationOperations")
+                        .HasForeignKey("DestinationAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WaAccount.Investments.Database.Models.InvestmentAccount", "SourceAccount")
+                        .WithMany("SourceOperations")
+                        .HasForeignKey("SourceAccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("WaAccount.Investments.Database.Models.User", "User")
@@ -151,30 +190,23 @@ namespace WaAccount.Investments.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Loan");
+                    b.Navigation("DestinationAccount");
+
+                    b.Navigation("SourceAccount");
 
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
                 {
-                    b.HasOne("WaAccount.Investments.Database.Models.User", "User")
-                        .WithMany("Loans")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("DestinationOperations");
 
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>
-                {
-                    b.Navigation("Operations");
+                    b.Navigation("SourceOperations");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.User", b =>
                 {
-                    b.Navigation("Loans");
+                    b.Navigation("Accounts");
 
                     b.Navigation("Operations");
                 });

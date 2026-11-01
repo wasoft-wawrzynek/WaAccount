@@ -7,18 +7,20 @@ public interface IInvestmentsLedgerService
 {
     Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default);
 
-    LedgerState BuildState(IEnumerable<InvestmentOperation> operations);
+    LedgerState BuildState(IEnumerable<InvestmentOperation> operations, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById);
 }
 
-public class InvestmentsLedgerService(IInvestmentOperationRepository operationRepository) : IInvestmentsLedgerService
+public class InvestmentsLedgerService(IInvestmentOperationRepository operationRepository, IInvestmentAccountRepository accountRepository) : IInvestmentsLedgerService
 {
     public async Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default)
     {
         var operations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
-        return BuildState(operations);
+        var accounts = await accountRepository.GetByUserIdAsync(userId, includeArchived: true, cancellationToken);
+        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
+        return BuildState(operations, accountKindsById);
     }
 
-    public LedgerState BuildState(IEnumerable<InvestmentOperation> operations)
+    public LedgerState BuildState(IEnumerable<InvestmentOperation> operations, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
     {
         var state = new LedgerState();
 
@@ -27,71 +29,141 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
             switch (operation.Type)
             {
                 case InvestmentOperationType.Deposit:
-                    state.MainBalance += operation.Amount;
+                    EnsureDestinationAccountId(operation);
+                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
                     state.TotalDeposited += operation.Amount;
                     break;
                 case InvestmentOperationType.Withdrawal:
-                    state.MainBalance -= operation.Amount;
+                    EnsureSourceAccountId(operation);
+                    Debit(operation.SourceAccountId!.Value, operation.Amount, state, operation, accountKindsById);
                     state.TotalWithdrawn += operation.Amount;
-                    EnsureMainBalanceNonNegative(state.MainBalance, operation);
                     break;
                 case InvestmentOperationType.LoanDisbursement:
-                    EnsureLoanId(operation);
-                    state.MainBalance -= operation.Amount;
-                    EnsureMainBalanceNonNegative(state.MainBalance, operation);
-                    state.LoanBalances[operation.LoanId!.Value] = GetLoanBalance(state.LoanBalances, operation.LoanId.Value) + operation.Amount;
+                    EnsureSourceAccountId(operation);
+                    EnsureDestinationAccountId(operation);
+                    Debit(operation.SourceAccountId!.Value, operation.Amount, state, operation, accountKindsById);
+                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
                     state.TotalLoanDisbursed += operation.Amount;
                     break;
                 case InvestmentOperationType.LoanRepayment:
-                    EnsureLoanId(operation);
-                    var balanceBeforeRepayment = GetLoanBalance(state.LoanBalances, operation.LoanId!.Value);
-                    if (balanceBeforeRepayment < operation.Amount)
-                    {
-                        throw new InvalidOperationException($"Loan repayment exceeds current loan balance for loan {operation.LoanId.Value}.");
-                    }
-
-                    state.LoanBalances[operation.LoanId.Value] = balanceBeforeRepayment - operation.Amount;
-                    state.MainBalance += operation.Amount;
+                    EnsureSourceAccountId(operation);
+                    EnsureDestinationAccountId(operation);
+                    Debit(operation.SourceAccountId!.Value, operation.Amount, state, operation, accountKindsById);
+                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
                     state.TotalLoanRepaid += operation.Amount;
                     break;
                 case InvestmentOperationType.LoanInterestAccrual:
-                    EnsureLoanId(operation);
-                    state.LoanBalances[operation.LoanId!.Value] = GetLoanBalance(state.LoanBalances, operation.LoanId.Value) + operation.Amount;
+                    EnsureDestinationAccountId(operation);
+                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
                     break;
                 default:
                     throw new InvalidOperationException($"Unsupported operation type '{operation.Type}'.");
             }
 
+            RecalculateAggregates(state, accountKindsById);
+
             state.Operations.Add(new LedgerOperationProjection
             {
                 Operation = operation,
                 MainBalanceAfter = state.MainBalance,
-                LoanBalanceAfter = operation.LoanId.HasValue ? GetLoanBalance(state.LoanBalances, operation.LoanId.Value) : null
+                SourceAccountBalanceAfter = operation.SourceAccountId.HasValue
+                    ? GetAccountBalance(state.AccountBalances, operation.SourceAccountId.Value)
+                    : null,
+                DestinationAccountBalanceAfter = operation.DestinationAccountId.HasValue
+                    ? GetAccountBalance(state.AccountBalances, operation.DestinationAccountId.Value)
+                    : null,
+                LoanBalanceAfter = ResolveLoanBalanceAfter(operation, state, accountKindsById)
             });
         }
 
-        state.TotalInLoans = state.LoanBalances.Values.Where(value => value > 0).Sum();
         return state;
     }
 
-    private static decimal GetLoanBalance(Dictionary<int, decimal> loanBalances, int loanId)
+    private static decimal? ResolveLoanBalanceAfter(
+        InvestmentOperation operation,
+        LedgerState state,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
     {
-        return loanBalances.TryGetValue(loanId, out var value) ? value : 0m;
+        if (operation.SourceAccountId.HasValue &&
+            accountKindsById.TryGetValue(operation.SourceAccountId.Value, out var sourceKind) &&
+            sourceKind == InvestmentAccountKind.Loan)
+        {
+            return GetAccountBalance(state.AccountBalances, operation.SourceAccountId.Value);
+        }
+
+        if (operation.DestinationAccountId.HasValue &&
+            accountKindsById.TryGetValue(operation.DestinationAccountId.Value, out var destinationKind) &&
+            destinationKind == InvestmentAccountKind.Loan)
+        {
+            return GetAccountBalance(state.AccountBalances, operation.DestinationAccountId.Value);
+        }
+
+        return null;
     }
 
-    private static void EnsureLoanId(InvestmentOperation operation)
+    private static void RecalculateAggregates(LedgerState state, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
     {
-        if (!operation.LoanId.HasValue)
+        state.MainBalance = state.AccountBalances
+            .Where(item => accountKindsById.TryGetValue(item.Key, out var kind) && kind != InvestmentAccountKind.Loan)
+            .Sum(item => item.Value);
+
+        state.LoanBalances = state.AccountBalances
+            .Where(item => accountKindsById.TryGetValue(item.Key, out var kind) && kind == InvestmentAccountKind.Loan)
+            .ToDictionary(item => item.Key, item => item.Value);
+
+        state.TotalInLoans = state.LoanBalances.Values.Where(value => value > 0).Sum();
+    }
+
+    private static void Credit(int accountId, decimal amount, LedgerState state, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    {
+        EnsureAccountExists(accountId, accountKindsById);
+        state.AccountBalances[accountId] = GetAccountBalance(state.AccountBalances, accountId) + amount;
+    }
+
+    private static void Debit(
+        int accountId,
+        decimal amount,
+        LedgerState state,
+        InvestmentOperation operation,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    {
+        EnsureAccountExists(accountId, accountKindsById);
+        var updated = GetAccountBalance(state.AccountBalances, accountId) - amount;
+        if (updated < 0)
         {
-            throw new InvalidOperationException($"LoanId is required for operation type '{operation.Type}'.");
+            throw new InvalidOperationException(
+                $"Account {accountId} balance cannot be negative. Operation {operation.Type} on {operation.Date:yyyy-MM-dd} would break this rule.");
+        }
+
+        state.AccountBalances[accountId] = updated;
+    }
+
+    private static decimal GetAccountBalance(Dictionary<int, decimal> balances, int accountId)
+    {
+        return balances.TryGetValue(accountId, out var value) ? value : 0m;
+    }
+
+    private static void EnsureAccountExists(int accountId, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    {
+        if (!accountKindsById.ContainsKey(accountId))
+        {
+            throw new InvalidOperationException($"Operation references account {accountId}, but this account does not exist.");
         }
     }
 
-    private static void EnsureMainBalanceNonNegative(decimal mainBalance, InvestmentOperation operation)
+    private static void EnsureSourceAccountId(InvestmentOperation operation)
     {
-        if (mainBalance < 0)
+        if (!operation.SourceAccountId.HasValue)
         {
-            throw new InvalidOperationException($"Main investment balance cannot be negative. Operation {operation.Type} on {operation.Date:yyyy-MM-dd} would break this rule.");
+            throw new InvalidOperationException($"SourceAccountId is required for operation type '{operation.Type}'.");
+        }
+    }
+
+    private static void EnsureDestinationAccountId(InvestmentOperation operation)
+    {
+        if (!operation.DestinationAccountId.HasValue)
+        {
+            throw new InvalidOperationException($"DestinationAccountId is required for operation type '{operation.Type}'.");
         }
     }
 }
