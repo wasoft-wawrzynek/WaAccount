@@ -28,11 +28,16 @@ export function EditView({ onChanged }: Props) {
       ) : null}
 
       <AccountsSection
-        accounts={controller.accounts}
+        accounts={controller.nonLoanAccounts}
         saving={controller.saving}
         onAddAccount={controller.openAddAccountModal}
         onEditAccount={controller.onEditAccount}
         onArchiveAccount={controller.onArchiveAccount}
+        onAddDeposit={controller.onAddDeposit}
+        onAddWithdrawal={controller.onAddWithdrawal}
+        onAddIncomeCredit={controller.onAddIncomeCredit}
+        onAddMarketValuation={controller.onAddMarketValuation}
+        onAddTransfer={controller.onAddTransfer}
       />
 
       <LoansSection
@@ -41,12 +46,14 @@ export function EditView({ onChanged }: Props) {
         onAddLoan={controller.openAddLoanModal}
         onEditLoan={controller.onEditLoan}
         onDeleteLoan={controller.onDeleteLoan}
+        onAddLoanDisbursement={controller.onAddLoanDisbursement}
+        onAddLoanRepayment={controller.onAddLoanRepayment}
+        onAddLoanInterest={controller.onAddLoanInterest}
       />
 
       <OperationsSection
         operations={controller.operations}
         saving={controller.saving}
-        onAddOperation={controller.openAddOperationModal}
         onEditOperation={controller.onEditOperation}
         onDeleteOperation={controller.onDeleteOperation}
       />
@@ -88,21 +95,28 @@ export function EditView({ onChanged }: Props) {
         saving={controller.saving}
         isEditing={controller.isEditingOperation}
         error={controller.operationModalError}
-        operationType={controller.operationType}
+        operationTypeLabel={controller.operationTypeLabel}
         operationAmount={controller.operationAmount}
+        destinationAmount={controller.operationDestinationAmount}
+        currentAccountValue={controller.operationCurrentAccountValue}
         operationDate={controller.operationDate}
         sourceAccountId={controller.sourceAccountId}
         destinationAccountId={controller.destinationAccountId}
         interestYear={controller.interestYear}
         operationNotes={controller.operationNotes}
+        showAmountInput={controller.showAmountInput}
         requiresSourceAccount={controller.requiresSourceAccount}
         requiresDestinationAccount={controller.requiresDestinationAccount}
+        requiresDestinationAmount={controller.requiresDestinationAmount}
+        requiresCurrentAccountValue={controller.requiresCurrentAccountValue}
         requiresInterestYear={controller.requiresInterestYear}
-        operationTypeOptions={controller.operationTypeOptions}
         sourceAccountOptions={controller.sourceAccountOptions}
         destinationAccountOptions={controller.destinationAccountOptions}
-        onOperationTypeChange={controller.setOperationType}
+        sourceAccountDisabled={controller.sourceAccountLocked}
+        destinationAccountDisabled={controller.destinationAccountLocked}
         onOperationAmountChange={controller.setOperationAmount}
+        onDestinationAmountChange={controller.setOperationDestinationAmount}
+        onCurrentAccountValueChange={controller.setOperationCurrentAccountValue}
         onOperationDateChange={controller.setOperationDate}
         onSourceAccountIdChange={controller.setSourceAccountId}
         onDestinationAccountIdChange={controller.setDestinationAccountId}

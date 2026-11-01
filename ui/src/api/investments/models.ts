@@ -3,7 +3,10 @@ export type InvestmentOperationType =
   | 'Withdrawal'
   | 'LoanDisbursement'
   | 'LoanRepayment'
-  | 'LoanInterestAccrual';
+  | 'LoanInterestAccrual'
+  | 'IncomeCredit'
+  | 'MarketValuationAdjustment'
+  | 'Transfer';
 
 export type InvestmentAccountKind = 'CapitalProtected' | 'MarketValued' | 'Loan';
 
@@ -24,11 +27,14 @@ export interface OperationItem {
   id: number;
   type: InvestmentOperationType;
   amount: number;
+  destinationAmount: number | null;
   date: string;
   sourceAccountId: number | null;
   sourceAccountName: string | null;
+  sourceAccountCurrencyCode: string | null;
   destinationAccountId: number | null;
   destinationAccountName: string | null;
+  destinationAccountCurrencyCode: string | null;
   interestYear: number | null;
   notes: string | null;
   mainBalanceAfter: number;
@@ -58,6 +64,7 @@ export interface AccountItem {
   kind: InvestmentAccountKind;
   liquidity: InvestmentAccountLiquidity;
   isArchived: boolean;
+  balance: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,7 +96,9 @@ export interface UpdateLoanRequest {
 export interface CreateOperationRequest {
   type: InvestmentOperationType;
   amount: number;
+  destinationAmount?: number;
   date: string;
+  currentAccountValue?: number;
   sourceAccountId?: number;
   destinationAccountId?: number;
   interestYear?: number;
@@ -99,7 +108,9 @@ export interface CreateOperationRequest {
 export interface UpdateOperationRequest {
   type: InvestmentOperationType;
   amount: number;
+  destinationAmount?: number;
   date: string;
+  currentAccountValue?: number;
   sourceAccountId?: number;
   destinationAccountId?: number;
   interestYear?: number;

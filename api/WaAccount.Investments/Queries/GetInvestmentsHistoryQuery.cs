@@ -19,11 +19,12 @@ public class GetInvestmentsHistoryQueryHandler(IInvestmentAccountRepository acco
         var operations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
         var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
-        var state = ledgerService.BuildState(operations, accountKindsById);
-        var accountNames = OperationMapping.CreateAccountNameLookup(accounts);
+        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
+        var state = ledgerService.BuildState(operations, accountKindsById, accountCurrenciesById);
+        var accountLookup = OperationMapping.CreateAccountLookup(accounts);
 
         return state.Operations
-            .Select(projection => OperationMapping.ToItem(projection, accountNames))
+            .Select(projection => OperationMapping.ToItem(projection, accountLookup))
             .ToList();
     }
 }

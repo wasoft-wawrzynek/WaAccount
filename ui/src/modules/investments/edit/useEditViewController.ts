@@ -23,10 +23,35 @@ import type {
   LoanItem,
   OperationItem,
 } from '../../../api/investments/models';
-import { formatCurrency, toUtcIsoDate } from '../helpers';
+import { toUtcIsoDate } from '../helpers';
 
 interface Props {
   onChanged: () => void;
+}
+
+interface OpenOperationOptions {
+  type: InvestmentOperationType;
+  sourceAccountId?: number;
+  destinationAccountId?: number;
+}
+
+function getTodayDateInputValue(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getMonthStartDateInputValue(): string {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+  return `${year}-${month}-01`;
+}
+
+function getDefaultDateForOperation(type: InvestmentOperationType): string {
+  if (type === 'IncomeCredit' || type === 'MarketValuationAdjustment') {
+    return getMonthStartDateInputValue();
+  }
+
+  return getTodayDateInputValue();
 }
 
 export function useEditViewController({ onChanged }: Props) {
@@ -57,15 +82,15 @@ export function useEditViewController({ onChanged }: Props) {
   const [editingOperationId, setEditingOperationId] = useState<number | null>(null);
   const [operationType, setOperationType] = useState<InvestmentOperationType>('Deposit');
   const [operationAmount, setOperationAmount] = useState('');
-  const [operationDate, setOperationDate] = useState(new Date().toISOString().slice(0, 10));
+  const [operationDestinationAmount, setOperationDestinationAmount] = useState('');
+  const [operationCurrentAccountValue, setOperationCurrentAccountValue] = useState('');
+  const [operationDate, setOperationDate] = useState(getTodayDateInputValue());
   const [sourceAccountId, setSourceAccountId] = useState('');
   const [destinationAccountId, setDestinationAccountId] = useState('');
+  const [sourceAccountLocked, setSourceAccountLocked] = useState(false);
+  const [destinationAccountLocked, setDestinationAccountLocked] = useState(false);
   const [interestYear, setInterestYear] = useState(String(new Date().getUTCFullYear()));
   const [operationNotes, setOperationNotes] = useState('');
-
-  const requiresSourceAccount = operationType === 'Withdrawal' || operationType === 'LoanDisbursement' || operationType === 'LoanRepayment';
-  const requiresDestinationAccount = operationType === 'Deposit' || operationType === 'LoanDisbursement' || operationType === 'LoanRepayment' || operationType === 'LoanInterestAccrual';
-  const requiresInterestYear = operationType === 'LoanInterestAccrual';
 
   const loadData = useCallback(async () => {
     try {
@@ -90,53 +115,132 @@ export function useEditViewController({ onChanged }: Props) {
     loadData();
   }, [loadData]);
 
-  const nonLoanAccountOptions = useMemo(
-    () =>
-      accounts
-        .filter((account) => account.kind !== 'Loan' && !account.isArchived)
-        .map((account) => ({ value: String(account.id), label: `${account.name} (${account.currencyCode})` })),
+  const nonLoanAccounts = useMemo(
+    () => accounts.filter((account) => account.kind !== 'Loan'),
     [accounts]
   );
 
-  const loanAccountOptions = useMemo(
-    () => loans.map((loan) => ({ value: String(loan.id), label: `${loan.name} (${formatCurrency(loan.balance)})` })),
-    [loans]
+  const activeNonLoanAccounts = useMemo(
+    () => nonLoanAccounts.filter((account) => !account.isArchived),
+    [nonLoanAccounts]
   );
 
-  const operationTypeOptions = useMemo(
-    () => [
-      { value: 'Deposit' as const, label: t('investments.types.Deposit') },
-      { value: 'Withdrawal' as const, label: t('investments.types.Withdrawal') },
-      { value: 'LoanDisbursement' as const, label: t('investments.types.LoanDisbursement') },
-      { value: 'LoanRepayment' as const, label: t('investments.types.LoanRepayment') },
-      { value: 'LoanInterestAccrual' as const, label: t('investments.types.LoanInterestAccrual') },
-    ],
-    [t]
+  const activeLoanAccounts = useMemo(
+    () => accounts.filter((account) => account.kind === 'Loan' && !account.isArchived),
+    [accounts]
+  );
+
+  const accountById = useMemo(() => {
+    const result = new Map<number, AccountItem>();
+    for (const account of accounts) {
+      result.set(account.id, account);
+    }
+    return result;
+  }, [accounts]);
+
+  const selectedSourceAccount = sourceAccountId ? accountById.get(Number(sourceAccountId)) : undefined;
+  const selectedDestinationAccount = destinationAccountId ? accountById.get(Number(destinationAccountId)) : undefined;
+
+  const requiresSourceAccount =
+    operationType === 'Withdrawal' ||
+    operationType === 'LoanDisbursement' ||
+    operationType === 'LoanRepayment' ||
+    operationType === 'Transfer';
+
+  const requiresDestinationAccount =
+    operationType === 'Deposit' ||
+    operationType === 'LoanDisbursement' ||
+    operationType === 'LoanRepayment' ||
+    operationType === 'LoanInterestAccrual' ||
+    operationType === 'IncomeCredit' ||
+    operationType === 'MarketValuationAdjustment' ||
+    operationType === 'Transfer';
+
+  const requiresInterestYear = operationType === 'LoanInterestAccrual';
+  const requiresCurrentAccountValue = operationType === 'MarketValuationAdjustment';
+
+  const transferCurrenciesDiffer =
+    operationType === 'Transfer' &&
+    !!selectedSourceAccount &&
+    !!selectedDestinationAccount &&
+    selectedSourceAccount.currencyCode.toUpperCase() !== selectedDestinationAccount.currencyCode.toUpperCase();
+
+  const requiresDestinationAmount = transferCurrenciesDiffer;
+  const showAmountInput = !requiresCurrentAccountValue;
+
+  const operationTypeLabel = useMemo(
+    () => t(`investments.types.${operationType}`),
+    [operationType, t]
   );
 
   const sourceAccountOptions = useMemo(() => {
-    if (operationType === 'Withdrawal' || operationType === 'LoanDisbursement') {
-      return nonLoanAccountOptions;
+    if (operationType === 'Withdrawal' || operationType === 'LoanDisbursement' || operationType === 'Transfer') {
+      const candidates = operationType === 'Transfer' && destinationAccountId
+        ? activeNonLoanAccounts.filter((account) => String(account.id) !== destinationAccountId)
+        : activeNonLoanAccounts;
+
+      return candidates.map((account) => ({
+        value: String(account.id),
+        label: `${account.name} (${account.currencyCode})`,
+      }));
     }
 
     if (operationType === 'LoanRepayment') {
-      return loanAccountOptions;
+      return activeLoanAccounts.map((account) => ({
+        value: String(account.id),
+        label: `${account.name} (${account.currencyCode})`,
+      }));
     }
 
     return [];
-  }, [operationType, nonLoanAccountOptions, loanAccountOptions]);
+  }, [operationType, activeNonLoanAccounts, activeLoanAccounts, destinationAccountId]);
 
   const destinationAccountOptions = useMemo(() => {
     if (operationType === 'Deposit' || operationType === 'LoanRepayment') {
-      return nonLoanAccountOptions;
+      return activeNonLoanAccounts.map((account) => ({
+        value: String(account.id),
+        label: `${account.name} (${account.currencyCode})`,
+      }));
     }
 
     if (operationType === 'LoanDisbursement' || operationType === 'LoanInterestAccrual') {
-      return loanAccountOptions;
+      return activeLoanAccounts.map((account) => ({
+        value: String(account.id),
+        label: `${account.name} (${account.currencyCode})`,
+      }));
+    }
+
+    if (operationType === 'IncomeCredit') {
+      return activeNonLoanAccounts
+        .filter((account) => account.kind === 'CapitalProtected')
+        .map((account) => ({
+          value: String(account.id),
+          label: `${account.name} (${account.currencyCode})`,
+        }));
+    }
+
+    if (operationType === 'MarketValuationAdjustment') {
+      return activeNonLoanAccounts
+        .filter((account) => account.kind === 'MarketValued')
+        .map((account) => ({
+          value: String(account.id),
+          label: `${account.name} (${account.currencyCode})`,
+        }));
+    }
+
+    if (operationType === 'Transfer') {
+      const candidates = sourceAccountId
+        ? activeNonLoanAccounts.filter((account) => String(account.id) !== sourceAccountId)
+        : activeNonLoanAccounts;
+
+      return candidates.map((account) => ({
+        value: String(account.id),
+        label: `${account.name} (${account.currencyCode})`,
+      }));
     }
 
     return [];
-  }, [operationType, nonLoanAccountOptions, loanAccountOptions]);
+  }, [operationType, activeNonLoanAccounts, activeLoanAccounts, sourceAccountId]);
 
   const accountKindOptions = useMemo(
     () => [
@@ -178,9 +282,13 @@ export function useEditViewController({ onChanged }: Props) {
     setEditingOperationId(null);
     setOperationType('Deposit');
     setOperationAmount('');
-    setOperationDate(new Date().toISOString().slice(0, 10));
+    setOperationDestinationAmount('');
+    setOperationCurrentAccountValue('');
+    setOperationDate(getTodayDateInputValue());
     setSourceAccountId('');
     setDestinationAccountId('');
+    setSourceAccountLocked(false);
+    setDestinationAccountLocked(false);
     setInterestYear(String(new Date().getUTCFullYear()));
     setOperationNotes('');
     setOperationModalError('');
@@ -223,15 +331,21 @@ export function useEditViewController({ onChanged }: Props) {
     setAccountModalOpen(true);
   };
 
-  const openAddOperationModal = () => {
-    resetOperationForm();
+  const openOperationModal = (options: OpenOperationOptions) => {
+    setEditingOperationId(null);
+    setOperationType(options.type);
+    setOperationAmount('');
+    setOperationDestinationAmount('');
+    setOperationCurrentAccountValue('');
+    setOperationDate(getDefaultDateForOperation(options.type));
+    setSourceAccountId(options.sourceAccountId ? String(options.sourceAccountId) : '');
+    setDestinationAccountId(options.destinationAccountId ? String(options.destinationAccountId) : '');
+    setSourceAccountLocked(options.sourceAccountId !== undefined);
+    setDestinationAccountLocked(options.destinationAccountId !== undefined);
+    setInterestYear(String(new Date().getUTCFullYear()));
+    setOperationNotes('');
+    setOperationModalError('');
     setOperationModalOpen(true);
-  };
-
-  const onOperationTypeChange = (value: InvestmentOperationType) => {
-    setOperationType(value);
-    setSourceAccountId('');
-    setDestinationAccountId('');
   };
 
   const submitAccount = async (event: FormEvent<HTMLFormElement>) => {
@@ -315,11 +429,8 @@ export function useEditViewController({ onChanged }: Props) {
   const submitOperation = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const amount = Number(operationAmount);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setOperationModalError(t('investments.edit.amountPositive'));
-      return;
-    }
+    const sourceId = requiresSourceAccount ? Number(sourceAccountId) : undefined;
+    const destinationId = requiresDestinationAccount ? Number(destinationAccountId) : undefined;
 
     if (requiresSourceAccount && !sourceAccountId) {
       setOperationModalError(t('investments.edit.sourceAccountRequired'));
@@ -341,6 +452,33 @@ export function useEditViewController({ onChanged }: Props) {
       return;
     }
 
+    let amount = 0;
+    if (showAmountInput) {
+      amount = Number(operationAmount);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        setOperationModalError(t('investments.edit.amountPositive'));
+        return;
+      }
+    }
+
+    let currentAccountValue: number | undefined;
+    if (requiresCurrentAccountValue) {
+      currentAccountValue = Number(operationCurrentAccountValue);
+      if (!Number.isFinite(currentAccountValue) || currentAccountValue < 0) {
+        setOperationModalError(t('investments.edit.currentAccountValueInvalid'));
+        return;
+      }
+    }
+
+    let destinationAmount: number | undefined;
+    if (requiresDestinationAmount) {
+      destinationAmount = Number(operationDestinationAmount);
+      if (!Number.isFinite(destinationAmount) || destinationAmount <= 0) {
+        setOperationModalError(t('investments.edit.destinationAmountPositive'));
+        return;
+      }
+    }
+
     try {
       setSaving(true);
       setOperationModalError('');
@@ -348,9 +486,11 @@ export function useEditViewController({ onChanged }: Props) {
       const payload = {
         type: operationType,
         amount,
+        destinationAmount,
+        currentAccountValue,
         date: toUtcIsoDate(operationDate),
-        sourceAccountId: requiresSourceAccount ? Number(sourceAccountId) : undefined,
-        destinationAccountId: requiresDestinationAccount ? Number(destinationAccountId) : undefined,
+        sourceAccountId: sourceId,
+        destinationAccountId: destinationId,
         interestYear: requiresInterestYear ? Number(interestYear) : undefined,
         notes: operationNotes.trim() || undefined,
       };
@@ -394,9 +534,13 @@ export function useEditViewController({ onChanged }: Props) {
     setEditingOperationId(operation.id);
     setOperationType(operation.type);
     setOperationAmount(String(operation.amount));
+    setOperationDestinationAmount(operation.destinationAmount ? String(operation.destinationAmount) : '');
+    setOperationCurrentAccountValue('');
     setOperationDate(operation.date.slice(0, 10));
     setSourceAccountId(operation.sourceAccountId ? String(operation.sourceAccountId) : '');
     setDestinationAccountId(operation.destinationAccountId ? String(operation.destinationAccountId) : '');
+    setSourceAccountLocked(false);
+    setDestinationAccountLocked(false);
     setInterestYear(operation.interestYear ? String(operation.interestYear) : String(new Date().getUTCFullYear()));
     setOperationNotes(operation.notes ?? '');
     setOperationModalError('');
@@ -464,7 +608,7 @@ export function useEditViewController({ onChanged }: Props) {
     accountModalError,
     loanModalError,
     operationModalError,
-    accounts,
+    nonLoanAccounts,
     loans,
     operations,
     isAccountModalOpen,
@@ -479,29 +623,36 @@ export function useEditViewController({ onChanged }: Props) {
     accountLiquidity,
     loanName,
     loanPurpose,
-    operationType,
+    operationTypeLabel,
     operationAmount,
+    operationDestinationAmount,
+    operationCurrentAccountValue,
     operationDate,
     sourceAccountId,
     destinationAccountId,
+    sourceAccountLocked,
+    destinationAccountLocked,
     interestYear,
     operationNotes,
+    showAmountInput,
     requiresSourceAccount,
     requiresDestinationAccount,
+    requiresDestinationAmount,
+    requiresCurrentAccountValue,
     requiresInterestYear,
     accountKindOptions,
     accountLiquidityOptions,
     sourceAccountOptions,
     destinationAccountOptions,
-    operationTypeOptions,
     setAccountName,
     setAccountCurrencyCode,
     setAccountKind,
     setAccountLiquidity,
     setLoanName,
     setLoanPurpose,
-    setOperationType: onOperationTypeChange,
     setOperationAmount,
+    setOperationDestinationAmount,
+    setOperationCurrentAccountValue,
     setOperationDate,
     setSourceAccountId,
     setDestinationAccountId,
@@ -509,7 +660,6 @@ export function useEditViewController({ onChanged }: Props) {
     setOperationNotes,
     openAddAccountModal,
     openAddLoanModal,
-    openAddOperationModal,
     closeAccountModal,
     closeLoanModal,
     closeOperationModal,
@@ -522,5 +672,13 @@ export function useEditViewController({ onChanged }: Props) {
     onArchiveAccount,
     onDeleteLoan,
     onDeleteOperation,
+    onAddDeposit: (account: AccountItem) => openOperationModal({ type: 'Deposit', destinationAccountId: account.id }),
+    onAddWithdrawal: (account: AccountItem) => openOperationModal({ type: 'Withdrawal', sourceAccountId: account.id }),
+    onAddIncomeCredit: (account: AccountItem) => openOperationModal({ type: 'IncomeCredit', destinationAccountId: account.id }),
+    onAddMarketValuation: (account: AccountItem) => openOperationModal({ type: 'MarketValuationAdjustment', destinationAccountId: account.id }),
+    onAddTransfer: (account: AccountItem) => openOperationModal({ type: 'Transfer', sourceAccountId: account.id }),
+    onAddLoanDisbursement: (loan: LoanItem) => openOperationModal({ type: 'LoanDisbursement', destinationAccountId: loan.id }),
+    onAddLoanRepayment: (loan: LoanItem) => openOperationModal({ type: 'LoanRepayment', sourceAccountId: loan.id }),
+    onAddLoanInterest: (loan: LoanItem) => openOperationModal({ type: 'LoanInterestAccrual', destinationAccountId: loan.id }),
   };
 }

@@ -23,10 +23,6 @@ public class GetInvestmentsSummaryQueryHandler(IInvestmentAccountRepository acco
             .Select(item => item.Id)
             .ToHashSet();
 
-        var mainBalance = state.AccountBalances
-            .Where(item => !loanAccountIds.Contains(item.Key))
-            .Sum(item => item.Value);
-
         var totalInLoans = state.AccountBalances
             .Where(item => loanAccountIds.Contains(item.Key) && item.Value > 0)
             .Sum(item => item.Value);
@@ -36,7 +32,7 @@ public class GetInvestmentsSummaryQueryHandler(IInvestmentAccountRepository acco
 
         return new InvestmentsSummary
         {
-            MainBalance = mainBalance,
+            MainBalance = state.MainBalance,
             TotalDeposited = state.TotalDeposited,
             TotalWithdrawn = state.TotalWithdrawn,
             TotalLoanDisbursed = state.TotalLoanDisbursed,

@@ -1,12 +1,13 @@
 using MediatR;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Queries;
 
 public record GetAccountsQuery(string UserId, bool IncludeArchived) : IRequest<List<AccountItem>>;
 
-public class GetAccountsQueryHandler(IInvestmentAccountRepository accountRepository) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
+public class GetAccountsQueryHandler(IInvestmentAccountRepository accountRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
 {
     public async Task<List<AccountItem>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
     {
@@ -15,6 +16,7 @@ public class GetAccountsQueryHandler(IInvestmentAccountRepository accountReposit
             throw new InvalidOperationException("User id is required.");
         }
 
+        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, request.IncludeArchived, cancellationToken);
 
         return accounts
@@ -27,6 +29,7 @@ public class GetAccountsQueryHandler(IInvestmentAccountRepository accountReposit
                 Kind = account.Kind.ToString(),
                 Liquidity = account.Liquidity.ToString(),
                 IsArchived = account.IsArchived,
+                Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
                 CreatedAt = account.CreatedAt,
                 UpdatedAt = account.UpdatedAt
             })

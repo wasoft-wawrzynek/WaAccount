@@ -72,6 +72,7 @@ namespace WaAccount.Investments.Database.Migrations
                     DestinationAccountId = table.Column<int>(type: "integer", nullable: true),
                     Type = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    DestinationAmount = table.Column<decimal>(type: "numeric", nullable: true),
                     Date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     InterestYear = table.Column<int>(type: "integer", nullable: true),
                     Notes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
@@ -81,8 +82,8 @@ namespace WaAccount.Investments.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_InvestmentOperations", x => x.Id);
-                    table.CheckConstraint("CK_InvestmentOperations_Amount_Positive", "\"Amount\" > 0");
-                    table.CheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL) OR (\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL) OR (\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL) OR (\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL)");
+                    table.CheckConstraint("CK_InvestmentOperations_Amount_Positive", "((\"Type\" = 6 AND \"Amount\" <> 0) OR (\"Type\" <> 6 AND \"Amount\" > 0))");
+                    table.CheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 5 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 6 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 7 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND (\"DestinationAmount\" IS NULL OR \"DestinationAmount\" > 0))");
                     table.ForeignKey(
                         name: "FK_InvestmentOperations_Accounts_DestinationAccountId",
                         column: x => x.DestinationAccountId,

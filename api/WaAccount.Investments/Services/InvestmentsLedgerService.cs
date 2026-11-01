@@ -7,20 +7,30 @@ public interface IInvestmentsLedgerService
 {
     Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default);
 
-    LedgerState BuildState(IEnumerable<InvestmentOperation> operations, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById);
+    LedgerState BuildState(
+        IEnumerable<InvestmentOperation> operations,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById,
+        IReadOnlyDictionary<int, string>? accountCurrenciesById = null);
 }
 
 public class InvestmentsLedgerService(IInvestmentOperationRepository operationRepository, IInvestmentAccountRepository accountRepository) : IInvestmentsLedgerService
 {
+    private const string MainCurrencyCode = "PLN";
+
     public async Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default)
     {
         var operations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
         var accounts = await accountRepository.GetByUserIdAsync(userId, includeArchived: true, cancellationToken);
         var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
-        return BuildState(operations, accountKindsById);
+        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
+
+        return BuildState(operations, accountKindsById, accountCurrenciesById);
     }
 
-    public LedgerState BuildState(IEnumerable<InvestmentOperation> operations, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    public LedgerState BuildState(
+        IEnumerable<InvestmentOperation> operations,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById,
+        IReadOnlyDictionary<int, string>? accountCurrenciesById = null)
     {
         var state = new LedgerState();
 
@@ -56,11 +66,29 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
                     EnsureDestinationAccountId(operation);
                     Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
                     break;
+                case InvestmentOperationType.IncomeCredit:
+                    EnsureDestinationAccountId(operation);
+                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
+                    break;
+                case InvestmentOperationType.MarketValuationAdjustment:
+                    EnsureDestinationAccountId(operation);
+                    ApplySignedDelta(operation.DestinationAccountId!.Value, operation.Amount, state, operation, accountKindsById);
+                    break;
+                case InvestmentOperationType.Transfer:
+                    EnsureSourceAccountId(operation);
+                    EnsureDestinationAccountId(operation);
+                    Debit(operation.SourceAccountId!.Value, operation.Amount, state, operation, accountKindsById);
+                    Credit(
+                        operation.DestinationAccountId!.Value,
+                        operation.DestinationAmount ?? operation.Amount,
+                        state,
+                        accountKindsById);
+                    break;
                 default:
                     throw new InvalidOperationException($"Unsupported operation type '{operation.Type}'.");
             }
 
-            RecalculateAggregates(state, accountKindsById);
+            RecalculateAggregates(state, accountKindsById, accountCurrenciesById);
 
             state.Operations.Add(new LedgerOperationProjection
             {
@@ -101,10 +129,16 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
         return null;
     }
 
-    private static void RecalculateAggregates(LedgerState state, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    private static void RecalculateAggregates(
+        LedgerState state,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById,
+        IReadOnlyDictionary<int, string>? accountCurrenciesById)
     {
         state.MainBalance = state.AccountBalances
-            .Where(item => accountKindsById.TryGetValue(item.Key, out var kind) && kind != InvestmentAccountKind.Loan)
+            .Where(item =>
+                accountKindsById.TryGetValue(item.Key, out var kind) &&
+                kind != InvestmentAccountKind.Loan &&
+                IsMainCurrency(item.Key, accountCurrenciesById))
             .Sum(item => item.Value);
 
         state.LoanBalances = state.AccountBalances
@@ -114,10 +148,42 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
         state.TotalInLoans = state.LoanBalances.Values.Where(value => value > 0).Sum();
     }
 
+    private static bool IsMainCurrency(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById)
+    {
+        if (accountCurrenciesById is null || !accountCurrenciesById.TryGetValue(accountId, out var currencyCode))
+        {
+            return true;
+        }
+
+        return string.Equals(currencyCode?.Trim(), MainCurrencyCode, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void Credit(int accountId, decimal amount, LedgerState state, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
     {
         EnsureAccountExists(accountId, accountKindsById);
         state.AccountBalances[accountId] = GetAccountBalance(state.AccountBalances, accountId) + amount;
+    }
+
+    private static void ApplySignedDelta(
+        int accountId,
+        decimal delta,
+        LedgerState state,
+        InvestmentOperation operation,
+        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)
+    {
+        if (delta > 0)
+        {
+            Credit(accountId, delta, state, accountKindsById);
+            return;
+        }
+
+        if (delta < 0)
+        {
+            Debit(accountId, -delta, state, operation, accountKindsById);
+            return;
+        }
+
+        throw new InvalidOperationException("Market valuation adjustment delta cannot be zero.");
     }
 
     private static void Debit(

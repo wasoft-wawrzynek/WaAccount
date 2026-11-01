@@ -9,9 +9,21 @@ interface Props {
   onAddLoan: () => void;
   onEditLoan: (loan: LoanItem) => void;
   onDeleteLoan: (loan: LoanItem) => void;
+  onAddLoanDisbursement: (loan: LoanItem) => void;
+  onAddLoanRepayment: (loan: LoanItem) => void;
+  onAddLoanInterest: (loan: LoanItem) => void;
 }
 
-export function LoansSection({ loans, saving, onAddLoan, onEditLoan, onDeleteLoan }: Props) {
+export function LoansSection({
+  loans,
+  saving,
+  onAddLoan,
+  onEditLoan,
+  onDeleteLoan,
+  onAddLoanDisbursement,
+  onAddLoanRepayment,
+  onAddLoanInterest,
+}: Props) {
   const { t } = useTranslation();
 
   return (
@@ -44,6 +56,42 @@ export function LoansSection({ loans, saving, onAddLoan, onEditLoan, onDeleteLoa
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-dark-900 dark:text-primary-300">{formatCurrency(loan.balance)}</span>
+                <IconButton
+                  variant="default"
+                  size="sm"
+                  onClick={() => onAddLoanDisbursement(loan)}
+                  disabled={saving}
+                  aria-label={t('investments.edit.actions.loanDisbursement')}
+                  title={t('investments.edit.actions.loanDisbursement')}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 12h12m0 0l-4-4m4 4l-4 4M20 5v14" />
+                  </svg>
+                </IconButton>
+                <IconButton
+                  variant="default"
+                  size="sm"
+                  onClick={() => onAddLoanRepayment(loan)}
+                  disabled={saving}
+                  aria-label={t('investments.edit.actions.loanRepayment')}
+                  title={t('investments.edit.actions.loanRepayment')}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M20 12H8m0 0l4-4m-4 4l4 4M4 5v14" />
+                  </svg>
+                </IconButton>
+                <IconButton
+                  variant="default"
+                  size="sm"
+                  onClick={() => onAddLoanInterest(loan)}
+                  disabled={saving}
+                  aria-label={t('investments.edit.actions.loanInterestAccrual')}
+                  title={t('investments.edit.actions.loanInterestAccrual')}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 3v4m0 10v4M4 12h4m8 0h4M6.2 6.2l2.8 2.8m6 6 2.8 2.8m0-12.4-2.8 2.8m-6 6-2.8 2.8" />
+                  </svg>
+                </IconButton>
                 <button type="button" onClick={() => onEditLoan(loan)} className="text-xs font-bold text-primary-700 dark:text-primary-300">{t('common.edit')}</button>
                 <IconButton
                   variant="danger"

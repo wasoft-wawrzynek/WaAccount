@@ -26,13 +26,14 @@ public class GetLoanDetailsQueryHandler(IInvestmentAccountRepository accountRepo
         var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
         var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.Kind);
-        var state = ledgerService.BuildState(allOperations, accountKindsById);
+        var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
+        var state = ledgerService.BuildState(allOperations, accountKindsById, accountCurrenciesById);
         var projectionsForLoan = state.Operations
             .Where(item =>
                 item.Operation.SourceAccountId == request.LoanId ||
                 item.Operation.DestinationAccountId == request.LoanId)
             .ToList();
-        var accountNames = OperationMapping.CreateAccountNameLookup(allAccounts);
+        var accountLookup = OperationMapping.CreateAccountLookup(allAccounts);
 
         return new LoanDetails
         {
@@ -42,7 +43,7 @@ public class GetLoanDetailsQueryHandler(IInvestmentAccountRepository accountRepo
             CreatedAt = loan.CreatedAt,
             UpdatedAt = loan.UpdatedAt,
             Balance = state.AccountBalances.TryGetValue(loan.Id, out var balance) ? balance : 0m,
-            Operations = projectionsForLoan.Select(item => OperationMapping.ToItem(item, accountNames)).ToList()
+            Operations = projectionsForLoan.Select(item => OperationMapping.ToItem(item, accountLookup)).ToList()
         };
     }
 }

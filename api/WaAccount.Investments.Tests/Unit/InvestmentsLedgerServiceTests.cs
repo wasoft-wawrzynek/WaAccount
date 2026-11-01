@@ -149,6 +149,152 @@ public class InvestmentsLedgerServiceTests
             .WithMessage("*balance cannot be negative*");
     }
 
+    [Fact]
+    public void BuildState_WhenIncomeCreditAndMarketValuationAreProvided_ComputesSignedAdjustment()
+    {
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+            [2] = InvestmentAccountKind.MarketValued,
+        };
+
+        var operations = new List<InvestmentOperation>
+        {
+            new()
+            {
+                Id = 1,
+                UserId = "u1",
+                Type = InvestmentOperationType.Deposit,
+                Amount = 500m,
+                DestinationAccountId = 1,
+                Date = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new()
+            {
+                Id = 2,
+                UserId = "u1",
+                Type = InvestmentOperationType.IncomeCredit,
+                Amount = 50m,
+                DestinationAccountId = 1,
+                Date = new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new()
+            {
+                Id = 3,
+                UserId = "u1",
+                Type = InvestmentOperationType.Deposit,
+                Amount = 200m,
+                DestinationAccountId = 2,
+                Date = new DateTime(2026, 4, 3, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new()
+            {
+                Id = 4,
+                UserId = "u1",
+                Type = InvestmentOperationType.MarketValuationAdjustment,
+                Amount = -30m,
+                DestinationAccountId = 2,
+                Date = new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc)
+            }
+        };
+
+        var state = service.BuildState(operations, accountKindsById);
+
+        state.TotalDeposited.Should().Be(700m);
+        state.MainBalance.Should().Be(720m);
+        state.AccountBalances[1].Should().Be(550m);
+        state.AccountBalances[2].Should().Be(170m);
+    }
+
+    [Fact]
+    public void BuildState_WhenTransferHasDestinationAmount_CreditsDestinationWithDestinationAmount()
+    {
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+            [2] = InvestmentAccountKind.MarketValued,
+        };
+
+        var operations = new List<InvestmentOperation>
+        {
+            new()
+            {
+                Id = 1,
+                UserId = "u1",
+                Type = InvestmentOperationType.Deposit,
+                Amount = 1000m,
+                DestinationAccountId = 1,
+                Date = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new()
+            {
+                Id = 2,
+                UserId = "u1",
+                Type = InvestmentOperationType.Transfer,
+                SourceAccountId = 1,
+                DestinationAccountId = 2,
+                Amount = 400m,
+                DestinationAmount = 100m,
+                Date = new DateTime(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc)
+            }
+        };
+
+        var state = service.BuildState(operations, accountKindsById);
+
+        state.AccountBalances[1].Should().Be(600m);
+        state.AccountBalances[2].Should().Be(100m);
+        state.MainBalance.Should().Be(700m);
+    }
+
+    [Fact]
+    public void BuildState_WhenTransferMovesFundsToDifferentCurrency_MainBalanceCountsOnlyPlnAccounts()
+    {
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.CapitalProtected,
+            [2] = InvestmentAccountKind.MarketValued,
+        };
+        var accountCurrenciesById = new Dictionary<int, string>
+        {
+            [1] = "PLN",
+            [2] = "EUR",
+        };
+
+        var operations = new List<InvestmentOperation>
+        {
+            new()
+            {
+                Id = 1,
+                UserId = "u1",
+                Type = InvestmentOperationType.Deposit,
+                Amount = 10000m,
+                DestinationAccountId = 1,
+                Date = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new()
+            {
+                Id = 2,
+                UserId = "u1",
+                Type = InvestmentOperationType.Transfer,
+                SourceAccountId = 1,
+                DestinationAccountId = 2,
+                Amount = 4300m,
+                DestinationAmount = 1000m,
+                Date = new DateTime(2026, 11, 1, 1, 0, 0, DateTimeKind.Utc)
+            }
+        };
+
+        var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
+
+        state.AccountBalances[1].Should().Be(5700m);
+        state.AccountBalances[2].Should().Be(1000m);
+        state.MainBalance.Should().Be(5700m);
+        state.Operations.Last().MainBalanceAfter.Should().Be(5700m);
+    }
+
     private sealed class StubOperationRepository(List<InvestmentOperation> operations) : IInvestmentOperationRepository
     {
         public Task<List<InvestmentOperation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)

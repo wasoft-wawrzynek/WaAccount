@@ -1,15 +1,9 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { InvestmentOperationType } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, labelClass } from './formStyles';
 import { ModalShell } from './ModalShell';
-
-interface OperationTypeOption {
-  value: InvestmentOperationType;
-  label: string;
-}
 
 interface AccountOption {
   value: string;
@@ -21,21 +15,28 @@ interface Props {
   saving: boolean;
   isEditing: boolean;
   error: string;
-  operationType: InvestmentOperationType;
+  operationTypeLabel: string;
   operationAmount: string;
+  destinationAmount: string;
+  currentAccountValue: string;
   operationDate: string;
   sourceAccountId: string;
   destinationAccountId: string;
   interestYear: string;
   operationNotes: string;
+  showAmountInput: boolean;
   requiresSourceAccount: boolean;
   requiresDestinationAccount: boolean;
+  requiresDestinationAmount: boolean;
+  requiresCurrentAccountValue: boolean;
   requiresInterestYear: boolean;
-  operationTypeOptions: OperationTypeOption[];
   sourceAccountOptions: AccountOption[];
   destinationAccountOptions: AccountOption[];
-  onOperationTypeChange: (value: InvestmentOperationType) => void;
+  sourceAccountDisabled: boolean;
+  destinationAccountDisabled: boolean;
   onOperationAmountChange: (value: string) => void;
+  onDestinationAmountChange: (value: string) => void;
+  onCurrentAccountValueChange: (value: string) => void;
   onOperationDateChange: (value: string) => void;
   onSourceAccountIdChange: (value: string) => void;
   onDestinationAccountIdChange: (value: string) => void;
@@ -50,21 +51,28 @@ export function OperationModal({
   saving,
   isEditing,
   error,
-  operationType,
+  operationTypeLabel,
   operationAmount,
+  destinationAmount,
+  currentAccountValue,
   operationDate,
   sourceAccountId,
   destinationAccountId,
   interestYear,
   operationNotes,
+  showAmountInput,
   requiresSourceAccount,
   requiresDestinationAccount,
+  requiresDestinationAmount,
+  requiresCurrentAccountValue,
   requiresInterestYear,
-  operationTypeOptions,
   sourceAccountOptions,
   destinationAccountOptions,
-  onOperationTypeChange,
+  sourceAccountDisabled,
+  destinationAccountDisabled,
   onOperationAmountChange,
+  onDestinationAmountChange,
+  onCurrentAccountValueChange,
   onOperationDateChange,
   onSourceAccountIdChange,
   onDestinationAccountIdChange,
@@ -84,24 +92,38 @@ export function OperationModal({
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label className={labelClass}>{t('investments.edit.typeLabel')}</label>
-          <AppSelect
-            value={operationType}
-            onChange={(value) => onOperationTypeChange(value as InvestmentOperationType)}
-            options={operationTypeOptions}
-          />
+          <div className="px-4 py-2 border-2 border-light-300 dark:border-dark-600 rounded-xl bg-light-100/50 dark:bg-black/40 text-dark-900 dark:text-white font-semibold">
+            {operationTypeLabel}
+          </div>
         </div>
 
-        <div>
-          <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
-          <input
-            type="number"
-            step="0.01"
-            min="0.01"
-            value={operationAmount}
-            onChange={(event) => onOperationAmountChange(event.target.value)}
-            className={inputClass}
-          />
-        </div>
+        {showAmountInput ? (
+          <div>
+            <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={operationAmount}
+              onChange={(event) => onOperationAmountChange(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+        ) : null}
+
+        {requiresCurrentAccountValue ? (
+          <div>
+            <label className={labelClass}>{t('investments.edit.currentAccountValueLabel')}</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={currentAccountValue}
+              onChange={(event) => onCurrentAccountValueChange(event.target.value)}
+              className={inputClass}
+            />
+          </div>
+        ) : null}
 
         <div>
           <label className={labelClass}>{t('investments.edit.dateLabel')}</label>
@@ -120,6 +142,7 @@ export function OperationModal({
               value={sourceAccountId}
               onChange={onSourceAccountIdChange}
               options={sourceAccountOptions}
+              disabled={sourceAccountDisabled}
             />
           </div>
         ) : null}
@@ -131,6 +154,21 @@ export function OperationModal({
               value={destinationAccountId}
               onChange={onDestinationAccountIdChange}
               options={destinationAccountOptions}
+              disabled={destinationAccountDisabled}
+            />
+          </div>
+        ) : null}
+
+        {requiresDestinationAmount ? (
+          <div>
+            <label className={labelClass}>{t('investments.edit.destinationAmountLabel')}</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={destinationAmount}
+              onChange={(event) => onDestinationAmountChange(event.target.value)}
+              className={inputClass}
             />
           </div>
         ) : null}

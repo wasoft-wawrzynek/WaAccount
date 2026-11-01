@@ -259,7 +259,10 @@
       "Withdrawal": "Wypłata",
       "LoanDisbursement": "Wypłata z pożyczki",
       "LoanRepayment": "Spłata pożyczki",
-      "LoanInterestAccrual": "Roczne odsetki"
+      "LoanInterestAccrual": "Roczne odsetki",
+      "IncomeCredit": "Dopisanie odsetek / dywidendy",
+      "MarketValuationAdjustment": "Aktualizacja wyceny rynkowej",
+      "Transfer": "Transfer"
     },
     "accountKind": {
       "CapitalProtected": "Kapitał gwarantowany",
@@ -317,6 +320,8 @@
       "loanPurposePlaceholder": "Cel pożyczki",
       "typeLabel": "Typ operacji",
       "amountLabel": "Kwota",
+      "destinationAmountLabel": "Kwota docelowa",
+      "currentAccountValueLabel": "Aktualna wartość konta",
       "dateLabel": "Data",
       "sourceAccountLabel": "Konto źródłowe",
       "destinationAccountLabel": "Konto docelowe",
@@ -328,11 +333,23 @@
       "accountCurrencyInvalid": "Waluta musi być 3-literowym kodem, np. PLN.",
       "loanNameRequired": "Nazwa pożyczki jest wymagana.",
       "amountPositive": "Kwota musi być większa od zera.",
+      "destinationAmountPositive": "Kwota docelowa musi być większa od zera.",
+      "currentAccountValueInvalid": "Aktualna wartość konta musi być równa 0 lub większa.",
       "sourceAccountRequired": "Wybierz konto źródłowe dla tej operacji.",
       "destinationAccountRequired": "Wybierz konto docelowe dla tej operacji.",
       "accountsMustDiffer": "Konto źródłowe i docelowe muszą być różne.",
       "loanRequired": "Wybierz pożyczkę dla tej operacji.",
       "interestYearRequired": "Rok odsetek jest wymagany.",
+      "actions": {
+        "deposit": "Dodaj wpłatę",
+        "withdrawal": "Dodaj wypłatę",
+        "incomeCredit": "Dopisz odsetki lub dywidendę",
+        "marketValuation": "Zaktualizuj wycenę rynkową",
+        "transfer": "Przenieś środki",
+        "loanDisbursement": "Dodaj wypłatę pożyczki",
+        "loanRepayment": "Dodaj spłatę pożyczki",
+        "loanInterestAccrual": "Dodaj naliczenie odsetek"
+      },
       "confirmArchiveAccount": "Zarchiwizować konto '{{name}}'?",
       "confirmDeleteLoan": "Usunąć pożyczkę '{{name}}'?",
       "confirmDeleteOperation": "Usunąć tę operację?"

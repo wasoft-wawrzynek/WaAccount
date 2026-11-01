@@ -23,7 +23,8 @@ public class DeleteOperationCommandHandler(IInvestmentOperationRepository operat
         var simulatedOperations = existingOperations.Where(item => item.Id != command.OperationId).ToList();
         var accounts = await accountRepository.GetByUserIdAsync(command.UserId, includeArchived: true, cancellationToken);
         var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
-        ledgerService.BuildState(simulatedOperations, accountKindsById);
+        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
+        ledgerService.BuildState(simulatedOperations, accountKindsById, accountCurrenciesById);
 
         await operationRepository.DeleteAsync(operation, cancellationToken);
         logger.LogInformation("Deleted investment operation {OperationId} for user {UserId}.", command.OperationId, command.UserId);

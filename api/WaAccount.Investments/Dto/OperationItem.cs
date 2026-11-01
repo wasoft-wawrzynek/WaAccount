@@ -8,15 +8,21 @@ public class OperationItem
 
     public decimal Amount { get; set; }
 
+    public decimal? DestinationAmount { get; set; }
+
     public DateTime Date { get; set; }
 
     public int? SourceAccountId { get; set; }
 
     public string? SourceAccountName { get; set; }
 
+    public string? SourceAccountCurrencyCode { get; set; }
+
     public int? DestinationAccountId { get; set; }
 
     public string? DestinationAccountName { get; set; }
+
+    public string? DestinationAccountCurrencyCode { get; set; }
 
     public int? InterestYear { get; set; }
 

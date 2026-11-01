@@ -78,6 +78,18 @@ export function AnalysisView({ refreshToken, onOpenEdit }: Props) {
     return null;
   }
 
+  const formatOperationAmount = (item: OperationItem): string => {
+    const sourceCurrencyCode = item.sourceAccountCurrencyCode ?? item.destinationAccountCurrencyCode ?? 'PLN';
+    const destinationCurrencyCode = item.destinationAccountCurrencyCode ?? sourceCurrencyCode;
+
+    if (item.destinationAmount !== null && item.destinationAmount !== item.amount) {
+      return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
+    }
+
+    const amountCurrencyCode = item.destinationAccountCurrencyCode ?? item.sourceAccountCurrencyCode ?? 'PLN';
+    return formatCurrency(item.amount, amountCurrencyCode);
+  };
+
   return (
     <section className="space-y-6">
       <header className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-end p-5 md:p-6 rounded-2xl border border-primary-200/70 dark:border-primary-900/40 bg-gradient-to-br from-primary-50/60 to-white/30 dark:from-dark-800/80 dark:to-dark-900/60">
@@ -116,6 +128,9 @@ export function AnalysisView({ refreshToken, onOpenEdit }: Props) {
                     {account.currencyCode} · {t(`investments.accountKind.${account.kind}`)}
                   </p>
                 </div>
+                <p className="font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">
+                  {formatCurrency(account.balance, account.currencyCode)}
+                </p>
               </div>
             ))}
           </div>
@@ -171,8 +186,8 @@ export function AnalysisView({ refreshToken, onOpenEdit }: Props) {
                     <td className="py-2 pr-3 text-dark-800 dark:text-dark-200">{t(`investments.types.${item.type}`)}</td>
                     <td className="py-2 pr-3 text-dark-500 dark:text-dark-400">{item.sourceAccountName ?? '—'}</td>
                     <td className="py-2 pr-3 text-dark-500 dark:text-dark-400">{item.destinationAccountName ?? '—'}</td>
-                    <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatCurrency(item.amount)}</td>
-                    <td className="py-2 pr-3 text-dark-800 dark:text-dark-200">{formatCurrency(item.mainBalanceAfter)}</td>
+                    <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatOperationAmount(item)}</td>
+                    <td className="py-2 pr-3 text-dark-800 dark:text-dark-200">{formatCurrency(item.mainBalanceAfter, 'PLN')}</td>
                   </tr>
                 ))}
               </tbody>

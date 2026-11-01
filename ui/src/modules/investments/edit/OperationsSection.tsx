@@ -6,7 +6,6 @@ import { formatCurrency, formatDate } from '../helpers';
 interface Props {
   operations: OperationItem[];
   saving: boolean;
-  onAddOperation: () => void;
   onEditOperation: (operation: OperationItem) => void;
   onDeleteOperation: (operation: OperationItem) => void;
 }
@@ -14,29 +13,26 @@ interface Props {
 export function OperationsSection({
   operations,
   saving,
-  onAddOperation,
   onEditOperation,
   onDeleteOperation,
 }: Props) {
   const { t } = useTranslation();
 
+  const formatOperationAmount = (item: OperationItem): string => {
+    const sourceCurrencyCode = item.sourceAccountCurrencyCode ?? item.destinationAccountCurrencyCode ?? 'PLN';
+    const destinationCurrencyCode = item.destinationAccountCurrencyCode ?? sourceCurrencyCode;
+
+    if (item.destinationAmount !== null && item.destinationAmount !== item.amount) {
+      return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
+    }
+
+    const amountCurrencyCode = item.destinationAccountCurrencyCode ?? item.sourceAccountCurrencyCode ?? 'PLN';
+    return formatCurrency(item.amount, amountCurrencyCode);
+  };
+
   return (
     <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-dark-900 dark:text-white">{t('investments.edit.operationsTitle')}</h3>
-        <IconButton
-          variant="primary"
-          size="sm"
-          onClick={onAddOperation}
-          disabled={saving}
-          aria-label={t('investments.edit.addOperationButton')}
-          title={t('investments.edit.addOperationButton')}
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-          </svg>
-        </IconButton>
-      </div>
+      <h3 className="text-lg font-bold text-dark-900 dark:text-white">{t('investments.edit.operationsTitle')}</h3>
 
       {operations.length === 0 ? (
         <p className="text-sm text-light-600 dark:text-gray-400">{t('investments.analysis.noHistory')}</p>
@@ -60,7 +56,7 @@ export function OperationsSection({
                   <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{t(`investments.types.${item.type}`)}</td>
                   <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.sourceAccountName ?? '—'}</td>
                   <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.destinationAccountName ?? '—'}</td>
-                  <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatCurrency(item.amount)}</td>
+                  <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatOperationAmount(item)}</td>
                   <td className="py-2 pr-3">
                     <div className="flex items-center gap-2 justify-end">
                       <button type="button" onClick={() => onEditOperation(item)} className="text-xs font-bold text-primary-700 dark:text-primary-300">{t('common.edit')}</button>

@@ -1,7 +1,13 @@
-export const formatCurrency = (value: number): string => {
+export const formatCurrency = (value: number | null | undefined, currencyCode = 'PLN'): string => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—';
+  }
+
+  const normalizedCurrencyCode = currencyCode.trim().toUpperCase() || 'PLN';
+
   return new Intl.NumberFormat('pl-PL', {
     style: 'currency',
-    currency: 'PLN',
+    currency: normalizedCurrencyCode,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

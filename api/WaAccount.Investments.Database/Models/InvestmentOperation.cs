@@ -14,6 +14,8 @@ public class InvestmentOperation
 
     public decimal Amount { get; set; }
 
+    public decimal? DestinationAmount { get; set; }
+
     public DateTime Date { get; set; }
 
     public int? InterestYear { get; set; }

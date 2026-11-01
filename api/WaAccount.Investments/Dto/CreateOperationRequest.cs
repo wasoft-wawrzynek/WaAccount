@@ -6,7 +6,11 @@ public class CreateOperationRequest
 
     public decimal Amount { get; set; }
 
+    public decimal? DestinationAmount { get; set; }
+
     public DateTime Date { get; set; }
+
+    public decimal? CurrentAccountValue { get; set; }
 
     public int? SourceAccountId { get; set; }
 
