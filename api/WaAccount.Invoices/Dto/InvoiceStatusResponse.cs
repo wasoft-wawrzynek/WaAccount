@@ -5,6 +5,7 @@ public class InvoiceStatusResponse
     public required int Year { get; set; }
     public required int Month { get; set; }
     public required bool IsTimeLogReady { get; set; }
+    public TimeLogReadinessDetails? TimeLogReadiness { get; set; }
     public required bool IsAlreadyGenerated { get; set; }
     public string? TimeLogSheetUrl { get; set; }
     public string? DriveFileUrl { get; set; }

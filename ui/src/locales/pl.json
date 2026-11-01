@@ -73,6 +73,12 @@
       "loading": "Ładowanie statusu faktury...",
       "timeLogReady": "Ewidencja godzin wypełniona",
       "timeLogNotReady": "Ewidencja godzin nie jest jeszcze wypełniona",
+      "timeLogMissingDatesTitle": "Brakujące dni robocze",
+      "timeLogProgress": "Uzupełniono {{completed}} z {{total}} dni roboczych.",
+      "timeLogMissingDatesSummary": "Brakuje wpisów dla {{count}} dni roboczych.",
+      "timeLogShowMissingDates": "Pokaż daty ({{count}})",
+      "timeLogHideMissingDates": "Ukryj daty",
+      "timeLogNoMissingDatesHint": "Nie wykryto brakujących dat. Sprawdź stawkę godzinową i sumy miesięczne.",
       "open": "Otwórz",
       "alreadyGenerated": "Faktura już wygenerowana",
       "notGenerated": "Faktura jeszcze nie wygenerowana",
@@ -95,7 +101,18 @@
       }
     },
     "result": {
-      "title": "Wynik"
+      "title": "Wynik",
+      "successTitle": "Faktura została przetworzona",
+      "successDescription": "Faktura jest gotowa i została zapisana w Google Drive.",
+      "alreadyProcessedTitle": "Faktura już istnieje",
+      "alreadyProcessedDescription": "Dla wybranego okresu faktura została już wcześniej wygenerowana.",
+      "reminderSentTitle": "Wysłano przypomnienie",
+      "reminderSentDescription": "Ewidencja godzin nie jest jeszcze kompletna. Wysłano przypomnienie e-mail.",
+      "unknownTitle": "Operacja zakończona",
+      "unknownDescription": "Operacja została wykonana.",
+      "recipient": "Odbiorca",
+      "openInvoice": "Otwórz fakturę",
+      "openTimeLog": "Otwórz ewidencję godzin"
     }
   },
   "degiro": {

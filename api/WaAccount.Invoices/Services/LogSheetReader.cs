@@ -7,57 +7,149 @@ namespace WaAccount.Invoices.Services;
 public interface IInvoiceDataProvider
 {
     Task<bool> IsTimeLogReady(int year, int month);
+    Task<TimeLogReadiness> GetTimeLogReadiness(int year, int month);
     Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null);
 }
 
 public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProvider
 {
+    private const int MonthSectionHeight = 7;
+    private const int HourlyRateRowOffset = 1;
+    private const int AdditionalServicesRowOffset = 1;
+    private const int ManagementHoursRowOffset = 3;
+    private const int CodingHoursRowOffset = 4;
+
+    private const string HourlyRateColumn = "V";
+    private const string AdditionalServicesColumn = "AB";
+    private const string MonthlyHoursSumColumn = "AG";
+    private const string DailyHoursStartColumn = "B";
+    private const string DailyHoursEndColumn = "AF";
+
+    private const string TimeLogNotReadyMessage = "Time log sheet is not ready. Please, set hourly rate and complete management and programming entries for each business day.";
+
     public async Task<bool> IsTimeLogReady(int year, int month)
     {
-        var hourlyRate = await ReadHourlyRate(year, month);
-        var managementHours = await ReadManagementHours(year, month);
-        var codingHours = await ReadCodingHours(year, month);
-        return hourlyRate.HasValue && hourlyRate > 0 && managementHours.HasValue && managementHours > 0 && codingHours.HasValue && codingHours > 0;
+        var readiness = await GetTimeLogReadiness(year, month);
+        return readiness.IsReady;
     }
+
+    public async Task<TimeLogReadiness> GetTimeLogReadiness(int year, int month) => await ReadTimeLogReadiness(year, month);
 
     public async Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null)
     {
-        var hourlyRate = await ReadHourlyRate(year, month);
-        var additionalServices = await ReadAdditionalServices(year, month);
-        var managementHours = await ReadManagementHours(year, month);
-        var codingHours = await ReadCodingHours(year, month);
-
-        // TODO: Extend validation and stop processing, if Google Sheet data is not ready
-
-        if (hourlyRate is null || managementHours is null || codingHours is null)
+        var readiness = await GetTimeLogReadiness(year, month);
+        if (!readiness.IsReady)
         {
-            throw new InvalidOperationException("Time log sheet is not ready. Please, fill in hourly rate and hours.");
+            throw new InvalidOperationException(TimeLogNotReadyMessage);
         }
+
+        var additionalServices = await ReadAdditionalServices(year, month);
 
         return new InvoiceData(
             InvoiceNumber: $"1/{month:D2}/{year}",
             InvoiceDate: invoiceDate ?? StringFormatHelpers.InvoiceDate(year, month),
             SaleDate: saleDate ?? StringFormatHelpers.InvoiceDate(year, month),
             PaymentDueBy: StringFormatHelpers.PaymentDate(year, month),
-            HourlyRate: new Amount(hourlyRate.Value),
-            ManagementHours: managementHours.Value,
-            CodingHours: codingHours.Value,
+            HourlyRate: new Amount(readiness.HourlyRate!.Value),
+            ManagementHours: readiness.ManagementHours!.Value,
+            CodingHours: readiness.CodingHours!.Value,
             AdditionalServices: additionalServices,
             PurchaseNumber: purchaseNumber
         );
     }
 
-    private async Task<double?> ReadCodingHours(int year, int month) => await ReadNumber($"{year}!AG{4 + 7 * (month - 1)}");
+    private async Task<TimeLogReadiness> ReadTimeLogReadiness(int year, int month)
+    {
+        var hourlyRate = await ReadHourlyRate(year, month);
+        var managementHours = await ReadManagementHours(year, month);
+        var codingHours = await ReadCodingHours(year, month);
 
-    private async Task<double?> ReadManagementHours(int year, int month) => await ReadNumber($"{year}!AG{3 + 7 * (month - 1)}");
+        var completion = await ReadBusinessDayCompletion(year, month);
+
+        return new TimeLogReadiness(
+            HourlyRate: hourlyRate,
+            ManagementHours: managementHours,
+            CodingHours: codingHours,
+            BusinessDaysTotal: completion.Total,
+            BusinessDaysCompleted: completion.Completed,
+            MissingBusinessDates: completion.MissingDates);
+    }
+
+    private async Task<BusinessDayCompletion> ReadBusinessDayCompletion(int year, int month)
+    {
+        var businessDays = GetBusinessDays(year, month);
+        var managementHoursRow = GetMonthRowNumber(month, ManagementHoursRowOffset);
+        var codingHoursRow = GetMonthRowNumber(month, CodingHoursRowOffset);
+        var range = $"{DailyHoursStartColumn}{managementHoursRow}:{DailyHoursEndColumn}{codingHoursRow}";
+
+        var rows = await sheetService.GetRangeValuesAsync($"{year}", range);
+        if (rows is null || rows.Count < 2)
+        {
+            return new BusinessDayCompletion(businessDays.Count, 0, businessDays);
+        }
+
+        var managementDayValues = rows[0];
+        var codingDayValues = rows[1];
+        var missingDates = new List<DateOnly>();
+        var completed = 0;
+
+        foreach (var businessDay in businessDays)
+        {
+            var dayIndex = businessDay.Day - 1;
+            if (HasNumberAtIndex(managementDayValues, dayIndex) && HasNumberAtIndex(codingDayValues, dayIndex))
+            {
+                completed++;
+                continue;
+            }
+
+            missingDates.Add(businessDay);
+        }
+
+        return new BusinessDayCompletion(businessDays.Count, completed, missingDates);
+    }
+
+    private static bool HasNumberAtIndex(IList<object> rowValues, int index)
+    {
+        if (rowValues.Count <= index)
+        {
+            return false;
+        }
+
+        return StringFormatHelpers.TryParseNumber(rowValues[index]?.ToString(), out _);
+    }
+
+    private static List<DateOnly> GetBusinessDays(int year, int month)
+    {
+        var daysInMonth = DateTime.DaysInMonth(year, month);
+        var businessDays = new List<DateOnly>();
+
+        for (var day = 1; day <= daysInMonth; day++)
+        {
+            var date = new DateTime(year, month, day);
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            businessDays.Add(DateOnly.FromDateTime(date));
+        }
+
+        return businessDays;
+    }
+
+    private static int GetMonthRowNumber(int month, int rowOffset) => rowOffset + MonthSectionHeight * (month - 1);
+
+    private async Task<double?> ReadCodingHours(int year, int month) => await ReadNumber($"{year}!{MonthlyHoursSumColumn}{GetMonthRowNumber(month, CodingHoursRowOffset)}");
+
+    private async Task<double?> ReadManagementHours(int year, int month) => await ReadNumber($"{year}!{MonthlyHoursSumColumn}{GetMonthRowNumber(month, ManagementHoursRowOffset)}");
 
     private async Task<double?> ReadHourlyRate(int year, int month)
     {
-        var amount = await ReadAmount($"{year}!V{1 + 7 * (month - 1)}");
+        var amount = await ReadAmount($"{year}!{HourlyRateColumn}{GetMonthRowNumber(month, HourlyRateRowOffset)}");
         return amount?.Net;
     }
 
-    private async Task<Amount?> ReadAdditionalServices(int year, int month) => await ReadAmount($"{year}!AB{1 + 7 * (month - 1)}");
+    private async Task<Amount?> ReadAdditionalServices(int year, int month) => await ReadAmount($"{year}!{AdditionalServicesColumn}{GetMonthRowNumber(month, AdditionalServicesRowOffset)}");
 
     private async Task<Amount?> ReadAmount(string cellCoordinates)
     {
@@ -88,4 +180,6 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         }
         return cellValue;
     }
+
+    private sealed record BusinessDayCompletion(int Total, int Completed, IReadOnlyList<DateOnly> MissingDates);
 }
