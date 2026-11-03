@@ -2,6 +2,7 @@
   "common": {
     "error": "Wystąpił błąd",
     "loading": "Ładowanie...",
+    "retry": "Ponów",
     "processing": "Przetwarzanie...",
     "logout": "Wyloguj się",
     "edit": "Edytuj",
@@ -285,32 +286,25 @@
       "loansTitle": "Pożyczki",
       "manageButton": "Zarządzaj w trybie edycji",
       "noLoans": "Brak pożyczek.",
-      "historyTitle": "Historia operacji",
-      "noHistory": "Brak operacji.",
       "table": {
         "date": "Data",
         "type": "Typ",
         "sourceAccount": "Konto źródłowe",
         "destinationAccount": "Konto docelowe",
         "loan": "Pożyczka",
-        "amount": "Kwota",
-        "mainAfter": "Saldo główne po operacji"
+        "amount": "Kwota"
       }
     },
     "edit": {
       "accountsTitle": "Konta i instrumenty",
       "loansTitle": "Zarządzanie pożyczkami",
-      "operationsTitle": "Operacje",
       "addAccountButton": "Dodaj konto",
       "archiveAccountButton": "Archiwizuj konto",
       "addLoanButton": "Dodaj pożyczkę",
-      "addOperationButton": "Dodaj operację",
       "accountAddTitle": "Dodaj konto",
       "accountEditTitle": "Edytuj konto",
       "addLoanTitle": "Dodaj pożyczkę",
       "editLoanTitle": "Edytuj pożyczkę",
-      "addOperationTitle": "Dodaj operację",
-      "editOperationTitle": "Edytuj operację",
       "accountNameLabel": "Nazwa konta",
       "accountNamePlaceholder": "Nazwa konta lub instrumentu",
       "accountCurrencyLabel": "Waluta",
@@ -318,14 +312,12 @@
       "accountLiquidityLabel": "Dostępność",
       "loanNamePlaceholder": "Nazwa pożyczki",
       "loanPurposePlaceholder": "Cel pożyczki",
-      "typeLabel": "Typ operacji",
       "amountLabel": "Kwota",
       "destinationAmountLabel": "Kwota docelowa",
       "currentAccountValueLabel": "Aktualna wartość konta",
       "dateLabel": "Data",
       "sourceAccountLabel": "Konto źródłowe",
       "destinationAccountLabel": "Konto docelowe",
-      "loanLabel": "Pożyczka",
       "interestYearLabel": "Rok odsetek",
       "notesLabel": "Notatka",
       "noAccounts": "Brak kont.",
@@ -353,6 +345,15 @@
       "confirmArchiveAccount": "Zarchiwizować konto '{{name}}'?",
       "confirmDeleteLoan": "Usunąć pożyczkę '{{name}}'?",
       "confirmDeleteOperation": "Usunąć tę operację?"
+    },
+    "detail": {
+      "backToList": "Wróć do listy",
+      "operationsTitle": "Operacje",
+      "noOperations": "Brak operacji dla tego elementu.",
+      "dialog": {
+        "addTitle": "Dodaj: {{type}}",
+        "editTitle": "Edytuj: {{type}}"
+      }
     }
   },
   "mortgage": {

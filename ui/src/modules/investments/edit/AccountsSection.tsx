@@ -9,11 +9,7 @@ interface Props {
   onAddAccount: () => void;
   onEditAccount: (account: AccountItem) => void;
   onArchiveAccount: (account: AccountItem) => void;
-  onAddDeposit: (account: AccountItem) => void;
-  onAddWithdrawal: (account: AccountItem) => void;
-  onAddIncomeCredit: (account: AccountItem) => void;
-  onAddMarketValuation: (account: AccountItem) => void;
-  onAddTransfer: (account: AccountItem) => void;
+  onOpenDetails: (account: AccountItem) => void;
 }
 
 export function AccountsSection({
@@ -22,11 +18,7 @@ export function AccountsSection({
   onAddAccount,
   onEditAccount,
   onArchiveAccount,
-  onAddDeposit,
-  onAddWithdrawal,
-  onAddIncomeCredit,
-  onAddMarketValuation,
-  onAddTransfer,
+  onOpenDetails,
 }: Props) {
   const { t } = useTranslation();
 
@@ -57,92 +49,37 @@ export function AccountsSection({
               key={account.id}
               className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-primary-600/10 dark:border-primary-500/10"
             >
-              <div className="min-w-0">
-                <p className="font-semibold text-dark-900 dark:text-white truncate">{account.name}</p>
+              <button
+                type="button"
+                onClick={() => onOpenDetails(account)}
+                className="group text-left min-w-0 flex-1 rounded-lg px-1 py-1 -mx-1 transition-colors hover:bg-primary-100/40 dark:hover:bg-primary-900/20"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <p className="font-semibold text-dark-900 dark:text-white truncate">{account.name}</p>
+                  <svg className="w-4 h-4 shrink-0 text-light-500 dark:text-gray-500 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
                 <p className="text-xs text-light-600 dark:text-gray-400 truncate">
                   {account.currencyCode} · {t(`investments.accountKind.${account.kind}`)} · {t(`investments.accountLiquidity.${account.liquidity}`)}
                 </p>
-              </div>
+              </button>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">
                   {formatCurrency(account.balance, account.currencyCode)}
                 </span>
-                <IconButton
-                  variant="default"
-                  size="sm"
-                  onClick={() => onAddDeposit(account)}
-                  disabled={saving}
-                  aria-label={t('investments.edit.actions.deposit')}
-                  title={t('investments.edit.actions.deposit')}
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 4v12m0 0l4-4m-4 4l-4-4M5 20h14" />
-                  </svg>
-                </IconButton>
 
                 <IconButton
                   variant="default"
                   size="sm"
-                  onClick={() => onAddWithdrawal(account)}
-                  disabled={saving}
-                  aria-label={t('investments.edit.actions.withdrawal')}
-                  title={t('investments.edit.actions.withdrawal')}
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 4h14m-7 16V8m0 0l4 4m-4-4l-4 4" />
-                  </svg>
-                </IconButton>
-
-                {account.kind === 'CapitalProtected' ? (
-                  <IconButton
-                    variant="default"
-                    size="sm"
-                    onClick={() => onAddIncomeCredit(account)}
-                    disabled={saving}
-                    aria-label={t('investments.edit.actions.incomeCredit')}
-                    title={t('investments.edit.actions.incomeCredit')}
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 3l1.8 3.6L18 8.4l-3 2.9.7 4.1L12 13.8l-3.7 1.6.7-4.1-3-2.9 4.2-.8L12 3z" />
-                    </svg>
-                  </IconButton>
-                ) : null}
-
-                {account.kind === 'MarketValued' ? (
-                  <IconButton
-                    variant="default"
-                    size="sm"
-                    onClick={() => onAddMarketValuation(account)}
-                    disabled={saving}
-                    aria-label={t('investments.edit.actions.marketValuation')}
-                    title={t('investments.edit.actions.marketValuation')}
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 19h16M6 16l4-4 3 3 5-6" />
-                    </svg>
-                  </IconButton>
-                ) : null}
-
-                <IconButton
-                  variant="default"
-                  size="sm"
-                  onClick={() => onAddTransfer(account)}
-                  disabled={saving}
-                  aria-label={t('investments.edit.actions.transfer')}
-                  title={t('investments.edit.actions.transfer')}
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 7h11m0 0l-3-3m3 3l-3 3M17 17H6m0 0l3-3m-3 3l3 3" />
-                  </svg>
-                </IconButton>
-
-                <button
-                  type="button"
                   onClick={() => onEditAccount(account)}
-                  className="text-xs font-bold text-primary-700 dark:text-primary-300"
+                  aria-label={t('common.edit')}
+                  title={t('common.edit')}
                 >
-                  {t('common.edit')}
-                </button>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.862 3.487a2.25 2.25 0 113.182 3.182L8.25 18.463 3 21l2.537-5.25L16.862 3.487z" />
+                  </svg>
+                </IconButton>
                 <IconButton
                   variant="danger"
                   size="sm"

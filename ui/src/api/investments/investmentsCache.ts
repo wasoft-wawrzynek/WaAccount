@@ -22,8 +22,8 @@ export const investmentsCache = {
 
 export const CACHE_KEYS = {
   summary: 'investments:summary',
-  history: 'investments:history',
   accounts: 'investments:accounts',
+  accountDetails: (accountId: number) => `investments:account:${accountId}`,
   loans: 'investments:loans',
   loanDetails: (loanId: number) => `investments:loan:${loanId}`,
 };

@@ -2,6 +2,7 @@
   "common": {
     "error": "Error occurred",
     "loading": "Loading...",
+    "retry": "Retry",
     "processing": "Processing...",
     "logout": "Logout",
     "edit": "Edit",
@@ -285,32 +286,25 @@
       "loansTitle": "Loans",
       "manageButton": "Manage in edit mode",
       "noLoans": "No loans yet.",
-      "historyTitle": "Operation history",
-      "noHistory": "No operations yet.",
       "table": {
         "date": "Date",
         "type": "Type",
         "sourceAccount": "Source account",
         "destinationAccount": "Destination account",
         "loan": "Loan",
-        "amount": "Amount",
-        "mainAfter": "Main balance after"
+        "amount": "Amount"
       }
     },
     "edit": {
       "accountsTitle": "Accounts and instruments",
       "loansTitle": "Loan management",
-      "operationsTitle": "Operations",
       "addAccountButton": "Add account",
       "archiveAccountButton": "Archive account",
       "addLoanButton": "Add loan",
-      "addOperationButton": "Add operation",
       "accountAddTitle": "Add account",
       "accountEditTitle": "Edit account",
       "addLoanTitle": "Add loan",
       "editLoanTitle": "Edit loan",
-      "addOperationTitle": "Add operation",
-      "editOperationTitle": "Edit operation",
       "accountNameLabel": "Account name",
       "accountNamePlaceholder": "Account or instrument name",
       "accountCurrencyLabel": "Currency",
@@ -318,14 +312,12 @@
       "accountLiquidityLabel": "Availability",
       "loanNamePlaceholder": "Loan name",
       "loanPurposePlaceholder": "Loan purpose",
-      "typeLabel": "Operation type",
       "amountLabel": "Amount",
       "destinationAmountLabel": "Destination amount",
       "currentAccountValueLabel": "Current account value",
       "dateLabel": "Date",
       "sourceAccountLabel": "Source account",
       "destinationAccountLabel": "Destination account",
-      "loanLabel": "Loan",
       "interestYearLabel": "Interest year",
       "notesLabel": "Notes",
       "noAccounts": "No accounts yet.",
@@ -353,6 +345,15 @@
       "confirmArchiveAccount": "Archive account '{{name}}'?",
       "confirmDeleteLoan": "Delete loan '{{name}}'?",
       "confirmDeleteOperation": "Delete this operation?"
+    },
+    "detail": {
+      "backToList": "Back to list",
+      "operationsTitle": "Operations",
+      "noOperations": "No operations for this item yet.",
+      "dialog": {
+        "addTitle": "Add {{type}}",
+        "editTitle": "Edit {{type}}"
+      }
     }
   },
   "mortgage": {

@@ -1,19 +1,21 @@
 import { useTranslation } from 'react-i18next';
+import type { AccountItem, LoanItem } from '../../api/investments/models';
 import { AccountModal } from './edit/AccountModal';
 import { AccountsSection } from './edit/AccountsSection';
 import { LoanModal } from './edit/LoanModal';
 import { LoansSection } from './edit/LoansSection';
-import { OperationModal } from './edit/OperationModal';
-import { OperationsSection } from './edit/OperationsSection';
 import { useEditViewController } from './edit/useEditViewController';
 
 interface Props {
+  refreshToken: number;
   onChanged: () => void;
+  onOpenAccountDetails: (account: AccountItem) => void;
+  onOpenLoanDetails: (loan: LoanItem) => void;
 }
 
-export function EditView({ onChanged }: Props) {
+export function EditView({ refreshToken, onChanged, onOpenAccountDetails, onOpenLoanDetails }: Props) {
   const { t } = useTranslation();
-  const controller = useEditViewController({ onChanged });
+  const controller = useEditViewController({ onChanged, refreshToken });
 
   if (controller.loading) {
     return <div className="text-sm font-semibold text-light-600 dark:text-gray-300">{t('common.loading')}</div>;
@@ -33,11 +35,7 @@ export function EditView({ onChanged }: Props) {
         onAddAccount={controller.openAddAccountModal}
         onEditAccount={controller.onEditAccount}
         onArchiveAccount={controller.onArchiveAccount}
-        onAddDeposit={controller.onAddDeposit}
-        onAddWithdrawal={controller.onAddWithdrawal}
-        onAddIncomeCredit={controller.onAddIncomeCredit}
-        onAddMarketValuation={controller.onAddMarketValuation}
-        onAddTransfer={controller.onAddTransfer}
+        onOpenDetails={onOpenAccountDetails}
       />
 
       <LoansSection
@@ -46,16 +44,7 @@ export function EditView({ onChanged }: Props) {
         onAddLoan={controller.openAddLoanModal}
         onEditLoan={controller.onEditLoan}
         onDeleteLoan={controller.onDeleteLoan}
-        onAddLoanDisbursement={controller.onAddLoanDisbursement}
-        onAddLoanRepayment={controller.onAddLoanRepayment}
-        onAddLoanInterest={controller.onAddLoanInterest}
-      />
-
-      <OperationsSection
-        operations={controller.operations}
-        saving={controller.saving}
-        onEditOperation={controller.onEditOperation}
-        onDeleteOperation={controller.onDeleteOperation}
+        onOpenDetails={onOpenLoanDetails}
       />
 
       <AccountModal
@@ -88,42 +77,6 @@ export function EditView({ onChanged }: Props) {
         onLoanPurposeChange={controller.setLoanPurpose}
         onClose={controller.closeLoanModal}
         onSubmit={controller.submitLoan}
-      />
-
-      <OperationModal
-        open={controller.isOperationModalOpen}
-        saving={controller.saving}
-        isEditing={controller.isEditingOperation}
-        error={controller.operationModalError}
-        operationTypeLabel={controller.operationTypeLabel}
-        operationAmount={controller.operationAmount}
-        destinationAmount={controller.operationDestinationAmount}
-        currentAccountValue={controller.operationCurrentAccountValue}
-        operationDate={controller.operationDate}
-        sourceAccountId={controller.sourceAccountId}
-        destinationAccountId={controller.destinationAccountId}
-        interestYear={controller.interestYear}
-        operationNotes={controller.operationNotes}
-        showAmountInput={controller.showAmountInput}
-        requiresSourceAccount={controller.requiresSourceAccount}
-        requiresDestinationAccount={controller.requiresDestinationAccount}
-        requiresDestinationAmount={controller.requiresDestinationAmount}
-        requiresCurrentAccountValue={controller.requiresCurrentAccountValue}
-        requiresInterestYear={controller.requiresInterestYear}
-        sourceAccountOptions={controller.sourceAccountOptions}
-        destinationAccountOptions={controller.destinationAccountOptions}
-        sourceAccountDisabled={controller.sourceAccountLocked}
-        destinationAccountDisabled={controller.destinationAccountLocked}
-        onOperationAmountChange={controller.setOperationAmount}
-        onDestinationAmountChange={controller.setOperationDestinationAmount}
-        onCurrentAccountValueChange={controller.setOperationCurrentAccountValue}
-        onOperationDateChange={controller.setOperationDate}
-        onSourceAccountIdChange={controller.setSourceAccountId}
-        onDestinationAccountIdChange={controller.setDestinationAccountId}
-        onInterestYearChange={controller.setInterestYear}
-        onOperationNotesChange={controller.setOperationNotes}
-        onClose={controller.closeOperationModal}
-        onSubmit={controller.submitOperation}
       />
     </div>
   );

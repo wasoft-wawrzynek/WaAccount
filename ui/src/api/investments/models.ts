@@ -56,6 +56,10 @@ export interface LoanDetails extends LoanItem {
   operations: OperationItem[];
 }
 
+export interface AccountDetails extends AccountItem {
+  operations: OperationItem[];
+}
+
 export interface AccountItem {
   id: number;
   name: string;

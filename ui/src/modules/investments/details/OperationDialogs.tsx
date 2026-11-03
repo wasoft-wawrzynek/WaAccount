@@ -1,0 +1,556 @@
+import type { FormEvent, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { InvestmentOperationType } from '../../../api/investments/models';
+import { AppButton } from '../../../components/ui/AppButton';
+import { AppSelect } from '../../../components/ui/AppSelect';
+import { inputClass, labelClass } from '../edit/formStyles';
+import { ModalShell } from '../edit/ModalShell';
+
+interface AccountOption {
+  value: string;
+  label: string;
+}
+
+interface AccountSelectField {
+  accountId: string;
+  accountOptions: AccountOption[];
+  onAccountIdChange: (value: string) => void;
+}
+
+interface CommonDialogProps {
+  open: boolean;
+  saving: boolean;
+  isEditing: boolean;
+  error: string;
+  date: string;
+  notes: string;
+  onDateChange: (value: string) => void;
+  onNotesChange: (value: string) => void;
+  onClose: () => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}
+
+interface AmountDialogProps extends CommonDialogProps {
+  amount: string;
+  onAmountChange: (value: string) => void;
+}
+
+function getDialogTitle(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  isEditing: boolean,
+  type: InvestmentOperationType
+): string {
+  const typeLabel = t(`investments.types.${type}`);
+  return isEditing
+    ? t('investments.detail.dialog.editTitle', { type: typeLabel })
+    : t('investments.detail.dialog.addTitle', { type: typeLabel });
+}
+
+function renderAccountSelect(
+  label: string,
+  field?: AccountSelectField
+) {
+  if (!field) {
+    return null;
+  }
+
+  return (
+    <div>
+      <label className={labelClass}>{label}</label>
+      <AppSelect
+        value={field.accountId}
+        onChange={field.onAccountIdChange}
+        options={field.accountOptions}
+      />
+    </div>
+  );
+}
+
+function OperationDialogShell({
+  open,
+  title,
+  saving,
+  error,
+  date,
+  notes,
+  onDateChange,
+  onNotesChange,
+  onClose,
+  onSubmit,
+  children,
+}: CommonDialogProps & { title: string; children: ReactNode }) {
+  const { t } = useTranslation();
+
+  return (
+    <ModalShell open={open} title={title} onClose={onClose}>
+      <form onSubmit={onSubmit} className="space-y-4">
+        {children}
+
+        <div>
+          <label className={labelClass}>{t('investments.edit.dateLabel')}</label>
+          <input
+            type="date"
+            value={date}
+            onChange={(event) => onDateChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>{t('investments.edit.notesLabel')}</label>
+          <textarea
+            value={notes}
+            onChange={(event) => onNotesChange(event.target.value)}
+            className={`${inputClass} min-h-24 resize-y`}
+          />
+        </div>
+
+        {error ? (
+          <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+            {error}
+          </div>
+        ) : null}
+
+        <div className="flex justify-end gap-2">
+          <AppButton variant="secondary" type="button" onClick={onClose} disabled={saving}>
+            {t('common.cancel')}
+          </AppButton>
+          <AppButton variant="primary" type="submit" isLoading={saving} disabled={saving}>
+            {t('common.save')}
+          </AppButton>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+export function DepositDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & { destinationAccount?: AccountSelectField }) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'Deposit')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function WithdrawalDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  sourceAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & { sourceAccount?: AccountSelectField }) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'Withdrawal')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function IncomeCreditDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & { destinationAccount?: AccountSelectField }) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'IncomeCredit')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function MarketValuationDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  currentAccountValue,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onCurrentAccountValueChange,
+  onClose,
+  onSubmit,
+}: CommonDialogProps & {
+  currentAccountValue: string;
+  destinationAccount?: AccountSelectField;
+  onCurrentAccountValueChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'MarketValuationAdjustment')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.currentAccountValueLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          value={currentAccountValue}
+          onChange={(event) => onCurrentAccountValueChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function TransferDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  destinationAmount,
+  sourceAccount,
+  destinationAccount,
+  showDestinationAmount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onDestinationAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & {
+  destinationAmount: string;
+  sourceAccount?: AccountSelectField;
+  destinationAccount?: AccountSelectField;
+  showDestinationAmount: boolean;
+  onDestinationAmountChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'Transfer')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+      {showDestinationAmount ? (
+        <div>
+          <label className={labelClass}>{t('investments.edit.destinationAmountLabel')}</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={destinationAmount}
+            onChange={(event) => onDestinationAmountChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+      ) : null}
+    </OperationDialogShell>
+  );
+}
+
+export function LoanDisbursementDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  sourceAccount,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & {
+  sourceAccount?: AccountSelectField;
+  destinationAccount?: AccountSelectField;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'LoanDisbursement')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function LoanRepaymentDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  sourceAccount,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & {
+  sourceAccount?: AccountSelectField;
+  destinationAccount?: AccountSelectField;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'LoanRepayment')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}
+
+export function LoanInterestAccrualDialog({
+  open,
+  saving,
+  isEditing,
+  error,
+  date,
+  notes,
+  amount,
+  interestYear,
+  destinationAccount,
+  onDateChange,
+  onNotesChange,
+  onAmountChange,
+  onInterestYearChange,
+  onClose,
+  onSubmit,
+}: AmountDialogProps & {
+  interestYear: string;
+  destinationAccount?: AccountSelectField;
+  onInterestYearChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <OperationDialogShell
+      open={open}
+      title={getDialogTitle(t, isEditing, 'LoanInterestAccrual')}
+      saving={saving}
+      error={error}
+      date={date}
+      notes={notes}
+      onDateChange={onDateChange}
+      onNotesChange={onNotesChange}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      isEditing={isEditing}
+    >
+      {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
+      <div>
+        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label className={labelClass}>{t('investments.edit.interestYearLabel')}</label>
+        <input
+          type="number"
+          min="2000"
+          max="2100"
+          value={interestYear}
+          onChange={(event) => onInterestYearChange(event.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </OperationDialogShell>
+  );
+}

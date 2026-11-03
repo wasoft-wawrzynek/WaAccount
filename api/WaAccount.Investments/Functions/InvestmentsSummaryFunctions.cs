@@ -16,13 +16,6 @@ public class InvestmentsSummaryFunctions(UserContext userContext, ISender sender
         return new OkObjectResult(result);
     }
 
-    [Function("Investments_GetHistory")]
-    public async Task<IActionResult> GetHistory([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/history")] HttpRequest request)
-    {
-        var result = await sender.Send(new GetInvestmentsHistoryQuery(userContext.UserId ?? string.Empty));
-        return new OkObjectResult(result);
-    }
-
     [Function("Investments_GetLoans")]
     public async Task<IActionResult> GetLoans([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/loans")] HttpRequest request)
     {

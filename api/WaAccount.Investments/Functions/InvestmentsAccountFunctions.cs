@@ -21,6 +21,13 @@ public class InvestmentsAccountFunctions(UserContext userContext, ISender sender
         return new OkObjectResult(result);
     }
 
+    [Function("Investments_GetAccountDetails")]
+    public async Task<IActionResult> GetAccountDetails([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/accounts/{accountId:int}")] HttpRequest request, int accountId)
+    {
+        var result = await sender.Send(new GetAccountDetailsQuery(userContext.UserId ?? string.Empty, accountId));
+        return result is null ? new NotFoundResult() : new OkObjectResult(result);
+    }
+
     [Function("Investments_CreateAccount")]
     public async Task<IActionResult> CreateAccount([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts")] HttpRequest request)
     {
