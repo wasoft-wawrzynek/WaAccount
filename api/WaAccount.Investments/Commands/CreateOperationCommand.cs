@@ -24,7 +24,7 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
             await userRepository.AddAsync(command.UserId, command.UserId, "unknown", cancellationToken);
         }
 
-        var type = InvestmentOperationRules.ParseType(command.Request.Type);
+        var type = command.Request.Type.ToDomain();
         var normalizedDate = NormalizeDate(command.Request.Date);
         InvestmentOperationRules.ValidatePayload(
             type,

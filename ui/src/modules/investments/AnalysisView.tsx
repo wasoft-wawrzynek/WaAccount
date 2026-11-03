@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../api';
 import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../api/investments/endpoints';
-import type { AccountItem, InvestmentsSummary, LoanItem } from '../../api/investments/models';
+import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../api/investments/models';
 import { AppButton } from '../../components/ui/AppButton';
+import { getAccountKindName } from './enumLabels';
 import { formatCurrency } from './helpers';
 
 interface Props {
@@ -77,7 +78,7 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
     return null;
   }
 
-  const nonLoanAccounts = accounts.filter((account) => account.kind !== 'Loan');
+  const nonLoanAccounts = accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan);
 
   return (
     <section className="space-y-6">
@@ -119,7 +120,7 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
                 <div className="min-w-0">
                   <p className="font-semibold text-dark-900 dark:text-dark-100 truncate">{account.name}</p>
                   <p className="text-xs text-dark-500 dark:text-dark-400 truncate">
-                    {account.currencyCode} · {t(`investments.accountKind.${account.kind}`)}
+                    {account.currencyCode} · {t(`investments.accountKind.${getAccountKindName(account.kind)}`)}
                   </p>
                 </div>
                 <p className="font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">

@@ -4,16 +4,6 @@ namespace WaAccount.Investments.Services;
 
 public static class InvestmentOperationRules
 {
-    public static InvestmentOperationType ParseType(string type)
-    {
-        if (!Enum.TryParse<InvestmentOperationType>(type, true, out var parsed))
-        {
-            throw new InvalidOperationException($"Unsupported operation type '{type}'.");
-        }
-
-        return parsed;
-    }
-
     public static void ValidatePayload(
         InvestmentOperationType type,
         decimal amount,

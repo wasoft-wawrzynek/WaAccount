@@ -84,7 +84,7 @@ export function AccountModal({
             <label className={labelClass}>{t('investments.edit.accountKindLabel')}</label>
             <AppSelect
               value={kind}
-              onChange={(value) => setKind(value as InvestmentAccountKind)}
+              onChange={(value) => setKind(Number.parseInt(value, 10) as InvestmentAccountKind)}
               options={kindOptions}
               disabled={saving}
             />
@@ -94,7 +94,7 @@ export function AccountModal({
             <label className={labelClass}>{t('investments.edit.accountLiquidityLabel')}</label>
             <AppSelect
               value={liquidity}
-              onChange={(value) => setLiquidity(value as InvestmentAccountLiquidity)}
+              onChange={(value) => setLiquidity(Number.parseInt(value, 10) as InvestmentAccountLiquidity)}
               options={liquidityOptions}
               disabled={saving}
             />

@@ -11,11 +11,11 @@ import {
   updateInvestmentsAccount,
   updateInvestmentsLoan,
 } from '../../../api/investments/endpoints';
-import type {
-  AccountItem,
+import {
   InvestmentAccountKind,
   InvestmentAccountLiquidity,
-  LoanItem,
+  type AccountItem,
+  type LoanItem,
 } from '../../../api/investments/models';
 
 interface Props {
@@ -38,8 +38,8 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
   const [editingAccountId, setEditingAccountId] = useState<number | null>(null);
   const [accountName, setAccountName] = useState('');
   const [accountCurrencyCode, setAccountCurrencyCode] = useState('PLN');
-  const [accountKind, setAccountKind] = useState<InvestmentAccountKind>('CapitalProtected');
-  const [accountLiquidity, setAccountLiquidity] = useState<InvestmentAccountLiquidity>('Instant');
+  const [accountKind, setAccountKind] = useState<InvestmentAccountKind>(InvestmentAccountKind.CapitalProtected);
+  const [accountLiquidity, setAccountLiquidity] = useState<InvestmentAccountLiquidity>(InvestmentAccountLiquidity.Instant);
 
   const [editingLoanId, setEditingLoanId] = useState<number | null>(null);
   const [loanName, setLoanName] = useState('');
@@ -67,24 +67,24 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
   }, [loadData, refreshToken]);
 
   const nonLoanAccounts = useMemo(
-    () => accounts.filter((account) => account.kind !== 'Loan'),
+    () => accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan),
     [accounts]
   );
 
   const accountKindOptions = useMemo(
     () => [
-      { value: 'CapitalProtected' as const, label: t('investments.accountKind.CapitalProtected') },
-      { value: 'MarketValued' as const, label: t('investments.accountKind.MarketValued') },
+      { value: InvestmentAccountKind.CapitalProtected, label: t('investments.accountKind.CapitalProtected') },
+      { value: InvestmentAccountKind.MarketValued, label: t('investments.accountKind.MarketValued') },
     ],
     [t]
   );
 
   const accountLiquidityOptions = useMemo(
     () => [
-      { value: 'Instant' as const, label: t('investments.accountLiquidity.Instant') },
-      { value: 'Delayed' as const, label: t('investments.accountLiquidity.Delayed') },
+      { value: InvestmentAccountLiquidity.Instant, label: t('investments.accountLiquidity.Instant') },
+      { value: InvestmentAccountLiquidity.Delayed, label: t('investments.accountLiquidity.Delayed') },
       {
-        value: 'LockedUntilRetirement' as const,
+        value: InvestmentAccountLiquidity.LockedUntilRetirement,
         label: t('investments.accountLiquidity.LockedUntilRetirement'),
       },
     ],
@@ -95,8 +95,8 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
     setEditingAccountId(null);
     setAccountName('');
     setAccountCurrencyCode('PLN');
-    setAccountKind('CapitalProtected');
-    setAccountLiquidity('Instant');
+    setAccountKind(InvestmentAccountKind.CapitalProtected);
+    setAccountLiquidity(InvestmentAccountLiquidity.Instant);
     setAccountModalError('');
   };
 

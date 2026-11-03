@@ -11,6 +11,8 @@
 
 - **API Types**: Place types exposed in the API interface (request and response) in DTO folders.
 - **Constructors**: Use default constructors.
+- **Contract Enums**: In API/FE contracts, use enums (not strings) when values come from a known closed set.
+- **Nested Fragments**: If a DTO repeats the same group of fields in multiple places, extract that group into a dedicated nested sub-type instead of flattening many parallel properties.
 
 ## .NET & C# Best Practices
 

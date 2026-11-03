@@ -8,7 +8,7 @@ internal static class OperationMapping
 {
     public static OperationItem ToItem(
         LedgerOperationProjection projection,
-        IReadOnlyDictionary<int, (string Name, string CurrencyCode)> accountLookup)
+        IReadOnlyDictionary<int, OperationAccount> accountLookup)
     {
         var operation = projection.Operation;
         var sourceAccount = ResolveAccount(operation.SourceAccountId, accountLookup);
@@ -17,16 +17,12 @@ internal static class OperationMapping
         return new OperationItem
         {
             Id = operation.Id,
-            Type = operation.Type.ToString(),
+            Type = operation.Type.ToContract(),
             Amount = operation.Amount,
             DestinationAmount = operation.DestinationAmount,
             Date = operation.Date,
-            SourceAccountId = operation.SourceAccountId,
-            SourceAccountName = sourceAccount?.Name,
-            SourceAccountCurrencyCode = sourceAccount?.CurrencyCode,
-            DestinationAccountId = operation.DestinationAccountId,
-            DestinationAccountName = destinationAccount?.Name,
-            DestinationAccountCurrencyCode = destinationAccount?.CurrencyCode,
+            SourceAccount = sourceAccount,
+            DestinationAccount = destinationAccount,
             InterestYear = operation.InterestYear,
             Notes = operation.Notes,
             MainBalanceAfter = projection.MainBalanceAfter,
@@ -36,9 +32,9 @@ internal static class OperationMapping
         };
     }
 
-    private static (string Name, string CurrencyCode)? ResolveAccount(
+    private static OperationAccount? ResolveAccount(
         int? accountId,
-        IReadOnlyDictionary<int, (string Name, string CurrencyCode)> accountLookup)
+        IReadOnlyDictionary<int, OperationAccount> accountLookup)
     {
         if (!accountId.HasValue)
         {
@@ -50,11 +46,16 @@ internal static class OperationMapping
             : null;
     }
 
-    public static Dictionary<int, (string Name, string CurrencyCode)> CreateAccountLookup(IEnumerable<InvestmentAccount> accounts)
+    public static Dictionary<int, OperationAccount> CreateAccountLookup(IEnumerable<InvestmentAccount> accounts)
     {
         return accounts.ToDictionary(
             item => item.Id,
-            item => (Name: item.Name, CurrencyCode: item.CurrencyCode),
+            item => new OperationAccount
+            {
+                Id = item.Id,
+                Name = item.Name,
+                CurrencyCode = item.CurrencyCode
+            },
             comparer: EqualityComparer<int>.Default);
     }
 }

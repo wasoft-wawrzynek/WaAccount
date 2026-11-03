@@ -1,8 +1,9 @@
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { InvestmentOperationType } from '../../../api/investments/models';
+import { InvestmentOperationType } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
+import { getOperationTypeName } from '../enumLabels';
 import { inputClass, labelClass } from '../edit/formStyles';
 import { ModalShell } from '../edit/ModalShell';
 
@@ -40,7 +41,7 @@ function getDialogTitle(
   isEditing: boolean,
   type: InvestmentOperationType
 ): string {
-  const typeLabel = t(`investments.types.${type}`);
+  const typeLabel = t(`investments.types.${getOperationTypeName(type)}`);
   return isEditing
     ? t('investments.detail.dialog.editTitle', { type: typeLabel })
     : t('investments.detail.dialog.addTitle', { type: typeLabel });
@@ -144,7 +145,7 @@ export function DepositDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'Deposit')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.Deposit)}
       saving={saving}
       error={error}
       date={date}
@@ -191,7 +192,7 @@ export function WithdrawalDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'Withdrawal')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.Withdrawal)}
       saving={saving}
       error={error}
       date={date}
@@ -238,7 +239,7 @@ export function IncomeCreditDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'IncomeCredit')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.IncomeCredit)}
       saving={saving}
       error={error}
       date={date}
@@ -289,7 +290,7 @@ export function MarketValuationDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'MarketValuationAdjustment')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.MarketValuationAdjustment)}
       saving={saving}
       error={error}
       date={date}
@@ -346,7 +347,7 @@ export function TransferDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'Transfer')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.Transfer)}
       saving={saving}
       error={error}
       date={date}
@@ -411,7 +412,7 @@ export function LoanDisbursementDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'LoanDisbursement')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanDisbursement)}
       saving={saving}
       error={error}
       date={date}
@@ -463,7 +464,7 @@ export function LoanRepaymentDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'LoanRepayment')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanRepayment)}
       saving={saving}
       error={error}
       date={date}
@@ -517,7 +518,7 @@ export function LoanInterestAccrualDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, 'LoanInterestAccrual')}
+      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanInterestAccrual)}
       saving={saving}
       error={error}
       date={date}

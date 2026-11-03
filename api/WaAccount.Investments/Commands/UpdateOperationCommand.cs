@@ -21,7 +21,7 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         var currentOperation = await operationRepository.GetByIdAsync(command.OperationId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Operation {command.OperationId} not found.");
 
-        var type = InvestmentOperationRules.ParseType(command.Request.Type);
+        var type = command.Request.Type.ToDomain();
         var normalizedDate = NormalizeDate(command.Request.Date);
         InvestmentOperationRules.ValidatePayload(
             type,

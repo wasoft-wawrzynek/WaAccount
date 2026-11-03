@@ -6,10 +6,11 @@ import {
   deleteInvestmentOperation,
   updateInvestmentOperation,
 } from '../../../api/investments/endpoints';
-import type {
-  AccountItem,
+import {
+  InvestmentAccountKind,
   InvestmentOperationType,
-  OperationItem,
+  type AccountItem,
+  type OperationItem,
 } from '../../../api/investments/models';
 import { toUtcIsoDate } from '../helpers';
 
@@ -38,7 +39,7 @@ function getMonthStartDateInputValue(): string {
 }
 
 function getDefaultDateForOperation(type: InvestmentOperationType): string {
-  if (type === 'IncomeCredit' || type === 'MarketValuationAdjustment') {
+  if (type === InvestmentOperationType.IncomeCredit || type === InvestmentOperationType.MarketValuationAdjustment) {
     return getMonthStartDateInputValue();
   }
 
@@ -52,7 +53,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const [isOperationModalOpen, setOperationModalOpen] = useState(false);
 
   const [editingOperationId, setEditingOperationId] = useState<number | null>(null);
-  const [operationType, setOperationType] = useState<InvestmentOperationType>('Deposit');
+  const [operationType, setOperationType] = useState<InvestmentOperationType>(InvestmentOperationType.Deposit);
   const [operationAmount, setOperationAmount] = useState('');
   const [operationDestinationAmount, setOperationDestinationAmount] = useState('');
   const [operationCurrentAccountValue, setOperationCurrentAccountValue] = useState('');
@@ -65,12 +66,12 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const [operationNotes, setOperationNotes] = useState('');
 
   const activeNonLoanAccounts = useMemo(
-    () => accounts.filter((account) => account.kind !== 'Loan' && !account.isArchived),
+    () => accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan && !account.isArchived),
     [accounts]
   );
 
   const activeLoanAccounts = useMemo(
-    () => accounts.filter((account) => account.kind === 'Loan' && !account.isArchived),
+    () => accounts.filter((account) => account.kind === InvestmentAccountKind.Loan && !account.isArchived),
     [accounts]
   );
 
@@ -86,25 +87,25 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const selectedDestinationAccount = destinationAccountId ? accountById.get(Number(destinationAccountId)) : undefined;
 
   const requiresSourceAccount =
-    operationType === 'Withdrawal' ||
-    operationType === 'LoanDisbursement' ||
-    operationType === 'LoanRepayment' ||
-    operationType === 'Transfer';
+    operationType === InvestmentOperationType.Withdrawal ||
+    operationType === InvestmentOperationType.LoanDisbursement ||
+    operationType === InvestmentOperationType.LoanRepayment ||
+    operationType === InvestmentOperationType.Transfer;
 
   const requiresDestinationAccount =
-    operationType === 'Deposit' ||
-    operationType === 'LoanDisbursement' ||
-    operationType === 'LoanRepayment' ||
-    operationType === 'LoanInterestAccrual' ||
-    operationType === 'IncomeCredit' ||
-    operationType === 'MarketValuationAdjustment' ||
-    operationType === 'Transfer';
+    operationType === InvestmentOperationType.Deposit ||
+    operationType === InvestmentOperationType.LoanDisbursement ||
+    operationType === InvestmentOperationType.LoanRepayment ||
+    operationType === InvestmentOperationType.LoanInterestAccrual ||
+    operationType === InvestmentOperationType.IncomeCredit ||
+    operationType === InvestmentOperationType.MarketValuationAdjustment ||
+    operationType === InvestmentOperationType.Transfer;
 
-  const requiresInterestYear = operationType === 'LoanInterestAccrual';
-  const requiresCurrentAccountValue = operationType === 'MarketValuationAdjustment';
+  const requiresInterestYear = operationType === InvestmentOperationType.LoanInterestAccrual;
+  const requiresCurrentAccountValue = operationType === InvestmentOperationType.MarketValuationAdjustment;
 
   const transferCurrenciesDiffer =
-    operationType === 'Transfer' &&
+    operationType === InvestmentOperationType.Transfer &&
     !!selectedSourceAccount &&
     !!selectedDestinationAccount &&
     selectedSourceAccount.currencyCode.toUpperCase() !== selectedDestinationAccount.currencyCode.toUpperCase();
@@ -113,8 +114,8 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const showAmountInput = !requiresCurrentAccountValue;
 
   const sourceAccountOptions = useMemo(() => {
-    if (operationType === 'Withdrawal' || operationType === 'LoanDisbursement' || operationType === 'Transfer') {
-      const candidates = operationType === 'Transfer' && destinationAccountId
+    if (operationType === InvestmentOperationType.Withdrawal || operationType === InvestmentOperationType.LoanDisbursement || operationType === InvestmentOperationType.Transfer) {
+      const candidates = operationType === InvestmentOperationType.Transfer && destinationAccountId
         ? activeNonLoanAccounts.filter((account) => String(account.id) !== destinationAccountId)
         : activeNonLoanAccounts;
 
@@ -124,7 +125,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
       }));
     }
 
-    if (operationType === 'LoanRepayment') {
+    if (operationType === InvestmentOperationType.LoanRepayment) {
       return activeLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
@@ -135,39 +136,39 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   }, [operationType, activeNonLoanAccounts, activeLoanAccounts, destinationAccountId]);
 
   const destinationAccountOptions = useMemo(() => {
-    if (operationType === 'Deposit' || operationType === 'LoanRepayment') {
+    if (operationType === InvestmentOperationType.Deposit || operationType === InvestmentOperationType.LoanRepayment) {
       return activeNonLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
       }));
     }
 
-    if (operationType === 'LoanDisbursement' || operationType === 'LoanInterestAccrual') {
+    if (operationType === InvestmentOperationType.LoanDisbursement || operationType === InvestmentOperationType.LoanInterestAccrual) {
       return activeLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
       }));
     }
 
-    if (operationType === 'IncomeCredit') {
+    if (operationType === InvestmentOperationType.IncomeCredit) {
       return activeNonLoanAccounts
-        .filter((account) => account.kind === 'CapitalProtected')
+        .filter((account) => account.kind === InvestmentAccountKind.CapitalProtected)
         .map((account) => ({
           value: String(account.id),
           label: `${account.name} (${account.currencyCode})`,
         }));
     }
 
-    if (operationType === 'MarketValuationAdjustment') {
+    if (operationType === InvestmentOperationType.MarketValuationAdjustment) {
       return activeNonLoanAccounts
-        .filter((account) => account.kind === 'MarketValued')
+        .filter((account) => account.kind === InvestmentAccountKind.MarketValued)
         .map((account) => ({
           value: String(account.id),
           label: `${account.name} (${account.currencyCode})`,
         }));
     }
 
-    if (operationType === 'Transfer') {
+    if (operationType === InvestmentOperationType.Transfer) {
       const candidates = sourceAccountId
         ? activeNonLoanAccounts.filter((account) => String(account.id) !== sourceAccountId)
         : activeNonLoanAccounts;
@@ -183,7 +184,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
 
   const resetOperationForm = () => {
     setEditingOperationId(null);
-    setOperationType('Deposit');
+    setOperationType(InvestmentOperationType.Deposit);
     setOperationAmount('');
     setOperationDestinationAmount('');
     setOperationCurrentAccountValue('');
@@ -236,8 +237,8 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setOperationDestinationAmount(operation.destinationAmount ? String(operation.destinationAmount) : '');
     setOperationCurrentAccountValue('');
     setOperationDate(operation.date.slice(0, 10));
-    setSourceAccountId(operation.sourceAccountId ? String(operation.sourceAccountId) : '');
-    setDestinationAccountId(operation.destinationAccountId ? String(operation.destinationAccountId) : '');
+    setSourceAccountId(operation.sourceAccount ? String(operation.sourceAccount.id) : '');
+    setDestinationAccountId(operation.destinationAccount ? String(operation.destinationAccount.id) : '');
     setSourceAccountLocked(false);
     setDestinationAccountLocked(false);
     setInterestYear(operation.interestYear ? String(operation.interestYear) : String(new Date().getUTCFullYear()));

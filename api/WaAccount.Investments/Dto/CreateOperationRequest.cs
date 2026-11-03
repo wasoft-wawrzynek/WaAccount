@@ -2,7 +2,7 @@ namespace WaAccount.Investments.Dto;
 
 public class CreateOperationRequest
 {
-    public string Type { get; set; } = string.Empty;
+    public OperationType Type { get; set; }
 
     public decimal Amount { get; set; }
 

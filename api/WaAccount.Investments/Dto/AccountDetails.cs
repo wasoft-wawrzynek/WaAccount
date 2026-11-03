@@ -10,9 +10,9 @@ public class AccountDetails
 
     public string CurrencyCode { get; set; } = string.Empty;
 
-    public string Kind { get; set; } = string.Empty;
+    public AccountKind Kind { get; set; }
 
-    public string Liquidity { get; set; } = string.Empty;
+    public AccountLiquidity Liquidity { get; set; }
 
     public bool IsArchived { get; set; }
 

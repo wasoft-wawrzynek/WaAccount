@@ -23,8 +23,8 @@ public class UpdateAccountCommandHandler(IInvestmentAccountRepository accountRep
         account.Name = InvestmentAccountRules.NormalizeName(command.Request.Name);
         account.Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose);
         account.CurrencyCode = InvestmentAccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode);
-        account.Kind = InvestmentAccountRules.ParseKind(command.Request.Kind);
-        account.Liquidity = InvestmentAccountRules.ParseLiquidity(command.Request.Liquidity);
+        account.Kind = command.Request.Kind.ToDomain();
+        account.Liquidity = command.Request.Liquidity.ToDomain();
         account.UpdatedAt = DateTime.UtcNow;
 
         await accountRepository.UpdateAsync(account, cancellationToken);

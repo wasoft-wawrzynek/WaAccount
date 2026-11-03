@@ -35,8 +35,8 @@ public class CreateAccountCommandHandler(IUserRepository userRepository, IInvest
             Name = InvestmentAccountRules.NormalizeName(command.Request.Name),
             Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose),
             CurrencyCode = InvestmentAccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode),
-            Kind = InvestmentAccountRules.ParseKind(command.Request.Kind),
-            Liquidity = InvestmentAccountRules.ParseLiquidity(command.Request.Liquidity),
+            Kind = command.Request.Kind.ToDomain(),
+            Liquidity = command.Request.Liquidity.ToDomain(),
             IsArchived = false,
             CreatedAt = now,
             UpdatedAt = now

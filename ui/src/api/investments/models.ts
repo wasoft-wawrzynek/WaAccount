@@ -1,16 +1,37 @@
-export type InvestmentOperationType =
-  | 'Deposit'
-  | 'Withdrawal'
-  | 'LoanDisbursement'
-  | 'LoanRepayment'
-  | 'LoanInterestAccrual'
-  | 'IncomeCredit'
-  | 'MarketValuationAdjustment'
-  | 'Transfer';
+export const InvestmentOperationType = {
+  Deposit: 0,
+  Withdrawal: 1,
+  LoanDisbursement: 2,
+  LoanRepayment: 3,
+  LoanInterestAccrual: 4,
+  IncomeCredit: 5,
+  MarketValuationAdjustment: 6,
+  Transfer: 7,
+} as const;
 
-export type InvestmentAccountKind = 'CapitalProtected' | 'MarketValued' | 'Loan';
+export type InvestmentOperationType = (typeof InvestmentOperationType)[keyof typeof InvestmentOperationType];
 
-export type InvestmentAccountLiquidity = 'Instant' | 'Delayed' | 'LockedUntilRetirement';
+export const InvestmentAccountKind = {
+  CapitalProtected: 0,
+  MarketValued: 1,
+  Loan: 2,
+} as const;
+
+export type InvestmentAccountKind = (typeof InvestmentAccountKind)[keyof typeof InvestmentAccountKind];
+
+export const InvestmentAccountLiquidity = {
+  Instant: 0,
+  Delayed: 1,
+  LockedUntilRetirement: 2,
+} as const;
+
+export type InvestmentAccountLiquidity = (typeof InvestmentAccountLiquidity)[keyof typeof InvestmentAccountLiquidity];
+
+export interface OperationAccount {
+  id: number;
+  name: string;
+  currencyCode: string;
+}
 
 export interface InvestmentsSummary {
   mainBalance: number;
@@ -29,12 +50,8 @@ export interface OperationItem {
   amount: number;
   destinationAmount: number | null;
   date: string;
-  sourceAccountId: number | null;
-  sourceAccountName: string | null;
-  sourceAccountCurrencyCode: string | null;
-  destinationAccountId: number | null;
-  destinationAccountName: string | null;
-  destinationAccountCurrencyCode: string | null;
+  sourceAccount: OperationAccount | null;
+  destinationAccount: OperationAccount | null;
   interestYear: number | null;
   notes: string | null;
   mainBalanceAfter: number;

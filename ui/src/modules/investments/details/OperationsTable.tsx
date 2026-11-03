@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { OperationItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { getOperationTypeName } from '../enumLabels';
 import { formatCurrency, formatDate } from '../helpers';
 
 interface Props {
@@ -12,14 +13,14 @@ interface Props {
 }
 
 function formatOperationAmount(item: OperationItem): string {
-  const sourceCurrencyCode = item.sourceAccountCurrencyCode ?? item.destinationAccountCurrencyCode ?? 'PLN';
-  const destinationCurrencyCode = item.destinationAccountCurrencyCode ?? sourceCurrencyCode;
+  const sourceCurrencyCode = item.sourceAccount?.currencyCode ?? item.destinationAccount?.currencyCode ?? 'PLN';
+  const destinationCurrencyCode = item.destinationAccount?.currencyCode ?? sourceCurrencyCode;
 
   if (item.destinationAmount !== null && item.destinationAmount !== item.amount) {
     return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
   }
 
-  const amountCurrencyCode = item.destinationAccountCurrencyCode ?? item.sourceAccountCurrencyCode ?? 'PLN';
+  const amountCurrencyCode = item.destinationAccount?.currencyCode ?? item.sourceAccount?.currencyCode ?? 'PLN';
   return formatCurrency(item.amount, amountCurrencyCode);
 }
 
@@ -47,9 +48,9 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
           {operations.map((item) => (
             <tr key={item.id} className="border-b border-primary-600/10 dark:border-primary-500/10">
               <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{formatDate(item.date)}</td>
-              <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{t(`investments.types.${item.type}`)}</td>
-              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.sourceAccountName ?? '—'}</td>
-              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.destinationAccountName ?? '—'}</td>
+              <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{t(`investments.types.${getOperationTypeName(item.type)}`)}</td>
+              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.sourceAccount?.name ?? '—'}</td>
+              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.destinationAccount?.name ?? '—'}</td>
               <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatOperationAmount(item)}</td>
               {canManage ? (
                 <td className="py-2 pr-3">
