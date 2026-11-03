@@ -7,7 +7,10 @@ namespace WaAccount.Investments.Queries;
 
 public record GetInvestmentsSummaryQuery(string UserId) : IRequest<InvestmentsSummary>;
 
-public class GetInvestmentsSummaryQueryHandler(IInvestmentAccountRepository accountRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetInvestmentsSummaryQuery, InvestmentsSummary>
+public class GetInvestmentsSummaryQueryHandler(
+    IInvestmentAccountRepository accountRepository,
+    IInvestmentsLedgerService ledgerService,
+    IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetInvestmentsSummaryQuery, InvestmentsSummary>
 {
     public async Task<InvestmentsSummary> Handle(GetInvestmentsSummaryQuery request, CancellationToken cancellationToken)
     {
@@ -17,8 +20,10 @@ public class GetInvestmentsSummaryQueryHandler(IInvestmentAccountRepository acco
         }
 
         var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: false, cancellationToken);
-        var loanAccountIds = accounts
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
+        var activeAccounts = allAccounts.Where(item => !item.IsArchived).ToList();
+        var plnValuation = await accountBalancePlnValuationService.BuildAsync(allAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
+        var loanAccountIds = activeAccounts
             .Where(item => item.Kind == WaAccount.Investments.Database.Models.InvestmentAccountKind.Loan)
             .Select(item => item.Id)
             .ToHashSet();
@@ -33,6 +38,7 @@ public class GetInvestmentsSummaryQueryHandler(IInvestmentAccountRepository acco
         return new InvestmentsSummary
         {
             MainBalance = state.MainBalance,
+            MainBalanceWithEstimatedPln = plnValuation.MainBalanceWithEstimatedPln,
             TotalDeposited = state.TotalDeposited,
             TotalWithdrawn = state.TotalWithdrawn,
             TotalLoanDisbursed = state.TotalLoanDisbursed,

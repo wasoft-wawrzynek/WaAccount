@@ -8,7 +8,11 @@ namespace WaAccount.Investments.Queries;
 
 public record GetAccountDetailsQuery(string UserId, int AccountId) : IRequest<AccountDetails?>;
 
-public class GetAccountDetailsQueryHandler(IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetAccountDetailsQuery, AccountDetails?>
+public class GetAccountDetailsQueryHandler(
+    IInvestmentAccountRepository accountRepository,
+    IInvestmentOperationRepository operationRepository,
+    IInvestmentsLedgerService ledgerService,
+    IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountDetailsQuery, AccountDetails?>
 {
     public async Task<AccountDetails?> Handle(GetAccountDetailsQuery request, CancellationToken cancellationToken)
     {
@@ -33,6 +37,7 @@ public class GetAccountDetailsQueryHandler(IInvestmentAccountRepository accountR
                 item.Operation.SourceAccountId == request.AccountId ||
                 item.Operation.DestinationAccountId == request.AccountId)
             .ToList();
+        var plnValuation = await accountBalancePlnValuationService.BuildAsync([account], state.AccountBalances, state.MainBalance, cancellationToken);
         var accountLookup = OperationMapping.CreateAccountLookup(allAccounts);
 
         return new AccountDetails
@@ -47,6 +52,9 @@ public class GetAccountDetailsQueryHandler(IInvestmentAccountRepository accountR
             CreatedAt = account.CreatedAt,
             UpdatedAt = account.UpdatedAt,
             Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
+            ApproximateBalancePln = plnValuation.ApproximateBalancePlnByAccountId.TryGetValue(account.Id, out var approximateBalancePln)
+                ? approximateBalancePln
+                : null,
             Operations = projectionsForAccount.Select(item => OperationMapping.ToItem(item, accountLookup)).ToList()
         };
     }

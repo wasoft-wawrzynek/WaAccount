@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Common.Auth;
+using WaAccount.Common.Extensions;
 using WaAccount.Degiro.Configuration;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Queries;
@@ -16,10 +17,10 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<DegiroOptions>(configuration.GetSection(DegiroOptions.SectionName));
         services.Configure<GoogleApiOptions>(configuration.GetSection(GoogleApiOptions.SectionName));
+        services.AddNbpExchangeRateClient();
         services.AddDegiroDatabase(configuration);
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetSalesQuery>());
 
-        services.AddHttpClient<INbpExchangeRateClient, NbpExchangeRateClient>();
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddSingleton<IImportJobStore, ImportJobStore>();
 

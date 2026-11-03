@@ -13,6 +13,14 @@ export const formatCurrency = (value: number | null | undefined, currencyCode = 
   }).format(value);
 };
 
+export const formatApproximatePln = (value: number | null | undefined): string | null => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return null;
+  }
+
+  return `~ ${formatCurrency(value, 'PLN')}`;
+};
+
 export const formatDate = (value: string): string => {
   return new Intl.DateTimeFormat('pl-PL', {
     year: 'numeric',

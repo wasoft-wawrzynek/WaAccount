@@ -5,7 +5,7 @@ import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } fr
 import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../api/investments/models';
 import { AppButton } from '../../components/ui/AppButton';
 import { getAccountKindName } from './enumLabels';
-import { formatCurrency } from './helpers';
+import { formatApproximatePln, formatCurrency } from './helpers';
 
 interface Props {
   refreshToken: number;
@@ -88,7 +88,7 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
             {t('investments.analysis.cards.mainBalance')}
           </h2>
           <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-dark-100">
-            {formatCurrency(summary.mainBalance)}
+            {formatCurrency(summary.mainBalanceWithEstimatedPln)}
           </div>
         </div>
         <AppButton variant="primary" onClick={onOpenEdit}>{t('investments.analysis.manageButton')}</AppButton>
@@ -123,9 +123,16 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
                     {account.currencyCode} · {t(`investments.accountKind.${getAccountKindName(account.kind)}`)}
                   </p>
                 </div>
-                <p className="font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">
-                  {formatCurrency(account.balance, account.currencyCode)}
-                </p>
+                <div className="text-right whitespace-nowrap">
+                  <p className="font-bold text-dark-900 dark:text-primary-300">
+                    {formatCurrency(account.balance, account.currencyCode)}
+                  </p>
+                  {formatApproximatePln(account.approximateBalancePln) ? (
+                    <p className="text-xs font-semibold text-dark-500 dark:text-dark-400">
+                      {formatApproximatePln(account.approximateBalancePln)}
+                    </p>
+                  ) : null}
+                </div>
               </button>
             ))}
           </div>

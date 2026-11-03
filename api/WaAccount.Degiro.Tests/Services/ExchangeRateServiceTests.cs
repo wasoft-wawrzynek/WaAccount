@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using WaAccount.Common.Currency;
 using WaAccount.Degiro.Database;
 using WaAccount.Degiro.Database.Models;
 using WaAccount.Degiro.Database.Repositories;

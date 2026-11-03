@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { AccountItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
 import { getAccountKindName, getAccountLiquidityName } from '../enumLabels';
-import { formatCurrency } from '../helpers';
+import { formatApproximatePln, formatCurrency } from '../helpers';
 
 interface Props {
   accounts: AccountItem[];
@@ -66,9 +66,16 @@ export function AccountsSection({
                 </p>
               </button>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">
-                  {formatCurrency(account.balance, account.currencyCode)}
-                </span>
+                <div className="text-right whitespace-nowrap">
+                  <span className="font-bold text-dark-900 dark:text-primary-300 block">
+                    {formatCurrency(account.balance, account.currencyCode)}
+                  </span>
+                  {formatApproximatePln(account.approximateBalancePln) ? (
+                    <span className="text-xs font-semibold text-light-600 dark:text-gray-400 block">
+                      {formatApproximatePln(account.approximateBalancePln)}
+                    </span>
+                  ) : null}
+                </div>
 
                 <IconButton
                   variant="default"

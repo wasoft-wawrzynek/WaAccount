@@ -35,6 +35,7 @@ export interface OperationAccount {
 
 export interface InvestmentsSummary {
   mainBalance: number;
+  mainBalanceWithEstimatedPln: number;
   totalDeposited: number;
   totalWithdrawn: number;
   totalLoanDisbursed: number;
@@ -86,6 +87,7 @@ export interface AccountItem {
   liquidity: InvestmentAccountLiquidity;
   isArchived: boolean;
   balance: number;
+  approximateBalancePln: number | null;
   createdAt: string;
   updatedAt: string;
 }

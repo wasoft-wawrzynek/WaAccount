@@ -18,6 +18,8 @@ public class AccountDetails
 
     public decimal Balance { get; set; }
 
+    public decimal? ApproximateBalancePln { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

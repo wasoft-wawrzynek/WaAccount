@@ -10,7 +10,7 @@ import type { WorkspaceMode } from '../../../components/WorkspaceModeSwitch';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
 import { getAccountKindName, getAccountLiquidityName } from '../enumLabels';
-import { formatCurrency } from '../helpers';
+import { formatApproximatePln, formatCurrency } from '../helpers';
 import {
   DepositDialog,
   IncomeCreditDialog,
@@ -123,9 +123,16 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
             </p>
           </div>
         </div>
-        <p className="text-2xl font-black text-dark-900 dark:text-primary-300">
-          {formatCurrency(details.balance, details.currencyCode)}
-        </p>
+        <div className="text-right">
+          <p className="text-2xl font-black text-dark-900 dark:text-primary-300">
+            {formatCurrency(details.balance, details.currencyCode)}
+          </p>
+          {formatApproximatePln(details.approximateBalancePln) ? (
+            <p className="text-xs font-semibold text-light-600 dark:text-gray-400">
+              {formatApproximatePln(details.approximateBalancePln)}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       {canManage ? (

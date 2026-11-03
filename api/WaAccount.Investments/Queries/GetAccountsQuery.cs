@@ -7,7 +7,10 @@ namespace WaAccount.Investments.Queries;
 
 public record GetAccountsQuery(string UserId, bool IncludeArchived) : IRequest<List<AccountItem>>;
 
-public class GetAccountsQueryHandler(IInvestmentAccountRepository accountRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
+public class GetAccountsQueryHandler(
+    IInvestmentAccountRepository accountRepository,
+    IInvestmentsLedgerService ledgerService,
+    IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
 {
     public async Task<List<AccountItem>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
     {
@@ -18,6 +21,7 @@ public class GetAccountsQueryHandler(IInvestmentAccountRepository accountReposit
 
         var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
         var accounts = await accountRepository.GetByUserIdAsync(request.UserId, request.IncludeArchived, cancellationToken);
+        var plnValuation = await accountBalancePlnValuationService.BuildAsync(accounts, state.AccountBalances, state.MainBalance, cancellationToken);
 
         return accounts
             .Select(account => new AccountItem
@@ -30,6 +34,9 @@ public class GetAccountsQueryHandler(IInvestmentAccountRepository accountReposit
                 Liquidity = account.Liquidity.ToContract(),
                 IsArchived = account.IsArchived,
                 Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
+                ApproximateBalancePln = plnValuation.ApproximateBalancePlnByAccountId.TryGetValue(account.Id, out var approximateBalancePln)
+                    ? approximateBalancePln
+                    : null,
                 CreatedAt = account.CreatedAt,
                 UpdatedAt = account.UpdatedAt
             })
