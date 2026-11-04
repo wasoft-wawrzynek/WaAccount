@@ -1,6 +1,6 @@
 using WaAccount.Investments.Database.Models;
 
-namespace WaAccount.Investments.Services;
+namespace WaAccount.Investments.Helpers;
 
 public static class InvestmentOperationRules
 {

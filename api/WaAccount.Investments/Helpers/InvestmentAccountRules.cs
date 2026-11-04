@@ -24,8 +24,5 @@ public static class InvestmentAccountRules
         return normalized;
     }
 
-    public static string NormalizePurpose(string? value)
-    {
-        return value?.Trim() ?? string.Empty;
-    }
+    public static string NormalizePurpose(string? value) => value?.Trim() ?? string.Empty;
 }

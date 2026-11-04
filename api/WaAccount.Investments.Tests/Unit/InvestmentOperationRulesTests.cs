@@ -1,6 +1,6 @@
 using FluentAssertions;
 using WaAccount.Investments.Database.Models;
-using WaAccount.Investments.Services;
+using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Tests.Unit;
 

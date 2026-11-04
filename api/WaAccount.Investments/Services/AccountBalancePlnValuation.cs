@@ -2,7 +2,7 @@ namespace WaAccount.Investments.Services;
 
 public class AccountBalancePlnValuation
 {
-    public required Dictionary<int, decimal?> ApproximateBalancePlnByAccountId { get; init; }
+    public required Dictionary<int, decimal?> AccountBalances { get; init; }
 
-    public decimal MainBalanceWithEstimatedPln { get; init; }
+    public decimal MainBalance { get; init; }
 }

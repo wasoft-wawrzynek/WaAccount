@@ -4,6 +4,15 @@ using WaAccount.Investments.Database.Models;
 
 namespace WaAccount.Investments.Services;
 
+public interface IAccountBalancePlnValuationService
+{
+    Task<AccountBalancePlnValuation> BuildAsync(
+        IReadOnlyCollection<InvestmentAccount> accounts,
+        IReadOnlyDictionary<int, decimal> accountBalances,
+        decimal mainBalance,
+        CancellationToken cancellationToken = default);
+}
+
 public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchangeRateClient, ILogger<AccountBalancePlnValuationService> logger) : IAccountBalancePlnValuationService
 {
     private const string PlnCurrencyCode = "PLN";
@@ -51,8 +60,8 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
 
         return new AccountBalancePlnValuation
         {
-            ApproximateBalancePlnByAccountId = approximateBalancePlnByAccountId,
-            MainBalanceWithEstimatedPln = mainBalance + additionalMainBalance,
+            AccountBalances = approximateBalancePlnByAccountId,
+            MainBalance = mainBalance + additionalMainBalance,
         };
     }
 

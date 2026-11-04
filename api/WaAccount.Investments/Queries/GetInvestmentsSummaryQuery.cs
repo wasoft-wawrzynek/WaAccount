@@ -38,7 +38,7 @@ public class GetInvestmentsSummaryQueryHandler(
         return new InvestmentsSummary
         {
             MainBalance = state.MainBalance,
-            MainBalanceWithEstimatedPln = plnValuation.MainBalanceWithEstimatedPln,
+            MainBalanceWithEstimatedPln = plnValuation.MainBalance,
             TotalDeposited = state.TotalDeposited,
             TotalWithdrawn = state.TotalWithdrawn,
             TotalLoanDisbursed = state.TotalLoanDisbursed,

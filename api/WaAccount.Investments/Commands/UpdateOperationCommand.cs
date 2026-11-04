@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Commands;

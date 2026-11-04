@@ -34,7 +34,7 @@ public class GetAccountsQueryHandler(
                 Liquidity = account.Liquidity.ToContract(),
                 IsArchived = account.IsArchived,
                 Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
-                ApproximateBalancePln = plnValuation.ApproximateBalancePlnByAccountId.TryGetValue(account.Id, out var approximateBalancePln)
+                ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
                     ? approximateBalancePln
                     : null,
                 CreatedAt = account.CreatedAt,

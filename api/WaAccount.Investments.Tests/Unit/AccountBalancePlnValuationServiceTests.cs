@@ -28,9 +28,9 @@ public class AccountBalancePlnValuationServiceTests
 
         var result = await service.BuildAsync(accounts, balances, mainBalance: 1000m);
 
-        result.ApproximateBalancePlnByAccountId[1].Should().BeNull();
-        result.ApproximateBalancePlnByAccountId[2].Should().Be(850m);
-        result.MainBalanceWithEstimatedPln.Should().Be(1850m);
+        result.AccountBalances[1].Should().BeNull();
+        result.AccountBalances[2].Should().Be(850m);
+        result.MainBalance.Should().Be(1850m);
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public class AccountBalancePlnValuationServiceTests
 
         var result = await service.BuildAsync(accounts, balances, mainBalance: 500m);
 
-        result.ApproximateBalancePlnByAccountId[5].Should().BeNull();
-        result.MainBalanceWithEstimatedPln.Should().Be(500m);
+        result.AccountBalances[5].Should().BeNull();
+        result.MainBalance.Should().Be(500m);
     }
 
     [Fact]
@@ -100,8 +100,8 @@ public class AccountBalancePlnValuationServiceTests
 
         var result = await service.BuildAsync(accounts, balances, mainBalance: 700m);
 
-        result.ApproximateBalancePlnByAccountId[9].Should().BeNull();
-        result.MainBalanceWithEstimatedPln.Should().Be(700m);
+        result.AccountBalances[9].Should().BeNull();
+        result.MainBalance.Should().Be(700m);
         client.RequestedCurrencies.Should().BeEmpty();
     }
 

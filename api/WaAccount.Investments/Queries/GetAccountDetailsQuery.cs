@@ -52,7 +52,7 @@ public class GetAccountDetailsQueryHandler(
             CreatedAt = account.CreatedAt,
             UpdatedAt = account.UpdatedAt,
             Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
-            ApproximateBalancePln = plnValuation.ApproximateBalancePlnByAccountId.TryGetValue(account.Id, out var approximateBalancePln)
+            ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
                 ? approximateBalancePln
                 : null,
             Operations = projectionsForAccount.Select(item => OperationMapping.ToItem(item, accountLookup)).ToList()
