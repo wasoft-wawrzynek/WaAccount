@@ -6,6 +6,10 @@ import type {
   CreateAccountRequest,
   UpdateAccountRequest,
   InvestmentsSummary,
+  ExternalFlowSummary,
+  ExternalFlowOperationItem,
+  InvestmentsPagedResult,
+  InvestmentOperationType,
   LoanItem,
   LoanDetails,
   CreateLoanRequest,
@@ -33,6 +37,7 @@ export const getInvestmentsAccounts = async (includeArchived = false): Promise<A
 export const createInvestmentsAccount = async (request: CreateAccountRequest): Promise<number> => {
   const id = await apiClient.post<number>('/investments/accounts', request);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
   return id;
 };
 
@@ -40,12 +45,14 @@ export const updateInvestmentsAccount = async (accountId: number, request: Updat
   await apiClient.put<void>(`/investments/accounts/${accountId}`, request);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
 };
 
 export const archiveInvestmentsAccount = async (accountId: number): Promise<void> => {
   await apiClient.post<void>(`/investments/accounts/${accountId}/archive`, {});
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
 };
 
 export const getInvestmentsAccountDetails = async (accountId: number): Promise<AccountDetails> => {
@@ -91,6 +98,7 @@ export const createInvestmentsLoan = async (request: CreateLoanRequest): Promise
   investmentsCache.invalidate(CACHE_KEYS.loans);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
   return id;
 };
 
@@ -99,6 +107,7 @@ export const updateInvestmentsLoan = async (loanId: number, request: UpdateLoanR
   investmentsCache.invalidate(CACHE_KEYS.loans);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
   investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
 };
 
@@ -107,7 +116,44 @@ export const deleteInvestmentsLoan = async (loanId: number): Promise<void> => {
   investmentsCache.invalidate(CACHE_KEYS.loans);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
+  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
   investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
+};
+
+export const getExternalFlowSummary = async (): Promise<ExternalFlowSummary> => {
+  const cached = investmentsCache.get<ExternalFlowSummary>(CACHE_KEYS.externalFlowSummary);
+  if (cached) return cached;
+
+  const data = await apiClient.get<ExternalFlowSummary>('/investments/external-flows/summary');
+  investmentsCache.set(CACHE_KEYS.externalFlowSummary, data);
+  return data;
+};
+
+export const getExternalFlowOperations = async ({
+  types,
+  year,
+  skip,
+  take,
+}: {
+  types: InvestmentOperationType[];
+  year: number | null;
+  skip: number;
+  take: number;
+}): Promise<InvestmentsPagedResult<ExternalFlowOperationItem>> => {
+  const params = new URLSearchParams({
+    skip: String(skip),
+    take: String(take),
+  });
+
+  for (const type of types) {
+    params.append('types', String(type));
+  }
+
+  if (year !== null) {
+    params.set('year', String(year));
+  }
+
+  return apiClient.get<InvestmentsPagedResult<ExternalFlowOperationItem>>(`/investments/external-flows/operations?${params}`);
 };
 
 export const createInvestmentOperation = async (request: CreateOperationRequest): Promise<number> => {

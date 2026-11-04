@@ -22,6 +22,7 @@ export const investmentsCache = {
 
 export const CACHE_KEYS = {
   summary: 'investments:summary',
+  externalFlowSummary: 'investments:external-flow:summary',
   accounts: 'investments:accounts',
   accountDetails: (accountId: number) => `investments:account:${accountId}`,
   loans: 'investments:loans',

@@ -276,6 +276,10 @@
       "LockedUntilRetirement": "Zablokowane do emerytury"
     },
     "analysis": {
+      "tabs": {
+        "overview": "Przegląd",
+        "externalFlows": "Przepływy zewnętrzne"
+      },
       "cards": {
         "mainBalance": "Saldo główne",
         "totalDeposited": "Suma wpłat",
@@ -293,6 +297,41 @@
         "destinationAccount": "Konto docelowe",
         "loan": "Pożyczka",
         "amount": "Kwota"
+      },
+      "external": {
+        "title": "Przepływy zewnętrzne",
+        "subtitle": "Podsumowanie wpłat emerytalnych oraz przepływów między funduszem i pożyczkami.",
+        "cards": {
+          "totalDeposited": "Suma depozytów",
+          "totalDepositedHint": "Łączna wartość przelewów do funduszu.",
+          "totalInLoans": "Obecnie w pożyczkach",
+          "totalInLoansHint": "Część środków aktualnie ulokowana w pożyczkach.",
+          "avgYearlyDeposited": "Średnio rocznie: depozyty",
+          "avgYearlyNetFlow": "Średnio rocznie: przepływ netto",
+          "avgYearsHint": "{{count}} lat w średniej"
+        },
+        "chart": {
+          "title": "Tempo odkładania rok do roku",
+          "depositedSeries": "Depozyty",
+          "netFlowSeries": "Przepływ netto",
+          "empty": "Brak danych do wykresu."
+        },
+        "filters": {
+          "types": "Typy operacji",
+          "year": "Rok",
+          "allYears": "Wszystkie lata",
+          "pageSize": "Wierszy na stronę"
+        },
+        "list": {
+          "title": "Lista operacji wejścia i wyjścia",
+          "empty": "Brak operacji dla aktualnych filtrów.",
+          "externalSource": "Poza funduszem"
+        },
+        "pagination": {
+          "summary": "Pozycje {{start}}-{{end}} z {{total}}",
+          "previous": "Poprzednia",
+          "next": "Następna"
+        }
       }
     },
     "edit": {

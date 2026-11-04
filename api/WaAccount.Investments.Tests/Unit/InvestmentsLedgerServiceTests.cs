@@ -303,6 +303,36 @@ public class InvestmentsLedgerServiceTests
         public Task<List<InvestmentOperation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.Where(item => item.UserId == userId && (item.SourceAccountId == accountId || item.DestinationAccountId == accountId)).ToList());
 
+        public Task<(List<InvestmentOperation> Items, int TotalCount)> GetExternalFlowOperationsPageAsync(
+            string userId,
+            IReadOnlyCollection<InvestmentOperationType> types,
+            int? year,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+        {
+            var query = operations
+                .Where(item => item.UserId == userId && types.Contains(item.Type));
+
+            if (year.HasValue)
+            {
+                query = query.Where(item => item.Date.Year == year.Value);
+            }
+
+            var ordered = query
+                .OrderByDescending(item => item.Date)
+                .ThenByDescending(item => item.Id)
+                .ToList();
+
+            var totalCount = ordered.Count;
+            var items = ordered
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+
+            return Task.FromResult((items, totalCount));
+        }
+
         public Task<InvestmentOperation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.FirstOrDefault(item => item.UserId == userId && item.Id == operationId));
 

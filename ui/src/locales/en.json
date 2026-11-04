@@ -276,6 +276,10 @@
       "LockedUntilRetirement": "Locked until retirement"
     },
     "analysis": {
+      "tabs": {
+        "overview": "Overview",
+        "externalFlows": "External flows"
+      },
       "cards": {
         "mainBalance": "Main balance",
         "totalDeposited": "Total deposited",
@@ -293,6 +297,41 @@
         "destinationAccount": "Destination account",
         "loan": "Loan",
         "amount": "Amount"
+      },
+      "external": {
+        "title": "External flows",
+        "subtitle": "Overview of retirement deposits and money moving between the fund and loans.",
+        "cards": {
+          "totalDeposited": "Total deposited",
+          "totalDepositedHint": "Total value of transfers deposited into the fund.",
+          "totalInLoans": "Currently in loans",
+          "totalInLoansHint": "Part of the funds currently placed in loans.",
+          "avgYearlyDeposited": "Yearly average: deposits",
+          "avgYearlyNetFlow": "Yearly average: net flow",
+          "avgYearsHint": "{{count}} years in average"
+        },
+        "chart": {
+          "title": "Savings pace year over year",
+          "depositedSeries": "Deposits",
+          "netFlowSeries": "Net flow",
+          "empty": "No chart data yet."
+        },
+        "filters": {
+          "types": "Operation types",
+          "year": "Year",
+          "allYears": "All years",
+          "pageSize": "Rows per page"
+        },
+        "list": {
+          "title": "Inflow and outflow operations",
+          "empty": "No operations for current filters.",
+          "externalSource": "Outside fund"
+        },
+        "pagination": {
+          "summary": "Rows {{start}}-{{end}} of {{total}}",
+          "previous": "Previous",
+          "next": "Next"
+        }
       }
     },
     "edit": {

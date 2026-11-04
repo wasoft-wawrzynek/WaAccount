@@ -45,6 +45,38 @@ export interface InvestmentsSummary {
   totalLoans: number;
 }
 
+export interface ExternalFlowYearlyPoint {
+  year: number;
+  deposited: number;
+  netFlow: number;
+}
+
+export interface ExternalFlowSummary {
+  totalDeposited: number;
+  totalNetFlow: number;
+  totalInLoans: number;
+  averageYearlyDeposited: number;
+  averageYearlyNetFlow: number;
+  yearsInAverage: number;
+  yearlyPoints: ExternalFlowYearlyPoint[];
+}
+
+export interface ExternalFlowOperationItem {
+  id: number;
+  type: InvestmentOperationType;
+  amount: number;
+  date: string;
+  sourceAccount: OperationAccount | null;
+  destinationAccount: OperationAccount | null;
+  notes: string | null;
+}
+
+export interface InvestmentsPagedResult<T> {
+  items: T[];
+  totalCount: number;
+  hasMore: boolean;
+}
+
 export interface OperationItem {
   id: number;
   type: InvestmentOperationType;
