@@ -254,7 +254,6 @@
   },
   "investments": {
     "title": "Investments",
-    "description": "Track retirement deposits and personal loans taken from this fund.",
     "types": {
       "Deposit": "Deposit",
       "Withdrawal": "Withdrawal",
@@ -300,7 +299,6 @@
       },
       "external": {
         "title": "External flows",
-        "subtitle": "Overview of retirement deposits and money moving between the fund and loans.",
         "cards": {
           "totalDeposited": "Total deposited",
           "totalDepositedHint": "Total value of transfers deposited into the fund.",
@@ -320,7 +318,7 @@
           "types": "Operation types",
           "year": "Year",
           "allYears": "All years",
-          "pageSize": "Rows per page"
+          "pageSizeInline": "Per page"
         },
         "list": {
           "title": "Inflow and outflow operations",

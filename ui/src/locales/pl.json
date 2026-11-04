@@ -254,7 +254,6 @@
   },
   "investments": {
     "title": "Inwestycje",
-    "description": "Śledź wpłaty emerytalne i pożyczki własne pobrane z tego funduszu.",
     "types": {
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
@@ -300,7 +299,6 @@
       },
       "external": {
         "title": "Przepływy zewnętrzne",
-        "subtitle": "Podsumowanie wpłat emerytalnych oraz przepływów między funduszem i pożyczkami.",
         "cards": {
           "totalDeposited": "Suma depozytów",
           "totalDepositedHint": "Łączna wartość przelewów do funduszu.",
@@ -320,7 +318,7 @@
           "types": "Typy operacji",
           "year": "Rok",
           "allYears": "Wszystkie lata",
-          "pageSize": "Wierszy na stronę"
+          "pageSizeInline": "Na stronę"
         },
         "list": {
           "title": "Lista operacji wejścia i wyjścia",

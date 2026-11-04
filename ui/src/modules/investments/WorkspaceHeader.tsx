@@ -22,9 +22,6 @@ export function WorkspaceHeader({ mode, onModeChange }: Props) {
           onChange={onModeChange}
         />
       </div>
-      <p className="text-sm text-light-600 dark:text-gray-400">
-        {t('investments.description')}
-      </p>
     </div>
   );
 }

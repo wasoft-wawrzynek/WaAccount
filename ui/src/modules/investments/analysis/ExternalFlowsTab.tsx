@@ -153,15 +153,6 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
 
   return (
     <section className="space-y-6">
-      <header className="space-y-1">
-        <h3 className="text-lg sm:text-xl font-black text-dark-900 dark:text-dark-100">
-          {t('investments.analysis.external.title')}
-        </h3>
-        <p className="text-sm text-dark-500 dark:text-dark-400">
-          {t('investments.analysis.external.subtitle')}
-        </p>
-      </header>
-
       {summaryLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-pulse">
           <div className="h-28 rounded-2xl bg-dark-100/70 dark:bg-dark-800/60" />
@@ -232,8 +223,8 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
             {t('investments.analysis.external.list.title')}
           </h4>
 
-          <div className="space-y-3">
-            <div>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
                 {t('investments.analysis.external.filters.types')}
               </p>
@@ -259,34 +250,21 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
-                  {t('investments.analysis.external.filters.year')}
-                </label>
-                <AppSelect
-                  value={selectedYear === null ? 'all' : String(selectedYear)}
-                  onChange={(value) => {
-                    setSelectedYear(value === 'all' ? null : Number.parseInt(value, 10));
-                    setCurrentPage(1);
-                  }}
-                  options={yearSelectOptions}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
-                  {t('investments.analysis.external.filters.pageSize')}
-                </label>
-                <AppSelect
-                  value={String(pageSize)}
-                  onChange={(value) => {
-                    setPageSize(Number.parseInt(value, 10));
-                    setCurrentPage(1);
-                  }}
-                  options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
-                />
-              </div>
+            <div className="sm:ml-auto">
+              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
+                {t('investments.analysis.external.filters.year')}
+              </label>
+              <AppSelect
+                fullWidth={false}
+                size="sm"
+                className="min-w-[9.5rem]"
+                value={selectedYear === null ? 'all' : String(selectedYear)}
+                onChange={(value) => {
+                  setSelectedYear(value === 'all' ? null : Number.parseInt(value, 10));
+                  setCurrentPage(1);
+                }}
+                options={yearSelectOptions}
+              />
             </div>
           </div>
         </div>
@@ -341,8 +319,8 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
           </>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-          <p className="text-xs font-semibold text-dark-500 dark:text-dark-400">
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <p className="text-[11px] sm:text-xs font-semibold text-dark-500 dark:text-dark-400 whitespace-nowrap shrink-0">
             {t('investments.analysis.external.pagination.summary', {
               start: pageStart,
               end: pageEnd,
@@ -350,44 +328,71 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
             })}
           </p>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((value) => Math.max(1, value - 1))}
-              disabled={currentPage <= 1}
-              className="h-9 px-3 rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-sm font-semibold text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {t('investments.analysis.external.pagination.previous')}
-            </button>
+          <div className="ml-auto min-w-0 flex items-center gap-2 sm:gap-3">
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="text-xs font-semibold text-dark-500 dark:text-dark-400 whitespace-nowrap">
+                {t('investments.analysis.external.filters.pageSizeInline')}
+              </span>
+              <AppSelect
+                fullWidth={false}
+                size="sm"
+                className="min-w-[4.75rem]"
+                value={String(pageSize)}
+                onChange={(value) => {
+                  setPageSize(Number.parseInt(value, 10));
+                  setCurrentPage(1);
+                }}
+                options={PAGE_SIZE_OPTIONS.map((size) => ({ value: String(size), label: String(size) }))}
+              />
+            </div>
 
-            {paginationPages.map((page, index) => (
-              page < 0 ? (
-                <span key={`gap-${index}`} className="px-2 text-dark-400 dark:text-dark-500">…</span>
-              ) : (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={[
-                    'h-9 min-w-9 px-2 rounded-lg border text-sm font-semibold transition-colors',
-                    page === currentPage
-                      ? 'border-primary-600/60 dark:border-primary-500/60 bg-primary-500/15 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300'
-                      : 'border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 hover:border-primary-500/40',
-                  ].join(' ')}
-                >
-                  {page}
-                </button>
-              )
-            ))}
+            <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((value) => Math.max(1, value - 1))}
+                disabled={currentPage <= 1}
+                aria-label={t('investments.analysis.external.pagination.previous')}
+                title={t('investments.analysis.external.pagination.previous')}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setCurrentPage((value) => Math.min(totalPages, value + 1))}
-              disabled={currentPage >= totalPages}
-              className="h-9 px-3 rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-sm font-semibold text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {t('investments.analysis.external.pagination.next')}
-            </button>
+              {paginationPages.map((page, index) => (
+                page < 0 ? (
+                  <span key={`gap-${index}`} className="px-2 text-dark-400 dark:text-dark-500">…</span>
+                ) : (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
+                    className={[
+                      'h-9 min-w-9 px-2 rounded-lg border text-sm font-semibold transition-colors',
+                      page === currentPage
+                        ? 'border-primary-600/60 dark:border-primary-500/60 bg-primary-500/15 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300'
+                        : 'border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 hover:border-primary-500/40',
+                    ].join(' ')}
+                  >
+                    {page}
+                  </button>
+                )
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((value) => Math.min(totalPages, value + 1))}
+                disabled={currentPage >= totalPages}
+                aria-label={t('investments.analysis.external.pagination.next')}
+                title={t('investments.analysis.external.pagination.next')}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -551,17 +556,17 @@ function getTypeStyles(type: InvestmentOperationType): { rowClass: string; badge
   switch (type) {
     case InvestmentOperationType.Deposit:
       return {
-        rowClass: 'bg-emerald-50/45 dark:bg-emerald-900/12 border-emerald-400/40 dark:border-emerald-500/25',
+        rowClass: 'bg-emerald-50/70 dark:bg-emerald-950/45 border-emerald-300/65 dark:border-emerald-700/75',
         badgeClass: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
       };
     case InvestmentOperationType.LoanDisbursement:
       return {
-        rowClass: 'bg-red-50/40 dark:bg-red-950/12 border-red-400/40 dark:border-red-500/25',
+        rowClass: 'bg-red-50/70 dark:bg-red-950/45 border-red-300/65 dark:border-red-700/75',
         badgeClass: 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300',
       };
     case InvestmentOperationType.LoanRepayment:
       return {
-        rowClass: 'bg-sky-50/45 dark:bg-sky-900/12 border-sky-400/40 dark:border-sky-500/25',
+        rowClass: 'bg-sky-50/70 dark:bg-sky-950/45 border-sky-300/65 dark:border-sky-700/75',
         badgeClass: 'bg-sky-100 dark:bg-sky-900/45 text-sky-800 dark:text-sky-300',
       };
     default:
