@@ -9,15 +9,15 @@ public class InvestmentOperationRulesTests
     [Fact]
     public void ValidatePayload_WhenMarketValuationWithoutCurrentAccountValue_Throws()
     {
-        var action = () => InvestmentOperationRules.ValidatePayload(
-            InvestmentOperationType.MarketValuationAdjustment,
-            amount: 0m,
-            destinationAmount: null,
-            currentAccountValue: null,
-            date: DateTime.UtcNow,
-            sourceAccountId: null,
-            destinationAccountId: 1,
-            interestYear: null);
+        var action = () => InvestmentOperationRules.ValidatePayload(new OperationPayload(
+            Type: InvestmentOperationType.MarketValuationAdjustment,
+            Amount: 0m,
+            DestinationAmount: null,
+            CurrentAccountValue: null,
+            Date: DateTime.UtcNow,
+            SourceAccountId: null,
+            DestinationAccountId: 1,
+            InterestYear: null));
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("*CurrentAccountValue is required*");
@@ -68,6 +68,36 @@ public class InvestmentOperationRulesTests
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("*DestinationAmount must be empty when transfer currencies are identical*");
+    }
+
+    [Fact]
+    public void ValidateAccountKinds_WhenDepositDestinationCurrencyDiffersFromPlnAndDestinationAmountMissing_Throws()
+    {
+        var destination = CreateAccount(InvestmentAccountKind.MarketValued, "EUR");
+
+        var action = () => InvestmentOperationRules.ValidateAccountKinds(
+            InvestmentOperationType.Deposit,
+            sourceAccount: null,
+            destinationAccount: destination,
+            destinationAmount: null);
+
+        action.Should().Throw<InvalidOperationException>()
+            .WithMessage("*DestinationAmount is required when deposit destination account currency differs from PLN*");
+    }
+
+    [Fact]
+    public void ValidateAccountKinds_WhenDepositDestinationCurrencyIsPlnAndDestinationAmountProvided_Throws()
+    {
+        var destination = CreateAccount(InvestmentAccountKind.CapitalProtected, "PLN");
+
+        var action = () => InvestmentOperationRules.ValidateAccountKinds(
+            InvestmentOperationType.Deposit,
+            sourceAccount: null,
+            destinationAccount: destination,
+            destinationAmount: 123m);
+
+        action.Should().Throw<InvalidOperationException>()
+            .WithMessage("*DestinationAmount must be empty when deposit destination account is in PLN*");
     }
 
     private static InvestmentAccount CreateAccount(InvestmentAccountKind kind, string currencyCode)

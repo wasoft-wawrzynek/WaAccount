@@ -24,15 +24,15 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
 
         var type = command.Request.Type.ToDomain();
         var normalizedDate = NormalizeDate(command.Request.Date);
-        InvestmentOperationRules.ValidatePayload(
-            type,
-            command.Request.Amount,
-            command.Request.DestinationAmount,
-            command.Request.CurrentAccountValue,
-            normalizedDate,
-            command.Request.SourceAccountId,
-            command.Request.DestinationAccountId,
-            command.Request.InterestYear);
+        InvestmentOperationRules.ValidatePayload(new OperationPayload(
+            Type: type,
+            Amount: command.Request.Amount,
+            DestinationAmount: command.Request.DestinationAmount,
+            CurrentAccountValue: command.Request.CurrentAccountValue,
+            Date: normalizedDate,
+            SourceAccountId: command.Request.SourceAccountId,
+            DestinationAccountId: command.Request.DestinationAccountId,
+            InterestYear: command.Request.InterestYear));
 
         var accountMap = await LoadRequestedAccounts(command.UserId, command.Request.SourceAccountId, command.Request.DestinationAccountId, cancellationToken);
         var sourceAccount = command.Request.SourceAccountId.HasValue ? accountMap[command.Request.SourceAccountId.Value] : null;
@@ -48,20 +48,17 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.Kind);
         var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
 
-        var resolvedAmounts = ResolveAmounts(
-            type,
-            command.Request.Amount,
-            command.Request.DestinationAmount,
-            command.Request.CurrentAccountValue,
-            command.Request.SourceAccountId,
-            command.Request.DestinationAccountId,
-            sourceAccount,
-            destinationAccount,
-            normalizedDate,
-            command.OperationId,
-            existingOperations,
-            accountKindsById,
-            command.OperationId);
+        var resolutionContext = new OperationResolutionContext(
+            Type: type,
+            Request: command.Request,
+            SourceAccount: sourceAccount,
+            DestinationAccount: destinationAccount,
+            NormalizedDate: normalizedDate,
+            OperationId: command.OperationId,
+            ExistingOperations: existingOperations,
+            AccountKindsById: accountKindsById,
+            ExcludedOperationId: command.OperationId);
+        var resolvedAmounts = ResolveAmounts(resolutionContext);
 
         var simulatedOperation = new InvestmentOperation
         {
@@ -109,80 +106,76 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         return utc;
     }
 
-    private (decimal Amount, decimal? DestinationAmount) ResolveAmounts(
-        InvestmentOperationType type,
-        decimal requestAmount,
-        decimal? requestDestinationAmount,
-        decimal? currentAccountValue,
-        int? sourceAccountId,
-        int? destinationAccountId,
-        InvestmentAccount? sourceAccount,
-        InvestmentAccount? destinationAccount,
-        DateTime normalizedDate,
-        int operationId,
-        IReadOnlyCollection<InvestmentOperation> existingOperations,
-        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById,
-        int? excludedOperationId)
+    private (decimal Amount, decimal? DestinationAmount) ResolveAmounts(OperationResolutionContext context)
     {
-        switch (type)
+        return context.Type switch
         {
-            case InvestmentOperationType.Transfer:
-            {
-                var sourceCurrency = sourceAccount?.CurrencyCode?.Trim();
-                var destinationCurrency = destinationAccount?.CurrencyCode?.Trim();
-                var sameCurrency = string.Equals(sourceCurrency, destinationCurrency, StringComparison.OrdinalIgnoreCase);
-                return (requestAmount, sameCurrency ? null : requestDestinationAmount);
-            }
-            case InvestmentOperationType.MarketValuationAdjustment:
-            {
-                if (!destinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("Destination account is required for market valuation operations.");
-                }
-
-                if (!currentAccountValue.HasValue)
-                {
-                    throw new InvalidOperationException("CurrentAccountValue is required for market valuation operations.");
-                }
-
-                var currentBalance = CalculateAccountBalanceBefore(
-                    destinationAccountId.Value,
-                    normalizedDate,
-                    operationId,
-                    existingOperations,
-                    accountKindsById,
-                    excludedOperationId);
-
-                var delta = currentAccountValue.Value - currentBalance;
-                if (delta == 0)
-                {
-                    throw new InvalidOperationException("Current account value matches the existing balance. No market valuation update is needed.");
-                }
-
-                return (delta, null);
-            }
-            default:
-                return (requestAmount, null);
-        }
+            InvestmentOperationType.Deposit => ResolveDepositAmounts(context),
+            InvestmentOperationType.Transfer => ResolveTransferAmounts(context),
+            InvestmentOperationType.MarketValuationAdjustment => ResolveMarketValuationAmounts(context),
+            _ => (context.Request.Amount, null),
+        };
     }
 
-    private decimal CalculateAccountBalanceBefore(
-        int accountId,
-        DateTime operationDate,
-        int operationId,
-        IReadOnlyCollection<InvestmentOperation> existingOperations,
-        IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById,
-        int? excludedOperationId)
+    private static (decimal Amount, decimal? DestinationAmount) ResolveDepositAmounts(OperationResolutionContext context)
     {
-        var priorOperations = existingOperations
+        var isMainCurrencyDestination = InvestmentsCurrency.IsMainCurrencyCode(context.DestinationAccount?.CurrencyCode);
+        return (context.Request.Amount, isMainCurrencyDestination ? null : context.Request.DestinationAmount);
+    }
+
+    private static (decimal Amount, decimal? DestinationAmount) ResolveTransferAmounts(OperationResolutionContext context)
+    {
+        var sameCurrency = InvestmentsCurrency.HaveSameCurrencyCodes(
+            context.SourceAccount?.CurrencyCode,
+            context.DestinationAccount?.CurrencyCode);
+
+        return (context.Request.Amount, sameCurrency ? null : context.Request.DestinationAmount);
+    }
+
+    private (decimal Amount, decimal? DestinationAmount) ResolveMarketValuationAmounts(OperationResolutionContext context)
+    {
+        if (!context.Request.DestinationAccountId.HasValue)
+        {
+            throw new InvalidOperationException("Destination account is required for market valuation operations.");
+        }
+
+        if (!context.Request.CurrentAccountValue.HasValue)
+        {
+            throw new InvalidOperationException("CurrentAccountValue is required for market valuation operations.");
+        }
+
+        var currentBalance = CalculateAccountBalanceBefore(context, context.Request.DestinationAccountId.Value);
+        var delta = context.Request.CurrentAccountValue.Value - currentBalance;
+        if (delta == 0)
+        {
+            throw new InvalidOperationException("Current account value matches the existing balance. No market valuation update is needed.");
+        }
+
+        return (delta, null);
+    }
+
+    private decimal CalculateAccountBalanceBefore(OperationResolutionContext context, int accountId)
+    {
+        var priorOperations = context.ExistingOperations
             .Where(item =>
-                (!excludedOperationId.HasValue || item.Id != excludedOperationId.Value) &&
-                (item.Date < operationDate || (item.Date == operationDate && item.Id < operationId)))
+                (!context.ExcludedOperationId.HasValue || item.Id != context.ExcludedOperationId.Value) &&
+                (item.Date < context.NormalizedDate || (item.Date == context.NormalizedDate && item.Id < context.OperationId)))
             .ToList();
 
-        var priorState = ledgerService.BuildState(priorOperations, accountKindsById);
+        var priorState = ledgerService.BuildState(priorOperations, context.AccountKindsById);
         return priorState.AccountBalances.TryGetValue(accountId, out var value) ? value : 0m;
     }
+
+    private sealed record OperationResolutionContext(
+        InvestmentOperationType Type,
+        UpdateOperationRequest Request,
+        InvestmentAccount? SourceAccount,
+        InvestmentAccount? DestinationAccount,
+        DateTime NormalizedDate,
+        int OperationId,
+        IReadOnlyCollection<InvestmentOperation> ExistingOperations,
+        IReadOnlyDictionary<int, InvestmentAccountKind> AccountKindsById,
+        int? ExcludedOperationId);
 
     private async Task<Dictionary<int, InvestmentAccount>> LoadRequestedAccounts(
         string userId,

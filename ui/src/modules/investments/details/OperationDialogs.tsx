@@ -36,6 +36,14 @@ interface AmountDialogProps extends CommonDialogProps {
   onAmountChange: (value: string) => void;
 }
 
+function formatLabelWithCurrency(label: string, currencyCode?: string): string {
+  if (!currencyCode) {
+    return label;
+  }
+
+  return `${label} (${currencyCode.toUpperCase()})`;
+}
+
 function getDialogTitle(
   t: (key: string, options?: Record<string, unknown>) => string,
   isEditing: boolean,
@@ -133,13 +141,25 @@ export function DepositDialog({
   date,
   notes,
   amount,
+  destinationAmount,
   destinationAccount,
+  showDestinationAmount,
+  amountCurrencyCode,
+  destinationAmountCurrencyCode,
   onDateChange,
   onNotesChange,
   onAmountChange,
+  onDestinationAmountChange,
   onClose,
   onSubmit,
-}: AmountDialogProps & { destinationAccount?: AccountSelectField }) {
+}: AmountDialogProps & {
+  destinationAmount: string;
+  destinationAccount?: AccountSelectField;
+  showDestinationAmount: boolean;
+  amountCurrencyCode?: string;
+  destinationAmountCurrencyCode?: string;
+  onDestinationAmountChange: (value: string) => void;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -158,7 +178,9 @@ export function DepositDialog({
     >
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={labelClass}>
+          {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
+        </label>
         <input
           type="number"
           step="0.01"
@@ -168,6 +190,21 @@ export function DepositDialog({
           className={inputClass}
         />
       </div>
+      {showDestinationAmount ? (
+        <div>
+          <label className={labelClass}>
+            {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={destinationAmount}
+            onChange={(event) => onDestinationAmountChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+      ) : null}
     </OperationDialogShell>
   );
 }
@@ -329,6 +366,8 @@ export function TransferDialog({
   sourceAccount,
   destinationAccount,
   showDestinationAmount,
+  amountCurrencyCode,
+  destinationAmountCurrencyCode,
   onDateChange,
   onNotesChange,
   onAmountChange,
@@ -340,6 +379,8 @@ export function TransferDialog({
   sourceAccount?: AccountSelectField;
   destinationAccount?: AccountSelectField;
   showDestinationAmount: boolean;
+  amountCurrencyCode?: string;
+  destinationAmountCurrencyCode?: string;
   onDestinationAmountChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
@@ -361,7 +402,9 @@ export function TransferDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={labelClass}>
+          {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
+        </label>
         <input
           type="number"
           step="0.01"
@@ -373,7 +416,9 @@ export function TransferDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>{t('investments.edit.destinationAmountLabel')}</label>
+          <label className={labelClass}>
+            {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
+          </label>
           <input
             type="number"
             step="0.01"

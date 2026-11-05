@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { InvestmentAccountKind, InvestmentAccountLiquidity } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect, type SelectOption } from '../../../components/ui/AppSelect';
+import { MAIN_CURRENCY_CODE } from '../currency';
 import { inputClass, labelClass } from './formStyles';
 import { ModalShell } from './ModalShell';
 
@@ -73,7 +74,7 @@ export function AccountModal({
             value={currencyCode}
             onChange={(event) => setCurrencyCode(event.target.value)}
             className={`${inputClass} uppercase`}
-            placeholder="PLN"
+            placeholder={MAIN_CURRENCY_CODE}
             maxLength={3}
             disabled={saving}
           />

@@ -17,6 +17,7 @@ import {
   type AccountItem,
   type LoanItem,
 } from '../../../api/investments/models';
+import { MAIN_CURRENCY_CODE } from '../currency';
 
 interface Props {
   onChanged: () => void;
@@ -37,7 +38,7 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
 
   const [editingAccountId, setEditingAccountId] = useState<number | null>(null);
   const [accountName, setAccountName] = useState('');
-  const [accountCurrencyCode, setAccountCurrencyCode] = useState('PLN');
+  const [accountCurrencyCode, setAccountCurrencyCode] = useState(MAIN_CURRENCY_CODE);
   const [accountKind, setAccountKind] = useState<InvestmentAccountKind>(InvestmentAccountKind.CapitalProtected);
   const [accountLiquidity, setAccountLiquidity] = useState<InvestmentAccountLiquidity>(InvestmentAccountLiquidity.Instant);
 
@@ -94,7 +95,7 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
   const resetAccountForm = () => {
     setEditingAccountId(null);
     setAccountName('');
-    setAccountCurrencyCode('PLN');
+    setAccountCurrencyCode(MAIN_CURRENCY_CODE);
     setAccountKind(InvestmentAccountKind.CapitalProtected);
     setAccountLiquidity(InvestmentAccountLiquidity.Instant);
     setAccountModalError('');

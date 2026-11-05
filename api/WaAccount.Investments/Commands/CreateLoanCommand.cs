@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Commands;
@@ -39,7 +40,7 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, IInvestmen
             UserId = command.UserId,
             Name = InvestmentAccountRules.NormalizeName(command.Request.Name),
             Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose),
-            CurrencyCode = "PLN",
+            CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
             Kind = InvestmentAccountKind.Loan,
             Liquidity = InvestmentAccountLiquidity.Delayed,
             IsArchived = false,

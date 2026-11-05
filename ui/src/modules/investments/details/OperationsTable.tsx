@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import type { OperationItem } from '../../../api/investments/models';
+import { InvestmentOperationType, type OperationItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
 import { getOperationTypeName } from '../enumLabels';
 import { formatCurrency, formatDate } from '../helpers';
 
@@ -13,14 +14,19 @@ interface Props {
 }
 
 function formatOperationAmount(item: OperationItem): string {
-  const sourceCurrencyCode = item.sourceAccount?.currencyCode ?? item.destinationAccount?.currencyCode ?? 'PLN';
-  const destinationCurrencyCode = item.destinationAccount?.currencyCode ?? sourceCurrencyCode;
+  const sourceCurrencyCode = normalizeCurrencyCode(
+    item.sourceAccount?.currencyCode
+    ?? (item.type === InvestmentOperationType.Deposit && item.destinationAmount !== null
+      ? MAIN_CURRENCY_CODE
+      : item.destinationAccount?.currencyCode)
+  );
+  const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode ?? sourceCurrencyCode);
 
-  if (item.destinationAmount !== null && item.destinationAmount !== item.amount) {
+  if (item.destinationAmount !== null) {
     return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
   }
 
-  const amountCurrencyCode = item.destinationAccount?.currencyCode ?? item.sourceAccount?.currencyCode ?? 'PLN';
+  const amountCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode ?? item.sourceAccount?.currencyCode);
   return formatCurrency(item.amount, amountCurrencyCode);
 }
 

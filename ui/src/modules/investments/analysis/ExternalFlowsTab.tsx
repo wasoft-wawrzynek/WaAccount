@@ -13,6 +13,7 @@ import {
   type InvestmentsPagedResult,
 } from '../../../api/investments/models';
 import { AppSelect } from '../../../components/ui/AppSelect';
+import { MAIN_CURRENCY_CODE, isMainCurrencyCode, normalizeCurrencyCode } from '../currency';
 import { getOperationTypeName } from '../enumLabels';
 import { formatCurrency, formatDate } from '../helpers';
 
@@ -417,13 +418,20 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
 
   const chartWidth = Math.max(360, points.length * 84);
   const chartHeight = 230;
-  const padding = { top: 16, right: 18, bottom: 38, left: 52 };
-  const plotWidth = chartWidth - padding.left - padding.right;
-  const plotHeight = chartHeight - padding.top - padding.bottom;
 
   const allValues = points.flatMap((point) => [point.deposited, point.netFlow, 0]);
   const minValue = Math.min(...allValues);
   const maxValue = Math.max(...allValues);
+  const tickValues = buildChartTickValues(minValue, maxValue);
+  const maxTickLabelLength = Math.max(...tickValues.map((value) => formatCurrency(value).length));
+  const padding = {
+    top: 16,
+    right: 18,
+    bottom: 38,
+    left: Math.max(52, maxTickLabelLength * 7 + 12),
+  };
+  const plotWidth = Math.max(1, chartWidth - padding.left - padding.right);
+  const plotHeight = Math.max(1, chartHeight - padding.top - padding.bottom);
   const range = maxValue - minValue || 1;
 
   const xStep = points.length > 1 ? plotWidth / (points.length - 1) : 0;
@@ -437,8 +445,6 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
 
   const depositedPath = buildPath((point) => point.deposited);
   const netFlowPath = buildPath((point) => point.netFlow);
-
-  const tickValues = Array.from(new Set([maxValue, 0, minValue].map((value) => Number(value.toFixed(2))))).sort((a, b) => b - a);
 
   return (
     <div className="overflow-x-auto">
@@ -544,12 +550,31 @@ function OperationRow({ operation }: { operation: ExternalFlowOperationItem }) {
 }
 
 function formatOperationAmount(operation: ExternalFlowOperationItem): string {
-  const currencyCode = operation.destinationAccount?.currencyCode ?? operation.sourceAccount?.currencyCode ?? 'PLN';
+  const isForeignCurrencyDeposit =
+    operation.type === InvestmentOperationType.Deposit &&
+    !isMainCurrencyCode(operation.destinationAccount?.currencyCode);
+
+  const currencyCode = isForeignCurrencyDeposit
+    ? MAIN_CURRENCY_CODE
+    : normalizeCurrencyCode(operation.destinationAccount?.currencyCode ?? operation.sourceAccount?.currencyCode);
   const signedAmount = operation.type === InvestmentOperationType.LoanDisbursement
     ? -Math.abs(operation.amount)
     : Math.abs(operation.amount);
 
   return `${signedAmount > 0 ? '+' : ''}${formatCurrency(signedAmount, currencyCode)}`;
+}
+
+function buildChartTickValues(minValue: number, maxValue: number): number[] {
+  if (Number.isNaN(minValue) || Number.isNaN(maxValue)) {
+    return [0];
+  }
+
+  if (maxValue === minValue) {
+    return [Number(maxValue.toFixed(2))];
+  }
+
+  const midpoint = Number(((maxValue + minValue) / 2).toFixed(2));
+  return Array.from(new Set([maxValue, midpoint, 0, minValue].map((value) => Number(value.toFixed(2))))).sort((a, b) => b - a);
 }
 
 function getTypeStyles(type: InvestmentOperationType): { rowClass: string; badgeClass: string } {

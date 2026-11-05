@@ -1,9 +1,11 @@
-export const formatCurrency = (value: number | null | undefined, currencyCode = 'PLN'): string => {
+import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from './currency';
+
+export const formatCurrency = (value: number | null | undefined, currencyCode = MAIN_CURRENCY_CODE): string => {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return '—';
   }
 
-  const normalizedCurrencyCode = currencyCode.trim().toUpperCase() || 'PLN';
+  const normalizedCurrencyCode = normalizeCurrencyCode(currencyCode);
 
   return new Intl.NumberFormat('pl-PL', {
     style: 'currency',
@@ -18,7 +20,7 @@ export const formatApproximatePln = (value: number | null | undefined): string |
     return null;
   }
 
-  return `~ ${formatCurrency(value, 'PLN')}`;
+  return `~ ${formatCurrency(value, MAIN_CURRENCY_CODE)}`;
 };
 
 export const formatDate = (value: string): string => {

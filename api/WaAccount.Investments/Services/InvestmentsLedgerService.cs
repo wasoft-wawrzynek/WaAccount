@@ -1,5 +1,6 @@
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Services;
 
@@ -15,8 +16,6 @@ public interface IInvestmentsLedgerService
 
 public class InvestmentsLedgerService(IInvestmentOperationRepository operationRepository, IInvestmentAccountRepository accountRepository) : IInvestmentsLedgerService
 {
-    private const string MainCurrencyCode = "PLN";
-
     public async Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default)
     {
         var operations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
@@ -40,7 +39,11 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
             {
                 case InvestmentOperationType.Deposit:
                     EnsureDestinationAccountId(operation);
-                    Credit(operation.DestinationAccountId!.Value, operation.Amount, state, accountKindsById);
+                    Credit(
+                        operation.DestinationAccountId!.Value,
+                        operation.DestinationAmount ?? operation.Amount,
+                        state,
+                        accountKindsById);
                     state.TotalDeposited += operation.Amount;
                     break;
                 case InvestmentOperationType.Withdrawal:
@@ -150,12 +153,7 @@ public class InvestmentsLedgerService(IInvestmentOperationRepository operationRe
 
     private static bool IsMainCurrency(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById)
     {
-        if (accountCurrenciesById is null || !accountCurrenciesById.TryGetValue(accountId, out var currencyCode))
-        {
-            return true;
-        }
-
-        return string.Equals(currencyCode?.Trim(), MainCurrencyCode, StringComparison.OrdinalIgnoreCase);
+        return InvestmentsCurrency.IsMainCurrencyAccount(accountId, accountCurrenciesById);
     }
 
     private static void Credit(int accountId, decimal amount, LedgerState state, IReadOnlyDictionary<int, InvestmentAccountKind> accountKindsById)

@@ -35,7 +35,7 @@ export function ModalShell({ open, title, onClose, children }: ModalShellProps) 
       aria-modal="true"
       aria-labelledby="investments-modal-title"
     >
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" aria-hidden="true" />
       <div className="relative w-full max-w-xl rounded-2xl border border-light-300/80 dark:border-dark-700 bg-white/95 dark:bg-dark-900/95 shadow-2xl p-5 sm:p-6 space-y-4">
         <h3 id="investments-modal-title" className="text-lg font-black text-dark-900 dark:text-white">{title}</h3>
         {children}

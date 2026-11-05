@@ -334,7 +334,7 @@
     },
     "edit": {
       "accountsTitle": "Konta i instrumenty",
-      "loansTitle": "Zarządzanie pożyczkami",
+      "loansTitle": "Pożyczki własne",
       "addAccountButton": "Dodaj konto",
       "archiveAccountButton": "Archiwizuj konto",
       "addLoanButton": "Dodaj pożyczkę",
@@ -367,6 +367,7 @@
       "sourceAccountRequired": "Wybierz konto źródłowe dla tej operacji.",
       "destinationAccountRequired": "Wybierz konto docelowe dla tej operacji.",
       "accountsMustDiffer": "Konto źródłowe i docelowe muszą być różne.",
+      "insufficientBalance": "To konto nie posiada dostępnych środków do wykonania tej operacji.",
       "loanRequired": "Wybierz pożyczkę dla tej operacji.",
       "interestYearRequired": "Rok odsetek jest wymagany.",
       "actions": {

@@ -12,6 +12,12 @@ import {
   type AccountItem,
   type OperationItem,
 } from '../../../api/investments/models';
+import {
+  MAIN_CURRENCY_CODE,
+  haveSameCurrencyCodes,
+  isMainCurrencyCode,
+  normalizeCurrencyCode,
+} from '../currency';
 import { toUtcIsoDate } from '../helpers';
 
 interface UseOperationEditorProps {
@@ -85,6 +91,12 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
 
   const selectedSourceAccount = sourceAccountId ? accountById.get(Number(sourceAccountId)) : undefined;
   const selectedDestinationAccount = destinationAccountId ? accountById.get(Number(destinationAccountId)) : undefined;
+  const selectedSourceAccountCurrencyCode = selectedSourceAccount
+    ? normalizeCurrencyCode(selectedSourceAccount.currencyCode)
+    : undefined;
+  const selectedDestinationAccountCurrencyCode = selectedDestinationAccount
+    ? normalizeCurrencyCode(selectedDestinationAccount.currencyCode)
+    : undefined;
 
   const requiresSourceAccount =
     operationType === InvestmentOperationType.Withdrawal ||
@@ -108,10 +120,18 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     operationType === InvestmentOperationType.Transfer &&
     !!selectedSourceAccount &&
     !!selectedDestinationAccount &&
-    selectedSourceAccount.currencyCode.toUpperCase() !== selectedDestinationAccount.currencyCode.toUpperCase();
+    !haveSameCurrencyCodes(selectedSourceAccount.currencyCode, selectedDestinationAccount.currencyCode);
 
-  const requiresDestinationAmount = transferCurrenciesDiffer;
+  const depositRequiresDestinationAmount =
+    operationType === InvestmentOperationType.Deposit &&
+    !!selectedDestinationAccount &&
+    !isMainCurrencyCode(selectedDestinationAccount.currencyCode);
+
+  const requiresDestinationAmount = transferCurrenciesDiffer || depositRequiresDestinationAmount;
   const showAmountInput = !requiresCurrentAccountValue;
+  const depositAmountCurrencyCode = depositRequiresDestinationAmount
+    ? MAIN_CURRENCY_CODE
+    : selectedDestinationAccountCurrencyCode;
 
   const sourceAccountOptions = useMemo(() => {
     if (operationType === InvestmentOperationType.Withdrawal || operationType === InvestmentOperationType.LoanDisbursement || operationType === InvestmentOperationType.Transfer) {
@@ -370,6 +390,9 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     requiresDestinationAmount,
     requiresCurrentAccountValue,
     requiresInterestYear,
+    selectedSourceAccountCurrencyCode,
+    selectedDestinationAccountCurrencyCode,
+    depositAmountCurrencyCode,
     sourceAccountOptions,
     destinationAccountOptions,
     setOperationAmount,

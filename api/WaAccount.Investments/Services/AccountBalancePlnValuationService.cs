@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using WaAccount.Common.Currency;
 using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Services;
 
@@ -15,8 +16,6 @@ public interface IAccountBalancePlnValuationService
 
 public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchangeRateClient, ILogger<AccountBalancePlnValuationService> logger) : IAccountBalancePlnValuationService
 {
-    private const string PlnCurrencyCode = "PLN";
-
     public async Task<AccountBalancePlnValuation> BuildAsync(
         IReadOnlyCollection<InvestmentAccount> accounts,
         IReadOnlyDictionary<int, decimal> accountBalances,
@@ -28,11 +27,11 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
         var accountsToConvert = accounts
             .Where(account =>
                 account.Kind != InvestmentAccountKind.Loan &&
-                !IsPln(account.CurrencyCode))
+                !InvestmentsCurrency.IsMainCurrencyCode(account.CurrencyCode))
             .Select(account => new AccountToConvert
             {
                 AccountId = account.Id,
-                CurrencyCode = NormalizeCurrencyCode(account.CurrencyCode),
+                CurrencyCode = InvestmentsCurrency.NormalizeCurrencyCode(account.CurrencyCode),
                 Balance = accountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
             })
             .ToList();
@@ -83,16 +82,6 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
             logger.LogWarning(exception, "NBP rate retrieval failed for currency {CurrencyCode}. Skipping PLN estimation.", currencyCode);
             return null;
         }
-    }
-
-    private static bool IsPln(string currencyCode)
-    {
-        return string.Equals(currencyCode?.Trim(), PlnCurrencyCode, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static string NormalizeCurrencyCode(string currencyCode)
-    {
-        return currencyCode.Trim().ToUpperInvariant();
     }
 
     private sealed class AccountToConvert

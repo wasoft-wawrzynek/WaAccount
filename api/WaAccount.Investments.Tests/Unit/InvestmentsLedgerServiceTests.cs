@@ -295,6 +295,40 @@ public class InvestmentsLedgerServiceTests
         state.Operations.Last().MainBalanceAfter.Should().Be(5700m);
     }
 
+    [Fact]
+    public void BuildState_WhenForeignCurrencyDepositHasDestinationAmount_CreditsDestinationWithDestinationAmount()
+    {
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        {
+            [1] = InvestmentAccountKind.MarketValued,
+        };
+        var accountCurrenciesById = new Dictionary<int, string>
+        {
+            [1] = "EUR",
+        };
+
+        var operations = new List<InvestmentOperation>
+        {
+            new()
+            {
+                Id = 1,
+                UserId = "u1",
+                Type = InvestmentOperationType.Deposit,
+                Amount = 12000m,
+                DestinationAmount = 2642.73m,
+                DestinationAccountId = 1,
+                Date = new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc)
+            }
+        };
+
+        var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
+
+        state.TotalDeposited.Should().Be(12000m);
+        state.AccountBalances[1].Should().Be(2642.73m);
+        state.MainBalance.Should().Be(0m);
+    }
+
     private sealed class StubOperationRepository(List<InvestmentOperation> operations) : IInvestmentOperationRepository
     {
         public Task<List<InvestmentOperation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)

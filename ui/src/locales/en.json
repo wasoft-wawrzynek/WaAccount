@@ -334,7 +334,7 @@
     },
     "edit": {
       "accountsTitle": "Accounts and instruments",
-      "loansTitle": "Loan management",
+      "loansTitle": "Self-loans",
       "addAccountButton": "Add account",
       "archiveAccountButton": "Archive account",
       "addLoanButton": "Add loan",
@@ -367,6 +367,7 @@
       "sourceAccountRequired": "Select a source account for this operation.",
       "destinationAccountRequired": "Select a destination account for this operation.",
       "accountsMustDiffer": "Source and destination account must be different.",
+      "insufficientBalance": "This account has no available funds for this operation.",
       "loanRequired": "Select a loan for this operation.",
       "interestYearRequired": "Interest year is required.",
       "actions": {

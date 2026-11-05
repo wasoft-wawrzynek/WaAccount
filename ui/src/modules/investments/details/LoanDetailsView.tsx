@@ -177,10 +177,15 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
         amount={editor.operationAmount}
+        destinationAmount={editor.operationDestinationAmount}
         date={editor.operationDate}
         notes={editor.operationNotes}
         destinationAccount={editor.destinationAccountLocked ? undefined : destinationAccountField}
+        showDestinationAmount={editor.requiresDestinationAmount}
+        amountCurrencyCode={editor.depositAmountCurrencyCode}
+        destinationAmountCurrencyCode={editor.selectedDestinationAccountCurrencyCode}
         onAmountChange={editor.setOperationAmount}
+        onDestinationAmountChange={editor.setOperationDestinationAmount}
         onDateChange={editor.setOperationDate}
         onNotesChange={editor.setOperationNotes}
         onClose={editor.closeOperationModal}
@@ -247,6 +252,8 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
         sourceAccount={editor.sourceAccountLocked ? undefined : sourceAccountField}
         destinationAccount={editor.destinationAccountLocked ? undefined : destinationAccountField}
         showDestinationAmount={editor.requiresDestinationAmount}
+        amountCurrencyCode={editor.selectedSourceAccountCurrencyCode}
+        destinationAmountCurrencyCode={editor.selectedDestinationAccountCurrencyCode}
         onAmountChange={editor.setOperationAmount}
         onDestinationAmountChange={editor.setOperationDestinationAmount}
         onDateChange={editor.setOperationDate}
