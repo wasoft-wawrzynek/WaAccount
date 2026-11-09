@@ -27,6 +27,13 @@ export const InvestmentAccountLiquidity = {
 
 export type InvestmentAccountLiquidity = (typeof InvestmentAccountLiquidity)[keyof typeof InvestmentAccountLiquidity];
 
+export const MarketInfluence = {
+  InterestBased: 0,
+  MarketIndexed: 1,
+} as const;
+
+export type MarketInfluence = (typeof MarketInfluence)[keyof typeof MarketInfluence];
+
 export interface OperationAccount {
   id: number;
   name: string;
@@ -69,6 +76,46 @@ export interface ExternalFlowOperationItem {
   sourceAccount: OperationAccount | null;
   destinationAccount: OperationAccount | null;
   notes: string | null;
+}
+
+export interface DiversificationAccountItem {
+  id: number;
+  name: string;
+  currencyCode: string;
+  balance: number;
+  approximateBalancePln: number | null;
+  valueForSharePln: number | null;
+}
+
+export interface DiversificationCategoryBreakdown {
+  valuePln: number;
+  share: number;
+  accounts: DiversificationAccountItem[];
+}
+
+export interface DiversificationAvailabilityCategory {
+  liquidity: InvestmentAccountLiquidity;
+  breakdown: DiversificationCategoryBreakdown;
+}
+
+export interface DiversificationCurrencyCategory {
+  currencyCode: string;
+  breakdown: DiversificationCategoryBreakdown;
+}
+
+export interface DiversificationMarketInfluenceCategory {
+  marketInfluence: MarketInfluence;
+  breakdown: DiversificationCategoryBreakdown;
+}
+
+export interface DiversificationSummary {
+  accountCount: number;
+  valuedAccountCount: number;
+  totalValuedPln: number;
+  availabilityCategories: DiversificationAvailabilityCategory[];
+  currencyCategories: DiversificationCurrencyCategory[];
+  marketInfluenceCategories: DiversificationMarketInfluenceCategory[];
+  unvaluedAccounts: DiversificationAccountItem[];
 }
 
 export interface InvestmentsPagedResult<T> {

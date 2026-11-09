@@ -14,7 +14,11 @@ function getModeFromPath(pathname: string): InvestmentsMode {
 }
 
 function normalizeAnalysisTab(tab: string | undefined): InvestmentsAnalysisTab {
-  return tab === 'external-flows' ? 'external-flows' : DEFAULT_ANALYSIS_TAB;
+  if (tab === 'external-flows' || tab === 'diversification') {
+    return tab;
+  }
+
+  return DEFAULT_ANALYSIS_TAB;
 }
 
 function mapPathToMode(pathname: string, nextMode: InvestmentsMode): string {

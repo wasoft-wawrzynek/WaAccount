@@ -6,6 +6,7 @@ import type {
   CreateAccountRequest,
   UpdateAccountRequest,
   InvestmentsSummary,
+  DiversificationSummary,
   ExternalFlowSummary,
   ExternalFlowOperationItem,
   InvestmentsPagedResult,
@@ -38,6 +39,7 @@ export const createInvestmentsAccount = async (request: CreateAccountRequest): P
   const id = await apiClient.post<number>('/investments/accounts', request);
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
   return id;
 };
 
@@ -46,6 +48,7 @@ export const updateInvestmentsAccount = async (accountId: number, request: Updat
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
 };
 
 export const archiveInvestmentsAccount = async (accountId: number): Promise<void> => {
@@ -53,6 +56,7 @@ export const archiveInvestmentsAccount = async (accountId: number): Promise<void
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
 };
 
 export const getInvestmentsAccountDetails = async (accountId: number): Promise<AccountDetails> => {
@@ -99,6 +103,7 @@ export const createInvestmentsLoan = async (request: CreateLoanRequest): Promise
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
   return id;
 };
 
@@ -108,6 +113,7 @@ export const updateInvestmentsLoan = async (loanId: number, request: UpdateLoanR
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
   investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
 };
 
@@ -117,7 +123,17 @@ export const deleteInvestmentsLoan = async (loanId: number): Promise<void> => {
   investmentsCache.invalidate(CACHE_KEYS.accounts);
   investmentsCache.invalidate(CACHE_KEYS.summary);
   investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
+  investmentsCache.invalidate(CACHE_KEYS.diversification);
   investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
+};
+
+export const getInvestmentsDiversification = async (): Promise<DiversificationSummary> => {
+  const cached = investmentsCache.get<DiversificationSummary>(CACHE_KEYS.diversification);
+  if (cached) return cached;
+
+  const data = await apiClient.get<DiversificationSummary>('/investments/diversification');
+  investmentsCache.set(CACHE_KEYS.diversification, data);
+  return data;
 };
 
 export const getExternalFlowSummary = async (): Promise<ExternalFlowSummary> => {

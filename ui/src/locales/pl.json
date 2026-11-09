@@ -277,7 +277,8 @@
     "analysis": {
       "tabs": {
         "overview": "Przegląd",
-        "externalFlows": "Przepływy zewnętrzne"
+        "externalFlows": "Przepływy zewnętrzne",
+        "diversification": "Dywersyfikacja"
       },
       "cards": {
         "mainBalance": "Saldo główne",
@@ -329,6 +330,33 @@
           "summary": "Pozycje {{start}}-{{end}} z {{total}}",
           "previous": "Poprzednia",
           "next": "Następna"
+        }
+      },
+      "diversification": {
+        "noAccounts": "Brak aktywnych kont do analizy.",
+        "noValuedAccounts": "Obecnie brak wyceny PLN potrzebnej do obliczania udziałów procentowych.",
+        "summary": {
+          "valuedBase": "Podstawa wyceny: {{value}}"
+        },
+        "dimensions": {
+          "liquidity": "Według dostępności",
+          "currency": "Według waluty",
+          "marketImpact": "Według wpływu rynku"
+        },
+        "marketImpact": {
+          "interestBased": "Odsetkowe",
+          "marketIndexed": "Zależne od waloryzacji rynkowej"
+        },
+        "chart": {
+          "empty": "Brak wycenionych środków",
+          "ariaLabel": "Wykres kołowy: {{title}}"
+        },
+        "category": {
+          "empty": "Brak kont w tej kategorii."
+        },
+        "unvalued": {
+          "title": "Konta bez wyceny PLN",
+          "hint": "Te konta są widoczne w rozpiskach, ale nie są wliczane do udziałów procentowych."
         }
       }
     },

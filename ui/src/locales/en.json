@@ -277,7 +277,8 @@
     "analysis": {
       "tabs": {
         "overview": "Overview",
-        "externalFlows": "External flows"
+        "externalFlows": "External flows",
+        "diversification": "Diversification"
       },
       "cards": {
         "mainBalance": "Main balance",
@@ -329,6 +330,33 @@
           "summary": "Rows {{start}}-{{end}} of {{total}}",
           "previous": "Previous",
           "next": "Next"
+        }
+      },
+      "diversification": {
+        "noAccounts": "No active accounts to analyze yet.",
+        "noValuedAccounts": "No PLN valuation is currently available for percentage calculations.",
+        "summary": {
+          "valuedBase": "Valuation base: {{value}}"
+        },
+        "dimensions": {
+          "liquidity": "By availability",
+          "currency": "By currency",
+          "marketImpact": "By market influence"
+        },
+        "marketImpact": {
+          "interestBased": "Interest-based",
+          "marketIndexed": "Market-indexed"
+        },
+        "chart": {
+          "empty": "No valued funds",
+          "ariaLabel": "{{title}} pie chart"
+        },
+        "category": {
+          "empty": "No accounts in this category."
+        },
+        "unvalued": {
+          "title": "Accounts without PLN valuation",
+          "hint": "These accounts are shown in breakdowns but excluded from percentage shares."
         }
       }
     },

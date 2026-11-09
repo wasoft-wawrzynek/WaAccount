@@ -2,12 +2,13 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { AccountItem, LoanItem } from '../../api/investments/models';
 import { TabStrip } from '../../components/TabStrip';
+import { DiversificationTab } from './analysis/DiversificationTab';
 import { ExternalFlowsTab } from './analysis/ExternalFlowsTab';
 import { OverviewTab } from './analysis/OverviewTab';
 
-export type InvestmentsAnalysisTab = 'overview' | 'external-flows';
+export type InvestmentsAnalysisTab = 'overview' | 'external-flows' | 'diversification';
 
-const INVESTMENTS_ANALYSIS_TABS: InvestmentsAnalysisTab[] = ['overview', 'external-flows'];
+const INVESTMENTS_ANALYSIS_TABS: InvestmentsAnalysisTab[] = ['overview', 'external-flows', 'diversification'];
 
 interface Props {
   refreshToken: number;
@@ -31,6 +32,7 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
   const tabs = [
     { value: 'overview' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.overview') },
     { value: 'external-flows' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.externalFlows') },
+    { value: 'diversification' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.diversification') },
   ];
 
   return (
@@ -52,6 +54,10 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
 
       {activeTab === 'external-flows' && (
         <ExternalFlowsTab refreshToken={refreshToken} />
+      )}
+
+      {activeTab === 'diversification' && (
+        <DiversificationTab refreshToken={refreshToken} />
       )}
     </section>
   );
