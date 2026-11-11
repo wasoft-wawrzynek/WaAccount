@@ -8,6 +8,15 @@ export const InvestmentOperationType = {
 
 export type InvestmentOperationType = (typeof InvestmentOperationType)[keyof typeof InvestmentOperationType];
 
+export const ExternalOperationType = {
+  Deposit: 0,
+  Withdrawal: 1,
+  LoanDisbursement: 2,
+  LoanRepayment: 3,
+} as const;
+
+export type ExternalOperationType = (typeof ExternalOperationType)[keyof typeof ExternalOperationType];
+
 export const InvestmentAccountKind = {
   CapitalProtected: 0,
   MarketValued: 1,
@@ -67,8 +76,9 @@ export interface ExternalFlowSummary {
 
 export interface ExternalFlowOperationItem {
   id: number;
-  type: InvestmentOperationType;
+  type: ExternalOperationType;
   amount: number;
+  destinationAmount: number | null;
   date: string;
   sourceAccount: OperationAccount | null;
   destinationAccount: OperationAccount | null;

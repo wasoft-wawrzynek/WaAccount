@@ -44,11 +44,11 @@ export function AccountsSection({
       {accounts.length === 0 ? (
         <p className="text-sm text-light-600 dark:text-gray-400">{t('investments.edit.noAccounts')}</p>
       ) : (
-        <div className="grid gap-2">
+        <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
           {accounts.map((account) => (
             <div
               key={account.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-primary-600/10 dark:border-primary-500/10"
+              className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
               <button
                 type="button"
@@ -67,11 +67,11 @@ export function AccountsSection({
               </button>
               <div className="flex items-center gap-2">
                 <div className="text-right whitespace-nowrap">
-                  <span className="font-bold text-dark-900 dark:text-primary-300 block">
+                  <span className="font-bold block text-dark-900 dark:text-primary-300">
                     {formatCurrency(account.balance, account.currencyCode)}
                   </span>
                   {formatApproximatePln(account.approximateBalancePln) ? (
-                    <span className="text-xs font-semibold text-light-600 dark:text-gray-400 block">
+                    <span className="text-xs font-semibold block text-light-600 dark:text-gray-400">
                       {formatApproximatePln(account.approximateBalancePln)}
                     </span>
                   ) : null}

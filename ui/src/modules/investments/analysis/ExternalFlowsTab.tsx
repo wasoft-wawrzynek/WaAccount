@@ -6,22 +6,31 @@ import {
   getExternalFlowSummary,
 } from '../../../api/investments/endpoints';
 import {
-  InvestmentOperationType,
+  ExternalOperationType,
   type ExternalFlowOperationItem,
   type ExternalFlowSummary,
   type ExternalFlowYearlyPoint,
   type InvestmentsPagedResult,
 } from '../../../api/investments/models';
 import { AppSelect } from '../../../components/ui/AppSelect';
-import { MAIN_CURRENCY_CODE } from '../currency';
-import { getOperationTypeName } from '../enumLabels';
-import { formatCurrency, formatDate } from '../helpers';
+import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
+import {
+  formatCurrency,
+  formatDate,
+  formatSignedCurrency,
+  getSignedAmountClass,
+} from '../helpers';
 
-const DEFAULT_TYPES: InvestmentOperationType[] = [
-  InvestmentOperationType.ExternalFlow,
+const DEFAULT_TYPES: ExternalOperationType[] = [
+  ExternalOperationType.Deposit,
+  ExternalOperationType.Withdrawal,
+  ExternalOperationType.LoanDisbursement,
+  ExternalOperationType.LoanRepayment,
 ];
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
+const CHART_DEPOSITED_COLOR = 'rgb(132 255 0)';
+const CHART_NET_FLOW_COLOR = 'rgb(77 153 0)';
 
 interface Props {
   refreshToken: number;
@@ -41,14 +50,17 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
     hasMore: false,
   });
 
-  const [selectedTypes, setSelectedTypes] = useState<InvestmentOperationType[]>(DEFAULT_TYPES);
+  const [selectedTypes, setSelectedTypes] = useState<ExternalOperationType[]>(DEFAULT_TYPES);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
 
   const operationTypeOptions = useMemo(
     () => [
-      { value: InvestmentOperationType.ExternalFlow, label: t('investments.types.ExternalFlow') },
+      { value: ExternalOperationType.Deposit, label: t('investments.types.Deposit') },
+      { value: ExternalOperationType.Withdrawal, label: t('investments.types.Withdrawal') },
+      { value: ExternalOperationType.LoanDisbursement, label: t('investments.types.LoanDisbursement') },
+      { value: ExternalOperationType.LoanRepayment, label: t('investments.types.LoanRepayment') },
     ],
     [t]
   );
@@ -132,7 +144,7 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
 
   const paginationPages = useMemo(() => buildVisiblePages(currentPage, totalPages), [currentPage, totalPages]);
 
-  const handleTypeToggle = (type: InvestmentOperationType) => {
+  const handleTypeToggle = (type: ExternalOperationType) => {
     setSelectedTypes((prev) => {
       if (prev.includes(type)) {
         if (prev.length === 1) {
@@ -200,11 +212,11 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
               </h4>
               <div className="flex items-center gap-4 text-xs font-semibold">
                 <span className="inline-flex items-center gap-2 text-dark-700 dark:text-gray-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_DEPOSITED_COLOR }} />
                   {t('investments.analysis.external.chart.depositedSeries')}
                 </span>
                 <span className="inline-flex items-center gap-2 text-dark-700 dark:text-gray-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary-500" />
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_NET_FLOW_COLOR }} />
                   {t('investments.analysis.external.chart.netFlowSeries')}
                 </span>
               </div>
@@ -288,32 +300,11 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
             {t('investments.analysis.external.list.empty')}
           </p>
         ) : (
-          <>
-            <div className="md:hidden space-y-2">
-              {operationsPage.items.map((operation) => (
-                <OperationCard key={operation.id} operation={operation} />
-              ))}
-            </div>
-
-            <div className="hidden md:block overflow-x-auto rounded-2xl border border-primary-600/15 dark:border-primary-500/10">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-white/40 dark:bg-dark-800/60 text-xs font-bold uppercase tracking-wider text-dark-500 dark:text-gray-400">
-                    <th className="px-4 py-3 text-left">{t('investments.analysis.table.date')}</th>
-                    <th className="px-4 py-3 text-left">{t('investments.analysis.table.type')}</th>
-                    <th className="px-4 py-3 text-left">{t('investments.analysis.table.sourceAccount')}</th>
-                    <th className="px-4 py-3 text-left">{t('investments.analysis.table.destinationAccount')}</th>
-                    <th className="px-4 py-3 text-right">{t('investments.analysis.table.amount')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-primary-600/8 dark:divide-primary-500/8">
-                  {operationsPage.items.map((operation) => (
-                    <OperationRow key={operation.id} operation={operation} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+          <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
+            {operationsPage.items.map((operation) => (
+              <OperationRowItem key={operation.id} operation={operation} />
+            ))}
+          </div>
         )}
 
         <div className="flex items-center justify-between gap-3 pt-2">
@@ -471,13 +462,13 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
           );
         })}
 
-        <path d={depositedPath} fill="none" stroke="rgb(16 185 129)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={netFlowPath} fill="none" stroke="rgb(58 130 246)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={depositedPath} fill="none" stroke={CHART_DEPOSITED_COLOR} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={netFlowPath} fill="none" stroke={CHART_NET_FLOW_COLOR} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
 
         {points.map((point, index) => (
           <g key={point.year}>
-            <circle cx={toX(index)} cy={toY(point.deposited)} r="3.5" fill="rgb(16 185 129)" />
-            <circle cx={toX(index)} cy={toY(point.netFlow)} r="3.5" fill="rgb(58 130 246)" />
+            <circle cx={toX(index)} cy={toY(point.deposited)} r="3.5" fill={CHART_DEPOSITED_COLOR} />
+            <circle cx={toX(index)} cy={toY(point.netFlow)} r="3.5" fill={CHART_NET_FLOW_COLOR} />
             <text
               x={toX(index)}
               y={chartHeight - 12}
@@ -495,60 +486,170 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
   );
 }
 
-function OperationCard({ operation }: { operation: ExternalFlowOperationItem }) {
+function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem }) {
   const { t } = useTranslation();
   const styles = getTypeStyles(operation);
+  const amountClass = getSignedAmountClass(operation.amount);
+  const amountView = resolveOperationAmountView(operation);
 
   return (
-    <article className={`rounded-xl border-l-4 border border-dark-200/70 dark:border-dark-700/80 ${styles.rowClass} p-3.5 space-y-2`}>
-      <div className="flex items-center justify-between gap-3">
-        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${styles.badgeClass}`}>
-          {t(`investments.types.${getOperationTypeName(operation.type)}`)}
-        </span>
-        <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{formatDate(operation.date)}</span>
-      </div>
+    <article className="py-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${styles.badgeClass}`}>
+              {getBusinessTypeLabel(t, operation.type)}
+            </span>
+            <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{formatDate(operation.date)}</span>
+          </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <p className="uppercase tracking-wide font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.sourceAccount')}</p>
-          <p className="text-sm font-semibold text-dark-800 dark:text-gray-200 truncate">{operation.sourceAccount?.name ?? t('investments.analysis.external.list.externalSource')}</p>
+          {renderBusinessDetails(t, operation)}
         </div>
-        <div>
-          <p className="uppercase tracking-wide font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}</p>
-          <p className="text-sm font-semibold text-dark-800 dark:text-gray-200 truncate">{operation.destinationAccount?.name ?? t('investments.analysis.external.list.externalSource')}</p>
-        </div>
-      </div>
 
-      <p className="text-lg font-black text-dark-900 dark:text-primary-300">
-        {formatOperationAmount(operation)}
-      </p>
+        <p className="text-base font-black text-right whitespace-nowrap text-dark-700 dark:text-gray-300">
+          {renderAmountView(amountView, amountClass)}
+        </p>
+      </div>
     </article>
   );
 }
 
-function OperationRow({ operation }: { operation: ExternalFlowOperationItem }) {
-  const { t } = useTranslation();
-  const styles = getTypeStyles(operation);
+function renderBusinessDetails(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  operation: ExternalFlowOperationItem
+) {
+  const externalSource = t('investments.analysis.external.list.externalSource');
+  const sourceName = operation.sourceAccount?.name ?? externalSource;
+  const destinationName = operation.destinationAccount?.name ?? externalSource;
+
+  if (operation.type === ExternalOperationType.Deposit) {
+    return (
+      <p className="text-sm text-dark-700 dark:text-gray-300">
+        <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}:</span> {destinationName}
+      </p>
+    );
+  }
+
+  if (operation.type === ExternalOperationType.Withdrawal) {
+    return (
+      <p className="text-sm text-dark-700 dark:text-gray-300">
+        <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.sourceAccount')}:</span> {sourceName}
+      </p>
+    );
+  }
 
   return (
-    <tr className={styles.rowClass}>
-      <td className="px-4 py-2.5 text-dark-800 dark:text-gray-200 whitespace-nowrap">{formatDate(operation.date)}</td>
-      <td className="px-4 py-2.5">
-        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${styles.badgeClass}`}>
-          {t(`investments.types.${getOperationTypeName(operation.type)}`)}
-        </span>
-      </td>
-      <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{operation.sourceAccount?.name ?? t('investments.analysis.external.list.externalSource')}</td>
-      <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{operation.destinationAccount?.name ?? t('investments.analysis.external.list.externalSource')}</td>
-      <td className="px-4 py-2.5 text-right font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">{formatOperationAmount(operation)}</td>
-    </tr>
+    <p className="text-sm text-dark-700 dark:text-gray-300">
+      <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.sourceAccount')}:</span> {sourceName}
+      <span className="mx-2 text-dark-400 dark:text-dark-500">→</span>
+      <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}:</span> {destinationName}
+    </p>
   );
 }
 
-function formatOperationAmount(operation: ExternalFlowOperationItem): string {
-  const signedAmount = operation.amount;
+function getBusinessTypeLabel(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  type: ExternalOperationType
+): string {
+  switch (type) {
+    case ExternalOperationType.Deposit:
+      return t('investments.types.Deposit');
+    case ExternalOperationType.Withdrawal:
+      return t('investments.types.Withdrawal');
+    case ExternalOperationType.LoanDisbursement:
+      return t('investments.types.LoanDisbursement');
+    case ExternalOperationType.LoanRepayment:
+      return t('investments.types.LoanRepayment');
+    default:
+      return t('investments.types.Transfer');
+  }
+}
 
-  return `${signedAmount > 0 ? '+' : ''}${formatCurrency(signedAmount, MAIN_CURRENCY_CODE)}`;
+interface OperationAmountView {
+  main: string;
+  secondary: string | null;
+  mainFirst: boolean;
+}
+
+function resolveOperationAmountView(operation: ExternalFlowOperationItem): OperationAmountView {
+  if (operation.type === ExternalOperationType.Deposit) {
+    if (operation.destinationAmount !== null && operation.destinationAccount) {
+      const destinationCurrencyCode = normalizeCurrencyCode(operation.destinationAccount.currencyCode);
+      if (destinationCurrencyCode !== MAIN_CURRENCY_CODE) {
+        return {
+          main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
+          secondary: formatCurrency(operation.destinationAmount, destinationCurrencyCode),
+          mainFirst: true,
+        };
+      }
+    }
+
+    return {
+      main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
+      secondary: null,
+      mainFirst: true,
+    };
+  }
+
+  if (operation.type === ExternalOperationType.Withdrawal) {
+    if (operation.destinationAmount !== null && operation.sourceAccount) {
+      const sourceCurrencyCode = normalizeCurrencyCode(operation.sourceAccount.currencyCode);
+      if (sourceCurrencyCode !== MAIN_CURRENCY_CODE) {
+        return {
+          main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
+          secondary: formatCurrency(operation.destinationAmount, sourceCurrencyCode),
+          mainFirst: false,
+        };
+      }
+    }
+
+    return {
+      main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
+      secondary: null,
+      mainFirst: true,
+    };
+  }
+
+  const sourceCurrencyCode = normalizeCurrencyCode(operation.sourceAccount?.currencyCode);
+  const destinationCurrencyCode = normalizeCurrencyCode(operation.destinationAccount?.currencyCode);
+
+  if (operation.destinationAmount !== null) {
+    return {
+      main: formatSignedCurrency(operation.amount, sourceCurrencyCode),
+      secondary: formatCurrency(operation.destinationAmount, destinationCurrencyCode),
+      mainFirst: true,
+    };
+  }
+
+  return {
+    main: formatSignedCurrency(operation.amount, sourceCurrencyCode),
+    secondary: null,
+    mainFirst: true,
+  };
+}
+
+function renderAmountView(view: OperationAmountView, mainClass: string) {
+  if (!view.secondary) {
+    return <span className={mainClass}>{view.main}</span>;
+  }
+
+  if (view.mainFirst) {
+    return (
+      <>
+        <span className={mainClass}>{view.main}</span>
+        <span className="mx-1.5 text-dark-400 dark:text-dark-500">→</span>
+        <span className="font-semibold">{view.secondary}</span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span className="font-semibold">{view.secondary}</span>
+      <span className="mx-1.5 text-dark-400 dark:text-dark-500">→</span>
+      <span className={mainClass}>{view.main}</span>
+    </>
+  );
 }
 
 function buildChartTickValues(minValue: number, maxValue: number): number[] {
@@ -564,23 +665,20 @@ function buildChartTickValues(minValue: number, maxValue: number): number[] {
   return Array.from(new Set([maxValue, midpoint, 0, minValue].map((value) => Number(value.toFixed(2))))).sort((a, b) => b - a);
 }
 
-function getTypeStyles(operation: ExternalFlowOperationItem): { rowClass: string; badgeClass: string } {
+function getTypeStyles(operation: ExternalFlowOperationItem): { badgeClass: string } {
   if (operation.amount > 0) {
     return {
-      rowClass: 'bg-emerald-50/70 dark:bg-emerald-950/45 border-emerald-300/65 dark:border-emerald-700/75',
-      badgeClass: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+      badgeClass: 'bg-primary-100 dark:bg-primary-900/40 text-primary-800 dark:text-primary-300',
     };
   }
 
   if (operation.amount < 0) {
     return {
-      rowClass: 'bg-red-50/70 dark:bg-red-950/45 border-red-300/65 dark:border-red-700/75',
       badgeClass: 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300',
     };
   }
 
   return {
-    rowClass: 'bg-white/30 dark:bg-dark-900/20 border-dark-300/50 dark:border-dark-700/50',
     badgeClass: 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200',
   };
 }

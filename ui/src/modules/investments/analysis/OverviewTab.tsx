@@ -87,7 +87,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
           <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-primary-700 dark:text-primary-400 mb-1">
             {t('investments.analysis.cards.mainBalance')}
           </h2>
-          <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-dark-100">
+          <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-primary-300">
             {formatCurrency(summary.mainBalanceWithEstimatedPln)}
           </div>
         </div>
@@ -128,7 +128,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
                     {formatCurrency(account.balance, account.currencyCode)}
                   </p>
                   {formatApproximatePln(account.approximateBalancePln) ? (
-                    <p className="text-xs font-semibold text-dark-500 dark:text-dark-400">
+                    <p className="text-xs font-semibold text-dark-600 dark:text-dark-400">
                       {formatApproximatePln(account.approximateBalancePln)}
                     </p>
                   ) : null}
@@ -159,7 +159,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
                   <p className="font-semibold text-dark-900 dark:text-dark-100 truncate">{loan.name}</p>
                   <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{loan.purpose}</p>
                 </div>
-                <p className="font-bold text-red-600 dark:text-red-300">{formatCurrency(-Math.abs(loan.balance))}</p>
+                <p className="font-bold text-dark-900 dark:text-primary-300">{formatCurrency(-Math.abs(loan.balance))}</p>
               </button>
             ))}
           </div>

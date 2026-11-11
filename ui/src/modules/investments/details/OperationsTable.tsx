@@ -3,7 +3,12 @@ import { InvestmentOperationType, type OperationItem } from '../../../api/invest
 import { IconButton } from '../../../components/ui/IconButton';
 import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
 import { getOperationTypeName } from '../enumLabels';
-import { formatCurrency, formatDate } from '../helpers';
+import {
+  formatCurrency,
+  formatDate,
+  formatSignedCurrency,
+  getSignedAmountClass,
+} from '../helpers';
 
 interface Props {
   operations: OperationItem[];
@@ -13,41 +18,13 @@ interface Props {
   onDeleteOperation: (operation: OperationItem) => void;
 }
 
-function formatOperationAmount(item: OperationItem): string {
-  if (item.type === InvestmentOperationType.ExternalFlow) {
-    const isDeposit = !!item.destinationAccount && !item.sourceAccount;
-    const isWithdrawal = !!item.sourceAccount && !item.destinationAccount;
-
-    if (isDeposit && item.destinationAmount !== null) {
-      const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
-      return `${formatCurrency(item.amount, MAIN_CURRENCY_CODE)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
-    }
-
-    if (isWithdrawal && item.destinationAmount !== null) {
-      const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
-      return `${formatCurrency(item.destinationAmount, sourceCurrencyCode)} -> ${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
-    }
-
-    if (isDeposit) {
-      return `+${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
-    }
-
-    if (isWithdrawal) {
-      return `-${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
-    }
-
-    return formatCurrency(item.amount, MAIN_CURRENCY_CODE);
-  }
-
-  if (item.destinationAmount !== null) {
-    const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
-    const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
-    return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
-  }
-
-  const amountCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode ?? item.sourceAccount?.currencyCode);
-  return formatCurrency(item.amount, amountCurrencyCode);
-}
+type OperationDisplayType =
+  | 'Deposit'
+  | 'Withdrawal'
+  | 'Transfer'
+  | 'IncomeCredit'
+  | 'MarketValuationAdjustment'
+  | 'LoanInterestAccrual';
 
 export function OperationsTable({ operations, canManage, busy, onEditOperation, onDeleteOperation }: Props) {
   const { t } = useTranslation();
@@ -57,29 +34,33 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-sm">
-        <thead>
-          <tr className="text-left text-light-600 dark:text-gray-400 border-b border-primary-600/15 dark:border-primary-500/15">
-            <th className="py-2 pr-3">{t('investments.analysis.table.date')}</th>
-            <th className="py-2 pr-3">{t('investments.analysis.table.type')}</th>
-            <th className="py-2 pr-3">{t('investments.analysis.table.sourceAccount')}</th>
-            <th className="py-2 pr-3">{t('investments.analysis.table.destinationAccount')}</th>
-            <th className="py-2 pr-3">{t('investments.analysis.table.amount')}</th>
-            {canManage ? <th className="py-2 pr-3"></th> : null}
-          </tr>
-        </thead>
-        <tbody>
-          {operations.map((item) => (
-            <tr key={item.id} className="border-b border-primary-600/10 dark:border-primary-500/10">
-              <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{formatDate(item.date)}</td>
-              <td className="py-2 pr-3 text-dark-800 dark:text-gray-200">{t(`investments.types.${getOperationTypeName(item.type)}`)}</td>
-              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.sourceAccount?.name ?? '—'}</td>
-              <td className="py-2 pr-3 text-light-700 dark:text-gray-300">{item.destinationAccount?.name ?? '—'}</td>
-              <td className="py-2 pr-3 font-semibold text-dark-900 dark:text-primary-300">{formatOperationAmount(item)}</td>
-              {canManage ? (
-                <td className="py-2 pr-3">
-                  <div className="flex items-center gap-2 justify-end">
+    <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
+      {operations.map((item) => {
+        const displayType = resolveDisplayType(item);
+        const signedValue = resolveSignedValue(item, displayType);
+        const amountView = resolveOperationAmountView(item, displayType);
+
+        return (
+          <article key={item.id} className="py-3.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${resolveBadgeClass(signedValue)}`}>
+                    {getDisplayTypeLabel(t, item, displayType)}
+                  </span>
+                  <span className="text-xs font-semibold text-light-600 dark:text-gray-400">{formatDate(item.date)}</span>
+                </div>
+
+                {renderOperationDetails(t, item, displayType)}
+              </div>
+
+              <div className="shrink-0 text-right flex items-start gap-2">
+                <p className="text-base font-black whitespace-nowrap text-light-700 dark:text-gray-300">
+                  {renderAmountView(amountView, getSignedAmountClass(signedValue))}
+                </p>
+
+                {canManage ? (
+                  <div className="flex items-center gap-2">
                     <IconButton
                       variant="default"
                       size="sm"
@@ -104,12 +85,199 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
                       </svg>
                     </IconButton>
                   </div>
-                </td>
-              ) : null}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
+}
+
+function resolveDisplayType(item: OperationItem): OperationDisplayType {
+  if (item.type === InvestmentOperationType.ExternalFlow) {
+    return item.sourceAccount ? 'Withdrawal' : 'Deposit';
+  }
+
+  if (item.type === InvestmentOperationType.Transfer) {
+    return 'Transfer';
+  }
+
+  if (item.type === InvestmentOperationType.IncomeCredit) {
+    return 'IncomeCredit';
+  }
+
+  if (item.type === InvestmentOperationType.MarketValuationAdjustment) {
+    return 'MarketValuationAdjustment';
+  }
+
+  return 'LoanInterestAccrual';
+}
+
+function getDisplayTypeLabel(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  item: OperationItem,
+  displayType: OperationDisplayType
+): string {
+  if (displayType === 'Deposit') {
+    return t('investments.types.Deposit');
+  }
+
+  if (displayType === 'Withdrawal') {
+    return t('investments.types.Withdrawal');
+  }
+
+  return t(`investments.types.${getOperationTypeName(item.type)}`);
+}
+
+function renderOperationDetails(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  item: OperationItem,
+  displayType: OperationDisplayType
+) {
+  if (displayType === 'Deposit') {
+    return (
+      <p className="text-sm text-light-700 dark:text-gray-300">
+        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+      </p>
+    );
+  }
+
+  if (displayType === 'Withdrawal') {
+    return (
+      <p className="text-sm text-light-700 dark:text-gray-300">
+        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.sourceAccount')}:</span> {item.sourceAccount?.name ?? '—'}
+      </p>
+    );
+  }
+
+  if (displayType === 'Transfer') {
+    return (
+      <p className="text-sm text-light-700 dark:text-gray-300">
+        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.sourceAccount')}:</span> {item.sourceAccount?.name ?? '—'}
+        <span className="mx-2 text-light-500 dark:text-gray-500">→</span>
+        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+      </p>
+    );
+  }
+
+  return (
+    <p className="text-sm text-light-700 dark:text-gray-300">
+      <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+    </p>
+  );
+}
+
+interface OperationAmountView {
+  main: string;
+  secondary: string | null;
+  mainFirst: boolean;
+}
+
+function resolveOperationAmountView(item: OperationItem, displayType: OperationDisplayType): OperationAmountView {
+  if (displayType === 'Deposit') {
+    if (item.destinationAmount !== null) {
+      const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
+      return {
+        main: formatSignedCurrency(item.amount, MAIN_CURRENCY_CODE),
+        secondary: formatCurrency(item.destinationAmount, destinationCurrencyCode),
+        mainFirst: true,
+      };
+    }
+
+    return {
+      main: formatSignedCurrency(item.amount, MAIN_CURRENCY_CODE),
+      secondary: null,
+      mainFirst: true,
+    };
+  }
+
+  if (displayType === 'Withdrawal') {
+    if (item.destinationAmount !== null) {
+      const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
+      return {
+        main: formatSignedCurrency(-Math.abs(item.amount), MAIN_CURRENCY_CODE),
+        secondary: formatCurrency(item.destinationAmount, sourceCurrencyCode),
+        mainFirst: false,
+      };
+    }
+
+    return {
+      main: formatSignedCurrency(-Math.abs(item.amount), MAIN_CURRENCY_CODE),
+      secondary: null,
+      mainFirst: true,
+    };
+  }
+
+  if (displayType === 'Transfer' && item.destinationAmount !== null) {
+    const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
+    const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
+    return {
+      main: formatCurrency(item.amount, sourceCurrencyCode),
+      secondary: formatCurrency(item.destinationAmount, destinationCurrencyCode),
+      mainFirst: true,
+    };
+  }
+
+  const amountCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode ?? item.sourceAccount?.currencyCode);
+  return {
+    main: displayType === 'MarketValuationAdjustment'
+      ? formatSignedCurrency(item.amount, amountCurrencyCode)
+      : formatCurrency(item.amount, amountCurrencyCode),
+    secondary: null,
+    mainFirst: true,
+  };
+}
+
+function renderAmountView(view: OperationAmountView, mainClass: string) {
+  if (!view.secondary) {
+    return <span className={mainClass}>{view.main}</span>;
+  }
+
+  if (view.mainFirst) {
+    return (
+      <>
+        <span className={mainClass}>{view.main}</span>
+        <span className="mx-1.5 text-light-500 dark:text-gray-500">→</span>
+        <span className="font-semibold">{view.secondary}</span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span className="font-semibold">{view.secondary}</span>
+      <span className="mx-1.5 text-light-500 dark:text-gray-500">→</span>
+      <span className={mainClass}>{view.main}</span>
+    </>
+  );
+}
+
+function resolveSignedValue(item: OperationItem, displayType: OperationDisplayType): number {
+  if (displayType === 'Deposit') {
+    return Math.abs(item.amount);
+  }
+
+  if (displayType === 'Withdrawal') {
+    return -Math.abs(item.amount);
+  }
+
+  if (displayType === 'MarketValuationAdjustment') {
+    return item.amount;
+  }
+
+  return item.amount;
+}
+
+function resolveBadgeClass(signedValue: number): string {
+  if (signedValue > 0) {
+    return 'bg-primary-100 dark:bg-primary-900/40 text-primary-800 dark:text-primary-300';
+  }
+
+  if (signedValue < 0) {
+    return 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300';
+  }
+
+  return 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200';
 }

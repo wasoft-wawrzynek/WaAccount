@@ -15,6 +15,39 @@ export const formatCurrency = (value: number | null | undefined, currencyCode = 
   }).format(value);
 };
 
+export const formatSignedCurrency = (value: number | null | undefined, currencyCode = MAIN_CURRENCY_CODE): string => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return '—';
+  }
+
+  const absFormatted = formatCurrency(Math.abs(value), currencyCode);
+  if (value > 0) {
+    return `+${absFormatted}`;
+  }
+
+  if (value < 0) {
+    return `-${absFormatted}`;
+  }
+
+  return absFormatted;
+};
+
+export const getSignedAmountClass = (value: number | null | undefined): string => {
+  if (value === null || value === undefined || Number.isNaN(value)) {
+    return 'text-dark-800 dark:text-gray-200';
+  }
+
+  if (value > 0) {
+    return 'text-emerald-600 dark:text-emerald-400';
+  }
+
+  if (value < 0) {
+    return 'text-red-600 dark:text-red-400';
+  }
+
+  return 'text-dark-700 dark:text-gray-300';
+};
+
 export const formatApproximatePln = (value: number | null | undefined): string | null => {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return null;

@@ -12,9 +12,9 @@ import { MAIN_CURRENCY_CODE } from '../currency';
 import { getAccountLiquidityName } from '../enumLabels';
 import { formatApproximatePln, formatCurrency } from '../helpers';
 
-const LIQUIDITY_COLORS = ['#0ea5e9', '#f59e0b', '#22c55e'];
-const CURRENCY_COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#3b82f6', '#84cc16'];
-const MARKET_IMPACT_COLORS = ['#22c55e', '#3b82f6'];
+const LIQUIDITY_COLORS = ['#79B84D', '#2FA58A', '#4D9BC7'];
+const CURRENCY_COLORS = ['#79B84D', '#50B97D', '#2FA58A', '#3F9DB8', '#4D9BC7', '#6488D2', '#B89952'];
+const MARKET_IMPACT_COLORS = ['#79B84D', '#3F9DB8'];
 
 interface Props {
   refreshToken: number;
@@ -235,7 +235,7 @@ function DimensionCard({
     <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h4 className="text-base sm:text-lg font-bold text-dark-900 dark:text-white">{section.title}</h4>
-        <p className="text-xs font-semibold text-dark-600 dark:text-gray-300">
+        <p className="text-xs font-semibold text-dark-600 dark:text-dark-300">
           {formatCurrency(totalValue)}
         </p>
       </div>
@@ -317,7 +317,7 @@ function CategoryCard({ category, color, formatShare, t }: CategoryCardProps) {
                     {formatCurrency(account.balance, account.currencyCode)}
                   </p>
                   {approximateValue ? (
-                    <p className="text-[11px] text-dark-500 dark:text-dark-400 whitespace-nowrap">
+                    <p className="text-[11px] whitespace-nowrap text-dark-500 dark:text-dark-400">
                       {approximateValue}
                     </p>
                   ) : null}
@@ -354,7 +354,7 @@ function DonutChart({ title, slices, t }: DonutChartProps) {
           className="h-full w-full rounded-full border border-dark-200/70 dark:border-dark-700/70 shadow-inner"
           style={{ background: gradient }}
         />
-        <div className="absolute inset-[24%] rounded-full bg-white/90 dark:bg-dark-900/90 border border-dark-200/70 dark:border-dark-700/70" />
+        <div className="absolute inset-[24%] rounded-full bg-light-50 dark:bg-dark-900 border border-dark-200/70 dark:border-dark-700/70" />
       </div>
 
       {positiveSlices.length === 0 ? (
@@ -368,15 +368,21 @@ function DonutChart({ title, slices, t }: DonutChartProps) {
 
 function buildConicGradient(slices: ChartSlice[]): string {
   let offset = 0;
+  const separatorDegrees = slices.length > 1 ? 1.2 : 0;
   const segments: string[] = [];
 
   slices.forEach((slice, index) => {
     const start = offset * 360;
     const isLast = index === slices.length - 1;
     const nextOffset = offset + slice.share;
-    const end = isLast ? 360 : nextOffset * 360;
+    const rawEnd = isLast ? 360 : nextOffset * 360;
+    const end = Math.max(start, rawEnd - separatorDegrees);
 
     segments.push(`${slice.color} ${start}deg ${end}deg`);
+    if (!isLast && separatorDegrees > 0) {
+      segments.push(`rgba(12, 18, 16, 0.92) ${end}deg ${rawEnd}deg`);
+    }
+
     offset = nextOffset;
   });
 

@@ -10,9 +10,12 @@ namespace WaAccount.Investments.Functions;
 
 public class InvestmentsExternalFlowFunctions(UserContext userContext, ISender sender)
 {
-    private static readonly OperationType[] DefaultTypes =
+    private static readonly ExternalOperationType[] DefaultTypes =
     [
-        OperationType.ExternalFlow,
+        ExternalOperationType.Deposit,
+        ExternalOperationType.Withdrawal,
+        ExternalOperationType.LoanDisbursement,
+        ExternalOperationType.LoanRepayment,
     ];
 
     [Function("Investments_GetExternalFlowSummary")]
@@ -57,7 +60,7 @@ public class InvestmentsExternalFlowFunctions(UserContext userContext, ISender s
         return new OkObjectResult(result);
     }
 
-    private static List<OperationType>? ParseTypes(HttpRequest request)
+    private static List<ExternalOperationType>? ParseTypes(HttpRequest request)
     {
         var tokens = request.Query["types"]
             .SelectMany(value => value is null
@@ -70,25 +73,20 @@ public class InvestmentsExternalFlowFunctions(UserContext userContext, ISender s
             return [.. DefaultTypes];
         }
 
-        var result = new List<OperationType>();
+        var result = new List<ExternalOperationType>();
         foreach (var token in tokens)
         {
-            OperationType type;
+            ExternalOperationType type;
             if (int.TryParse(token, out var rawInt))
             {
-                if (!Enum.IsDefined(typeof(OperationType), rawInt))
+                if (!Enum.IsDefined(typeof(ExternalOperationType), rawInt))
                 {
                     return null;
                 }
 
-                type = (OperationType)rawInt;
+                type = (ExternalOperationType)rawInt;
             }
-            else if (!Enum.TryParse<OperationType>(token, ignoreCase: true, out type))
-            {
-                return null;
-            }
-
-            if (type != OperationType.ExternalFlow)
+            else if (!Enum.TryParse<ExternalOperationType>(token, ignoreCase: true, out type))
             {
                 return null;
             }

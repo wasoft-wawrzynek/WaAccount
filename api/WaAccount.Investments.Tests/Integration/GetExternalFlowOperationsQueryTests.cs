@@ -6,7 +6,7 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Queries;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
-using DtoOperationType = WaAccount.Investments.Dto.OperationType;
+using DtoExternalFlowBusinessType = WaAccount.Investments.Dto.ExternalOperationType;
 
 namespace WaAccount.Investments.Tests.Integration;
 
@@ -46,7 +46,7 @@ public class GetExternalFlowOperationsQueryTests
         var result = await handler.Handle(
             new GetExternalFlowOperationsQuery(
                 "u1",
-                [DtoOperationType.ExternalFlow],
+                [DtoExternalFlowBusinessType.Deposit, DtoExternalFlowBusinessType.Withdrawal],
                 yearB,
                 Skip: 0,
                 Take: 10),
@@ -55,7 +55,7 @@ public class GetExternalFlowOperationsQueryTests
         result.TotalCount.Should().Be(2);
         result.HasMore.Should().BeFalse();
         result.Items.Should().HaveCount(2);
-        result.Items.Select(item => item.Type).Should().Equal(DtoOperationType.ExternalFlow, DtoOperationType.ExternalFlow);
+        result.Items.Select(item => item.Type).Should().Equal(DtoExternalFlowBusinessType.Withdrawal, DtoExternalFlowBusinessType.Deposit);
         result.Items[0].Amount.Should().Be(-25m);
         result.Items[0].SourceAccount?.Name.Should().Be("Savings");
         result.Items[0].DestinationAccount.Should().BeNull();
@@ -100,7 +100,7 @@ public class GetExternalFlowOperationsQueryTests
         var result = await handler.Handle(
             new GetExternalFlowOperationsQuery(
                 "u1",
-                [DtoOperationType.ExternalFlow],
+                [DtoExternalFlowBusinessType.Deposit, DtoExternalFlowBusinessType.Withdrawal],
                 Year: null,
                 Skip: 1,
                 Take: 2),
@@ -109,9 +109,81 @@ public class GetExternalFlowOperationsQueryTests
         result.TotalCount.Should().Be(5);
         result.HasMore.Should().BeTrue();
         result.Items.Should().HaveCount(2);
-        result.Items.Select(item => item.Type).Should().Equal(DtoOperationType.ExternalFlow, DtoOperationType.ExternalFlow);
         result.Items[0].Amount.Should().Be(300m);
         result.Items[1].Amount.Should().Be(-15m);
+    }
+
+    [Fact]
+    public async Task Handle_WhenLoanTransferBusinessFiltersAreProvided_ReturnsOnlyMatchingLoanFlows()
+    {
+        await using var dbContext = CreateDbContext();
+        var userRepository = new UserRepository(dbContext);
+        var accountRepository = new AccountRepository(dbContext);
+        var operationRepository = new OperationRepository(dbContext);
+
+        await userRepository.AddAsync("u1", "User One", "github");
+
+        var savings = await accountRepository.AddAsync(new Account
+        {
+            UserId = "u1",
+            Name = "Savings",
+            Description = string.Empty,
+            CurrencyCode = "PLN",
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        var loanAccount = await accountRepository.AddAsync(new Account
+        {
+            UserId = "u1",
+            Name = "Self loan",
+            Description = string.Empty,
+            CurrencyCode = "PLN",
+            AccountType = AccountType.Loan,
+            Liquidity = Liquidity.Delayed,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        await AddTransferOperationAsync(operationRepository, "u1", 800m, 800m, new DateTime(2025, 7, 12, 0, 0, 0, DateTimeKind.Utc), savings.Id, loanAccount.Id);
+        await AddTransferOperationAsync(operationRepository, "u1", 500m, 500m, new DateTime(2025, 8, 12, 0, 0, 0, DateTimeKind.Utc), loanAccount.Id, savings.Id);
+        await AddExternalFlowOperationAsync(operationRepository, "u1", 300m, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+
+        var handler = new GetExternalFlowOperationsQueryHandler(operationRepository, accountRepository);
+
+        var disbursements = await handler.Handle(
+            new GetExternalFlowOperationsQuery(
+                "u1",
+                [DtoExternalFlowBusinessType.LoanDisbursement],
+                Year: null,
+                Skip: 0,
+                Take: 10),
+            CancellationToken.None);
+
+        disbursements.TotalCount.Should().Be(1);
+        disbursements.Items.Should().HaveCount(1);
+        disbursements.Items[0].Type.Should().Be(DtoExternalFlowBusinessType.LoanDisbursement);
+        disbursements.Items[0].Amount.Should().Be(-800m);
+        disbursements.Items[0].SourceAccount?.Name.Should().Be("Savings");
+        disbursements.Items[0].DestinationAccount?.Name.Should().Be("Self loan");
+
+        var repayments = await handler.Handle(
+            new GetExternalFlowOperationsQuery(
+                "u1",
+                [DtoExternalFlowBusinessType.LoanRepayment],
+                Year: null,
+                Skip: 0,
+                Take: 10),
+            CancellationToken.None);
+
+        repayments.TotalCount.Should().Be(1);
+        repayments.Items.Should().HaveCount(1);
+        repayments.Items[0].Type.Should().Be(DtoExternalFlowBusinessType.LoanRepayment);
+        repayments.Items[0].Amount.Should().Be(500m);
+        repayments.Items[0].SourceAccount?.Name.Should().Be("Self loan");
+        repayments.Items[0].DestinationAccount?.Name.Should().Be("Savings");
     }
 
     private static async Task AddExternalFlowOperationAsync(
@@ -146,6 +218,47 @@ public class GetExternalFlowOperationsQueryTests
                 {
                     Amount = signedAmount,
                     CurrencyCode = "PLN",
+                }
+            ],
+        });
+    }
+
+    private static async Task AddTransferOperationAsync(
+        IOperationRepository operationRepository,
+        string userId,
+        decimal sourceAmount,
+        decimal destinationAmount,
+        DateTime date,
+        int sourceAccountId,
+        int destinationAccountId)
+    {
+        if (sourceAmount <= 0)
+        {
+            throw new InvalidOperationException("Source transfer amount must be greater than zero.");
+        }
+
+        if (destinationAmount <= 0)
+        {
+            throw new InvalidOperationException("Destination transfer amount must be greater than zero.");
+        }
+
+        await operationRepository.AddAsync(new Operation
+        {
+            UserId = userId,
+            Type = DbOperationType.Transfer,
+            Date = date,
+            CreatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = sourceAccountId,
+                    Amount = -sourceAmount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = destinationAccountId,
+                    Amount = destinationAmount,
                 }
             ],
         });

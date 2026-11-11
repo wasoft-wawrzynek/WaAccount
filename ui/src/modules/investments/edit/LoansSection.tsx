@@ -43,9 +43,9 @@ export function LoansSection({
       {loans.length === 0 ? (
         <p className="text-sm text-light-600 dark:text-gray-400">{t('investments.analysis.noLoans')}</p>
       ) : (
-        <div className="grid gap-2">
+            <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
           {loans.map((loan) => (
-            <div key={loan.id} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-primary-600/10 dark:border-primary-500/10">
+                <div key={loan.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <button
                 type="button"
                 onClick={() => onOpenDetails(loan)}
@@ -60,7 +60,7 @@ export function LoansSection({
                 <p className="text-xs text-light-600 dark:text-gray-400 truncate">{loan.purpose || '—'}</p>
               </button>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-red-600 dark:text-red-300 whitespace-nowrap">{formatCurrency(-Math.abs(loan.balance))}</span>
+                <span className="font-bold whitespace-nowrap text-dark-900 dark:text-primary-300">{formatCurrency(-Math.abs(loan.balance))}</span>
                 <IconButton
                   variant="default"
                   size="sm"

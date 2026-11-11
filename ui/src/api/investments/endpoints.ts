@@ -10,7 +10,7 @@ import type {
   ExternalFlowSummary,
   ExternalFlowOperationItem,
   InvestmentsPagedResult,
-  InvestmentOperationType,
+  ExternalOperationType,
   LoanItem,
   LoanDetails,
   CreateLoanRequest,
@@ -154,7 +154,7 @@ export const getExternalFlowOperations = async ({
   skip,
   take,
 }: {
-  types: InvestmentOperationType[];
+  types: ExternalOperationType[];
   year: number | null;
   skip: number;
   take: number;

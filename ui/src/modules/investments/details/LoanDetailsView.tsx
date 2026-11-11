@@ -120,7 +120,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
             <p className="text-xs text-light-600 dark:text-gray-400">{details.purpose || '—'}</p>
           </div>
         </div>
-        <p className="text-2xl font-black text-red-600 dark:text-red-300">
+        <p className="text-2xl font-black text-dark-900 dark:text-primary-300">
           {formatCurrency(-Math.abs(details.balance))}
         </p>
       </div>
