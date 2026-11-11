@@ -6,6 +6,7 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Queries;
 using WaAccount.Investments.Services;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Tests.Integration;
 
@@ -16,8 +17,8 @@ public class GetDiversificationSummaryQueryTests
     {
         await using var dbContext = CreateDbContext();
         var userRepository = new UserRepository(dbContext);
-        var accountRepository = new InvestmentAccountRepository(dbContext);
-        var operationRepository = new InvestmentOperationRepository(dbContext);
+        var accountRepository = new AccountRepository(dbContext);
+        var operationRepository = new OperationRepository(dbContext);
         var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
         var valuationService = new StubAccountBalancePlnValuationService(new Dictionary<int, decimal?>
         {
@@ -26,56 +27,52 @@ public class GetDiversificationSummaryQueryTests
 
         await userRepository.AddAsync("u1", "User One", "github");
 
-        var instantPln = await accountRepository.AddAsync(new InvestmentAccount
+        var instantPln = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Savings PLN",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = "PLN",
-            Kind = InvestmentAccountKind.CapitalProtected,
-            Liquidity = InvestmentAccountLiquidity.Instant,
-            IsArchived = false,
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
-        var delayedEur = await accountRepository.AddAsync(new InvestmentAccount
+        var delayedEur = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "ETF EUR",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = "eur",
-            Kind = InvestmentAccountKind.MarketValued,
-            Liquidity = InvestmentAccountLiquidity.Delayed,
-            IsArchived = false,
+            AccountType = AccountType.MarketValued,
+            Liquidity = Liquidity.Delayed,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
-        var retirementUsdWithoutValuation = await accountRepository.AddAsync(new InvestmentAccount
+        var retirementUsdWithoutValuation = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Retirement USD",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = "USD",
-            Kind = InvestmentAccountKind.CapitalProtected,
-            Liquidity = InvestmentAccountLiquidity.LockedUntilRetirement,
-            IsArchived = false,
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.LockedUntilRetirement,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
-        _ = await accountRepository.AddAsync(new InvestmentAccount
+        _ = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Loan",
-            Purpose = "Bridge",
+            Description = "Bridge",
             CurrencyCode = "PLN",
-            Kind = InvestmentAccountKind.Loan,
-            Liquidity = InvestmentAccountLiquidity.Delayed,
-            IsArchived = false,
+            AccountType = AccountType.Loan,
+            Liquidity = Liquidity.Delayed,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
         await AddDepositAsync(operationRepository, "u1", instantPln.Id, amount: 1200m);
@@ -117,20 +114,33 @@ public class GetDiversificationSummaryQueryTests
     }
 
     private static async Task AddDepositAsync(
-        IInvestmentOperationRepository operationRepository,
+        IOperationRepository operationRepository,
         string userId,
         int destinationAccountId,
         decimal amount)
     {
-        await operationRepository.AddAsync(new InvestmentOperation
+        await operationRepository.AddAsync(new Operation
         {
             UserId = userId,
-            Type = InvestmentOperationType.Deposit,
-            Amount = amount,
+            Type = DbOperationType.ExternalFlow,
             Date = DateTime.UtcNow,
-            DestinationAccountId = destinationAccountId,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = destinationAccountId,
+                    Amount = amount,
+                }
+            ],
+            ExternalOperationEntries =
+            [
+                new ExternalOperationEntry
+                {
+                    Amount = amount,
+                    CurrencyCode = "PLN",
+                }
+            ],
         });
     }
 
@@ -146,7 +156,7 @@ public class GetDiversificationSummaryQueryTests
     private sealed class StubAccountBalancePlnValuationService(IReadOnlyDictionary<int, decimal?> accountBalances) : IAccountBalancePlnValuationService
     {
         public Task<AccountBalancePlnValuation> BuildAsync(
-            IReadOnlyCollection<InvestmentAccount> accounts,
+            IReadOnlyCollection<Account> accounts,
             IReadOnlyDictionary<int, decimal> accountBalancesById,
             decimal mainBalance,
             CancellationToken cancellationToken = default)

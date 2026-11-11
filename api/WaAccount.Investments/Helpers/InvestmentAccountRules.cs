@@ -1,6 +1,6 @@
 namespace WaAccount.Investments.Services;
 
-public static class InvestmentAccountRules
+public static class AccountRules
 {
     public static string NormalizeName(string? value)
     {

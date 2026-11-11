@@ -7,7 +7,7 @@ namespace WaAccount.Investments.Commands;
 
 public record DeleteOperationCommand(int OperationId, string UserId) : IRequest;
 
-public class DeleteOperationCommandHandler(IInvestmentOperationRepository operationRepository, IInvestmentAccountRepository accountRepository, IInvestmentsLedgerService ledgerService, ILogger<DeleteOperationCommandHandler> logger) : IRequestHandler<DeleteOperationCommand>
+public class DeleteOperationCommandHandler(IOperationRepository operationRepository, IAccountRepository accountRepository, IInvestmentsLedgerService ledgerService, ILogger<DeleteOperationCommandHandler> logger) : IRequestHandler<DeleteOperationCommand>
 {
     public async Task Handle(DeleteOperationCommand command, CancellationToken cancellationToken)
     {
@@ -21,8 +21,8 @@ public class DeleteOperationCommandHandler(IInvestmentOperationRepository operat
 
         var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
         var simulatedOperations = existingOperations.Where(item => item.Id != command.OperationId).ToList();
-        var accounts = await accountRepository.GetByUserIdAsync(command.UserId, includeArchived: true, cancellationToken);
-        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.Kind);
+        var accounts = await accountRepository.GetByUserIdAsync(command.UserId, includeInactive: true, cancellationToken);
+        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.AccountType);
         var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
         ledgerService.BuildState(simulatedOperations, accountKindsById, accountCurrenciesById);
 

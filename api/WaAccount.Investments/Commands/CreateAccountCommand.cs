@@ -9,7 +9,7 @@ namespace WaAccount.Investments.Commands;
 
 public record CreateAccountCommand(string UserId, string? UserName, string? IdentityProvider, CreateAccountRequest Request) : IRequest<int>;
 
-public class CreateAccountCommandHandler(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, ILogger<CreateAccountCommandHandler> logger) : IRequestHandler<CreateAccountCommand, int>
+public class CreateAccountCommandHandler(IUserRepository userRepository, IAccountRepository accountRepository, ILogger<CreateAccountCommandHandler> logger) : IRequestHandler<CreateAccountCommand, int>
 {
     public async Task<int> Handle(CreateAccountCommand command, CancellationToken cancellationToken)
     {
@@ -29,17 +29,16 @@ public class CreateAccountCommandHandler(IUserRepository userRepository, IInvest
         }
 
         var now = DateTime.UtcNow;
-        var account = new InvestmentAccount
+        var account = new Account
         {
             UserId = command.UserId,
-            Name = InvestmentAccountRules.NormalizeName(command.Request.Name),
-            Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose),
-            CurrencyCode = InvestmentAccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode),
-            Kind = command.Request.Kind.ToDomain(),
+            Name = AccountRules.NormalizeName(command.Request.Name),
+            Description = AccountRules.NormalizePurpose(command.Request.Purpose),
+            CurrencyCode = AccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode),
+            AccountType = command.Request.Kind.ToDomain(),
             Liquidity = command.Request.Liquidity.ToDomain(),
-            IsArchived = false,
-            CreatedAt = now,
-            UpdatedAt = now
+            IsActive = true,
+            CreatedAt = now
         };
 
         var saved = await accountRepository.AddAsync(account, cancellationToken);

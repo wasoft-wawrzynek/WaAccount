@@ -15,64 +15,63 @@ public class GetExternalFlowSummaryQueryTests
     {
         await using var dbContext = CreateDbContext();
         var userRepository = new UserRepository(dbContext);
-        var accountRepository = new InvestmentAccountRepository(dbContext);
-        var operationRepository = new InvestmentOperationRepository(dbContext);
+        var accountRepository = new AccountRepository(dbContext);
+        var operationRepository = new OperationRepository(dbContext);
         var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
-        var savings = await accountRepository.AddAsync(new InvestmentAccount
+        var savings = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Savings",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = "PLN",
-            Kind = InvestmentAccountKind.CapitalProtected,
-            Liquidity = InvestmentAccountLiquidity.Instant,
-            IsArchived = false,
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
-        var loan = await accountRepository.AddAsync(new InvestmentAccount
+        var loan = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Retirement Loan",
-            Purpose = "Bridge",
+            Description = "Bridge",
             CurrencyCode = "PLN",
-            Kind = InvestmentAccountKind.Loan,
-            Liquidity = InvestmentAccountLiquidity.Delayed,
-            IsArchived = false,
+            AccountType = AccountType.Loan,
+            Liquidity = Liquidity.Delayed,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
         var currentYear = DateTime.UtcNow.Year;
         var firstYear = currentYear - 2;
 
-        await AddOperationAsync(operationRepository, "u1", InvestmentOperationType.Deposit, amount: 1000m, new DateTime(firstYear, 1, 10, 0, 0, 0, DateTimeKind.Utc), destinationAccountId: savings.Id);
-        await AddOperationAsync(operationRepository, "u1", InvestmentOperationType.LoanDisbursement, amount: 200m, new DateTime(firstYear, 3, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: savings.Id, destinationAccountId: loan.Id);
-        await AddOperationAsync(operationRepository, "u1", InvestmentOperationType.LoanRepayment, amount: 50m, new DateTime(firstYear + 1, 1, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: loan.Id, destinationAccountId: savings.Id);
-        await AddOperationAsync(operationRepository, "u1", InvestmentOperationType.Deposit, amount: 300m, new DateTime(firstYear + 1, 6, 10, 0, 0, 0, DateTimeKind.Utc), destinationAccountId: savings.Id);
-        await AddOperationAsync(operationRepository, "u1", InvestmentOperationType.LoanDisbursement, amount: 100m, new DateTime(firstYear + 1, 12, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: savings.Id, destinationAccountId: loan.Id);
+        await AddExternalFlowOperationAsync(operationRepository, "u1", 1000m, new DateTime(firstYear, 1, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+        await AddTransferOperationAsync(operationRepository, "u1", amount: 200m, new DateTime(firstYear, 3, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: savings.Id, destinationAccountId: loan.Id);
+        await AddTransferOperationAsync(operationRepository, "u1", amount: 50m, new DateTime(firstYear + 1, 1, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: loan.Id, destinationAccountId: savings.Id);
+        await AddExternalFlowOperationAsync(operationRepository, "u1", 300m, new DateTime(firstYear + 1, 6, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+        await AddExternalFlowOperationAsync(operationRepository, "u1", -100m, new DateTime(firstYear + 1, 10, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+        await AddTransferOperationAsync(operationRepository, "u1", amount: 100m, new DateTime(firstYear + 1, 12, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: savings.Id, destinationAccountId: loan.Id);
 
         var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository, ledgerService);
 
         var result = await handler.Handle(new GetExternalFlowSummaryQuery("u1"), CancellationToken.None);
 
         result.TotalDeposited.Should().Be(1300m);
-        result.TotalNetFlow.Should().Be(1050m);
+        result.TotalNetFlow.Should().Be(1200m);
         result.TotalInLoans.Should().Be(250m);
         result.YearsInAverage.Should().Be(3);
         result.AverageYearlyDeposited.Should().Be(433.33m);
-        result.AverageYearlyNetFlow.Should().Be(350m);
+        result.AverageYearlyNetFlow.Should().Be(400m);
 
         result.YearlyPoints.Should().HaveCount(3);
         result.YearlyPoints.Select(item => item.Year).Should().Equal(firstYear, firstYear + 1, currentYear);
         result.YearlyPoints[0].Deposited.Should().Be(1000m);
-        result.YearlyPoints[0].NetFlow.Should().Be(800m);
+        result.YearlyPoints[0].NetFlow.Should().Be(1000m);
         result.YearlyPoints[1].Deposited.Should().Be(300m);
-        result.YearlyPoints[1].NetFlow.Should().Be(250m);
+        result.YearlyPoints[1].NetFlow.Should().Be(200m);
         result.YearlyPoints[2].Deposited.Should().Be(0m);
         result.YearlyPoints[2].NetFlow.Should().Be(0m);
     }
@@ -82,29 +81,28 @@ public class GetExternalFlowSummaryQueryTests
     {
         await using var dbContext = CreateDbContext();
         var userRepository = new UserRepository(dbContext);
-        var accountRepository = new InvestmentAccountRepository(dbContext);
-        var operationRepository = new InvestmentOperationRepository(dbContext);
+        var accountRepository = new AccountRepository(dbContext);
+        var operationRepository = new OperationRepository(dbContext);
         var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
-        var savings = await accountRepository.AddAsync(new InvestmentAccount
+        var savings = await accountRepository.AddAsync(new Account
         {
             UserId = "u1",
             Name = "Savings",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = "PLN",
-            Kind = InvestmentAccountKind.CapitalProtected,
-            Liquidity = InvestmentAccountLiquidity.Instant,
-            IsArchived = false,
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         });
 
-        await AddOperationAsync(
+        await AddInternalOnlyOperationAsync(
             operationRepository,
             "u1",
-            InvestmentOperationType.IncomeCredit,
+            OperationType.IncomeCredit,
             amount: 120m,
             date: new DateTime(DateTime.UtcNow.Year, 1, 5, 0, 0, 0, DateTimeKind.Utc),
             destinationAccountId: savings.Id);
@@ -122,25 +120,102 @@ public class GetExternalFlowSummaryQueryTests
         result.YearlyPoints.Should().BeEmpty();
     }
 
-    private static async Task AddOperationAsync(
-        IInvestmentOperationRepository operationRepository,
+    private static async Task AddExternalFlowOperationAsync(
+        IOperationRepository operationRepository,
         string userId,
-        InvestmentOperationType type,
+        decimal signedAmount,
+        DateTime date,
+        int accountId)
+    {
+        if (signedAmount == 0)
+        {
+            throw new InvalidOperationException("External-flow amount cannot be zero.");
+        }
+
+        await operationRepository.AddAsync(new Operation
+        {
+            UserId = userId,
+            Type = OperationType.ExternalFlow,
+            Date = date,
+            CreatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = accountId,
+                    Amount = signedAmount,
+                }
+            ],
+            ExternalOperationEntries =
+            [
+                new ExternalOperationEntry
+                {
+                    Amount = signedAmount,
+                    CurrencyCode = "PLN",
+                }
+            ],
+        });
+    }
+
+    private static async Task AddTransferOperationAsync(
+        IOperationRepository operationRepository,
+        string userId,
         decimal amount,
         DateTime date,
-        int? sourceAccountId = null,
-        int? destinationAccountId = null)
+        int sourceAccountId,
+        int destinationAccountId)
     {
-        await operationRepository.AddAsync(new InvestmentOperation
+        await operationRepository.AddAsync(new Operation
+        {
+            UserId = userId,
+            Type = OperationType.Transfer,
+            Date = date,
+            CreatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = sourceAccountId,
+                    Amount = -amount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = destinationAccountId,
+                    Amount = amount,
+                }
+            ],
+            ExternalOperationEntries = [],
+        });
+    }
+
+    private static async Task AddInternalOnlyOperationAsync(
+        IOperationRepository operationRepository,
+        string userId,
+        OperationType type,
+        decimal amount,
+        DateTime date,
+        int destinationAccountId)
+    {
+        if (type != OperationType.IncomeCredit && type != OperationType.LoanInterestAccrual && type != OperationType.MarketValuationAdjustment)
+        {
+            throw new InvalidOperationException($"Unsupported operation type {type} in test setup.");
+        }
+
+        await operationRepository.AddAsync(new Operation
         {
             UserId = userId,
             Type = type,
-            Amount = amount,
             Date = date,
-            SourceAccountId = sourceAccountId,
-            DestinationAccountId = destinationAccountId,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = destinationAccountId,
+                    Amount = amount,
+                }
+            ],
+            ExternalOperationEntries = [],
         });
     }
 

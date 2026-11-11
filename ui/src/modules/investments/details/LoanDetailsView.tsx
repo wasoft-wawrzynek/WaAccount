@@ -5,7 +5,7 @@ import {
   getInvestmentsAccounts,
   getInvestmentsLoanDetails,
 } from '../../../api/investments/endpoints';
-import { InvestmentOperationType, type AccountItem, type LoanDetails } from '../../../api/investments/models';
+import { type AccountItem, type LoanDetails } from '../../../api/investments/models';
 import type { WorkspaceMode } from '../../../components/WorkspaceModeSwitch';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
@@ -21,7 +21,7 @@ import {
   WithdrawalDialog,
 } from './OperationDialogs';
 import { OperationsTable } from './OperationsTable';
-import { useOperationEditor } from './useOperationEditor';
+import { OperationEditorType, useOperationEditor } from './useOperationEditor';
 
 interface Props {
   mode: WorkspaceMode;
@@ -130,8 +130,8 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
           <AppButton
             variant="primary"
             onClick={() => editor.openCreateOperation({
-              type: InvestmentOperationType.LoanDisbursement,
-              destinationAccountId: details.id,
+              type: OperationEditorType.LoanDisbursement,
+              destinationAccountId: details.accountId,
               lockDestination: true,
             })}
           >
@@ -140,8 +140,8 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
           <AppButton
             variant="secondary"
             onClick={() => editor.openCreateOperation({
-              type: InvestmentOperationType.LoanRepayment,
-              sourceAccountId: details.id,
+              type: OperationEditorType.LoanRepayment,
+              sourceAccountId: details.accountId,
               lockSource: true,
             })}
           >
@@ -150,8 +150,8 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
           <AppButton
             variant="secondary"
             onClick={() => editor.openCreateOperation({
-              type: InvestmentOperationType.LoanInterestAccrual,
-              destinationAccountId: details.id,
+              type: OperationEditorType.LoanInterestAccrual,
+              destinationAccountId: details.accountId,
               lockDestination: true,
             })}
           >
@@ -172,7 +172,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       </section>
 
       <DepositDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.Deposit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Deposit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -193,7 +193,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <WithdrawalDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.Withdrawal}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Withdrawal}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -209,7 +209,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <IncomeCreditDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.IncomeCredit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.IncomeCredit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -225,7 +225,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <MarketValuationDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.MarketValuationAdjustment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.MarketValuationAdjustment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -241,7 +241,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <TransferDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.Transfer}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Transfer}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -263,16 +263,21 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <LoanDisbursementDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.LoanDisbursement}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanDisbursement}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
         amount={editor.operationAmount}
+        destinationAmount={editor.operationDestinationAmount}
         date={editor.operationDate}
         notes={editor.operationNotes}
         sourceAccount={editor.sourceAccountLocked ? undefined : sourceAccountField}
         destinationAccount={editor.destinationAccountLocked ? undefined : destinationAccountField}
+        showDestinationAmount={editor.requiresDestinationAmount}
+        amountCurrencyCode={editor.selectedSourceAccountCurrencyCode}
+        destinationAmountCurrencyCode={editor.selectedDestinationAccountCurrencyCode}
         onAmountChange={editor.setOperationAmount}
+        onDestinationAmountChange={editor.setOperationDestinationAmount}
         onDateChange={editor.setOperationDate}
         onNotesChange={editor.setOperationNotes}
         onClose={editor.closeOperationModal}
@@ -280,16 +285,21 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <LoanRepaymentDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.LoanRepayment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanRepayment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
         amount={editor.operationAmount}
+        destinationAmount={editor.operationDestinationAmount}
         date={editor.operationDate}
         notes={editor.operationNotes}
         sourceAccount={editor.sourceAccountLocked ? undefined : sourceAccountField}
         destinationAccount={editor.destinationAccountLocked ? undefined : destinationAccountField}
+        showDestinationAmount={editor.requiresDestinationAmount}
+        amountCurrencyCode={editor.selectedSourceAccountCurrencyCode}
+        destinationAmountCurrencyCode={editor.selectedDestinationAccountCurrencyCode}
         onAmountChange={editor.setOperationAmount}
+        onDestinationAmountChange={editor.setOperationDestinationAmount}
         onDateChange={editor.setOperationDate}
         onNotesChange={editor.setOperationNotes}
         onClose={editor.closeOperationModal}
@@ -297,7 +307,7 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
       />
 
       <LoanInterestAccrualDialog
-        open={editor.isOperationModalOpen && editor.operationType === InvestmentOperationType.LoanInterestAccrual}
+        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanInterestAccrual}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}

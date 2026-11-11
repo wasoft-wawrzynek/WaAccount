@@ -8,7 +8,7 @@ namespace WaAccount.Investments.Queries;
 public record GetAccountsQuery(string UserId, bool IncludeArchived) : IRequest<List<AccountItem>>;
 
 public class GetAccountsQueryHandler(
-    IInvestmentAccountRepository accountRepository,
+    IAccountRepository accountRepository,
     IInvestmentsLedgerService ledgerService,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
 {
@@ -28,17 +28,17 @@ public class GetAccountsQueryHandler(
             {
                 Id = account.Id,
                 Name = account.Name,
-                Purpose = account.Purpose,
+                Purpose = account.Description ?? string.Empty,
                 CurrencyCode = account.CurrencyCode,
-                Kind = account.Kind.ToContract(),
+                Kind = account.AccountType.ToContract(),
                 Liquidity = account.Liquidity.ToContract(),
-                IsArchived = account.IsArchived,
+                IsArchived = !account.IsActive,
                 Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
                 ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
                     ? approximateBalancePln
                     : null,
                 CreatedAt = account.CreatedAt,
-                UpdatedAt = account.UpdatedAt
+                UpdatedAt = account.CreatedAt
             })
             .ToList();
     }

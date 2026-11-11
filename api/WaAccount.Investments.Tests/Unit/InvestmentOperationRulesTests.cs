@@ -4,13 +4,13 @@ using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Tests.Unit;
 
-public class InvestmentOperationRulesTests
+public class OperationRulesTests
 {
     [Fact]
     public void ValidatePayload_WhenMarketValuationWithoutCurrentAccountValue_Throws()
     {
-        var action = () => InvestmentOperationRules.ValidatePayload(new OperationPayload(
-            Type: InvestmentOperationType.MarketValuationAdjustment,
+        var action = () => OperationRules.ValidatePayload(new OperationPayload(
+            Type: OperationType.MarketValuationAdjustment,
             Amount: 0m,
             DestinationAmount: null,
             CurrentAccountValue: null,
@@ -26,10 +26,10 @@ public class InvestmentOperationRulesTests
     [Fact]
     public void ValidateAccountKinds_WhenIncomeCreditDestinationIsNotCapitalProtected_Throws()
     {
-        var destination = CreateAccount(InvestmentAccountKind.MarketValued, "PLN");
+        var destination = CreateAccount(AccountType.MarketValued, "PLN");
 
-        var action = () => InvestmentOperationRules.ValidateAccountKinds(
-            InvestmentOperationType.IncomeCredit,
+        var action = () => OperationRules.ValidateAccountKinds(
+            OperationType.IncomeCredit,
             sourceAccount: null,
             destinationAccount: destination,
             destinationAmount: null);
@@ -41,11 +41,11 @@ public class InvestmentOperationRulesTests
     [Fact]
     public void ValidateAccountKinds_WhenTransferCurrenciesDifferAndDestinationAmountMissing_Throws()
     {
-        var source = CreateAccount(InvestmentAccountKind.CapitalProtected, "PLN");
-        var destination = CreateAccount(InvestmentAccountKind.MarketValued, "USD");
+        var source = CreateAccount(AccountType.CapitalProtected, "PLN");
+        var destination = CreateAccount(AccountType.MarketValued, "USD");
 
-        var action = () => InvestmentOperationRules.ValidateAccountKinds(
-            InvestmentOperationType.Transfer,
+        var action = () => OperationRules.ValidateAccountKinds(
+            OperationType.Transfer,
             source,
             destination,
             destinationAmount: null);
@@ -57,11 +57,11 @@ public class InvestmentOperationRulesTests
     [Fact]
     public void ValidateAccountKinds_WhenTransferCurrenciesAreSameAndDestinationAmountIsProvided_Throws()
     {
-        var source = CreateAccount(InvestmentAccountKind.CapitalProtected, "PLN");
-        var destination = CreateAccount(InvestmentAccountKind.MarketValued, "PLN");
+        var source = CreateAccount(AccountType.CapitalProtected, "PLN");
+        var destination = CreateAccount(AccountType.MarketValued, "PLN");
 
-        var action = () => InvestmentOperationRules.ValidateAccountKinds(
-            InvestmentOperationType.Transfer,
+        var action = () => OperationRules.ValidateAccountKinds(
+            OperationType.Transfer,
             source,
             destination,
             destinationAmount: 123m);
@@ -71,47 +71,48 @@ public class InvestmentOperationRulesTests
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenDepositDestinationCurrencyDiffersFromPlnAndDestinationAmountMissing_Throws()
+    public void ValidateAccountKinds_WhenExternalFlowAccountCurrencyDiffersFromPlnAndDestinationAmountMissing_Throws()
     {
-        var destination = CreateAccount(InvestmentAccountKind.MarketValued, "EUR");
+        var destination = CreateAccount(AccountType.MarketValued, "EUR");
 
-        var action = () => InvestmentOperationRules.ValidateAccountKinds(
-            InvestmentOperationType.Deposit,
+        var action = () => OperationRules.ValidateAccountKinds(
+            OperationType.ExternalFlow,
             sourceAccount: null,
             destinationAccount: destination,
             destinationAmount: null);
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("*DestinationAmount is required when deposit destination account currency differs from PLN*");
+            .WithMessage("*DestinationAmount is required when external-flow account currency differs from PLN*");
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenDepositDestinationCurrencyIsPlnAndDestinationAmountProvided_Throws()
+    public void ValidateAccountKinds_WhenExternalFlowAccountCurrencyIsPlnAndDestinationAmountProvided_Throws()
     {
-        var destination = CreateAccount(InvestmentAccountKind.CapitalProtected, "PLN");
+        var destination = CreateAccount(AccountType.CapitalProtected, "PLN");
 
-        var action = () => InvestmentOperationRules.ValidateAccountKinds(
-            InvestmentOperationType.Deposit,
+        var action = () => OperationRules.ValidateAccountKinds(
+            OperationType.ExternalFlow,
             sourceAccount: null,
             destinationAccount: destination,
             destinationAmount: 123m);
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("*DestinationAmount must be empty when deposit destination account is in PLN*");
+            .WithMessage("*DestinationAmount must be empty when external-flow account is in PLN*");
     }
 
-    private static InvestmentAccount CreateAccount(InvestmentAccountKind kind, string currencyCode)
+    private static Account CreateAccount(AccountType kind, string currencyCode)
     {
-        return new InvestmentAccount
+        return new Account
         {
             Id = 1,
             UserId = "u1",
             Name = "Test",
+            Description = string.Empty,
             CurrencyCode = currencyCode,
-            Kind = kind,
-            Liquidity = InvestmentAccountLiquidity.Instant,
+            AccountType = kind,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
         };
     }
 }

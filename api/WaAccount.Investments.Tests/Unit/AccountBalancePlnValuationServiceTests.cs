@@ -17,8 +17,8 @@ public class AccountBalancePlnValuationServiceTests
 
         var accounts = new[]
         {
-            CreateAccount(1, "PLN", InvestmentAccountKind.CapitalProtected),
-            CreateAccount(2, "EUR", InvestmentAccountKind.MarketValued),
+            CreateAccount(1, "PLN", AccountType.CapitalProtected),
+            CreateAccount(2, "EUR", AccountType.MarketValued),
         };
         var balances = new Dictionary<int, decimal>
         {
@@ -42,7 +42,7 @@ public class AccountBalancePlnValuationServiceTests
 
         var accounts = new[]
         {
-            CreateAccount(5, "USD", InvestmentAccountKind.MarketValued),
+            CreateAccount(5, "USD", AccountType.MarketValued),
         };
         var balances = new Dictionary<int, decimal>
         {
@@ -65,9 +65,9 @@ public class AccountBalancePlnValuationServiceTests
 
         var accounts = new[]
         {
-            CreateAccount(1, "EUR", InvestmentAccountKind.CapitalProtected),
-            CreateAccount(2, "EUR", InvestmentAccountKind.MarketValued),
-            CreateAccount(3, "USD", InvestmentAccountKind.MarketValued),
+            CreateAccount(1, "EUR", AccountType.CapitalProtected),
+            CreateAccount(2, "EUR", AccountType.MarketValued),
+            CreateAccount(3, "USD", AccountType.MarketValued),
         };
         var balances = new Dictionary<int, decimal>
         {
@@ -91,7 +91,7 @@ public class AccountBalancePlnValuationServiceTests
 
         var accounts = new[]
         {
-            CreateAccount(9, "USD", InvestmentAccountKind.Loan),
+            CreateAccount(9, "USD", AccountType.Loan),
         };
         var balances = new Dictionary<int, decimal>
         {
@@ -107,20 +107,19 @@ public class AccountBalancePlnValuationServiceTests
 
     private static readonly DateTime TestDate = new(2026, 11, 3, 0, 0, 0, DateTimeKind.Utc);
 
-    private static InvestmentAccount CreateAccount(int id, string currencyCode, InvestmentAccountKind kind)
+    private static Account CreateAccount(int id, string currencyCode, AccountType kind)
     {
-        return new InvestmentAccount
+        return new Account
         {
             Id = id,
             UserId = "u1",
             Name = $"Account {id}",
-            Purpose = string.Empty,
+            Description = string.Empty,
             CurrencyCode = currencyCode,
-            Kind = kind,
-            Liquidity = InvestmentAccountLiquidity.Instant,
-            IsArchived = false,
+            AccountType = kind,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
             CreatedAt = TestDate,
-            UpdatedAt = TestDate,
         };
     }
 

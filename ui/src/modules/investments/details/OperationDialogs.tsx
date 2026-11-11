@@ -1,9 +1,7 @@
 import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { InvestmentOperationType } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
-import { getOperationTypeName } from '../enumLabels';
 import { inputClass, labelClass } from '../edit/formStyles';
 import { ModalShell } from '../edit/ModalShell';
 
@@ -47,9 +45,9 @@ function formatLabelWithCurrency(label: string, currencyCode?: string): string {
 function getDialogTitle(
   t: (key: string, options?: Record<string, unknown>) => string,
   isEditing: boolean,
-  type: InvestmentOperationType
+  typeName: string
 ): string {
-  const typeLabel = t(`investments.types.${getOperationTypeName(type)}`);
+  const typeLabel = t(`investments.types.${typeName}`);
   return isEditing
     ? t('investments.detail.dialog.editTitle', { type: typeLabel })
     : t('investments.detail.dialog.addTitle', { type: typeLabel });
@@ -165,7 +163,7 @@ export function DepositDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.Deposit)}
+      title={getDialogTitle(t, isEditing, 'Deposit')}
       saving={saving}
       error={error}
       date={date}
@@ -229,7 +227,7 @@ export function WithdrawalDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.Withdrawal)}
+      title={getDialogTitle(t, isEditing, 'Withdrawal')}
       saving={saving}
       error={error}
       date={date}
@@ -276,7 +274,7 @@ export function IncomeCreditDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.IncomeCredit)}
+      title={getDialogTitle(t, isEditing, 'IncomeCredit')}
       saving={saving}
       error={error}
       date={date}
@@ -327,7 +325,7 @@ export function MarketValuationDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.MarketValuationAdjustment)}
+      title={getDialogTitle(t, isEditing, 'MarketValuationAdjustment')}
       saving={saving}
       error={error}
       date={date}
@@ -388,7 +386,7 @@ export function TransferDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.Transfer)}
+      title={getDialogTitle(t, isEditing, 'Transfer')}
       saving={saving}
       error={error}
       date={date}
@@ -441,23 +439,33 @@ export function LoanDisbursementDialog({
   date,
   notes,
   amount,
+  destinationAmount,
+  showDestinationAmount,
+  amountCurrencyCode,
+  destinationAmountCurrencyCode,
   sourceAccount,
   destinationAccount,
   onDateChange,
   onNotesChange,
   onAmountChange,
+  onDestinationAmountChange,
   onClose,
   onSubmit,
 }: AmountDialogProps & {
+  destinationAmount: string;
+  showDestinationAmount: boolean;
+  amountCurrencyCode?: string;
+  destinationAmountCurrencyCode?: string;
   sourceAccount?: AccountSelectField;
   destinationAccount?: AccountSelectField;
+  onDestinationAmountChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
 
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanDisbursement)}
+      title={getDialogTitle(t, isEditing, 'LoanDisbursement')}
       saving={saving}
       error={error}
       date={date}
@@ -471,7 +479,9 @@ export function LoanDisbursementDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={labelClass}>
+          {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
+        </label>
         <input
           type="number"
           step="0.01"
@@ -481,6 +491,21 @@ export function LoanDisbursementDialog({
           className={inputClass}
         />
       </div>
+      {showDestinationAmount ? (
+        <div>
+          <label className={labelClass}>
+            {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={destinationAmount}
+            onChange={(event) => onDestinationAmountChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+      ) : null}
     </OperationDialogShell>
   );
 }
@@ -493,23 +518,33 @@ export function LoanRepaymentDialog({
   date,
   notes,
   amount,
+  destinationAmount,
+  showDestinationAmount,
+  amountCurrencyCode,
+  destinationAmountCurrencyCode,
   sourceAccount,
   destinationAccount,
   onDateChange,
   onNotesChange,
   onAmountChange,
+  onDestinationAmountChange,
   onClose,
   onSubmit,
 }: AmountDialogProps & {
+  destinationAmount: string;
+  showDestinationAmount: boolean;
+  amountCurrencyCode?: string;
+  destinationAmountCurrencyCode?: string;
   sourceAccount?: AccountSelectField;
   destinationAccount?: AccountSelectField;
+  onDestinationAmountChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
 
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanRepayment)}
+      title={getDialogTitle(t, isEditing, 'LoanRepayment')}
       saving={saving}
       error={error}
       date={date}
@@ -523,7 +558,9 @@ export function LoanRepaymentDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={labelClass}>
+          {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
+        </label>
         <input
           type="number"
           step="0.01"
@@ -533,6 +570,21 @@ export function LoanRepaymentDialog({
           className={inputClass}
         />
       </div>
+      {showDestinationAmount ? (
+        <div>
+          <label className={labelClass}>
+            {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={destinationAmount}
+            onChange={(event) => onDestinationAmountChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+      ) : null}
     </OperationDialogShell>
   );
 }
@@ -563,7 +615,7 @@ export function LoanInterestAccrualDialog({
   return (
     <OperationDialogShell
       open={open}
-      title={getDialogTitle(t, isEditing, InvestmentOperationType.LoanInterestAccrual)}
+      title={getDialogTitle(t, isEditing, 'LoanInterestAccrual')}
       saving={saving}
       error={error}
       date={date}

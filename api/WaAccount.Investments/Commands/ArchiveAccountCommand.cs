@@ -6,7 +6,7 @@ namespace WaAccount.Investments.Commands;
 
 public record ArchiveAccountCommand(int AccountId, string UserId) : IRequest;
 
-public class ArchiveAccountCommandHandler(IInvestmentAccountRepository accountRepository, ILogger<ArchiveAccountCommandHandler> logger) : IRequestHandler<ArchiveAccountCommand>
+public class ArchiveAccountCommandHandler(IAccountRepository accountRepository, ILogger<ArchiveAccountCommandHandler> logger) : IRequestHandler<ArchiveAccountCommand>
 {
     public async Task Handle(ArchiveAccountCommand command, CancellationToken cancellationToken)
     {
@@ -18,10 +18,9 @@ public class ArchiveAccountCommandHandler(IInvestmentAccountRepository accountRe
         var account = await accountRepository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
 
-        if (!account.IsArchived)
+        if (account.IsActive)
         {
-            account.IsArchived = true;
-            account.UpdatedAt = DateTime.UtcNow;
+            account.IsActive = false;
             await accountRepository.UpdateAsync(account, cancellationToken);
         }
 

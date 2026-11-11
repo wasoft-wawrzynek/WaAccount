@@ -1,6 +1,6 @@
 namespace WaAccount.Investments.Database.Models;
 
-public enum InvestmentAccountKind
+public enum AccountType
 {
     CapitalProtected = 0,
     MarketValued = 1,

@@ -11,24 +11,24 @@ internal static class OperationMapping
         IReadOnlyDictionary<int, OperationAccount> accountLookup)
     {
         var operation = projection.Operation;
-        var sourceAccount = ResolveAccount(operation.SourceAccountId, accountLookup);
-        var destinationAccount = ResolveAccount(operation.DestinationAccountId, accountLookup);
+        var sourceAccount = ResolveAccount(projection.SourceAccountId, accountLookup);
+        var destinationAccount = ResolveAccount(projection.DestinationAccountId, accountLookup);
 
         return new OperationItem
         {
             Id = operation.Id,
             Type = operation.Type.ToContract(),
-            Amount = operation.Amount,
-            DestinationAmount = operation.DestinationAmount,
+            Amount = projection.Amount,
+            DestinationAmount = projection.DestinationAmount,
             Date = operation.Date,
             SourceAccount = sourceAccount,
             DestinationAccount = destinationAccount,
-            InterestYear = operation.InterestYear,
-            Notes = operation.Notes,
+            InterestYear = null,
+            Notes = operation.Description,
             MainBalanceAfter = projection.MainBalanceAfter,
             LoanBalanceAfter = projection.LoanBalanceAfter,
             CreatedAt = operation.CreatedAt,
-            UpdatedAt = operation.UpdatedAt
+            UpdatedAt = operation.CreatedAt
         };
     }
 
@@ -46,7 +46,7 @@ internal static class OperationMapping
             : null;
     }
 
-    public static Dictionary<int, OperationAccount> CreateAccountLookup(IEnumerable<InvestmentAccount> accounts)
+    public static Dictionary<int, OperationAccount> CreateAccountLookup(IEnumerable<Account> accounts)
     {
         return accounts.ToDictionary(
             item => item.Id,

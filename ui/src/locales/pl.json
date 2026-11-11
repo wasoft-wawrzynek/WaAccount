@@ -255,6 +255,7 @@
   "investments": {
     "title": "Inwestycje",
     "types": {
+      "ExternalFlow": "Przepływ zewnętrzny",
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
       "LoanDisbursement": "Wypłata z pożyczki",
@@ -283,6 +284,7 @@
       "cards": {
         "mainBalance": "Saldo główne",
         "totalDeposited": "Suma wpłat",
+        "totalWithdrawn": "Suma wypłat",
         "totalInLoans": "Aktualnie w pożyczkach",
         "activeLoans": "Aktywne pożyczki"
       },

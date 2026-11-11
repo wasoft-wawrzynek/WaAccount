@@ -1,6 +1,6 @@
 namespace WaAccount.Investments.Database.Models;
 
-public enum InvestmentAccountLiquidity
+public enum Liquidity
 {
     Instant = 0,
     Delayed = 1,

@@ -13,14 +13,12 @@ import {
   type InvestmentsPagedResult,
 } from '../../../api/investments/models';
 import { AppSelect } from '../../../components/ui/AppSelect';
-import { MAIN_CURRENCY_CODE, isMainCurrencyCode, normalizeCurrencyCode } from '../currency';
+import { MAIN_CURRENCY_CODE } from '../currency';
 import { getOperationTypeName } from '../enumLabels';
 import { formatCurrency, formatDate } from '../helpers';
 
 const DEFAULT_TYPES: InvestmentOperationType[] = [
-  InvestmentOperationType.Deposit,
-  InvestmentOperationType.LoanDisbursement,
-  InvestmentOperationType.LoanRepayment,
+  InvestmentOperationType.ExternalFlow,
 ];
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
@@ -50,9 +48,7 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
 
   const operationTypeOptions = useMemo(
     () => [
-      { value: InvestmentOperationType.Deposit, label: t('investments.types.Deposit') },
-      { value: InvestmentOperationType.LoanDisbursement, label: t('investments.types.LoanDisbursement') },
-      { value: InvestmentOperationType.LoanRepayment, label: t('investments.types.LoanRepayment') },
+      { value: InvestmentOperationType.ExternalFlow, label: t('investments.types.ExternalFlow') },
     ],
     [t]
   );
@@ -501,7 +497,7 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
 
 function OperationCard({ operation }: { operation: ExternalFlowOperationItem }) {
   const { t } = useTranslation();
-  const styles = getTypeStyles(operation.type);
+  const styles = getTypeStyles(operation);
 
   return (
     <article className={`rounded-xl border-l-4 border border-dark-200/70 dark:border-dark-700/80 ${styles.rowClass} p-3.5 space-y-2`}>
@@ -519,7 +515,7 @@ function OperationCard({ operation }: { operation: ExternalFlowOperationItem }) 
         </div>
         <div>
           <p className="uppercase tracking-wide font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}</p>
-          <p className="text-sm font-semibold text-dark-800 dark:text-gray-200 truncate">{operation.destinationAccount?.name ?? '—'}</p>
+          <p className="text-sm font-semibold text-dark-800 dark:text-gray-200 truncate">{operation.destinationAccount?.name ?? t('investments.analysis.external.list.externalSource')}</p>
         </div>
       </div>
 
@@ -532,7 +528,7 @@ function OperationCard({ operation }: { operation: ExternalFlowOperationItem }) 
 
 function OperationRow({ operation }: { operation: ExternalFlowOperationItem }) {
   const { t } = useTranslation();
-  const styles = getTypeStyles(operation.type);
+  const styles = getTypeStyles(operation);
 
   return (
     <tr className={styles.rowClass}>
@@ -543,25 +539,16 @@ function OperationRow({ operation }: { operation: ExternalFlowOperationItem }) {
         </span>
       </td>
       <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{operation.sourceAccount?.name ?? t('investments.analysis.external.list.externalSource')}</td>
-      <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{operation.destinationAccount?.name ?? '—'}</td>
+      <td className="px-4 py-2.5 text-dark-700 dark:text-gray-300">{operation.destinationAccount?.name ?? t('investments.analysis.external.list.externalSource')}</td>
       <td className="px-4 py-2.5 text-right font-bold text-dark-900 dark:text-primary-300 whitespace-nowrap">{formatOperationAmount(operation)}</td>
     </tr>
   );
 }
 
 function formatOperationAmount(operation: ExternalFlowOperationItem): string {
-  const isForeignCurrencyDeposit =
-    operation.type === InvestmentOperationType.Deposit &&
-    !isMainCurrencyCode(operation.destinationAccount?.currencyCode);
+  const signedAmount = operation.amount;
 
-  const currencyCode = isForeignCurrencyDeposit
-    ? MAIN_CURRENCY_CODE
-    : normalizeCurrencyCode(operation.destinationAccount?.currencyCode ?? operation.sourceAccount?.currencyCode);
-  const signedAmount = operation.type === InvestmentOperationType.LoanDisbursement
-    ? -Math.abs(operation.amount)
-    : Math.abs(operation.amount);
-
-  return `${signedAmount > 0 ? '+' : ''}${formatCurrency(signedAmount, currencyCode)}`;
+  return `${signedAmount > 0 ? '+' : ''}${formatCurrency(signedAmount, MAIN_CURRENCY_CODE)}`;
 }
 
 function buildChartTickValues(minValue: number, maxValue: number): number[] {
@@ -577,29 +564,25 @@ function buildChartTickValues(minValue: number, maxValue: number): number[] {
   return Array.from(new Set([maxValue, midpoint, 0, minValue].map((value) => Number(value.toFixed(2))))).sort((a, b) => b - a);
 }
 
-function getTypeStyles(type: InvestmentOperationType): { rowClass: string; badgeClass: string } {
-  switch (type) {
-    case InvestmentOperationType.Deposit:
-      return {
-        rowClass: 'bg-emerald-50/70 dark:bg-emerald-950/45 border-emerald-300/65 dark:border-emerald-700/75',
-        badgeClass: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
-      };
-    case InvestmentOperationType.LoanDisbursement:
-      return {
-        rowClass: 'bg-red-50/70 dark:bg-red-950/45 border-red-300/65 dark:border-red-700/75',
-        badgeClass: 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300',
-      };
-    case InvestmentOperationType.LoanRepayment:
-      return {
-        rowClass: 'bg-sky-50/70 dark:bg-sky-950/45 border-sky-300/65 dark:border-sky-700/75',
-        badgeClass: 'bg-sky-100 dark:bg-sky-900/45 text-sky-800 dark:text-sky-300',
-      };
-    default:
-      return {
-        rowClass: 'bg-white/30 dark:bg-dark-900/20 border-dark-300/50 dark:border-dark-700/50',
-        badgeClass: 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200',
-      };
+function getTypeStyles(operation: ExternalFlowOperationItem): { rowClass: string; badgeClass: string } {
+  if (operation.amount > 0) {
+    return {
+      rowClass: 'bg-emerald-50/70 dark:bg-emerald-950/45 border-emerald-300/65 dark:border-emerald-700/75',
+      badgeClass: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300',
+    };
   }
+
+  if (operation.amount < 0) {
+    return {
+      rowClass: 'bg-red-50/70 dark:bg-red-950/45 border-red-300/65 dark:border-red-700/75',
+      badgeClass: 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300',
+    };
+  }
+
+  return {
+    rowClass: 'bg-white/30 dark:bg-dark-900/20 border-dark-300/50 dark:border-dark-700/50',
+    badgeClass: 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200',
+  };
 }
 
 function buildVisiblePages(currentPage: number, totalPages: number): number[] {

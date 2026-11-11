@@ -8,55 +8,45 @@ namespace WaAccount.Investments.Tests.Unit;
 public class InvestmentsLedgerServiceTests
 {
     [Fact]
-    public void BuildState_WhenDepositWithdrawalAndLoanOperationsAreProvided_ComputesBalances()
+    public void BuildState_WhenExternalFlowsAndLoanTransfersAreProvided_ComputesBalances()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
-            [10] = InvestmentAccountKind.Loan,
+            [1] = AccountType.CapitalProtected,
+            [10] = AccountType.Loan,
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 1000m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 2,
-                UserId = "u1",
-                Type = InvestmentOperationType.LoanDisbursement,
-                SourceAccountId = 1,
-                DestinationAccountId = 10,
-                Amount = 200m,
-                Date = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 3,
-                UserId = "u1",
-                Type = InvestmentOperationType.LoanRepayment,
-                SourceAccountId = 10,
-                DestinationAccountId = 1,
-                Amount = 50m,
-                Date = new DateTime(2026, 1, 8, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 4,
-                UserId = "u1",
-                Type = InvestmentOperationType.Withdrawal,
-                SourceAccountId = 1,
-                Amount = 100m,
-                Date = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 1000m,
+                date: new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 2,
+                userId: "u1",
+                sourceAccountId: 1,
+                destinationAccountId: 10,
+                sourceAmount: 200m,
+                destinationAmount: 200m,
+                date: new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 3,
+                userId: "u1",
+                sourceAccountId: 10,
+                destinationAccountId: 1,
+                sourceAmount: 50m,
+                destinationAmount: 50m,
+                date: new DateTime(2026, 1, 8, 0, 0, 0, DateTimeKind.Utc)),
+            CreateExternalFlowOperation(
+                id: 4,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: -100m,
+                date: new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var state = service.BuildState(operations, accountKindsById);
@@ -76,22 +66,19 @@ public class InvestmentsLedgerServiceTests
     public void BuildState_WhenMainBalanceWouldGoNegative_Throws()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
+            [1] = AccountType.CapitalProtected,
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Withdrawal,
-                SourceAccountId = 1,
-                Amount = 10m,
-                Date = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: -10m,
+                date: new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var action = () => service.BuildState(operations, accountKindsById);
@@ -104,43 +91,36 @@ public class InvestmentsLedgerServiceTests
     public void BuildState_WhenRepaymentExceedsLoanBalance_Throws()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
-            [11] = InvestmentAccountKind.Loan,
+            [1] = AccountType.CapitalProtected,
+            [11] = AccountType.Loan,
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 1000m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 2,
-                UserId = "u1",
-                Type = InvestmentOperationType.LoanDisbursement,
-                SourceAccountId = 1,
-                DestinationAccountId = 11,
-                Amount = 100m,
-                Date = new DateTime(2026, 3, 2, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 3,
-                UserId = "u1",
-                Type = InvestmentOperationType.LoanRepayment,
-                SourceAccountId = 11,
-                DestinationAccountId = 1,
-                Amount = 120m,
-                Date = new DateTime(2026, 3, 3, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 1000m,
+                date: new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 2,
+                userId: "u1",
+                sourceAccountId: 1,
+                destinationAccountId: 11,
+                sourceAmount: 100m,
+                destinationAmount: 100m,
+                date: new DateTime(2026, 3, 2, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 3,
+                userId: "u1",
+                sourceAccountId: 11,
+                destinationAccountId: 1,
+                sourceAmount: 120m,
+                destinationAmount: 120m,
+                date: new DateTime(2026, 3, 3, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var action = () => service.BuildState(operations, accountKindsById);
@@ -153,50 +133,40 @@ public class InvestmentsLedgerServiceTests
     public void BuildState_WhenIncomeCreditAndMarketValuationAreProvided_ComputesSignedAdjustment()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
-            [2] = InvestmentAccountKind.MarketValued,
+            [1] = AccountType.CapitalProtected,
+            [2] = AccountType.MarketValued,
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 500m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 2,
-                UserId = "u1",
-                Type = InvestmentOperationType.IncomeCredit,
-                Amount = 50m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 3,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 200m,
-                DestinationAccountId = 2,
-                Date = new DateTime(2026, 4, 3, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 4,
-                UserId = "u1",
-                Type = InvestmentOperationType.MarketValuationAdjustment,
-                Amount = -30m,
-                DestinationAccountId = 2,
-                Date = new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 500m,
+                date: new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateSingleInternalOperation(
+                id: 2,
+                userId: "u1",
+                type: OperationType.IncomeCredit,
+                accountId: 1,
+                signedAmount: 50m,
+                date: new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc)),
+            CreateExternalFlowOperation(
+                id: 3,
+                userId: "u1",
+                accountId: 2,
+                signedExternalAmount: 200m,
+                date: new DateTime(2026, 4, 3, 0, 0, 0, DateTimeKind.Utc)),
+            CreateSingleInternalOperation(
+                id: 4,
+                userId: "u1",
+                type: OperationType.MarketValuationAdjustment,
+                accountId: 2,
+                signedAmount: -30m,
+                date: new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var state = service.BuildState(operations, accountKindsById);
@@ -211,34 +181,28 @@ public class InvestmentsLedgerServiceTests
     public void BuildState_WhenTransferHasDestinationAmount_CreditsDestinationWithDestinationAmount()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
-            [2] = InvestmentAccountKind.MarketValued,
+            [1] = AccountType.CapitalProtected,
+            [2] = AccountType.MarketValued,
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 1000m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 2,
-                UserId = "u1",
-                Type = InvestmentOperationType.Transfer,
-                SourceAccountId = 1,
-                DestinationAccountId = 2,
-                Amount = 400m,
-                DestinationAmount = 100m,
-                Date = new DateTime(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 1000m,
+                date: new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 2,
+                userId: "u1",
+                sourceAccountId: 1,
+                destinationAccountId: 2,
+                sourceAmount: 400m,
+                destinationAmount: 100m,
+                date: new DateTime(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var state = service.BuildState(operations, accountKindsById);
@@ -252,10 +216,10 @@ public class InvestmentsLedgerServiceTests
     public void BuildState_WhenTransferMovesFundsToDifferentCurrency_MainBalanceCountsOnlyPlnAccounts()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.CapitalProtected,
-            [2] = InvestmentAccountKind.MarketValued,
+            [1] = AccountType.CapitalProtected,
+            [2] = AccountType.MarketValued,
         };
         var accountCurrenciesById = new Dictionary<int, string>
         {
@@ -263,28 +227,22 @@ public class InvestmentsLedgerServiceTests
             [2] = "EUR",
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 10000m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc)
-            },
-            new()
-            {
-                Id = 2,
-                UserId = "u1",
-                Type = InvestmentOperationType.Transfer,
-                SourceAccountId = 1,
-                DestinationAccountId = 2,
-                Amount = 4300m,
-                DestinationAmount = 1000m,
-                Date = new DateTime(2026, 11, 1, 1, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 10000m,
+                date: new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateTransferOperation(
+                id: 2,
+                userId: "u1",
+                sourceAccountId: 1,
+                destinationAccountId: 2,
+                sourceAmount: 4300m,
+                destinationAmount: 1000m,
+                date: new DateTime(2026, 11, 1, 1, 0, 0, DateTimeKind.Utc))
         };
 
         var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
@@ -296,50 +254,143 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
-    public void BuildState_WhenForeignCurrencyDepositHasDestinationAmount_CreditsDestinationWithDestinationAmount()
+    public void BuildState_WhenForeignCurrencyExternalFlowUsesDestinationAmount_CreditsDestinationWithStoredAmount()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, InvestmentAccountKind>
+        var accountKindsById = new Dictionary<int, AccountType>
         {
-            [1] = InvestmentAccountKind.MarketValued,
+            [1] = AccountType.MarketValued,
         };
         var accountCurrenciesById = new Dictionary<int, string>
         {
             [1] = "EUR",
         };
 
-        var operations = new List<InvestmentOperation>
+        var operations = new List<Operation>
         {
-            new()
-            {
-                Id = 1,
-                UserId = "u1",
-                Type = InvestmentOperationType.Deposit,
-                Amount = 12000m,
-                DestinationAmount = 2642.73m,
-                DestinationAccountId = 1,
-                Date = new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc)
-            }
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 10000m,
+                signedInternalAmount: 2642.73m,
+                date: new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc))
         };
 
         var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
 
-        state.TotalDeposited.Should().Be(12000m);
+        state.TotalDeposited.Should().Be(10000m);
         state.AccountBalances[1].Should().Be(2642.73m);
         state.MainBalance.Should().Be(0m);
     }
 
-    private sealed class StubOperationRepository(List<InvestmentOperation> operations) : IInvestmentOperationRepository
+    private static Operation CreateExternalFlowOperation(
+        int id,
+        string userId,
+        int accountId,
+        decimal signedExternalAmount,
+        DateTime date,
+        decimal? signedInternalAmount = null)
     {
-        public Task<List<InvestmentOperation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
+        var internalAmount = signedInternalAmount ?? signedExternalAmount;
+
+        return new Operation
+        {
+            Id = id,
+            UserId = userId,
+            Type = OperationType.ExternalFlow,
+            Date = date,
+            CreatedAt = date,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = accountId,
+                    Amount = internalAmount,
+                }
+            ],
+            ExternalOperationEntries =
+            [
+                new ExternalOperationEntry
+                {
+                    Amount = signedExternalAmount,
+                    CurrencyCode = "PLN",
+                }
+            ]
+        };
+    }
+
+    private static Operation CreateSingleInternalOperation(
+        int id,
+        string userId,
+        OperationType type,
+        int accountId,
+        decimal signedAmount,
+        DateTime date)
+    {
+        return new Operation
+        {
+            Id = id,
+            UserId = userId,
+            Type = type,
+            Date = date,
+            CreatedAt = date,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = accountId,
+                    Amount = signedAmount,
+                }
+            ],
+            ExternalOperationEntries = []
+        };
+    }
+
+    private static Operation CreateTransferOperation(
+        int id,
+        string userId,
+        int sourceAccountId,
+        int destinationAccountId,
+        decimal sourceAmount,
+        decimal destinationAmount,
+        DateTime date)
+    {
+        return new Operation
+        {
+            Id = id,
+            UserId = userId,
+            Type = OperationType.Transfer,
+            Date = date,
+            CreatedAt = date,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = sourceAccountId,
+                    Amount = -sourceAmount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = destinationAccountId,
+                    Amount = destinationAmount,
+                }
+            ],
+            ExternalOperationEntries = []
+        };
+    }
+
+    private sealed class StubOperationRepository(List<Operation> operations) : IOperationRepository
+    {
+        public Task<List<Operation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.Where(item => item.UserId == userId).ToList());
 
-        public Task<List<InvestmentOperation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Where(item => item.UserId == userId && (item.SourceAccountId == accountId || item.DestinationAccountId == accountId)).ToList());
+        public Task<List<Operation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
+            => Task.FromResult(operations.Where(item => item.UserId == userId && item.InternalOperationEntries.Any(entry => entry.AccountId == accountId)).ToList());
 
-        public Task<(List<InvestmentOperation> Items, int TotalCount)> GetExternalFlowOperationsPageAsync(
+        public Task<(List<Operation> Items, int TotalCount)> GetExternalFlowOperationsPageAsync(
             string userId,
-            IReadOnlyCollection<InvestmentOperationType> types,
+            IReadOnlyCollection<OperationType> types,
             int? year,
             int skip,
             int take,
@@ -367,43 +418,46 @@ public class InvestmentsLedgerServiceTests
             return Task.FromResult((items, totalCount));
         }
 
-        public Task<InvestmentOperation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
+        public Task<Operation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.FirstOrDefault(item => item.UserId == userId && item.Id == operationId));
 
-        public Task<bool> HasInterestAccrualAsync(int destinationAccountId, int year, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Any(item => item.DestinationAccountId == destinationAccountId && item.InterestYear == year && item.Type == InvestmentOperationType.LoanInterestAccrual));
+        public Task<bool> HasInterestAccrualAsync(int loanAccountId, int year, CancellationToken cancellationToken = default)
+            => Task.FromResult(operations.Any(item =>
+                item.Type == OperationType.LoanInterestAccrual &&
+                item.Date.Year == year &&
+                item.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0)));
 
-        public Task<InvestmentOperation> AddAsync(InvestmentOperation operation, CancellationToken cancellationToken = default)
+        public Task<Operation> AddAsync(Operation operation, CancellationToken cancellationToken = default)
         {
             operations.Add(operation);
             return Task.FromResult(operation);
         }
 
-        public Task UpdateAsync(InvestmentOperation operation, CancellationToken cancellationToken = default)
+        public Task UpdateAsync(Operation operation, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
-        public Task DeleteAsync(InvestmentOperation operation, CancellationToken cancellationToken = default)
+        public Task DeleteAsync(Operation operation, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
     }
 
-    private sealed class StubAccountRepository(List<InvestmentAccount> accounts) : IInvestmentAccountRepository
+    private sealed class StubAccountRepository(List<Account> accounts) : IAccountRepository
     {
-        public Task<List<InvestmentAccount>> GetByUserIdAsync(string userId, bool includeArchived, CancellationToken cancellationToken = default)
-            => Task.FromResult(accounts.Where(item => item.UserId == userId && (includeArchived || !item.IsArchived)).ToList());
+        public Task<List<Account>> GetByUserIdAsync(string userId, bool includeInactive, CancellationToken cancellationToken = default)
+            => Task.FromResult(accounts.Where(item => item.UserId == userId && (includeInactive || item.IsActive)).ToList());
 
-        public Task<InvestmentAccount?> GetByIdAsync(int accountId, string userId, CancellationToken cancellationToken = default)
+        public Task<Account?> GetByIdAsync(int accountId, string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(accounts.FirstOrDefault(item => item.UserId == userId && item.Id == accountId));
 
-        public Task<List<InvestmentAccount>> GetByIdsAsync(string userId, IReadOnlyCollection<int> accountIds, CancellationToken cancellationToken = default)
+        public Task<List<Account>> GetByIdsAsync(string userId, IReadOnlyCollection<int> accountIds, CancellationToken cancellationToken = default)
             => Task.FromResult(accounts.Where(item => item.UserId == userId && accountIds.Contains(item.Id)).ToList());
 
-        public Task<InvestmentAccount> AddAsync(InvestmentAccount account, CancellationToken cancellationToken = default)
+        public Task<Account> AddAsync(Account account, CancellationToken cancellationToken = default)
         {
             accounts.Add(account);
             return Task.FromResult(account);
         }
 
-        public Task UpdateAsync(InvestmentAccount account, CancellationToken cancellationToken = default)
+        public Task UpdateAsync(Account account, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
     }
 }

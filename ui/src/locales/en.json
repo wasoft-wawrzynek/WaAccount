@@ -255,6 +255,7 @@
   "investments": {
     "title": "Investments",
     "types": {
+      "ExternalFlow": "External flow",
       "Deposit": "Deposit",
       "Withdrawal": "Withdrawal",
       "LoanDisbursement": "Loan withdrawal",
@@ -283,6 +284,7 @@
       "cards": {
         "mainBalance": "Main balance",
         "totalDeposited": "Total deposited",
+        "totalWithdrawn": "Total withdrawn",
         "totalInLoans": "Currently in loans",
         "activeLoans": "Active loans"
       },

@@ -14,15 +14,34 @@ interface Props {
 }
 
 function formatOperationAmount(item: OperationItem): string {
-  const sourceCurrencyCode = normalizeCurrencyCode(
-    item.sourceAccount?.currencyCode
-    ?? (item.type === InvestmentOperationType.Deposit && item.destinationAmount !== null
-      ? MAIN_CURRENCY_CODE
-      : item.destinationAccount?.currencyCode)
-  );
-  const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode ?? sourceCurrencyCode);
+  if (item.type === InvestmentOperationType.ExternalFlow) {
+    const isDeposit = !!item.destinationAccount && !item.sourceAccount;
+    const isWithdrawal = !!item.sourceAccount && !item.destinationAccount;
+
+    if (isDeposit && item.destinationAmount !== null) {
+      const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
+      return `${formatCurrency(item.amount, MAIN_CURRENCY_CODE)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
+    }
+
+    if (isWithdrawal && item.destinationAmount !== null) {
+      const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
+      return `${formatCurrency(item.destinationAmount, sourceCurrencyCode)} -> ${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
+    }
+
+    if (isDeposit) {
+      return `+${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
+    }
+
+    if (isWithdrawal) {
+      return `-${formatCurrency(item.amount, MAIN_CURRENCY_CODE)}`;
+    }
+
+    return formatCurrency(item.amount, MAIN_CURRENCY_CODE);
+  }
 
   if (item.destinationAmount !== null) {
+    const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
+    const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
     return `${formatCurrency(item.amount, sourceCurrencyCode)} -> ${formatCurrency(item.destinationAmount, destinationCurrencyCode)}`;
   }
 

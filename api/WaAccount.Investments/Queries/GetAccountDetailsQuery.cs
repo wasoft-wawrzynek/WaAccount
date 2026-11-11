@@ -9,8 +9,8 @@ namespace WaAccount.Investments.Queries;
 public record GetAccountDetailsQuery(string UserId, int AccountId) : IRequest<AccountDetails?>;
 
 public class GetAccountDetailsQueryHandler(
-    IInvestmentAccountRepository accountRepository,
-    IInvestmentOperationRepository operationRepository,
+    IAccountRepository accountRepository,
+    IOperationRepository operationRepository,
     IInvestmentsLedgerService ledgerService,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountDetailsQuery, AccountDetails?>
 {
@@ -22,20 +22,20 @@ public class GetAccountDetailsQueryHandler(
         }
 
         var account = await accountRepository.GetByIdAsync(request.AccountId, request.UserId, cancellationToken);
-        if (account is null || account.Kind == InvestmentAccountKind.Loan)
+        if (account is null || account.AccountType == AccountType.Loan)
         {
             return null;
         }
 
         var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
-        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
-        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.Kind);
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.AccountType);
         var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
         var state = ledgerService.BuildState(allOperations, accountKindsById, accountCurrenciesById);
         var projectionsForAccount = state.Operations
             .Where(item =>
-                item.Operation.SourceAccountId == request.AccountId ||
-                item.Operation.DestinationAccountId == request.AccountId)
+                item.SourceAccountId == request.AccountId ||
+                item.DestinationAccountId == request.AccountId)
             .ToList();
         var plnValuation = await accountBalancePlnValuationService.BuildAsync([account], state.AccountBalances, state.MainBalance, cancellationToken);
         var accountLookup = OperationMapping.CreateAccountLookup(allAccounts);
@@ -44,13 +44,13 @@ public class GetAccountDetailsQueryHandler(
         {
             Id = account.Id,
             Name = account.Name,
-            Purpose = account.Purpose,
+            Purpose = account.Description ?? string.Empty,
             CurrencyCode = account.CurrencyCode,
-            Kind = account.Kind.ToContract(),
+            Kind = account.AccountType.ToContract(),
             Liquidity = account.Liquidity.ToContract(),
-            IsArchived = account.IsArchived,
+            IsArchived = !account.IsActive,
             CreatedAt = account.CreatedAt,
-            UpdatedAt = account.UpdatedAt,
+            UpdatedAt = account.CreatedAt,
             Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
             ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
                 ? approximateBalancePln

@@ -9,17 +9,17 @@ namespace WaAccount.Investments.Queries;
 public record GetDiversificationSummaryQuery(string UserId) : IRequest<DiversificationSummary>;
 
 public class GetDiversificationSummaryQueryHandler(
-    IInvestmentAccountRepository accountRepository,
+    IAccountRepository accountRepository,
     IInvestmentsLedgerService ledgerService,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetDiversificationSummaryQuery, DiversificationSummary>
 {
     private const string MainCurrencyCode = "PLN";
 
-    private static readonly InvestmentAccountLiquidity[] LiquidityOrder =
+    private static readonly Liquidity[] LiquidityOrder =
     [
-        InvestmentAccountLiquidity.Instant,
-        InvestmentAccountLiquidity.Delayed,
-        InvestmentAccountLiquidity.LockedUntilRetirement,
+        Liquidity.Instant,
+        Liquidity.Delayed,
+        Liquidity.LockedUntilRetirement,
     ];
 
     private static readonly MarketInfluence[] MarketInfluenceOrder =
@@ -36,9 +36,9 @@ public class GetDiversificationSummaryQueryHandler(
         }
 
         var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: false, cancellationToken);
+        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: false, cancellationToken);
         var nonLoanAccounts = accounts
-            .Where(account => account.Kind != InvestmentAccountKind.Loan)
+            .Where(account => account.AccountType != AccountType.Loan)
             .ToList();
 
         var plnValuation = await accountBalancePlnValuationService.BuildAsync(nonLoanAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
@@ -83,7 +83,7 @@ public class GetDiversificationSummaryQueryHandler(
     }
 
     private static DiversificationAvailabilityCategory BuildAvailabilityCategory(
-        InvestmentAccountLiquidity liquidity,
+        Liquidity liquidity,
         IReadOnlyCollection<AccountProjection> projections,
         decimal totalValuedPln)
     {
@@ -176,7 +176,7 @@ public class GetDiversificationSummaryQueryHandler(
     }
 
     private static AccountProjection ToProjection(
-        InvestmentAccount account,
+        Account account,
         IReadOnlyDictionary<int, decimal> accountBalances,
         IReadOnlyDictionary<int, decimal?> approximatePlnBalances)
     {
@@ -197,7 +197,7 @@ public class GetDiversificationSummaryQueryHandler(
             Balance = balance,
             ApproximateBalancePln = approximateBalancePln,
             ValueForSharePln = ResolveValueForSharePln(balance, account.CurrencyCode, approximateBalancePln),
-            MarketInfluence = account.Kind == InvestmentAccountKind.MarketValued
+            MarketInfluence = account.AccountType == AccountType.MarketValued
                 ? MarketInfluence.MarketIndexed
                 : MarketInfluence.InterestBased,
         };
@@ -227,7 +227,7 @@ public class GetDiversificationSummaryQueryHandler(
 
         public string CurrencyCode { get; init; } = string.Empty;
 
-        public InvestmentAccountLiquidity Liquidity { get; init; }
+        public Liquidity Liquidity { get; init; }
 
         public decimal Balance { get; init; }
 

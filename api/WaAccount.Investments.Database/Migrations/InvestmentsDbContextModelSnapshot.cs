@@ -23,13 +23,16 @@ namespace WaAccount.Investments.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Account", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountType")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -39,11 +42,12 @@ namespace WaAccount.Investments.Database.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
-                    b.Property<bool>("IsArchived")
-                        .HasColumnType("boolean");
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Liquidity")
                         .HasColumnType("integer");
@@ -53,22 +57,16 @@ namespace WaAccount.Investments.Database.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
-                    b.Property<string>("Purpose")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "IsArchived")
-                        .HasDatabaseName("IX_Accounts_UserId_IsArchived");
+                    b.HasIndex("CurrencyCode");
+
+                    b.HasIndex("UserId", "IsActive")
+                        .HasDatabaseName("IX_Accounts_UserId_IsActive");
 
                     b.ToTable("Accounts", "investments", t =>
                         {
@@ -76,7 +74,75 @@ namespace WaAccount.Investments.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentOperation", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Currency", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("Currencies", "investments");
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "PLN",
+                            Name = "Polish Zloty"
+                        },
+                        new
+                        {
+                            Code = "EUR",
+                            Name = "Euro"
+                        },
+                        new
+                        {
+                            Code = "USD",
+                            Name = "US Dollar"
+                        },
+                        new
+                        {
+                            Code = "GBP",
+                            Name = "Pound Sterling"
+                        },
+                        new
+                        {
+                            Code = "CHF",
+                            Name = "Swiss Franc"
+                        },
+                        new
+                        {
+                            Code = "NOK",
+                            Name = "Norwegian Krone"
+                        },
+                        new
+                        {
+                            Code = "SEK",
+                            Name = "Swedish Krona"
+                        },
+                        new
+                        {
+                            Code = "DKK",
+                            Name = "Danish Krone"
+                        },
+                        new
+                        {
+                            Code = "CZK",
+                            Name = "Czech Koruna"
+                        },
+                        new
+                        {
+                            Code = "JPY",
+                            Name = "Japanese Yen"
+                        });
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.ExternalOperationEntry", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -85,35 +151,127 @@ namespace WaAccount.Investments.Database.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<int>("OperationId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyCode")
+                        .HasDatabaseName("IX_ExternalOperationEntries_CurrencyCode");
+
+                    b.HasIndex("OperationId")
+                        .HasDatabaseName("IX_ExternalOperationEntries_OperationId");
+
+                    b.ToTable("ExternalOperationEntries", "investments", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExternalOperationEntries_Amount_NotZero", "\"Amount\" <> 0");
+
+                            t.HasCheckConstraint("CK_ExternalOperationEntries_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
+                        });
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InternalOperationEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<int>("OperationId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("IX_InternalOperationEntries_AccountId");
+
+                    b.HasIndex("OperationId")
+                        .HasDatabaseName("IX_InternalOperationEntries_OperationId");
+
+                    b.ToTable("InternalOperationEntries", "investments", t =>
+                        {
+                            t.HasCheckConstraint("CK_InternalOperationEntries_Amount_NotZero", "\"Amount\" <> 0");
+                        });
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Loans_AccountId");
+
+                    b.HasIndex("CurrencyCode");
+
+                    b.ToTable("Loans", "investments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Loans_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
+                        });
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Operation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("DestinationAccountId")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal?>("DestinationAmount")
-                        .HasColumnType("numeric");
-
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("InterestYear")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Notes")
+                    b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<int?>("SourceAccountId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("Type")
                         .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -121,26 +279,10 @@ namespace WaAccount.Investments.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DestinationAccountId")
-                        .HasDatabaseName("IX_InvestmentOperations_DestinationAccountId");
-
-                    b.HasIndex("DestinationAccountId", "InterestYear", "Type")
-                        .IsUnique()
-                        .HasDatabaseName("IX_InvestmentOperations_LoanInterest_Year")
-                        .HasFilter("\"Type\" = 4 AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
-
-                    b.HasIndex("SourceAccountId")
-                        .HasDatabaseName("IX_InvestmentOperations_SourceAccountId");
-
                     b.HasIndex("UserId", "Date", "Id")
-                        .HasDatabaseName("IX_InvestmentOperations_User_Date_Id");
+                        .HasDatabaseName("IX_Operations_User_Date_Id");
 
-                    b.ToTable("InvestmentOperations", "investments", t =>
-                        {
-                            t.HasCheckConstraint("CK_InvestmentOperations_Amount_Positive", "((\"Type\" = 6 AND \"Amount\" <> 0) OR (\"Type\" <> 6 AND \"Amount\" > 0))");
-
-                            t.HasCheckConstraint("CK_InvestmentOperations_Consistency", "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND (\"DestinationAmount\" IS NULL OR \"DestinationAmount\" > 0)) OR (\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 5 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 6 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR (\"Type\" = 7 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND (\"DestinationAmount\" IS NULL OR \"DestinationAmount\" > 0))");
-                        });
+                    b.ToTable("Operations", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.User", b =>
@@ -164,47 +306,114 @@ namespace WaAccount.Investments.Database.Migrations
                     b.ToTable("Users", "investments");
                 });
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Account", b =>
                 {
+                    b.HasOne("WaAccount.Investments.Database.Models.Currency", "Currency")
+                        .WithMany("Accounts")
+                        .HasForeignKey("CurrencyCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WaAccount.Investments.Database.Models.User", "User")
                         .WithMany("Accounts")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Currency");
+
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentOperation", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.ExternalOperationEntry", b =>
                 {
-                    b.HasOne("WaAccount.Investments.Database.Models.InvestmentAccount", "DestinationAccount")
-                        .WithMany("DestinationOperations")
-                        .HasForeignKey("DestinationAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("WaAccount.Investments.Database.Models.Currency", "Currency")
+                        .WithMany("ExternalOperationEntries")
+                        .HasForeignKey("CurrencyCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.HasOne("WaAccount.Investments.Database.Models.InvestmentAccount", "SourceAccount")
-                        .WithMany("SourceOperations")
-                        .HasForeignKey("SourceAccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("WaAccount.Investments.Database.Models.Operation", "Operation")
+                        .WithMany("ExternalOperationEntries")
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
+                    b.Navigation("Currency");
+
+                    b.Navigation("Operation");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.InternalOperationEntry", b =>
+                {
+                    b.HasOne("WaAccount.Investments.Database.Models.Account", "Account")
+                        .WithMany("InternalOperationEntries")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Investments.Database.Models.Operation", "Operation")
+                        .WithMany("InternalOperationEntries")
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Operation");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>
+                {
+                    b.HasOne("WaAccount.Investments.Database.Models.Account", "Account")
+                        .WithOne("Loan")
+                        .HasForeignKey("WaAccount.Investments.Database.Models.Loan", "AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WaAccount.Investments.Database.Models.Currency", "Currency")
+                        .WithMany("Loans")
+                        .HasForeignKey("CurrencyCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Operation", b =>
+                {
                     b.HasOne("WaAccount.Investments.Database.Models.User", "User")
                         .WithMany("Operations")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("DestinationAccount");
-
-                    b.Navigation("SourceAccount");
-
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("WaAccount.Investments.Database.Models.InvestmentAccount", b =>
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Account", b =>
                 {
-                    b.Navigation("DestinationOperations");
+                    b.Navigation("InternalOperationEntries");
 
-                    b.Navigation("SourceOperations");
+                    b.Navigation("Loan");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Currency", b =>
+                {
+                    b.Navigation("Accounts");
+
+                    b.Navigation("ExternalOperationEntries");
+
+                    b.Navigation("Loans");
+                });
+
+            modelBuilder.Entity("WaAccount.Investments.Database.Models.Operation", b =>
+                {
+                    b.Navigation("ExternalOperationEntries");
+
+                    b.Navigation("InternalOperationEntries");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.User", b =>

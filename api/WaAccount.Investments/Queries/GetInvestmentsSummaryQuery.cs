@@ -8,7 +8,7 @@ namespace WaAccount.Investments.Queries;
 public record GetInvestmentsSummaryQuery(string UserId) : IRequest<InvestmentsSummary>;
 
 public class GetInvestmentsSummaryQueryHandler(
-    IInvestmentAccountRepository accountRepository,
+    IAccountRepository accountRepository,
     IInvestmentsLedgerService ledgerService,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetInvestmentsSummaryQuery, InvestmentsSummary>
 {
@@ -20,11 +20,11 @@ public class GetInvestmentsSummaryQueryHandler(
         }
 
         var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
-        var activeAccounts = allAccounts.Where(item => !item.IsArchived).ToList();
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var activeAccounts = allAccounts.Where(item => item.IsActive).ToList();
         var plnValuation = await accountBalancePlnValuationService.BuildAsync(allAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
         var loanAccountIds = activeAccounts
-            .Where(item => item.Kind == WaAccount.Investments.Database.Models.InvestmentAccountKind.Loan)
+            .Where(item => item.AccountType == WaAccount.Investments.Database.Models.AccountType.Loan)
             .Select(item => item.Id)
             .ToHashSet();
 

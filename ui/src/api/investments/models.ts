@@ -1,12 +1,9 @@
 export const InvestmentOperationType = {
-  Deposit: 0,
-  Withdrawal: 1,
-  LoanDisbursement: 2,
-  LoanRepayment: 3,
+  ExternalFlow: 0,
+  Transfer: 1,
+  IncomeCredit: 2,
+  MarketValuationAdjustment: 3,
   LoanInterestAccrual: 4,
-  IncomeCredit: 5,
-  MarketValuationAdjustment: 6,
-  Transfer: 7,
 } as const;
 
 export type InvestmentOperationType = (typeof InvestmentOperationType)[keyof typeof InvestmentOperationType];
@@ -142,6 +139,7 @@ export interface OperationItem {
 
 export interface LoanItem {
   id: number;
+  accountId: number;
   name: string;
   purpose: string;
   balance: number;

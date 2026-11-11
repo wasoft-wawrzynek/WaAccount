@@ -3,14 +3,15 @@ using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Services;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Queries;
 
 public record GetExternalFlowSummaryQuery(string UserId) : IRequest<ExternalFlowSummary>;
 
 public class GetExternalFlowSummaryQueryHandler(
-    IInvestmentOperationRepository operationRepository,
-    IInvestmentAccountRepository accountRepository,
+    IOperationRepository operationRepository,
+    IAccountRepository accountRepository,
     IInvestmentsLedgerService ledgerService) : IRequestHandler<GetExternalFlowSummaryQuery, ExternalFlowSummary>
 {
     public async Task<ExternalFlowSummary> Handle(GetExternalFlowSummaryQuery request, CancellationToken cancellationToken)
@@ -23,21 +24,30 @@ public class GetExternalFlowSummaryQueryHandler(
         var operations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var externalOperations = operations
             .Where(item => IsExternalFlowType(item.Type))
+            .Select(item =>
+            {
+                if (item.ExternalOperationEntries.Count != 1)
+                {
+                    throw new InvalidOperationException($"External-flow operation {item.Id} must contain exactly one external entry.");
+                }
+
+                return (Operation: item, ExternalEntry: item.ExternalOperationEntries.Single());
+            })
             .ToList();
 
         var totalDeposited = externalOperations
-            .Where(item => item.Type == InvestmentOperationType.Deposit)
-            .Sum(item => item.Amount);
+            .Where(item => item.ExternalEntry.Amount > 0)
+            .Sum(item => item.ExternalEntry.Amount);
 
-        var totalNetFlow = externalOperations.Sum(CalculateNetFlowContribution);
+        var totalNetFlow = externalOperations.Sum(item => item.ExternalEntry.Amount);
 
         var yearlyPoints = BuildYearlyPoints(externalOperations);
         var yearsInAverage = yearlyPoints.Count;
 
         var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeArchived: true, cancellationToken);
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
         var activeLoanAccountIds = allAccounts
-            .Where(item => !item.IsArchived && item.Kind == InvestmentAccountKind.Loan)
+            .Where(item => item.IsActive && item.AccountType == AccountType.Loan)
             .Select(item => item.Id)
             .ToHashSet();
 
@@ -61,14 +71,14 @@ public class GetExternalFlowSummaryQueryHandler(
         };
     }
 
-    private static List<ExternalFlowYearlyPoint> BuildYearlyPoints(List<InvestmentOperation> externalOperations)
+    private static List<ExternalFlowYearlyPoint> BuildYearlyPoints(List<(Operation Operation, ExternalOperationEntry ExternalEntry)> externalOperations)
     {
         if (externalOperations.Count == 0)
         {
             return [];
         }
 
-        var minYear = externalOperations.Min(item => item.Date.Year);
+        var minYear = externalOperations.Min(item => item.Operation.Date.Year);
         var maxYear = Math.Max(minYear, DateTime.UtcNow.Year);
 
         var perYear = Enumerable
@@ -84,13 +94,13 @@ public class GetExternalFlowSummaryQueryHandler(
 
         foreach (var operation in externalOperations)
         {
-            var bucket = perYear[operation.Date.Year];
-            if (operation.Type == InvestmentOperationType.Deposit)
+            var bucket = perYear[operation.Operation.Date.Year];
+            if (operation.ExternalEntry.Amount > 0)
             {
-                bucket.Deposited += operation.Amount;
+                bucket.Deposited += operation.ExternalEntry.Amount;
             }
 
-            bucket.NetFlow += CalculateNetFlowContribution(operation);
+            bucket.NetFlow += operation.ExternalEntry.Amount;
         }
 
         return perYear
@@ -99,21 +109,8 @@ public class GetExternalFlowSummaryQueryHandler(
             .ToList();
     }
 
-    private static decimal CalculateNetFlowContribution(InvestmentOperation operation)
+    private static bool IsExternalFlowType(DbOperationType type)
     {
-        return operation.Type switch
-        {
-            InvestmentOperationType.Deposit => operation.Amount,
-            InvestmentOperationType.LoanRepayment => operation.Amount,
-            InvestmentOperationType.LoanDisbursement => -operation.Amount,
-            _ => 0m,
-        };
-    }
-
-    private static bool IsExternalFlowType(InvestmentOperationType type)
-    {
-        return type == InvestmentOperationType.Deposit
-            || type == InvestmentOperationType.LoanDisbursement
-            || type == InvestmentOperationType.LoanRepayment;
+        return type == DbOperationType.ExternalFlow;
     }
 }

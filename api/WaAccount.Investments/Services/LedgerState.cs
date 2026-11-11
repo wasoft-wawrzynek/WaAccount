@@ -25,13 +25,17 @@ public class LedgerState
 
 public class LedgerOperationProjection
 {
-    public InvestmentOperation Operation { get; set; } = null!;
+    public Operation Operation { get; set; } = null!;
+
+    public int? SourceAccountId { get; set; }
+
+    public int? DestinationAccountId { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public decimal? DestinationAmount { get; set; }
 
     public decimal MainBalanceAfter { get; set; }
-
-    public decimal? SourceAccountBalanceAfter { get; set; }
-
-    public decimal? DestinationAccountBalanceAfter { get; set; }
 
     public decimal? LoanBalanceAfter { get; set; }
 }

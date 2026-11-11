@@ -8,7 +8,7 @@ namespace WaAccount.Investments.Services;
 public interface IAccountBalancePlnValuationService
 {
     Task<AccountBalancePlnValuation> BuildAsync(
-        IReadOnlyCollection<InvestmentAccount> accounts,
+        IReadOnlyCollection<Account> accounts,
         IReadOnlyDictionary<int, decimal> accountBalances,
         decimal mainBalance,
         CancellationToken cancellationToken = default);
@@ -17,7 +17,7 @@ public interface IAccountBalancePlnValuationService
 public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchangeRateClient, ILogger<AccountBalancePlnValuationService> logger) : IAccountBalancePlnValuationService
 {
     public async Task<AccountBalancePlnValuation> BuildAsync(
-        IReadOnlyCollection<InvestmentAccount> accounts,
+        IReadOnlyCollection<Account> accounts,
         IReadOnlyDictionary<int, decimal> accountBalances,
         decimal mainBalance,
         CancellationToken cancellationToken = default)
@@ -26,7 +26,7 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
 
         var accountsToConvert = accounts
             .Where(account =>
-                account.Kind != InvestmentAccountKind.Loan &&
+                account.AccountType != AccountType.Loan &&
                 !InvestmentsCurrency.IsMainCurrencyCode(account.CurrencyCode))
             .Select(account => new AccountToConvert
             {

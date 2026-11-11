@@ -27,7 +27,7 @@ public class YearlyInterestAccrualResult
     public decimal TotalAccruedAmount { get; set; }
 }
 
-public class YearlyInterestAccrualService(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
+public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanRepository loanRepository, IOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
 {
     public async Task<YearlyInterestAccrualResult> AccrueForYearAsync(int year, CancellationToken cancellationToken = default)
     {
@@ -49,21 +49,19 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, IInves
             result.ProcessedUsers++;
 
             var state = await ledgerService.BuildStateAsync(user.Id, cancellationToken);
-            var loans = (await accountRepository.GetByUserIdAsync(user.Id, includeArchived: false, cancellationToken))
-                .Where(item => item.Kind == InvestmentAccountKind.Loan)
-                .ToList();
+            var loans = await loanRepository.GetByUserIdAsync(user.Id, includeInactive: false, cancellationToken);
 
             foreach (var loan in loans)
             {
                 result.ProcessedLoans++;
 
-                if (!state.AccountBalances.TryGetValue(loan.Id, out var loanBalance) || loanBalance <= 0)
+                if (!state.AccountBalances.TryGetValue(loan.AccountId, out var loanBalance) || loanBalance <= 0)
                 {
                     result.SkippedOperations++;
                     continue;
                 }
 
-                if (await operationRepository.HasInterestAccrualAsync(loan.Id, year, cancellationToken))
+                if (await operationRepository.HasInterestAccrualAsync(loan.AccountId, year, cancellationToken))
                 {
                     result.SkippedOperations++;
                     continue;
@@ -76,17 +74,22 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, IInves
                     continue;
                 }
 
-                var operation = new InvestmentOperation
+                var operation = new Operation
                 {
                     UserId = user.Id,
-                    DestinationAccountId = loan.Id,
-                    Type = InvestmentOperationType.LoanInterestAccrual,
-                    Amount = interestAmount,
+                    Type = OperationType.LoanInterestAccrual,
                     Date = accrualTimestampUtc,
-                    InterestYear = year,
-                    Notes = $"Year-end interest accrual ({year})",
+                    Description = $"Year-end interest accrual ({year})",
                     CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
+                    InternalOperationEntries =
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = loan.AccountId,
+                            Amount = interestAmount,
+                        }
+                    ],
+                    ExternalOperationEntries = []
                 };
 
                 try

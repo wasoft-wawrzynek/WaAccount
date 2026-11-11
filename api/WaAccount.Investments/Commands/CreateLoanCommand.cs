@@ -10,7 +10,7 @@ namespace WaAccount.Investments.Commands;
 
 public record CreateLoanCommand(string UserId, string? UserName, string? IdentityProvider, CreateLoanRequest Request) : IRequest<int>;
 
-public class CreateLoanCommandHandler(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, ILogger<CreateLoanCommandHandler> logger) : IRequestHandler<CreateLoanCommand, int>
+public class CreateLoanCommandHandler(IUserRepository userRepository, IAccountRepository accountRepository, ILoanRepository loanRepository, ILogger<CreateLoanCommandHandler> logger) : IRequestHandler<CreateLoanCommand, int>
 {
     public async Task<int> Handle(CreateLoanCommand command, CancellationToken cancellationToken)
     {
@@ -35,22 +35,32 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, IInvestmen
         }
 
         var now = DateTime.UtcNow;
-        var loanAccount = new InvestmentAccount
+        var loanAccount = new Account
         {
             UserId = command.UserId,
-            Name = InvestmentAccountRules.NormalizeName(command.Request.Name),
-            Purpose = InvestmentAccountRules.NormalizePurpose(command.Request.Purpose),
+            Name = AccountRules.NormalizeName(command.Request.Name),
+            Description = AccountRules.NormalizePurpose(command.Request.Purpose),
             CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
-            Kind = InvestmentAccountKind.Loan,
-            Liquidity = InvestmentAccountLiquidity.Delayed,
-            IsArchived = false,
-            CreatedAt = now,
-            UpdatedAt = now
+            AccountType = AccountType.Loan,
+            Liquidity = Liquidity.Delayed,
+            IsActive = true,
+            CreatedAt = now
         };
 
-        var saved = await accountRepository.AddAsync(loanAccount, cancellationToken);
+        var savedAccount = await accountRepository.AddAsync(loanAccount, cancellationToken);
 
-        logger.LogInformation("Created loan account {AccountId} for user {UserId}.", saved.Id, command.UserId);
-        return saved.Id;
+        var loan = new Loan
+        {
+            Name = savedAccount.Name,
+            CurrencyCode = savedAccount.CurrencyCode,
+            AccountId = savedAccount.Id,
+            StartDate = now,
+            Description = savedAccount.Description,
+        };
+
+        var savedLoan = await loanRepository.AddAsync(loan, cancellationToken);
+
+        logger.LogInformation("Created loan {LoanId} with account {AccountId} for user {UserId}.", savedLoan.Id, savedAccount.Id, command.UserId);
+        return savedLoan.Id;
     }
 }

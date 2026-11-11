@@ -3,7 +3,7 @@ using WaAccount.Investments.Database.Models;
 namespace WaAccount.Investments.Helpers;
 
 public sealed record OperationPayload(
-    InvestmentOperationType Type,
+    OperationType Type,
     decimal Amount,
     decimal? DestinationAmount,
     decimal? CurrentAccountValue,
@@ -12,7 +12,7 @@ public sealed record OperationPayload(
     int? DestinationAccountId,
     int? InterestYear);
 
-public static class InvestmentOperationRules
+public static class OperationRules
 {
     public static void ValidatePayload(OperationPayload payload)
     {
@@ -23,151 +23,27 @@ public static class InvestmentOperationRules
 
         switch (payload.Type)
         {
-            case InvestmentOperationType.Deposit:
+            case OperationType.ExternalFlow:
                 EnsurePositiveAmount(payload.Amount);
-                if (payload.SourceAccountId.HasValue)
+
+                var hasSourceAccount = payload.SourceAccountId.HasValue;
+                var hasDestinationAccount = payload.DestinationAccountId.HasValue;
+                if (hasSourceAccount == hasDestinationAccount)
                 {
-                    throw new InvalidOperationException("SourceAccountId must be empty for deposit operations.");
+                    throw new InvalidOperationException("External flow requires exactly one of SourceAccountId or DestinationAccountId.");
                 }
 
-                if (!payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId is required for deposit operations.");
-                }
-
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for deposit operations.");
-                }
+                EnsureInterestYearEmpty(payload.InterestYear, "external flow");
 
                 if (payload.DestinationAmount.HasValue && payload.DestinationAmount.Value <= 0)
                 {
                     throw new InvalidOperationException("DestinationAmount must be greater than 0 when provided.");
                 }
 
-                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "deposit");
+                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "external flow");
 
                 break;
-            case InvestmentOperationType.Withdrawal:
-                EnsurePositiveAmount(payload.Amount);
-                if (!payload.SourceAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("SourceAccountId is required for withdrawal operations.");
-                }
-
-                if (payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId must be empty for withdrawal operations.");
-                }
-
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for withdrawal operations.");
-                }
-
-                EnsureDestinationAmountEmpty(payload.DestinationAmount, "withdrawal");
-                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "withdrawal");
-
-                break;
-            case InvestmentOperationType.LoanDisbursement:
-            case InvestmentOperationType.LoanRepayment:
-                EnsurePositiveAmount(payload.Amount);
-                if (!payload.SourceAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("SourceAccountId is required for loan transfer operations.");
-                }
-
-                if (!payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId is required for loan transfer operations.");
-                }
-
-                if (payload.SourceAccountId == payload.DestinationAccountId)
-                {
-                    throw new InvalidOperationException("Source and destination accounts must be different for loan transfer operations.");
-                }
-
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for loan disbursement and repayment operations.");
-                }
-
-                EnsureDestinationAmountEmpty(payload.DestinationAmount, "loan transfer");
-                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "loan transfer");
-
-                break;
-            case InvestmentOperationType.LoanInterestAccrual:
-                EnsurePositiveAmount(payload.Amount);
-                if (payload.SourceAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("SourceAccountId must be empty for loan interest accrual operations.");
-                }
-
-                if (!payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId is required for loan interest accrual operations.");
-                }
-
-                if (!payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear is required for loan interest accrual operations.");
-                }
-
-                EnsureDestinationAmountEmpty(payload.DestinationAmount, "loan interest accrual");
-                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "loan interest accrual");
-
-                break;
-            case InvestmentOperationType.IncomeCredit:
-                EnsurePositiveAmount(payload.Amount);
-                if (payload.SourceAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("SourceAccountId must be empty for income credit operations.");
-                }
-
-                if (!payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId is required for income credit operations.");
-                }
-
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for income credit operations.");
-                }
-
-                EnsureDestinationAmountEmpty(payload.DestinationAmount, "income credit");
-                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "income credit");
-
-                break;
-            case InvestmentOperationType.MarketValuationAdjustment:
-                if (payload.SourceAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("SourceAccountId must be empty for market valuation operations.");
-                }
-
-                if (!payload.DestinationAccountId.HasValue)
-                {
-                    throw new InvalidOperationException("DestinationAccountId is required for market valuation operations.");
-                }
-
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for market valuation operations.");
-                }
-
-                if (!payload.CurrentAccountValue.HasValue)
-                {
-                    throw new InvalidOperationException("CurrentAccountValue is required for market valuation operations.");
-                }
-
-                if (payload.CurrentAccountValue.Value < 0)
-                {
-                    throw new InvalidOperationException("CurrentAccountValue cannot be negative.");
-                }
-
-                EnsureDestinationAmountEmpty(payload.DestinationAmount, "market valuation");
-
-                break;
-            case InvestmentOperationType.Transfer:
+            case OperationType.Transfer:
                 EnsurePositiveAmount(payload.Amount);
                 if (!payload.SourceAccountId.HasValue)
                 {
@@ -184,10 +60,7 @@ public static class InvestmentOperationRules
                     throw new InvalidOperationException("Source and destination accounts must be different for transfer operations.");
                 }
 
-                if (payload.InterestYear.HasValue)
-                {
-                    throw new InvalidOperationException("InterestYear must be empty for transfer operations.");
-                }
+                EnsureInterestYearEmpty(payload.InterestYear, "transfer");
 
                 if (payload.DestinationAmount.HasValue && payload.DestinationAmount.Value <= 0)
                 {
@@ -197,47 +70,96 @@ public static class InvestmentOperationRules
                 EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "transfer");
 
                 break;
+            case OperationType.LoanInterestAccrual:
+                EnsurePositiveAmount(payload.Amount);
+                if (payload.SourceAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("SourceAccountId must be empty for loan interest accrual operations.");
+                }
+
+                if (!payload.DestinationAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("DestinationAccountId is required for loan interest accrual operations.");
+                }
+
+                EnsureInterestYearEmpty(payload.InterestYear, "loan interest accrual");
+
+                EnsureDestinationAmountEmpty(payload.DestinationAmount, "loan interest accrual");
+                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "loan interest accrual");
+
+                break;
+            case OperationType.IncomeCredit:
+                EnsurePositiveAmount(payload.Amount);
+                if (payload.SourceAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("SourceAccountId must be empty for income credit operations.");
+                }
+
+                if (!payload.DestinationAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("DestinationAccountId is required for income credit operations.");
+                }
+
+                EnsureInterestYearEmpty(payload.InterestYear, "income credit");
+
+                EnsureDestinationAmountEmpty(payload.DestinationAmount, "income credit");
+                EnsureCurrentAccountValueEmpty(payload.CurrentAccountValue, "income credit");
+
+                break;
+            case OperationType.MarketValuationAdjustment:
+                if (payload.SourceAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("SourceAccountId must be empty for market valuation operations.");
+                }
+
+                if (!payload.DestinationAccountId.HasValue)
+                {
+                    throw new InvalidOperationException("DestinationAccountId is required for market valuation operations.");
+                }
+
+                EnsureInterestYearEmpty(payload.InterestYear, "market valuation");
+
+                if (!payload.CurrentAccountValue.HasValue)
+                {
+                    throw new InvalidOperationException("CurrentAccountValue is required for market valuation operations.");
+                }
+
+                if (payload.CurrentAccountValue.Value < 0)
+                {
+                    throw new InvalidOperationException("CurrentAccountValue cannot be negative.");
+                }
+
+                EnsureDestinationAmountEmpty(payload.DestinationAmount, "market valuation");
+
+                break;
             default:
                 throw new InvalidOperationException($"Unsupported operation type '{payload.Type}'.");
         }
     }
 
     public static void ValidateAccountKinds(
-        InvestmentOperationType type,
-        InvestmentAccount? sourceAccount,
-        InvestmentAccount? destinationAccount,
+        OperationType type,
+        Account? sourceAccount,
+        Account? destinationAccount,
         decimal? destinationAmount)
     {
         switch (type)
         {
-            case InvestmentOperationType.Deposit:
-                EnsureNotLoan(destinationAccount, "Destination account for deposit");
-                EnsureDepositCurrencyAmounts(destinationAccount, destinationAmount);
+            case OperationType.ExternalFlow:
+                ValidateExternalFlowAccounts(sourceAccount, destinationAccount, destinationAmount);
                 break;
-            case InvestmentOperationType.Withdrawal:
-                EnsureNotLoan(sourceAccount, "Source account for withdrawal");
+            case OperationType.Transfer:
+                EnsureTransferAccounts(sourceAccount, destinationAccount);
+                EnsureTransferCurrencyAmounts(sourceAccount, destinationAccount, destinationAmount);
                 break;
-            case InvestmentOperationType.LoanDisbursement:
-                EnsureNotLoan(sourceAccount, "Source account for loan disbursement");
-                EnsureLoan(destinationAccount, "Destination account for loan disbursement");
-                break;
-            case InvestmentOperationType.LoanRepayment:
-                EnsureLoan(sourceAccount, "Source account for loan repayment");
-                EnsureNotLoan(destinationAccount, "Destination account for loan repayment");
-                break;
-            case InvestmentOperationType.LoanInterestAccrual:
+            case OperationType.LoanInterestAccrual:
                 EnsureLoan(destinationAccount, "Destination account for loan interest accrual");
                 break;
-            case InvestmentOperationType.IncomeCredit:
+            case OperationType.IncomeCredit:
                 EnsureCapitalProtected(destinationAccount, "Destination account for income credit");
                 break;
-            case InvestmentOperationType.MarketValuationAdjustment:
+            case OperationType.MarketValuationAdjustment:
                 EnsureMarketValued(destinationAccount, "Destination account for market valuation adjustment");
-                break;
-            case InvestmentOperationType.Transfer:
-                EnsureNotLoan(sourceAccount, "Source account for transfer");
-                EnsureNotLoan(destinationAccount, "Destination account for transfer");
-                EnsureTransferCurrencyAmounts(sourceAccount, destinationAccount, destinationAmount);
                 break;
             default:
                 throw new InvalidOperationException($"Unsupported operation type '{type}'.");
@@ -268,35 +190,79 @@ public static class InvestmentOperationRules
         }
     }
 
-    private static void EnsureCapitalProtected(InvestmentAccount? account, string label)
+    private static void EnsureInterestYearEmpty(int? interestYear, string operationLabel)
+    {
+        if (interestYear.HasValue)
+        {
+            throw new InvalidOperationException($"InterestYear must be empty for {operationLabel} operations.");
+        }
+    }
+
+    private static void EnsureCapitalProtected(Account? account, string label)
     {
         if (account is null)
         {
             throw new InvalidOperationException($"{label} is required.");
         }
 
-        if (account.Kind != InvestmentAccountKind.CapitalProtected)
+        if (account.AccountType != AccountType.CapitalProtected)
         {
             throw new InvalidOperationException($"{label} must be a capital protected account.");
         }
     }
 
-    private static void EnsureMarketValued(InvestmentAccount? account, string label)
+    private static void EnsureMarketValued(Account? account, string label)
     {
         if (account is null)
         {
             throw new InvalidOperationException($"{label} is required.");
         }
 
-        if (account.Kind != InvestmentAccountKind.MarketValued)
+        if (account.AccountType != AccountType.MarketValued)
         {
             throw new InvalidOperationException($"{label} must be a market-valued account.");
         }
     }
 
+    private static void ValidateExternalFlowAccounts(
+        Account? sourceAccount,
+        Account? destinationAccount,
+        decimal? destinationAmount)
+    {
+        var hasSourceAccount = sourceAccount is not null;
+        var hasDestinationAccount = destinationAccount is not null;
+        if (hasSourceAccount == hasDestinationAccount)
+        {
+            throw new InvalidOperationException("External flow requires exactly one of source or destination account.");
+        }
+
+        if (sourceAccount is not null)
+        {
+            EnsureNotLoan(sourceAccount, "Source account for external flow");
+            EnsureExternalFlowCurrencyAmounts(sourceAccount, destinationAmount);
+            return;
+        }
+
+        EnsureNotLoan(destinationAccount, "Destination account for external flow");
+        EnsureExternalFlowCurrencyAmounts(destinationAccount, destinationAmount);
+    }
+
+    private static void EnsureTransferAccounts(Account? sourceAccount, Account? destinationAccount)
+    {
+        if (sourceAccount is null)
+        {
+            throw new InvalidOperationException("Source account for transfer is required.");
+        }
+
+        if (destinationAccount is null)
+        {
+            throw new InvalidOperationException("Destination account for transfer is required.");
+        }
+    }
+
     private static void EnsureTransferCurrencyAmounts(
-        InvestmentAccount? sourceAccount,
-        InvestmentAccount? destinationAccount,
+        Account? sourceAccount,
+        Account? destinationAccount,
         decimal? destinationAmount)
     {
         if (sourceAccount is null || destinationAccount is null)
@@ -324,22 +290,22 @@ public static class InvestmentOperationRules
         }
     }
 
-    private static void EnsureDepositCurrencyAmounts(
-        InvestmentAccount? destinationAccount,
+    private static void EnsureExternalFlowCurrencyAmounts(
+        Account? account,
         decimal? destinationAmount)
     {
-        if (destinationAccount is null)
+        if (account is null)
         {
             return;
         }
 
-        var isMainCurrencyDestination = InvestmentsCurrency.IsMainCurrencyCode(destinationAccount.CurrencyCode);
+        var isMainCurrencyAccount = InvestmentsCurrency.IsMainCurrencyCode(account.CurrencyCode);
 
-        if (isMainCurrencyDestination)
+        if (isMainCurrencyAccount)
         {
             if (destinationAmount.HasValue)
             {
-                throw new InvalidOperationException("DestinationAmount must be empty when deposit destination account is in PLN.");
+                throw new InvalidOperationException("DestinationAmount must be empty when external-flow account is in PLN.");
             }
 
             return;
@@ -347,31 +313,31 @@ public static class InvestmentOperationRules
 
         if (!destinationAmount.HasValue)
         {
-            throw new InvalidOperationException("DestinationAmount is required when deposit destination account currency differs from PLN.");
+            throw new InvalidOperationException("DestinationAmount is required when external-flow account currency differs from PLN.");
         }
     }
 
-    private static void EnsureLoan(InvestmentAccount? account, string label)
+    private static void EnsureLoan(Account? account, string label)
     {
         if (account is null)
         {
             throw new InvalidOperationException($"{label} is required.");
         }
 
-        if (account.Kind != InvestmentAccountKind.Loan)
+        if (account.AccountType != AccountType.Loan)
         {
             throw new InvalidOperationException($"{label} must be a loan account.");
         }
     }
 
-    private static void EnsureNotLoan(InvestmentAccount? account, string label)
+    private static void EnsureNotLoan(Account? account, string label)
     {
         if (account is null)
         {
             throw new InvalidOperationException($"{label} is required.");
         }
 
-        if (account.Kind == InvestmentAccountKind.Loan)
+        if (account.AccountType == AccountType.Loan)
         {
             throw new InvalidOperationException($"{label} cannot be a loan account.");
         }

@@ -5,12 +5,13 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Commands;
 
 public record CreateOperationCommand(string UserId, CreateOperationRequest Request) : IRequest<int>;
 
-public class CreateOperationCommandHandler(IUserRepository userRepository, IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<CreateOperationCommandHandler> logger) : IRequestHandler<CreateOperationCommand, int>
+public class CreateOperationCommandHandler(IUserRepository userRepository, IAccountRepository accountRepository, IOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<CreateOperationCommandHandler> logger) : IRequestHandler<CreateOperationCommand, int>
 {
     public async Task<int> Handle(CreateOperationCommand command, CancellationToken cancellationToken)
     {
@@ -27,7 +28,7 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
 
         var type = command.Request.Type.ToDomain();
         var normalizedDate = NormalizeDate(command.Request.Date);
-        InvestmentOperationRules.ValidatePayload(new OperationPayload(
+        OperationRules.ValidatePayload(new OperationPayload(
             Type: type,
             Amount: command.Request.Amount,
             DestinationAmount: command.Request.DestinationAmount,
@@ -44,11 +45,11 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
         EnsureAccountActive(sourceAccount, command.Request.SourceAccountId, "source");
         EnsureAccountActive(destinationAccount, command.Request.DestinationAccountId, "destination");
 
-        InvestmentOperationRules.ValidateAccountKinds(type, sourceAccount, destinationAccount, command.Request.DestinationAmount);
+        OperationRules.ValidateAccountKinds(type, sourceAccount, destinationAccount, command.Request.DestinationAmount);
 
         var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
-        var allAccounts = await accountRepository.GetByUserIdAsync(command.UserId, includeArchived: true, cancellationToken);
-        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.Kind);
+        var allAccounts = await accountRepository.GetByUserIdAsync(command.UserId, includeInactive: true, cancellationToken);
+        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.AccountType);
         var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
         var simulatedOperationId = existingOperations.Count == 0 ? 1 : existingOperations.Max(item => item.Id) + 1;
 
@@ -62,38 +63,48 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
             ExistingOperations: existingOperations,
             AccountKindsById: accountKindsById);
         var resolvedAmounts = ResolveAmounts(resolutionContext);
+        var entries = BuildEntries(
+            type,
+            command.Request.SourceAccountId,
+            command.Request.DestinationAccountId,
+            resolvedAmounts.Amount,
+            resolvedAmounts.DestinationAmount);
 
-        var simulatedOperation = new InvestmentOperation
+        var simulatedOperation = new Operation
         {
             Id = simulatedOperationId,
             UserId = command.UserId,
-            SourceAccountId = command.Request.SourceAccountId,
-            DestinationAccountId = command.Request.DestinationAccountId,
             Type = type,
-            Amount = resolvedAmounts.Amount,
-            DestinationAmount = resolvedAmounts.DestinationAmount,
             Date = normalizedDate,
-            InterestYear = command.Request.InterestYear,
-            Notes = command.Request.Notes?.Trim(),
+            Description = command.Request.Notes?.Trim(),
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            InternalOperationEntries = entries.InternalEntries
+                .Select(item => new InternalOperationEntry
+                {
+                    AccountId = item.AccountId,
+                    Amount = item.Amount,
+                })
+                .ToList(),
+            ExternalOperationEntries = entries.ExternalEntries
+                .Select(item => new ExternalOperationEntry
+                {
+                    Amount = item.Amount,
+                    CurrencyCode = item.CurrencyCode,
+                })
+                .ToList()
         };
 
         ledgerService.BuildState(existingOperations.Concat([simulatedOperation]), accountKindsById, accountCurrenciesById);
 
-        var operation = new InvestmentOperation
+        var operation = new Operation
         {
             UserId = command.UserId,
-            SourceAccountId = command.Request.SourceAccountId,
-            DestinationAccountId = command.Request.DestinationAccountId,
             Type = type,
-            Amount = resolvedAmounts.Amount,
-            DestinationAmount = resolvedAmounts.DestinationAmount,
             Date = normalizedDate,
-            InterestYear = command.Request.InterestYear,
-            Notes = command.Request.Notes?.Trim(),
+            Description = command.Request.Notes?.Trim(),
             CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            InternalOperationEntries = entries.InternalEntries,
+            ExternalOperationEntries = entries.ExternalEntries,
         };
 
         var saved = await operationRepository.AddAsync(operation, cancellationToken);
@@ -115,17 +126,18 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
     {
         return context.Type switch
         {
-            InvestmentOperationType.Deposit => ResolveDepositAmounts(context),
-            InvestmentOperationType.Transfer => ResolveTransferAmounts(context),
-            InvestmentOperationType.MarketValuationAdjustment => ResolveMarketValuationAmounts(context),
+            DbOperationType.ExternalFlow => ResolveExternalFlowAmounts(context),
+            DbOperationType.Transfer => ResolveTransferAmounts(context),
+            DbOperationType.MarketValuationAdjustment => ResolveMarketValuationAmounts(context),
             _ => (context.Request.Amount, null),
         };
     }
 
-    private static (decimal Amount, decimal? DestinationAmount) ResolveDepositAmounts(OperationResolutionContext context)
+    private static (decimal Amount, decimal? DestinationAmount) ResolveExternalFlowAmounts(OperationResolutionContext context)
     {
-        var isMainCurrencyDestination = InvestmentsCurrency.IsMainCurrencyCode(context.DestinationAccount?.CurrencyCode);
-        return (context.Request.Amount, isMainCurrencyDestination ? null : context.Request.DestinationAmount);
+        var account = context.SourceAccount ?? context.DestinationAccount;
+        var isMainCurrencyAccount = InvestmentsCurrency.IsMainCurrencyCode(account?.CurrencyCode);
+        return (context.Request.Amount, isMainCurrencyAccount ? null : context.Request.DestinationAmount);
     }
 
     private static (decimal Amount, decimal? DestinationAmount) ResolveTransferAmounts(OperationResolutionContext context)
@@ -171,17 +183,134 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
         return priorState.AccountBalances.TryGetValue(accountId, out var value) ? value : 0m;
     }
 
+    private static OperationEntries BuildEntries(
+        DbOperationType type,
+        int? sourceAccountId,
+        int? destinationAccountId,
+        decimal amount,
+        decimal? destinationAmount)
+    {
+        return type switch
+        {
+            DbOperationType.ExternalFlow => BuildExternalFlowEntries(sourceAccountId, destinationAccountId, amount, destinationAmount),
+            DbOperationType.Transfer => BuildTransferEntries(sourceAccountId, destinationAccountId, amount, destinationAmount),
+            DbOperationType.LoanInterestAccrual =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for loan interest accrual operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            DbOperationType.IncomeCredit =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for income credit operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            DbOperationType.MarketValuationAdjustment =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for market valuation operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            _ => throw new InvalidOperationException($"Unsupported operation type '{type}'.")
+        };
+    }
+
+    private static OperationEntries BuildExternalFlowEntries(
+        int? sourceAccountId,
+        int? destinationAccountId,
+        decimal amount,
+        decimal? destinationAmount)
+    {
+        if (destinationAccountId.HasValue)
+        {
+            return new OperationEntries(
+                [
+                    new InternalOperationEntry
+                    {
+                        AccountId = destinationAccountId.Value,
+                        Amount = destinationAmount ?? amount,
+                    }
+                ],
+                [
+                    new ExternalOperationEntry
+                    {
+                        Amount = amount,
+                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                    }
+                ]);
+        }
+
+        if (sourceAccountId.HasValue)
+        {
+            return new OperationEntries(
+                [
+                    new InternalOperationEntry
+                    {
+                        AccountId = sourceAccountId.Value,
+                        Amount = -(destinationAmount ?? amount),
+                    }
+                ],
+                [
+                    new ExternalOperationEntry
+                    {
+                        Amount = -amount,
+                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                    }
+                ]);
+        }
+
+        throw new InvalidOperationException("External flow requires source or destination account.");
+    }
+
+    private static OperationEntries BuildTransferEntries(int? sourceAccountId, int? destinationAccountId, decimal amount, decimal? destinationAmount)
+    {
+        var sourceId = sourceAccountId ?? throw new InvalidOperationException("Source account is required.");
+        var destinationId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required.");
+
+        return new OperationEntries(
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = sourceId,
+                    Amount = -amount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = destinationId,
+                    Amount = destinationAmount ?? amount,
+                }
+            ],
+            []);
+    }
+
+    private sealed record OperationEntries(
+        List<InternalOperationEntry> InternalEntries,
+        List<ExternalOperationEntry> ExternalEntries);
+
     private sealed record OperationResolutionContext(
-        InvestmentOperationType Type,
+        DbOperationType Type,
         CreateOperationRequest Request,
-        InvestmentAccount? SourceAccount,
-        InvestmentAccount? DestinationAccount,
+        Account? SourceAccount,
+        Account? DestinationAccount,
         DateTime NormalizedDate,
         int OperationId,
-        IReadOnlyCollection<InvestmentOperation> ExistingOperations,
-        IReadOnlyDictionary<int, InvestmentAccountKind> AccountKindsById);
+        IReadOnlyCollection<Operation> ExistingOperations,
+        IReadOnlyDictionary<int, AccountType> AccountKindsById);
 
-    private async Task<Dictionary<int, InvestmentAccount>> LoadRequestedAccounts(
+    private async Task<Dictionary<int, Account>> LoadRequestedAccounts(
         string userId,
         int? sourceAccountId,
         int? destinationAccountId,
@@ -214,14 +343,14 @@ public class CreateOperationCommandHandler(IUserRepository userRepository, IInve
         return accountMap;
     }
 
-    private static void EnsureAccountActive(InvestmentAccount? account, int? accountId, string label)
+    private static void EnsureAccountActive(Account? account, int? accountId, string label)
     {
         if (!accountId.HasValue || account is null)
         {
             return;
         }
 
-        if (account.IsArchived)
+        if (!account.IsActive)
         {
             throw new InvalidOperationException($"Cannot use archived {label} account {accountId.Value}.");
         }

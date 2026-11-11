@@ -20,13 +20,26 @@ import {
 } from '../currency';
 import { toUtcIsoDate } from '../helpers';
 
+export const OperationEditorType = {
+  Deposit: 'Deposit',
+  Withdrawal: 'Withdrawal',
+  Transfer: 'Transfer',
+  LoanDisbursement: 'LoanDisbursement',
+  LoanRepayment: 'LoanRepayment',
+  LoanInterestAccrual: 'LoanInterestAccrual',
+  IncomeCredit: 'IncomeCredit',
+  MarketValuationAdjustment: 'MarketValuationAdjustment',
+} as const;
+
+export type OperationEditorType = (typeof OperationEditorType)[keyof typeof OperationEditorType];
+
 interface UseOperationEditorProps {
   accounts: AccountItem[];
   onCommitted: () => Promise<void>;
 }
 
 interface OpenOperationOptions {
-  type: InvestmentOperationType;
+  type: OperationEditorType;
   sourceAccountId?: number;
   destinationAccountId?: number;
   lockSource?: boolean;
@@ -44,12 +57,65 @@ function getMonthStartDateInputValue(): string {
   return `${year}-${month}-01`;
 }
 
-function getDefaultDateForOperation(type: InvestmentOperationType): string {
-  if (type === InvestmentOperationType.IncomeCredit || type === InvestmentOperationType.MarketValuationAdjustment) {
+function getDefaultDateForOperation(type: OperationEditorType): string {
+  if (type === OperationEditorType.IncomeCredit || type === OperationEditorType.MarketValuationAdjustment) {
     return getMonthStartDateInputValue();
   }
 
   return getTodayDateInputValue();
+}
+
+function toPayloadOperationType(type: OperationEditorType): InvestmentOperationType {
+  switch (type) {
+    case OperationEditorType.Deposit:
+    case OperationEditorType.Withdrawal:
+      return InvestmentOperationType.ExternalFlow;
+    case OperationEditorType.Transfer:
+    case OperationEditorType.LoanDisbursement:
+    case OperationEditorType.LoanRepayment:
+      return InvestmentOperationType.Transfer;
+    case OperationEditorType.IncomeCredit:
+      return InvestmentOperationType.IncomeCredit;
+    case OperationEditorType.MarketValuationAdjustment:
+      return InvestmentOperationType.MarketValuationAdjustment;
+    case OperationEditorType.LoanInterestAccrual:
+      return InvestmentOperationType.LoanInterestAccrual;
+    default:
+      return InvestmentOperationType.Transfer;
+  }
+}
+
+function resolveEditorType(operation: OperationItem, accountById: Map<number, AccountItem>): OperationEditorType {
+  switch (operation.type) {
+    case InvestmentOperationType.ExternalFlow:
+      return operation.sourceAccount ? OperationEditorType.Withdrawal : OperationEditorType.Deposit;
+    case InvestmentOperationType.Transfer: {
+      const sourceAccountKind = operation.sourceAccount
+        ? accountById.get(operation.sourceAccount.id)?.kind
+        : undefined;
+      const destinationAccountKind = operation.destinationAccount
+        ? accountById.get(operation.destinationAccount.id)?.kind
+        : undefined;
+
+      if (sourceAccountKind === InvestmentAccountKind.Loan && destinationAccountKind !== InvestmentAccountKind.Loan) {
+        return OperationEditorType.LoanRepayment;
+      }
+
+      if (destinationAccountKind === InvestmentAccountKind.Loan && sourceAccountKind !== InvestmentAccountKind.Loan) {
+        return OperationEditorType.LoanDisbursement;
+      }
+
+      return OperationEditorType.Transfer;
+    }
+    case InvestmentOperationType.IncomeCredit:
+      return OperationEditorType.IncomeCredit;
+    case InvestmentOperationType.MarketValuationAdjustment:
+      return OperationEditorType.MarketValuationAdjustment;
+    case InvestmentOperationType.LoanInterestAccrual:
+      return OperationEditorType.LoanInterestAccrual;
+    default:
+      return OperationEditorType.Transfer;
+  }
 }
 
 export function useOperationEditor({ accounts, onCommitted }: UseOperationEditorProps) {
@@ -59,7 +125,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const [isOperationModalOpen, setOperationModalOpen] = useState(false);
 
   const [editingOperationId, setEditingOperationId] = useState<number | null>(null);
-  const [operationType, setOperationType] = useState<InvestmentOperationType>(InvestmentOperationType.Deposit);
+  const [operationType, setOperationType] = useState<OperationEditorType>(OperationEditorType.Deposit);
   const [operationAmount, setOperationAmount] = useState('');
   const [operationDestinationAmount, setOperationDestinationAmount] = useState('');
   const [operationCurrentAccountValue, setOperationCurrentAccountValue] = useState('');
@@ -98,44 +164,63 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     ? normalizeCurrencyCode(selectedDestinationAccount.currencyCode)
     : undefined;
 
+  const isTransferLikeOperation =
+    operationType === OperationEditorType.Transfer ||
+    operationType === OperationEditorType.LoanDisbursement ||
+    operationType === OperationEditorType.LoanRepayment;
+
+  const isExternalFlowDeposit = operationType === OperationEditorType.Deposit;
+  const isExternalFlowWithdrawal = operationType === OperationEditorType.Withdrawal;
+
   const requiresSourceAccount =
-    operationType === InvestmentOperationType.Withdrawal ||
-    operationType === InvestmentOperationType.LoanDisbursement ||
-    operationType === InvestmentOperationType.LoanRepayment ||
-    operationType === InvestmentOperationType.Transfer;
+    operationType === OperationEditorType.Withdrawal ||
+    operationType === OperationEditorType.LoanDisbursement ||
+    operationType === OperationEditorType.LoanRepayment ||
+    operationType === OperationEditorType.Transfer;
 
   const requiresDestinationAccount =
-    operationType === InvestmentOperationType.Deposit ||
-    operationType === InvestmentOperationType.LoanDisbursement ||
-    operationType === InvestmentOperationType.LoanRepayment ||
-    operationType === InvestmentOperationType.LoanInterestAccrual ||
-    operationType === InvestmentOperationType.IncomeCredit ||
-    operationType === InvestmentOperationType.MarketValuationAdjustment ||
-    operationType === InvestmentOperationType.Transfer;
+    operationType === OperationEditorType.Deposit ||
+    operationType === OperationEditorType.LoanDisbursement ||
+    operationType === OperationEditorType.LoanRepayment ||
+    operationType === OperationEditorType.LoanInterestAccrual ||
+    operationType === OperationEditorType.IncomeCredit ||
+    operationType === OperationEditorType.MarketValuationAdjustment ||
+    operationType === OperationEditorType.Transfer;
 
-  const requiresInterestYear = operationType === InvestmentOperationType.LoanInterestAccrual;
-  const requiresCurrentAccountValue = operationType === InvestmentOperationType.MarketValuationAdjustment;
+  const requiresInterestYear = operationType === OperationEditorType.LoanInterestAccrual;
+  const requiresCurrentAccountValue = operationType === OperationEditorType.MarketValuationAdjustment;
 
   const transferCurrenciesDiffer =
-    operationType === InvestmentOperationType.Transfer &&
+    isTransferLikeOperation &&
     !!selectedSourceAccount &&
     !!selectedDestinationAccount &&
     !haveSameCurrencyCodes(selectedSourceAccount.currencyCode, selectedDestinationAccount.currencyCode);
 
-  const depositRequiresDestinationAmount =
-    operationType === InvestmentOperationType.Deposit &&
+  const externalFlowDepositRequiresDestinationAmount =
+    isExternalFlowDeposit &&
     !!selectedDestinationAccount &&
     !isMainCurrencyCode(selectedDestinationAccount.currencyCode);
 
-  const requiresDestinationAmount = transferCurrenciesDiffer || depositRequiresDestinationAmount;
+  const externalFlowWithdrawalRequiresDestinationAmount =
+    isExternalFlowWithdrawal &&
+    !!selectedSourceAccount &&
+    !isMainCurrencyCode(selectedSourceAccount.currencyCode);
+
+  const requiresDestinationAmount =
+    transferCurrenciesDiffer ||
+    externalFlowDepositRequiresDestinationAmount ||
+    externalFlowWithdrawalRequiresDestinationAmount;
+
   const showAmountInput = !requiresCurrentAccountValue;
-  const depositAmountCurrencyCode = depositRequiresDestinationAmount
-    ? MAIN_CURRENCY_CODE
-    : selectedDestinationAccountCurrencyCode;
+  const depositAmountCurrencyCode = isExternalFlowDeposit
+    ? (externalFlowDepositRequiresDestinationAmount
+      ? MAIN_CURRENCY_CODE
+      : selectedDestinationAccountCurrencyCode)
+    : undefined;
 
   const sourceAccountOptions = useMemo(() => {
-    if (operationType === InvestmentOperationType.Withdrawal || operationType === InvestmentOperationType.LoanDisbursement || operationType === InvestmentOperationType.Transfer) {
-      const candidates = operationType === InvestmentOperationType.Transfer && destinationAccountId
+    if (operationType === OperationEditorType.Withdrawal || operationType === OperationEditorType.LoanDisbursement || operationType === OperationEditorType.Transfer) {
+      const candidates = operationType === OperationEditorType.Transfer && destinationAccountId
         ? activeNonLoanAccounts.filter((account) => String(account.id) !== destinationAccountId)
         : activeNonLoanAccounts;
 
@@ -145,7 +230,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
       }));
     }
 
-    if (operationType === InvestmentOperationType.LoanRepayment) {
+    if (operationType === OperationEditorType.LoanRepayment) {
       return activeLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
@@ -156,21 +241,21 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   }, [operationType, activeNonLoanAccounts, activeLoanAccounts, destinationAccountId]);
 
   const destinationAccountOptions = useMemo(() => {
-    if (operationType === InvestmentOperationType.Deposit || operationType === InvestmentOperationType.LoanRepayment) {
+    if (operationType === OperationEditorType.Deposit || operationType === OperationEditorType.LoanRepayment) {
       return activeNonLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
       }));
     }
 
-    if (operationType === InvestmentOperationType.LoanDisbursement || operationType === InvestmentOperationType.LoanInterestAccrual) {
+    if (operationType === OperationEditorType.LoanDisbursement || operationType === OperationEditorType.LoanInterestAccrual) {
       return activeLoanAccounts.map((account) => ({
         value: String(account.id),
         label: `${account.name} (${account.currencyCode})`,
       }));
     }
 
-    if (operationType === InvestmentOperationType.IncomeCredit) {
+    if (operationType === OperationEditorType.IncomeCredit) {
       return activeNonLoanAccounts
         .filter((account) => account.kind === InvestmentAccountKind.CapitalProtected)
         .map((account) => ({
@@ -179,7 +264,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
         }));
     }
 
-    if (operationType === InvestmentOperationType.MarketValuationAdjustment) {
+    if (operationType === OperationEditorType.MarketValuationAdjustment) {
       return activeNonLoanAccounts
         .filter((account) => account.kind === InvestmentAccountKind.MarketValued)
         .map((account) => ({
@@ -188,7 +273,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
         }));
     }
 
-    if (operationType === InvestmentOperationType.Transfer) {
+    if (operationType === OperationEditorType.Transfer) {
       const candidates = sourceAccountId
         ? activeNonLoanAccounts.filter((account) => String(account.id) !== sourceAccountId)
         : activeNonLoanAccounts;
@@ -204,7 +289,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
 
   const resetOperationForm = () => {
     setEditingOperationId(null);
-    setOperationType(InvestmentOperationType.Deposit);
+    setOperationType(OperationEditorType.Deposit);
     setOperationAmount('');
     setOperationDestinationAmount('');
     setOperationCurrentAccountValue('');
@@ -251,8 +336,10 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   };
 
   const openEditOperation = (operation: OperationItem) => {
+    const resolvedOperationType = resolveEditorType(operation, accountById);
+
     setEditingOperationId(operation.id);
-    setOperationType(operation.type);
+    setOperationType(resolvedOperationType);
     setOperationAmount(String(operation.amount));
     setOperationDestinationAmount(operation.destinationAmount ? String(operation.destinationAmount) : '');
     setOperationCurrentAccountValue('');
@@ -325,7 +412,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
       setOperationModalError('');
 
       const payload = {
-        type: operationType,
+        type: toPayloadOperationType(operationType),
         amount,
         destinationAmount,
         currentAccountValue,

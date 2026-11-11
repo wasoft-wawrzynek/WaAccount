@@ -14,9 +14,17 @@ public class InvestmentsDbContext : DbContext
 
     public DbSet<User> Users { get; set; } = null!;
 
-    public DbSet<InvestmentAccount> Accounts { get; set; } = null!;
+    public DbSet<Account> Accounts { get; set; } = null!;
 
-    public DbSet<InvestmentOperation> Operations { get; set; } = null!;
+    public DbSet<Operation> Operations { get; set; } = null!;
+
+    public DbSet<InternalOperationEntry> InternalOperationEntries { get; set; } = null!;
+
+    public DbSet<ExternalOperationEntry> ExternalOperationEntries { get; set; } = null!;
+
+    public DbSet<Loan> Loans { get; set; } = null!;
+
+    public DbSet<Currency> Currencies { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,80 +47,179 @@ public class InvestmentsDbContext : DbContext
             .HasForeignKey(item => item.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<InvestmentAccount>()
+        modelBuilder.Entity<Currency>()
+            .ToTable("Currencies")
+            .HasKey(item => item.Code);
+
+        modelBuilder.Entity<Currency>()
+            .Property(item => item.Code)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<Currency>()
+            .Property(item => item.Name)
+            .HasMaxLength(120);
+
+        modelBuilder.Entity<Currency>()
+            .HasData(
+                new Currency { Code = "PLN", Name = "Polish Zloty" },
+                new Currency { Code = "EUR", Name = "Euro" },
+                new Currency { Code = "USD", Name = "US Dollar" },
+                new Currency { Code = "GBP", Name = "Pound Sterling" },
+                new Currency { Code = "CHF", Name = "Swiss Franc" },
+                new Currency { Code = "NOK", Name = "Norwegian Krone" },
+                new Currency { Code = "SEK", Name = "Swedish Krona" },
+                new Currency { Code = "DKK", Name = "Danish Krone" },
+                new Currency { Code = "CZK", Name = "Czech Koruna" },
+                new Currency { Code = "JPY", Name = "Japanese Yen" });
+
+        modelBuilder.Entity<Account>()
             .ToTable("Accounts", tableBuilder =>
             {
                 tableBuilder.HasCheckConstraint("CK_Accounts_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
             })
             .HasKey(item => item.Id);
 
-        modelBuilder.Entity<InvestmentAccount>()
-            .HasIndex(item => new { item.UserId, item.IsArchived })
-            .HasDatabaseName("IX_Accounts_UserId_IsArchived");
+        modelBuilder.Entity<Account>()
+            .HasIndex(item => new { item.UserId, item.IsActive })
+            .HasDatabaseName("IX_Accounts_UserId_IsActive");
 
-        modelBuilder.Entity<InvestmentAccount>()
+        modelBuilder.Entity<Account>()
             .Property(item => item.Name)
             .HasMaxLength(120);
 
-        modelBuilder.Entity<InvestmentAccount>()
-            .Property(item => item.Purpose)
+        modelBuilder.Entity<Account>()
+            .Property(item => item.Description)
             .HasMaxLength(500);
 
-        modelBuilder.Entity<InvestmentAccount>()
+        modelBuilder.Entity<Account>()
             .Property(item => item.CurrencyCode)
             .HasMaxLength(3);
 
-        modelBuilder.Entity<InvestmentAccount>()
-            .HasMany(item => item.SourceOperations)
-            .WithOne(item => item.SourceAccount)
-            .HasForeignKey(item => item.SourceAccountId)
+        modelBuilder.Entity<Account>()
+            .HasOne(item => item.Currency)
+            .WithMany(item => item.Accounts)
+            .HasForeignKey(item => item.CurrencyCode)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<InvestmentAccount>()
-            .HasMany(item => item.DestinationOperations)
-            .WithOne(item => item.DestinationAccount)
-            .HasForeignKey(item => item.DestinationAccountId)
+        modelBuilder.Entity<Account>()
+            .HasMany(item => item.InternalOperationEntries)
+            .WithOne(item => item.Account)
+            .HasForeignKey(item => item.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .ToTable("InvestmentOperations", tableBuilder =>
+        modelBuilder.Entity<Operation>()
+            .ToTable("Operations")
+            .HasKey(item => item.Id);
+
+        modelBuilder.Entity<Operation>()
+            .Property(item => item.Description)
+            .HasMaxLength(500);
+
+        modelBuilder.Entity<Operation>()
+            .HasIndex(item => new { item.UserId, item.Date, item.Id })
+            .HasDatabaseName("IX_Operations_User_Date_Id");
+
+        modelBuilder.Entity<Operation>()
+            .HasMany(item => item.InternalOperationEntries)
+            .WithOne(item => item.Operation)
+            .HasForeignKey(item => item.OperationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Operation>()
+            .HasMany(item => item.ExternalOperationEntries)
+            .WithOne(item => item.Operation)
+            .HasForeignKey(item => item.OperationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<InternalOperationEntry>()
+            .ToTable("InternalOperationEntries", tableBuilder =>
             {
                 tableBuilder.HasCheckConstraint(
-                    "CK_InvestmentOperations_Amount_Positive",
-                    "((\"Type\" = 6 AND \"Amount\" <> 0) OR (\"Type\" <> 6 AND \"Amount\" > 0))");
-                tableBuilder.HasCheckConstraint(
-                    "CK_InvestmentOperations_Consistency",
-                    "(\"Type\" = 0 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND (\"DestinationAmount\" IS NULL OR \"DestinationAmount\" > 0)) OR " +
-                    "(\"Type\" = 1 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR " +
-                    "(\"Type\" IN (2, 3) AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR " +
-                    "(\"Type\" = 4 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL AND \"DestinationAmount\" IS NULL) OR " +
-                    "(\"Type\" = 5 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR " +
-                    "(\"Type\" = 6 AND \"SourceAccountId\" IS NULL AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NULL AND \"DestinationAmount\" IS NULL) OR " +
-                    "(\"Type\" = 7 AND \"SourceAccountId\" IS NOT NULL AND \"DestinationAccountId\" IS NOT NULL AND \"SourceAccountId\" <> \"DestinationAccountId\" AND \"InterestYear\" IS NULL AND (\"DestinationAmount\" IS NULL OR \"DestinationAmount\" > 0))");
+                    "CK_InternalOperationEntries_Amount_NotZero",
+                    "\"Amount\" <> 0");
             })
             .HasKey(item => item.Id);
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => new { item.UserId, item.Date, item.Id })
-            .HasDatabaseName("IX_InvestmentOperations_User_Date_Id");
+        modelBuilder.Entity<InternalOperationEntry>()
+            .Property(item => item.Amount)
+            .HasPrecision(19, 4);
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => item.SourceAccountId)
-            .HasDatabaseName("IX_InvestmentOperations_SourceAccountId");
+        modelBuilder.Entity<InternalOperationEntry>()
+            .HasIndex(item => item.OperationId)
+            .HasDatabaseName("IX_InternalOperationEntries_OperationId");
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => item.DestinationAccountId)
-            .HasDatabaseName("IX_InvestmentOperations_DestinationAccountId");
+        modelBuilder.Entity<InternalOperationEntry>()
+            .HasIndex(item => item.AccountId)
+            .HasDatabaseName("IX_InternalOperationEntries_AccountId");
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .HasIndex(item => new { item.DestinationAccountId, item.InterestYear, item.Type })
-            .HasDatabaseName("IX_InvestmentOperations_LoanInterest_Year")
-            .IsUnique()
-            .HasFilter("\"Type\" = 4 AND \"DestinationAccountId\" IS NOT NULL AND \"InterestYear\" IS NOT NULL");
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .ToTable("ExternalOperationEntries", tableBuilder =>
+            {
+                tableBuilder.HasCheckConstraint(
+                    "CK_ExternalOperationEntries_Amount_NotZero",
+                    "\"Amount\" <> 0");
+                tableBuilder.HasCheckConstraint(
+                    "CK_ExternalOperationEntries_CurrencyCode_Length",
+                    "char_length(\"CurrencyCode\") = 3");
+            })
+            .HasKey(item => item.Id);
 
-        modelBuilder.Entity<InvestmentOperation>()
-            .Property(item => item.Notes)
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .Property(item => item.Amount)
+            .HasPrecision(19, 4);
+
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .Property(item => item.CurrencyCode)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .HasIndex(item => item.OperationId)
+            .HasDatabaseName("IX_ExternalOperationEntries_OperationId");
+
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .HasIndex(item => item.CurrencyCode)
+            .HasDatabaseName("IX_ExternalOperationEntries_CurrencyCode");
+
+        modelBuilder.Entity<ExternalOperationEntry>()
+            .HasOne(item => item.Currency)
+            .WithMany(item => item.ExternalOperationEntries)
+            .HasForeignKey(item => item.CurrencyCode)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Loan>()
+            .ToTable("Loans", tableBuilder =>
+            {
+                tableBuilder.HasCheckConstraint("CK_Loans_CurrencyCode_Length", "char_length(\"CurrencyCode\") = 3");
+            })
+            .HasKey(item => item.Id);
+
+        modelBuilder.Entity<Loan>()
+            .Property(item => item.Name)
+            .HasMaxLength(120);
+
+        modelBuilder.Entity<Loan>()
+            .Property(item => item.Description)
             .HasMaxLength(500);
 
+        modelBuilder.Entity<Loan>()
+            .Property(item => item.CurrencyCode)
+            .HasMaxLength(3);
+
+        modelBuilder.Entity<Loan>()
+            .HasIndex(item => item.AccountId)
+            .HasDatabaseName("IX_Loans_AccountId")
+            .IsUnique();
+
+        modelBuilder.Entity<Loan>()
+            .HasOne(item => item.Account)
+            .WithOne(item => item.Loan)
+            .HasForeignKey<Loan>(item => item.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Loan>()
+            .HasOne(item => item.Currency)
+            .WithMany(item => item.Loans)
+            .HasForeignKey(item => item.CurrencyCode)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -96,7 +96,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard title={t('investments.analysis.cards.totalDeposited')} value={formatCurrency(summary.totalDeposited)} />
-        <StatCard title={t('investments.types.Withdrawal')} value={formatCurrency(summary.totalWithdrawn)} />
+        <StatCard title={t('investments.analysis.cards.totalWithdrawn')} value={formatCurrency(summary.totalWithdrawn)} />
         <StatCard title={t('investments.analysis.cards.totalInLoans')} value={formatCurrency(summary.totalInLoans)} />
         <StatCard title={t('investments.analysis.cards.activeLoans')} value={`${summary.activeLoans}/${summary.totalLoans}`} />
       </div>

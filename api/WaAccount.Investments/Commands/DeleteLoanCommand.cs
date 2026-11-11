@@ -1,13 +1,12 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 
 namespace WaAccount.Investments.Commands;
 
 public record DeleteLoanCommand(int LoanId, string UserId) : IRequest;
 
-public class DeleteLoanCommandHandler(IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, ILogger<DeleteLoanCommandHandler> logger) : IRequestHandler<DeleteLoanCommand>
+public class DeleteLoanCommandHandler(ILoanRepository loanRepository, IAccountRepository accountRepository, IOperationRepository operationRepository, ILogger<DeleteLoanCommandHandler> logger) : IRequestHandler<DeleteLoanCommand>
 {
     public async Task Handle(DeleteLoanCommand command, CancellationToken cancellationToken)
     {
@@ -16,23 +15,20 @@ public class DeleteLoanCommandHandler(IInvestmentAccountRepository accountReposi
             throw new InvalidOperationException("User id is required.");
         }
 
-        var loan = await accountRepository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
-            ?? throw new InvalidOperationException($"Loan account {command.LoanId} not found.");
+        var loan = await loanRepository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Loan {command.LoanId} not found.");
 
-        if (loan.Kind != InvestmentAccountKind.Loan)
-        {
-            throw new InvalidOperationException($"Account {command.LoanId} is not a loan account.");
-        }
+        var account = await accountRepository.GetByIdAsync(loan.AccountId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Loan account {loan.AccountId} not found.");
 
-        var loanOperations = await operationRepository.GetByAccountIdAsync(command.UserId, command.LoanId, cancellationToken);
+        var loanOperations = await operationRepository.GetByAccountIdAsync(command.UserId, loan.AccountId, cancellationToken);
         if (loanOperations.Count > 0)
         {
             throw new InvalidOperationException("Loan account cannot be deleted while it still contains operations.");
         }
 
-        loan.IsArchived = true;
-        loan.UpdatedAt = DateTime.UtcNow;
-        await accountRepository.UpdateAsync(loan, cancellationToken);
-        logger.LogInformation("Archived loan account {LoanId} for user {UserId}.", command.LoanId, command.UserId);
+        account.IsActive = false;
+        await accountRepository.UpdateAsync(account, cancellationToken);
+        logger.LogInformation("Archived loan account {AccountId} for user {UserId}.", account.Id, command.UserId);
     }
 }

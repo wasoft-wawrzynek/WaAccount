@@ -5,12 +5,13 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Commands;
 
 public record UpdateOperationCommand(int OperationId, string UserId, UpdateOperationRequest Request) : IRequest;
 
-public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountRepository, IInvestmentOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<UpdateOperationCommandHandler> logger) : IRequestHandler<UpdateOperationCommand>
+public class UpdateOperationCommandHandler(IAccountRepository accountRepository, IOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, ILogger<UpdateOperationCommandHandler> logger) : IRequestHandler<UpdateOperationCommand>
 {
     public async Task Handle(UpdateOperationCommand command, CancellationToken cancellationToken)
     {
@@ -24,7 +25,8 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
 
         var type = command.Request.Type.ToDomain();
         var normalizedDate = NormalizeDate(command.Request.Date);
-        InvestmentOperationRules.ValidatePayload(new OperationPayload(
+
+        OperationRules.ValidatePayload(new OperationPayload(
             Type: type,
             Amount: command.Request.Amount,
             DestinationAmount: command.Request.DestinationAmount,
@@ -41,11 +43,11 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         EnsureAccountActive(sourceAccount, command.Request.SourceAccountId, "source");
         EnsureAccountActive(destinationAccount, command.Request.DestinationAccountId, "destination");
 
-        InvestmentOperationRules.ValidateAccountKinds(type, sourceAccount, destinationAccount, command.Request.DestinationAmount);
+        OperationRules.ValidateAccountKinds(type, sourceAccount, destinationAccount, command.Request.DestinationAmount);
 
         var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
-        var allAccounts = await accountRepository.GetByUserIdAsync(command.UserId, includeArchived: true, cancellationToken);
-        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.Kind);
+        var allAccounts = await accountRepository.GetByUserIdAsync(command.UserId, includeInactive: true, cancellationToken);
+        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.AccountType);
         var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
 
         var resolutionContext = new OperationResolutionContext(
@@ -60,20 +62,35 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
             ExcludedOperationId: command.OperationId);
         var resolvedAmounts = ResolveAmounts(resolutionContext);
 
-        var simulatedOperation = new InvestmentOperation
+        var entries = BuildEntries(
+            type,
+            command.Request.SourceAccountId,
+            command.Request.DestinationAccountId,
+            resolvedAmounts.Amount,
+            resolvedAmounts.DestinationAmount);
+
+        var simulatedOperation = new Operation
         {
             Id = command.OperationId,
             UserId = command.UserId,
-            SourceAccountId = command.Request.SourceAccountId,
-            DestinationAccountId = command.Request.DestinationAccountId,
             Type = type,
-            Amount = resolvedAmounts.Amount,
-            DestinationAmount = resolvedAmounts.DestinationAmount,
             Date = normalizedDate,
-            InterestYear = command.Request.InterestYear,
-            Notes = command.Request.Notes?.Trim(),
+            Description = command.Request.Notes?.Trim(),
             CreatedAt = currentOperation.CreatedAt,
-            UpdatedAt = DateTime.UtcNow
+            InternalOperationEntries = entries.InternalEntries
+                .Select(item => new InternalOperationEntry
+                {
+                    AccountId = item.AccountId,
+                    Amount = item.Amount,
+                })
+                .ToList(),
+            ExternalOperationEntries = entries.ExternalEntries
+                .Select(item => new ExternalOperationEntry
+                {
+                    Amount = item.Amount,
+                    CurrencyCode = item.CurrencyCode,
+                })
+                .ToList()
         };
 
         var simulatedOperations = existingOperations
@@ -83,17 +100,19 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
 
         ledgerService.BuildState(simulatedOperations, accountKindsById, accountCurrenciesById);
 
-        currentOperation.Type = type;
-        currentOperation.Amount = resolvedAmounts.Amount;
-        currentOperation.DestinationAmount = resolvedAmounts.DestinationAmount;
-        currentOperation.Date = normalizedDate;
-        currentOperation.SourceAccountId = command.Request.SourceAccountId;
-        currentOperation.DestinationAccountId = command.Request.DestinationAccountId;
-        currentOperation.InterestYear = command.Request.InterestYear;
-        currentOperation.Notes = command.Request.Notes?.Trim();
-        currentOperation.UpdatedAt = DateTime.UtcNow;
+        var updatedOperation = new Operation
+        {
+            Id = command.OperationId,
+            UserId = command.UserId,
+            Type = type,
+            Date = normalizedDate,
+            Description = command.Request.Notes?.Trim(),
+            CreatedAt = currentOperation.CreatedAt,
+            InternalOperationEntries = entries.InternalEntries,
+            ExternalOperationEntries = entries.ExternalEntries,
+        };
 
-        await operationRepository.UpdateAsync(currentOperation, cancellationToken);
+        await operationRepository.UpdateAsync(updatedOperation, cancellationToken);
         logger.LogInformation("Updated investment operation {OperationId} for user {UserId}.", command.OperationId, command.UserId);
     }
 
@@ -110,17 +129,18 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
     {
         return context.Type switch
         {
-            InvestmentOperationType.Deposit => ResolveDepositAmounts(context),
-            InvestmentOperationType.Transfer => ResolveTransferAmounts(context),
-            InvestmentOperationType.MarketValuationAdjustment => ResolveMarketValuationAmounts(context),
+            DbOperationType.ExternalFlow => ResolveExternalFlowAmounts(context),
+            DbOperationType.Transfer => ResolveTransferAmounts(context),
+            DbOperationType.MarketValuationAdjustment => ResolveMarketValuationAmounts(context),
             _ => (context.Request.Amount, null),
         };
     }
 
-    private static (decimal Amount, decimal? DestinationAmount) ResolveDepositAmounts(OperationResolutionContext context)
+    private static (decimal Amount, decimal? DestinationAmount) ResolveExternalFlowAmounts(OperationResolutionContext context)
     {
-        var isMainCurrencyDestination = InvestmentsCurrency.IsMainCurrencyCode(context.DestinationAccount?.CurrencyCode);
-        return (context.Request.Amount, isMainCurrencyDestination ? null : context.Request.DestinationAmount);
+        var account = context.SourceAccount ?? context.DestinationAccount;
+        var isMainCurrencyAccount = InvestmentsCurrency.IsMainCurrencyCode(account?.CurrencyCode);
+        return (context.Request.Amount, isMainCurrencyAccount ? null : context.Request.DestinationAmount);
     }
 
     private static (decimal Amount, decimal? DestinationAmount) ResolveTransferAmounts(OperationResolutionContext context)
@@ -166,18 +186,135 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         return priorState.AccountBalances.TryGetValue(accountId, out var value) ? value : 0m;
     }
 
+    private static OperationEntries BuildEntries(
+        DbOperationType type,
+        int? sourceAccountId,
+        int? destinationAccountId,
+        decimal amount,
+        decimal? destinationAmount)
+    {
+        return type switch
+        {
+            DbOperationType.ExternalFlow => BuildExternalFlowEntries(sourceAccountId, destinationAccountId, amount, destinationAmount),
+            DbOperationType.Transfer => BuildTransferEntries(sourceAccountId, destinationAccountId, amount, destinationAmount),
+            DbOperationType.LoanInterestAccrual =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for loan interest accrual operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            DbOperationType.IncomeCredit =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for income credit operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            DbOperationType.MarketValuationAdjustment =>
+                new OperationEntries(
+                    [
+                        new InternalOperationEntry
+                        {
+                            AccountId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required for market valuation operations."),
+                            Amount = amount,
+                        }
+                    ],
+                    []),
+            _ => throw new InvalidOperationException($"Unsupported operation type '{type}'.")
+        };
+    }
+
+    private static OperationEntries BuildExternalFlowEntries(
+        int? sourceAccountId,
+        int? destinationAccountId,
+        decimal amount,
+        decimal? destinationAmount)
+    {
+        if (destinationAccountId.HasValue)
+        {
+            return new OperationEntries(
+                [
+                    new InternalOperationEntry
+                    {
+                        AccountId = destinationAccountId.Value,
+                        Amount = destinationAmount ?? amount,
+                    }
+                ],
+                [
+                    new ExternalOperationEntry
+                    {
+                        Amount = amount,
+                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                    }
+                ]);
+        }
+
+        if (sourceAccountId.HasValue)
+        {
+            return new OperationEntries(
+                [
+                    new InternalOperationEntry
+                    {
+                        AccountId = sourceAccountId.Value,
+                        Amount = -(destinationAmount ?? amount),
+                    }
+                ],
+                [
+                    new ExternalOperationEntry
+                    {
+                        Amount = -amount,
+                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                    }
+                ]);
+        }
+
+        throw new InvalidOperationException("External flow requires source or destination account.");
+    }
+
+    private static OperationEntries BuildTransferEntries(int? sourceAccountId, int? destinationAccountId, decimal amount, decimal? destinationAmount)
+    {
+        var sourceId = sourceAccountId ?? throw new InvalidOperationException("Source account is required.");
+        var destinationId = destinationAccountId ?? throw new InvalidOperationException("Destination account is required.");
+
+        return new OperationEntries(
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = sourceId,
+                    Amount = -amount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = destinationId,
+                    Amount = destinationAmount ?? amount,
+                }
+            ],
+            []);
+    }
+
+    private sealed record OperationEntries(
+        List<InternalOperationEntry> InternalEntries,
+        List<ExternalOperationEntry> ExternalEntries);
+
     private sealed record OperationResolutionContext(
-        InvestmentOperationType Type,
+        DbOperationType Type,
         UpdateOperationRequest Request,
-        InvestmentAccount? SourceAccount,
-        InvestmentAccount? DestinationAccount,
+        Account? SourceAccount,
+        Account? DestinationAccount,
         DateTime NormalizedDate,
         int OperationId,
-        IReadOnlyCollection<InvestmentOperation> ExistingOperations,
-        IReadOnlyDictionary<int, InvestmentAccountKind> AccountKindsById,
+        IReadOnlyCollection<Operation> ExistingOperations,
+        IReadOnlyDictionary<int, AccountType> AccountKindsById,
         int? ExcludedOperationId);
 
-    private async Task<Dictionary<int, InvestmentAccount>> LoadRequestedAccounts(
+    private async Task<Dictionary<int, Account>> LoadRequestedAccounts(
         string userId,
         int? sourceAccountId,
         int? destinationAccountId,
@@ -210,14 +347,14 @@ public class UpdateOperationCommandHandler(IInvestmentAccountRepository accountR
         return accountMap;
     }
 
-    private static void EnsureAccountActive(InvestmentAccount? account, int? accountId, string label)
+    private static void EnsureAccountActive(Account? account, int? accountId, string label)
     {
         if (!accountId.HasValue || account is null)
         {
             return;
         }
 
-        if (account.IsArchived)
+        if (!account.IsActive)
         {
             throw new InvalidOperationException($"Cannot use archived {label} account {accountId.Value}.");
         }

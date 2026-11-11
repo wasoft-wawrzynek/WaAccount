@@ -5,14 +5,11 @@ import {
 } from '../../api/investments/models';
 
 export type InvestmentOperationTypeName =
-  | 'Deposit'
-  | 'Withdrawal'
-  | 'LoanDisbursement'
-  | 'LoanRepayment'
-  | 'LoanInterestAccrual'
+  | 'ExternalFlow'
+  | 'Transfer'
   | 'IncomeCredit'
   | 'MarketValuationAdjustment'
-  | 'Transfer';
+  | 'LoanInterestAccrual';
 
 export type InvestmentAccountKindName = 'CapitalProtected' | 'MarketValued' | 'Loan';
 
@@ -20,24 +17,18 @@ export type InvestmentAccountLiquidityName = 'Instant' | 'Delayed' | 'LockedUnti
 
 export function getOperationTypeName(value: InvestmentOperationType): InvestmentOperationTypeName {
   switch (value) {
-    case InvestmentOperationType.Deposit:
-      return 'Deposit';
-    case InvestmentOperationType.Withdrawal:
-      return 'Withdrawal';
-    case InvestmentOperationType.LoanDisbursement:
-      return 'LoanDisbursement';
-    case InvestmentOperationType.LoanRepayment:
-      return 'LoanRepayment';
-    case InvestmentOperationType.LoanInterestAccrual:
-      return 'LoanInterestAccrual';
+    case InvestmentOperationType.ExternalFlow:
+      return 'ExternalFlow';
+    case InvestmentOperationType.Transfer:
+      return 'Transfer';
     case InvestmentOperationType.IncomeCredit:
       return 'IncomeCredit';
     case InvestmentOperationType.MarketValuationAdjustment:
       return 'MarketValuationAdjustment';
-    case InvestmentOperationType.Transfer:
-      return 'Transfer';
+    case InvestmentOperationType.LoanInterestAccrual:
+      return 'LoanInterestAccrual';
     default:
-      return 'Deposit';
+      return 'ExternalFlow';
   }
 }
 

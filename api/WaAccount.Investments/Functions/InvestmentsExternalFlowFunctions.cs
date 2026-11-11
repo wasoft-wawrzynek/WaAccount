@@ -12,9 +12,7 @@ public class InvestmentsExternalFlowFunctions(UserContext userContext, ISender s
 {
     private static readonly OperationType[] DefaultTypes =
     [
-        OperationType.Deposit,
-        OperationType.LoanDisbursement,
-        OperationType.LoanRepayment,
+        OperationType.ExternalFlow,
     ];
 
     [Function("Investments_GetExternalFlowSummary")]
@@ -90,9 +88,7 @@ public class InvestmentsExternalFlowFunctions(UserContext userContext, ISender s
                 return null;
             }
 
-            if (type != OperationType.Deposit
-                && type != OperationType.LoanDisbursement
-                && type != OperationType.LoanRepayment)
+            if (type != OperationType.ExternalFlow)
             {
                 return null;
             }
