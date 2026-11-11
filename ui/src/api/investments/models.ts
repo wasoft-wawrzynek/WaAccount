@@ -129,7 +129,6 @@ export interface OperationItem {
   date: string;
   sourceAccount: OperationAccount | null;
   destinationAccount: OperationAccount | null;
-  interestYear: number | null;
   notes: string | null;
   mainBalanceAfter: number;
   loanBalanceAfter: number | null;
@@ -193,26 +192,41 @@ export interface UpdateLoanRequest {
   purpose: string;
 }
 
-export interface CreateOperationRequest {
-  type: InvestmentOperationType;
+export interface ExternalFlowOperationRequest {
   amount: number;
   destinationAmount?: number;
   date: string;
-  currentAccountValue?: number;
   sourceAccountId?: number;
   destinationAccountId?: number;
-  interestYear?: number;
   notes?: string;
 }
 
-export interface UpdateOperationRequest {
-  type: InvestmentOperationType;
+export interface TransferOperationRequest {
   amount: number;
   destinationAmount?: number;
   date: string;
-  currentAccountValue?: number;
-  sourceAccountId?: number;
-  destinationAccountId?: number;
-  interestYear?: number;
+  sourceAccountId: number;
+  destinationAccountId: number;
+  notes?: string;
+}
+
+export interface IncomeCreditOperationRequest {
+  amount: number;
+  date: string;
+  destinationAccountId: number;
+  notes?: string;
+}
+
+export interface MarketValuationAdjustmentOperationRequest {
+  currentAccountValue: number;
+  date: string;
+  destinationAccountId: number;
+  notes?: string;
+}
+
+export interface LoanInterestAccrualOperationRequest {
+  amount: number;
+  date: string;
+  destinationAccountId: number;
   notes?: string;
 }

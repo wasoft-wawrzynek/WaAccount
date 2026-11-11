@@ -2,9 +2,17 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import {
-  createInvestmentOperation,
+  createExternalFlowOperation,
+  createIncomeCreditOperation,
+  createLoanInterestAccrualOperation,
+  createMarketValuationAdjustmentOperation,
+  createTransferOperation,
   deleteInvestmentOperation,
-  updateInvestmentOperation,
+  updateExternalFlowOperation,
+  updateIncomeCreditOperation,
+  updateLoanInterestAccrualOperation,
+  updateMarketValuationAdjustmentOperation,
+  updateTransferOperation,
 } from '../../../api/investments/endpoints';
 import {
   InvestmentAccountKind,
@@ -65,26 +73,6 @@ function getDefaultDateForOperation(type: OperationEditorType): string {
   return getTodayDateInputValue();
 }
 
-function toPayloadOperationType(type: OperationEditorType): InvestmentOperationType {
-  switch (type) {
-    case OperationEditorType.Deposit:
-    case OperationEditorType.Withdrawal:
-      return InvestmentOperationType.ExternalFlow;
-    case OperationEditorType.Transfer:
-    case OperationEditorType.LoanDisbursement:
-    case OperationEditorType.LoanRepayment:
-      return InvestmentOperationType.Transfer;
-    case OperationEditorType.IncomeCredit:
-      return InvestmentOperationType.IncomeCredit;
-    case OperationEditorType.MarketValuationAdjustment:
-      return InvestmentOperationType.MarketValuationAdjustment;
-    case OperationEditorType.LoanInterestAccrual:
-      return InvestmentOperationType.LoanInterestAccrual;
-    default:
-      return InvestmentOperationType.Transfer;
-  }
-}
-
 function resolveEditorType(operation: OperationItem, accountById: Map<number, AccountItem>): OperationEditorType {
   switch (operation.type) {
     case InvestmentOperationType.ExternalFlow:
@@ -134,7 +122,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const [destinationAccountId, setDestinationAccountId] = useState('');
   const [sourceAccountLocked, setSourceAccountLocked] = useState(false);
   const [destinationAccountLocked, setDestinationAccountLocked] = useState(false);
-  const [interestYear, setInterestYear] = useState(String(new Date().getUTCFullYear()));
   const [operationNotes, setOperationNotes] = useState('');
 
   const activeNonLoanAccounts = useMemo(
@@ -187,7 +174,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     operationType === OperationEditorType.MarketValuationAdjustment ||
     operationType === OperationEditorType.Transfer;
 
-  const requiresInterestYear = operationType === OperationEditorType.LoanInterestAccrual;
   const requiresCurrentAccountValue = operationType === OperationEditorType.MarketValuationAdjustment;
 
   const transferCurrenciesDiffer =
@@ -298,7 +284,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setDestinationAccountId('');
     setSourceAccountLocked(false);
     setDestinationAccountLocked(false);
-    setInterestYear(String(new Date().getUTCFullYear()));
     setOperationNotes('');
     setOperationModalError('');
   };
@@ -329,7 +314,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setDestinationAccountId(nextDestinationAccountId ? String(nextDestinationAccountId) : '');
     setSourceAccountLocked(lockSource);
     setDestinationAccountLocked(lockDestination);
-    setInterestYear(String(new Date().getUTCFullYear()));
     setOperationNotes('');
     setOperationModalError('');
     setOperationModalOpen(true);
@@ -348,7 +332,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setDestinationAccountId(operation.destinationAccount ? String(operation.destinationAccount.id) : '');
     setSourceAccountLocked(false);
     setDestinationAccountLocked(false);
-    setInterestYear(operation.interestYear ? String(operation.interestYear) : String(new Date().getUTCFullYear()));
     setOperationNotes(operation.notes ?? '');
     setOperationModalError('');
     setOperationModalOpen(true);
@@ -372,11 +355,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
 
     if (requiresSourceAccount && requiresDestinationAccount && sourceAccountId === destinationAccountId) {
       setOperationModalError(t('investments.edit.accountsMustDiffer'));
-      return;
-    }
-
-    if (requiresInterestYear && !interestYear) {
-      setOperationModalError(t('investments.edit.interestYearRequired'));
       return;
     }
 
@@ -411,22 +389,102 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
       setSaving(true);
       setOperationModalError('');
 
-      const payload = {
-        type: toPayloadOperationType(operationType),
-        amount,
-        destinationAmount,
-        currentAccountValue,
-        date: toUtcIsoDate(operationDate),
-        sourceAccountId: sourceId,
-        destinationAccountId: destinationId,
-        interestYear: requiresInterestYear ? Number(interestYear) : undefined,
-        notes: operationNotes.trim() || undefined,
-      };
+      const normalizedNotes = operationNotes.trim() || undefined;
+      const date = toUtcIsoDate(operationDate);
 
-      if (editingOperationId) {
-        await updateInvestmentOperation(editingOperationId, payload);
+      if (operationType === OperationEditorType.Deposit || operationType === OperationEditorType.Withdrawal) {
+        const payload = {
+          amount,
+          destinationAmount,
+          date,
+          sourceAccountId: sourceId,
+          destinationAccountId: destinationId,
+          notes: normalizedNotes,
+        };
+
+        if (editingOperationId) {
+          await updateExternalFlowOperation(editingOperationId, payload);
+        } else {
+          await createExternalFlowOperation(payload);
+        }
+      } else if (
+        operationType === OperationEditorType.Transfer ||
+        operationType === OperationEditorType.LoanDisbursement ||
+        operationType === OperationEditorType.LoanRepayment
+      ) {
+        if (!sourceId || !destinationId) {
+          setOperationModalError(t('common.error'));
+          return;
+        }
+
+        const payload = {
+          amount,
+          destinationAmount,
+          date,
+          sourceAccountId: sourceId,
+          destinationAccountId: destinationId,
+          notes: normalizedNotes,
+        };
+
+        if (editingOperationId) {
+          await updateTransferOperation(editingOperationId, payload);
+        } else {
+          await createTransferOperation(payload);
+        }
+      } else if (operationType === OperationEditorType.IncomeCredit) {
+        if (!destinationId) {
+          setOperationModalError(t('common.error'));
+          return;
+        }
+
+        const payload = {
+          amount,
+          date,
+          destinationAccountId: destinationId,
+          notes: normalizedNotes,
+        };
+
+        if (editingOperationId) {
+          await updateIncomeCreditOperation(editingOperationId, payload);
+        } else {
+          await createIncomeCreditOperation(payload);
+        }
+      } else if (operationType === OperationEditorType.MarketValuationAdjustment) {
+        if (!destinationId || currentAccountValue === undefined) {
+          setOperationModalError(t('common.error'));
+          return;
+        }
+
+        const payload = {
+          currentAccountValue,
+          date,
+          destinationAccountId: destinationId,
+          notes: normalizedNotes,
+        };
+
+        if (editingOperationId) {
+          await updateMarketValuationAdjustmentOperation(editingOperationId, payload);
+        } else {
+          await createMarketValuationAdjustmentOperation(payload);
+        }
       } else {
-        await createInvestmentOperation(payload);
+        if (!destinationId) {
+          setOperationModalError(t('common.error'));
+          return;
+        }
+
+        const payload = {
+          amount,
+          date,
+          destinationAccountId: destinationId,
+          notes: normalizedNotes,
+        };
+
+        if (editingOperationId) {
+          await updateLoanInterestAccrualOperation(editingOperationId, payload);
+        } else {
+          await createLoanInterestAccrualOperation(payload);
+        }
       }
 
       setOperationModalOpen(false);
@@ -469,14 +527,12 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     destinationAccountId,
     sourceAccountLocked,
     destinationAccountLocked,
-    interestYear,
     operationNotes,
     showAmountInput,
     requiresSourceAccount,
     requiresDestinationAccount,
     requiresDestinationAmount,
     requiresCurrentAccountValue,
-    requiresInterestYear,
     selectedSourceAccountCurrencyCode,
     selectedDestinationAccountCurrencyCode,
     depositAmountCurrencyCode,
@@ -488,7 +544,6 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setOperationDate,
     setSourceAccountId,
     setDestinationAccountId,
-    setInterestYear,
     setOperationNotes,
     closeOperationModal,
     openCreateOperation,

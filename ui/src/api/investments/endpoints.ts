@@ -15,8 +15,11 @@ import type {
   LoanDetails,
   CreateLoanRequest,
   UpdateLoanRequest,
-  CreateOperationRequest,
-  UpdateOperationRequest,
+  ExternalFlowOperationRequest,
+  TransferOperationRequest,
+  IncomeCreditOperationRequest,
+  MarketValuationAdjustmentOperationRequest,
+  LoanInterestAccrualOperationRequest,
 } from './models';
 
 export const getInvestmentsAccounts = async (includeArchived = false): Promise<AccountItem[]> => {
@@ -172,14 +175,58 @@ export const getExternalFlowOperations = async ({
   return apiClient.get<InvestmentsPagedResult<ExternalFlowOperationItem>>(`/investments/external-flows/operations?${params}`);
 };
 
-export const createInvestmentOperation = async (request: CreateOperationRequest): Promise<number> => {
-  const id = await apiClient.post<number>('/investments/operations', request);
+export const createExternalFlowOperation = async (request: ExternalFlowOperationRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/operations/external-flow', request);
   investmentsCache.invalidateAll();
   return id;
 };
 
-export const updateInvestmentOperation = async (operationId: number, request: UpdateOperationRequest): Promise<void> => {
-  await apiClient.put<void>(`/investments/operations/${operationId}`, request);
+export const updateExternalFlowOperation = async (operationId: number, request: ExternalFlowOperationRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/operations/external-flow/${operationId}`, request);
+  investmentsCache.invalidateAll();
+};
+
+export const createTransferOperation = async (request: TransferOperationRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/operations/transfer', request);
+  investmentsCache.invalidateAll();
+  return id;
+};
+
+export const updateTransferOperation = async (operationId: number, request: TransferOperationRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/operations/transfer/${operationId}`, request);
+  investmentsCache.invalidateAll();
+};
+
+export const createIncomeCreditOperation = async (request: IncomeCreditOperationRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/operations/income-credit', request);
+  investmentsCache.invalidateAll();
+  return id;
+};
+
+export const updateIncomeCreditOperation = async (operationId: number, request: IncomeCreditOperationRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/operations/income-credit/${operationId}`, request);
+  investmentsCache.invalidateAll();
+};
+
+export const createMarketValuationAdjustmentOperation = async (request: MarketValuationAdjustmentOperationRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/operations/market-valuation-adjustment', request);
+  investmentsCache.invalidateAll();
+  return id;
+};
+
+export const updateMarketValuationAdjustmentOperation = async (operationId: number, request: MarketValuationAdjustmentOperationRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/operations/market-valuation-adjustment/${operationId}`, request);
+  investmentsCache.invalidateAll();
+};
+
+export const createLoanInterestAccrualOperation = async (request: LoanInterestAccrualOperationRequest): Promise<number> => {
+  const id = await apiClient.post<number>('/investments/operations/loan-interest-accrual', request);
+  investmentsCache.invalidateAll();
+  return id;
+};
+
+export const updateLoanInterestAccrualOperation = async (operationId: number, request: LoanInterestAccrualOperationRequest): Promise<void> => {
+  await apiClient.put<void>(`/investments/operations/loan-interest-accrual/${operationId}`, request);
   investmentsCache.invalidateAll();
 };
 

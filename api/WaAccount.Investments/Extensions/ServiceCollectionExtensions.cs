@@ -19,6 +19,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInvestmentsLedgerService, InvestmentsLedgerService>();
         services.AddScoped<IAccountBalancePlnValuationService, AccountBalancePlnValuationService>();
         services.AddScoped<IYearlyInterestAccrualService, YearlyInterestAccrualService>();
+        services.AddScoped<OperationWriteInfrastructure>();
+        services.AddScoped<ExternalFlowOperationWriteService>();
+        services.AddScoped<TransferOperationWriteService>();
+        services.AddScoped<IncomeCreditOperationWriteService>();
+        services.AddScoped<MarketValuationAdjustmentOperationWriteService>();
+        services.AddScoped<LoanInterestAccrualOperationWriteService>();
         services.AddScoped<IRolesEnricher, InvestmentsRolesEnricher>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetInvestmentsSummaryQuery>());
 

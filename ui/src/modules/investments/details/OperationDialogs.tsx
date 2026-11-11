@@ -597,18 +597,14 @@ export function LoanInterestAccrualDialog({
   date,
   notes,
   amount,
-  interestYear,
   destinationAccount,
   onDateChange,
   onNotesChange,
   onAmountChange,
-  onInterestYearChange,
   onClose,
   onSubmit,
 }: AmountDialogProps & {
-  interestYear: string;
   destinationAccount?: AccountSelectField;
-  onInterestYearChange: (value: string) => void;
 }) {
   const { t } = useTranslation();
 
@@ -635,17 +631,6 @@ export function LoanInterestAccrualDialog({
           min="0.01"
           value={amount}
           onChange={(event) => onAmountChange(event.target.value)}
-          className={inputClass}
-        />
-      </div>
-      <div>
-        <label className={labelClass}>{t('investments.edit.interestYearLabel')}</label>
-        <input
-          type="number"
-          min="2000"
-          max="2100"
-          value={interestYear}
-          onChange={(event) => onInterestYearChange(event.target.value)}
           className={inputClass}
         />
       </div>

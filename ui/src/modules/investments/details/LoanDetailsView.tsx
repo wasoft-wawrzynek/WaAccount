@@ -312,12 +312,10 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
         amount={editor.operationAmount}
-        interestYear={editor.interestYear}
         date={editor.operationDate}
         notes={editor.operationNotes}
         destinationAccount={editor.destinationAccountLocked ? undefined : destinationAccountField}
         onAmountChange={editor.setOperationAmount}
-        onInterestYearChange={editor.setInterestYear}
         onDateChange={editor.setOperationDate}
         onNotesChange={editor.setOperationNotes}
         onClose={editor.closeOperationModal}

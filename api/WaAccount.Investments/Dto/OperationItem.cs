@@ -16,8 +16,6 @@ public class OperationItem
 
     public OperationAccount? DestinationAccount { get; set; }
 
-    public int? InterestYear { get; set; }
-
     public string? Notes { get; set; }
 
     public decimal MainBalanceAfter { get; set; }

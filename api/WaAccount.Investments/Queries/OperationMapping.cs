@@ -23,7 +23,6 @@ internal static class OperationMapping
             Date = operation.Date,
             SourceAccount = sourceAccount,
             DestinationAccount = destinationAccount,
-            InterestYear = null,
             Notes = operation.Description,
             MainBalanceAfter = projection.MainBalanceAfter,
             LoanBalanceAfter = projection.LoanBalanceAfter,

@@ -7,45 +7,35 @@ namespace WaAccount.Investments.Tests.Unit;
 public class OperationRulesTests
 {
     [Fact]
-    public void ValidatePayload_WhenMarketValuationWithoutCurrentAccountValue_Throws()
+    public void ValidateMarketValuationAdjustmentPayload_WhenCurrentAccountValueIsNegative_Throws()
     {
-        var action = () => OperationRules.ValidatePayload(new OperationPayload(
-            Type: OperationType.MarketValuationAdjustment,
-            Amount: 0m,
-            DestinationAmount: null,
-            CurrentAccountValue: null,
-            Date: DateTime.UtcNow,
-            SourceAccountId: null,
-            DestinationAccountId: 1,
-            InterestYear: null));
+        var action = () => OperationRules.ValidateMarketValuationAdjustmentPayload(
+            currentAccountValue: -1m,
+            date: DateTime.UtcNow,
+            destinationAccountId: 1);
 
         action.Should().Throw<InvalidOperationException>()
-            .WithMessage("*CurrentAccountValue is required*");
+            .WithMessage("*CurrentAccountValue cannot be negative*");
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenIncomeCreditDestinationIsNotCapitalProtected_Throws()
+    public void ValidateIncomeCreditAccountKinds_WhenDestinationIsNotCapitalProtected_Throws()
     {
         var destination = CreateAccount(AccountType.MarketValued, "PLN");
 
-        var action = () => OperationRules.ValidateAccountKinds(
-            OperationType.IncomeCredit,
-            sourceAccount: null,
-            destinationAccount: destination,
-            destinationAmount: null);
+        var action = () => OperationRules.ValidateIncomeCreditAccountKinds(destination);
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("*must be a capital protected account*");
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenTransferCurrenciesDifferAndDestinationAmountMissing_Throws()
+    public void ValidateTransferAccountKinds_WhenTransferCurrenciesDifferAndDestinationAmountMissing_Throws()
     {
         var source = CreateAccount(AccountType.CapitalProtected, "PLN");
         var destination = CreateAccount(AccountType.MarketValued, "USD");
 
-        var action = () => OperationRules.ValidateAccountKinds(
-            OperationType.Transfer,
+        var action = () => OperationRules.ValidateTransferAccountKinds(
             source,
             destination,
             destinationAmount: null);
@@ -55,13 +45,12 @@ public class OperationRulesTests
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenTransferCurrenciesAreSameAndDestinationAmountIsProvided_Throws()
+    public void ValidateTransferAccountKinds_WhenTransferCurrenciesAreSameAndDestinationAmountIsProvided_Throws()
     {
         var source = CreateAccount(AccountType.CapitalProtected, "PLN");
         var destination = CreateAccount(AccountType.MarketValued, "PLN");
 
-        var action = () => OperationRules.ValidateAccountKinds(
-            OperationType.Transfer,
+        var action = () => OperationRules.ValidateTransferAccountKinds(
             source,
             destination,
             destinationAmount: 123m);
@@ -71,12 +60,11 @@ public class OperationRulesTests
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenExternalFlowAccountCurrencyDiffersFromPlnAndDestinationAmountMissing_Throws()
+    public void ValidateExternalFlowAccountKinds_WhenExternalFlowCurrencyDiffersFromPlnAndDestinationAmountMissing_Throws()
     {
         var destination = CreateAccount(AccountType.MarketValued, "EUR");
 
-        var action = () => OperationRules.ValidateAccountKinds(
-            OperationType.ExternalFlow,
+        var action = () => OperationRules.ValidateExternalFlowAccountKinds(
             sourceAccount: null,
             destinationAccount: destination,
             destinationAmount: null);
@@ -86,12 +74,11 @@ public class OperationRulesTests
     }
 
     [Fact]
-    public void ValidateAccountKinds_WhenExternalFlowAccountCurrencyIsPlnAndDestinationAmountProvided_Throws()
+    public void ValidateExternalFlowAccountKinds_WhenExternalFlowCurrencyIsPlnAndDestinationAmountProvided_Throws()
     {
         var destination = CreateAccount(AccountType.CapitalProtected, "PLN");
 
-        var action = () => OperationRules.ValidateAccountKinds(
-            OperationType.ExternalFlow,
+        var action = () => OperationRules.ValidateExternalFlowAccountKinds(
             sourceAccount: null,
             destinationAccount: destination,
             destinationAmount: 123m);
