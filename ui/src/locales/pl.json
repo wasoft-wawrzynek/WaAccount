@@ -258,11 +258,22 @@
       "ExternalFlow": "Przepływ zewnętrzny",
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
-      "LoanDisbursement": "Wypłata z pożyczki",
+      "LoanDisbursement": "Wypłata pożyczki",
       "LoanRepayment": "Spłata pożyczki",
       "LoanInterestAccrual": "Roczne odsetki",
       "IncomeCredit": "Dopisanie odsetek / dywidendy",
       "MarketValuationAdjustment": "Aktualizacja wyceny rynkowej",
+      "Transfer": "Transfer"
+    },
+    "typesShort": {
+      "ExternalFlow": "Zewn.",
+      "Deposit": "Wpłata",
+      "Withdrawal": "Wypłata",
+      "LoanDisbursement": "Wypłata pożyczki",
+      "LoanRepayment": "Spłata pożyczki",
+      "LoanInterestAccrual": "Roczne odsetki",
+      "IncomeCredit": "Odsetki/dywid.",
+      "MarketValuationAdjustment": "Akt. wyceny",
       "Transfer": "Transfer"
     },
     "accountKind": {
@@ -295,8 +306,6 @@
       "table": {
         "date": "Data",
         "type": "Typ",
-        "sourceAccount": "Konto źródłowe",
-        "destinationAccount": "Konto docelowe",
         "loan": "Pożyczka",
         "amount": "Kwota"
       },

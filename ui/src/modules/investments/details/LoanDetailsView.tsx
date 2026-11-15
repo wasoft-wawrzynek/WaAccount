@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  IconCreditCardPay,
+  IconCreditCardRefund,
+  IconMoneybagEdit,
+} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import {
@@ -134,8 +139,12 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
               destinationAccountId: details.accountId,
               lockDestination: true,
             })}
+            aria-label={t('investments.edit.actions.loanDisbursement')}
+            title={t('investments.edit.actions.loanDisbursement')}
           >
-            {t('investments.edit.actions.loanDisbursement')}
+            <IconCreditCardPay className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.LoanDisbursement')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.LoanDisbursement')}</span>
           </AppButton>
           <AppButton
             variant="secondary"
@@ -144,8 +153,12 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
               sourceAccountId: details.accountId,
               lockSource: true,
             })}
+            aria-label={t('investments.edit.actions.loanRepayment')}
+            title={t('investments.edit.actions.loanRepayment')}
           >
-            {t('investments.edit.actions.loanRepayment')}
+            <IconCreditCardRefund className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.LoanRepayment')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.LoanRepayment')}</span>
           </AppButton>
           <AppButton
             variant="secondary"
@@ -154,8 +167,12 @@ export function LoanDetailsView({ mode, loanId, onBack, onChanged }: Props) {
               destinationAccountId: details.accountId,
               lockDestination: true,
             })}
+            aria-label={t('investments.edit.actions.loanInterestAccrual')}
+            title={t('investments.edit.actions.loanInterestAccrual')}
           >
-            {t('investments.edit.actions.loanInterestAccrual')}
+            <IconMoneybagEdit className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.LoanInterestAccrual')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.LoanInterestAccrual')}</span>
           </AppButton>
         </div>
       ) : null}

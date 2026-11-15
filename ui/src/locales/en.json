@@ -265,6 +265,17 @@
       "MarketValuationAdjustment": "Market valuation update",
       "Transfer": "Transfer"
     },
+    "typesShort": {
+      "ExternalFlow": "External",
+      "Deposit": "Deposit",
+      "Withdrawal": "Withdrawal",
+      "LoanDisbursement": "Loan draw",
+      "LoanRepayment": "Loan repay",
+      "LoanInterestAccrual": "Yearly interest",
+      "IncomeCredit": "Interest/dividend",
+      "MarketValuationAdjustment": "Valuation",
+      "Transfer": "Transfer"
+    },
     "accountKind": {
       "CapitalProtected": "Capital protected",
       "MarketValued": "Market valued",
@@ -295,8 +306,6 @@
       "table": {
         "date": "Date",
         "type": "Type",
-        "sourceAccount": "Source account",
-        "destinationAccount": "Destination account",
         "loan": "Loan",
         "amount": "Amount"
       },

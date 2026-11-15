@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  IconCashBanknoteMinus,
+  IconCashBanknotePlus,
+  IconCirclePercentage,
+  IconSwitchHorizontal,
+  IconTrendingUp,
+} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import {
@@ -144,8 +151,12 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
               destinationAccountId: details.id,
               lockDestination: true,
             })}
+            aria-label={t('investments.edit.actions.deposit')}
+            title={t('investments.edit.actions.deposit')}
           >
-            {t('investments.edit.actions.deposit')}
+            <IconCashBanknotePlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.Deposit')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.Deposit')}</span>
           </AppButton>
           <AppButton
             variant="secondary"
@@ -155,9 +166,12 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
               sourceAccountId: details.id,
               lockSource: true,
             })}
-            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : ''}
+            aria-label={t('investments.edit.actions.withdrawal')}
+            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : t('investments.edit.actions.withdrawal')}
           >
-            {t('investments.edit.actions.withdrawal')}
+            <IconCashBanknoteMinus className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.Withdrawal')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.Withdrawal')}</span>
           </AppButton>
           <AppButton
             variant="secondary"
@@ -167,9 +181,12 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
               sourceAccountId: details.id,
               lockSource: true,
             })}
-            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : ''}
+            aria-label={t('investments.edit.actions.transfer')}
+            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : t('investments.edit.actions.transfer')}
           >
-            {t('investments.edit.actions.transfer')}
+            <IconSwitchHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t('investments.typesShort.Transfer')}</span>
+            <span className="sr-only sm:hidden">{t('investments.types.Transfer')}</span>
           </AppButton>
           {details.kind === InvestmentAccountKind.CapitalProtected ? (
             <AppButton
@@ -179,8 +196,12 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
                 destinationAccountId: details.id,
                 lockDestination: true,
               })}
+              aria-label={t('investments.edit.actions.incomeCredit')}
+              title={t('investments.edit.actions.incomeCredit')}
             >
-              {t('investments.edit.actions.incomeCredit')}
+              <IconCirclePercentage className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('investments.typesShort.IncomeCredit')}</span>
+              <span className="sr-only sm:hidden">{t('investments.types.IncomeCredit')}</span>
             </AppButton>
           ) : null}
           {details.kind === InvestmentAccountKind.MarketValued ? (
@@ -191,8 +212,12 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
                 destinationAccountId: details.id,
                 lockDestination: true,
               })}
+              aria-label={t('investments.edit.actions.marketValuation')}
+              title={t('investments.edit.actions.marketValuation')}
             >
-              {t('investments.edit.actions.marketValuation')}
+              <IconTrendingUp className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('investments.typesShort.MarketValuationAdjustment')}</span>
+              <span className="sr-only sm:hidden">{t('investments.types.MarketValuationAdjustment')}</span>
             </AppButton>
           ) : null}
         </div>

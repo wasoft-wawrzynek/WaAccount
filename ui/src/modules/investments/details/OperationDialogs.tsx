@@ -1,9 +1,29 @@
 import type { FormEvent, ReactNode } from 'react';
+import {
+  IconCashBanknoteMinus,
+  IconCashBanknotePlus,
+  IconCirclePercentage,
+  IconCreditCardPay,
+  IconCreditCardRefund,
+  IconMoneybagEdit,
+  IconSwitchHorizontal,
+  IconTrendingUp,
+} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, labelClass } from '../edit/formStyles';
 import { ModalShell } from '../edit/ModalShell';
+
+type OperationDialogType =
+  | 'Deposit'
+  | 'Withdrawal'
+  | 'Transfer'
+  | 'IncomeCredit'
+  | 'MarketValuationAdjustment'
+  | 'LoanDisbursement'
+  | 'LoanRepayment'
+  | 'LoanInterestAccrual';
 
 interface AccountOption {
   value: string;
@@ -45,12 +65,42 @@ function formatLabelWithCurrency(label: string, currencyCode?: string): string {
 function getDialogTitle(
   t: (key: string, options?: Record<string, unknown>) => string,
   isEditing: boolean,
-  typeName: string
-): string {
+  typeName: OperationDialogType
+): ReactNode {
   const typeLabel = t(`investments.types.${typeName}`);
-  return isEditing
+  const titleText = isEditing
     ? t('investments.detail.dialog.editTitle', { type: typeLabel })
     : t('investments.detail.dialog.addTitle', { type: typeLabel });
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      {renderOperationTypeIcon(typeName, 'h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300')}
+      <span>{titleText}</span>
+    </span>
+  );
+}
+
+function renderOperationTypeIcon(typeName: OperationDialogType, className: string): ReactNode {
+  switch (typeName) {
+    case 'Deposit':
+      return <IconCashBanknotePlus className={className} aria-hidden="true" />;
+    case 'Withdrawal':
+      return <IconCashBanknoteMinus className={className} aria-hidden="true" />;
+    case 'Transfer':
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
+    case 'IncomeCredit':
+      return <IconCirclePercentage className={className} aria-hidden="true" />;
+    case 'MarketValuationAdjustment':
+      return <IconTrendingUp className={className} aria-hidden="true" />;
+    case 'LoanDisbursement':
+      return <IconCreditCardPay className={className} aria-hidden="true" />;
+    case 'LoanRepayment':
+      return <IconCreditCardRefund className={className} aria-hidden="true" />;
+    case 'LoanInterestAccrual':
+      return <IconMoneybagEdit className={className} aria-hidden="true" />;
+    default:
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
+  }
 }
 
 function renderAccountSelect(
@@ -85,7 +135,7 @@ function OperationDialogShell({
   onClose,
   onSubmit,
   children,
-}: CommonDialogProps & { title: string; children: ReactNode }) {
+}: CommonDialogProps & { title: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
 
   return (

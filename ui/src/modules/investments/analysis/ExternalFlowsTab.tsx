@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  IconCashBanknoteMinus,
+  IconCashBanknotePlus,
+  IconCreditCardPay,
+  IconCreditCardRefund,
+  IconSwitchHorizontal,
+} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import {
@@ -32,6 +39,13 @@ const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const CHART_DEPOSITED_COLOR = 'rgb(132 255 0)';
 const CHART_NET_FLOW_COLOR = 'rgb(77 153 0)';
 
+type ExternalFlowVisualType =
+  | 'Deposit'
+  | 'Withdrawal'
+  | 'LoanDisbursement'
+  | 'LoanRepayment'
+  | 'Transfer';
+
 interface Props {
   refreshToken: number;
 }
@@ -57,12 +71,12 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
 
   const operationTypeOptions = useMemo(
     () => [
-      { value: ExternalOperationType.Deposit, label: t('investments.types.Deposit') },
-      { value: ExternalOperationType.Withdrawal, label: t('investments.types.Withdrawal') },
-      { value: ExternalOperationType.LoanDisbursement, label: t('investments.types.LoanDisbursement') },
-      { value: ExternalOperationType.LoanRepayment, label: t('investments.types.LoanRepayment') },
+      { value: ExternalOperationType.Deposit, visualType: 'Deposit' as const },
+      { value: ExternalOperationType.Withdrawal, visualType: 'Withdrawal' as const },
+      { value: ExternalOperationType.LoanDisbursement, visualType: 'LoanDisbursement' as const },
+      { value: ExternalOperationType.LoanRepayment, visualType: 'LoanRepayment' as const },
     ],
-    [t]
+    []
   );
 
   const availableYears = useMemo(
@@ -240,11 +254,14 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
               <div className="flex flex-wrap gap-2">
                 {operationTypeOptions.map((option) => {
                   const active = selectedTypes.includes(option.value);
+                  const optionLabel = t(`investments.types.${option.visualType}`);
                   return (
                     <button
                       key={option.value}
                       type="button"
                       onClick={() => handleTypeToggle(option.value)}
+                      aria-label={optionLabel}
+                      title={optionLabel}
                       className={[
                         'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors',
                         active
@@ -252,7 +269,11 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
                           : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 text-dark-600 dark:text-gray-300 hover:border-primary-500/40 dark:hover:border-primary-500/40',
                       ].join(' ')}
                     >
-                      {option.label}
+                      <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${option.visualType}`)}>
+                        {renderExternalFlowTypeIcon(option.visualType, 'h-4 w-4 shrink-0')}
+                        <span className="hidden sm:inline">{t(`investments.typesShort.${option.visualType}`)}</span>
+                        <span className="sr-only sm:hidden">{t(`investments.types.${option.visualType}`)}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -491,16 +512,24 @@ function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem 
   const styles = getTypeStyles(operation);
   const amountClass = getSignedAmountClass(operation.amount);
   const amountView = resolveOperationAmountView(operation);
+  const visualType = mapExternalOperationTypeToVisualType(operation.type);
 
   return (
     <article className="py-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${styles.badgeClass}`}>
-              {getBusinessTypeLabel(t, operation.type)}
-            </span>
             <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{formatDate(operation.date)}</span>
+            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${styles.badgeClass}`}>
+              <span
+                className="inline-flex items-center gap-1.5 min-w-0"
+                title={t(`investments.types.${visualType}`)}
+              >
+                {renderExternalFlowTypeIcon(visualType, 'h-4 w-4 shrink-0')}
+                <span className="hidden sm:inline">{t(`investments.typesShort.${visualType}`)}</span>
+                <span className="sr-only sm:hidden">{t(`investments.types.${visualType}`)}</span>
+              </span>
+            </span>
           </div>
 
           {renderBusinessDetails(t, operation)}
@@ -524,45 +553,23 @@ function renderBusinessDetails(
 
   if (operation.type === ExternalOperationType.Deposit) {
     return (
-      <p className="text-sm text-dark-700 dark:text-gray-300">
-        <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}:</span> {destinationName}
-      </p>
+      <p className="text-sm text-dark-700 dark:text-gray-300">{destinationName}</p>
     );
   }
 
   if (operation.type === ExternalOperationType.Withdrawal) {
     return (
-      <p className="text-sm text-dark-700 dark:text-gray-300">
-        <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.sourceAccount')}:</span> {sourceName}
-      </p>
+      <p className="text-sm text-dark-700 dark:text-gray-300">{sourceName}</p>
     );
   }
 
   return (
     <p className="text-sm text-dark-700 dark:text-gray-300">
-      <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.sourceAccount')}:</span> {sourceName}
-      <span className="mx-2 text-dark-400 dark:text-dark-500">→</span>
-      <span className="font-semibold text-dark-500 dark:text-dark-400">{t('investments.analysis.table.destinationAccount')}:</span> {destinationName}
+      {sourceName}
+      <span className="mx-2 text-dark-400 dark:text-dark-500"> → </span>
+      {destinationName}
     </p>
   );
-}
-
-function getBusinessTypeLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  type: ExternalOperationType
-): string {
-  switch (type) {
-    case ExternalOperationType.Deposit:
-      return t('investments.types.Deposit');
-    case ExternalOperationType.Withdrawal:
-      return t('investments.types.Withdrawal');
-    case ExternalOperationType.LoanDisbursement:
-      return t('investments.types.LoanDisbursement');
-    case ExternalOperationType.LoanRepayment:
-      return t('investments.types.LoanRepayment');
-    default:
-      return t('investments.types.Transfer');
-  }
 }
 
 interface OperationAmountView {
@@ -681,6 +688,38 @@ function getTypeStyles(operation: ExternalFlowOperationItem): { badgeClass: stri
   return {
     badgeClass: 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200',
   };
+}
+
+function mapExternalOperationTypeToVisualType(type: ExternalOperationType): ExternalFlowVisualType {
+  switch (type) {
+    case ExternalOperationType.Deposit:
+      return 'Deposit';
+    case ExternalOperationType.Withdrawal:
+      return 'Withdrawal';
+    case ExternalOperationType.LoanDisbursement:
+      return 'LoanDisbursement';
+    case ExternalOperationType.LoanRepayment:
+      return 'LoanRepayment';
+    default:
+      return 'Transfer';
+  }
+}
+
+function renderExternalFlowTypeIcon(type: ExternalFlowVisualType, className: string) {
+  switch (type) {
+    case 'Deposit':
+      return <IconCashBanknotePlus className={className} aria-hidden="true" />;
+    case 'Withdrawal':
+      return <IconCashBanknoteMinus className={className} aria-hidden="true" />;
+    case 'LoanDisbursement':
+      return <IconCreditCardPay className={className} aria-hidden="true" />;
+    case 'LoanRepayment':
+      return <IconCreditCardRefund className={className} aria-hidden="true" />;
+    case 'Transfer':
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
+    default:
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
+  }
 }
 
 function buildVisiblePages(currentPage: number, totalPages: number): number[] {

@@ -1,8 +1,19 @@
+import {
+  IconCashBanknoteMinus,
+  IconCashBanknotePlus,
+  IconCirclePercentage,
+  IconCreditCardPay,
+  IconCreditCardRefund,
+  IconMoneybagEdit,
+  IconPencil,
+  IconSwitchHorizontal,
+  IconTrash,
+  IconTrendingUp,
+} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { InvestmentOperationType, type OperationItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
 import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
-import { getOperationTypeName } from '../enumLabels';
 import {
   formatCurrency,
   formatDate,
@@ -24,6 +35,8 @@ type OperationDisplayType =
   | 'Transfer'
   | 'IncomeCredit'
   | 'MarketValuationAdjustment'
+  | 'LoanDisbursement'
+  | 'LoanRepayment'
   | 'LoanInterestAccrual';
 
 export function OperationsTable({ operations, canManage, busy, onEditOperation, onDeleteOperation }: Props) {
@@ -45,8 +58,12 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${resolveBadgeClass(signedValue)}`}>
-                    {getDisplayTypeLabel(t, item, displayType)}
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${resolveBadgeClass(signedValue)}`}>
+                    <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${displayType}`)}>
+                      {renderOperationTypeIcon(displayType, 'h-4 w-4 shrink-0')}
+                      <span className="hidden sm:inline">{t(`investments.typesShort.${displayType}`)}</span>
+                      <span className="sr-only sm:hidden">{t(`investments.types.${displayType}`)}</span>
+                    </span>
                   </span>
                   <span className="text-xs font-semibold text-light-600 dark:text-gray-400">{formatDate(item.date)}</span>
                 </div>
@@ -68,9 +85,7 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
                       aria-label={t('common.edit')}
                       title={t('common.edit')}
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.862 3.487a2.25 2.25 0 113.182 3.182L8.25 18.463 3 21l2.537-5.25L16.862 3.487z" />
-                      </svg>
+                      <IconPencil className="w-4 h-4" aria-hidden="true" />
                     </IconButton>
                     <IconButton
                       variant="danger"
@@ -80,9 +95,7 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
                       aria-label={t('common.delete')}
                       title={t('common.delete')}
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
+                      <IconTrash className="w-4 h-4" aria-hidden="true" />
                     </IconButton>
                   </div>
                 ) : null}
@@ -115,20 +128,27 @@ function resolveDisplayType(item: OperationItem): OperationDisplayType {
   return 'LoanInterestAccrual';
 }
 
-function getDisplayTypeLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
-  item: OperationItem,
-  displayType: OperationDisplayType
-): string {
-  if (displayType === 'Deposit') {
-    return t('investments.types.Deposit');
+function renderOperationTypeIcon(type: OperationDisplayType, className: string) {
+  switch (type) {
+    case 'Deposit':
+      return <IconCashBanknotePlus className={className} aria-hidden="true" />;
+    case 'Withdrawal':
+      return <IconCashBanknoteMinus className={className} aria-hidden="true" />;
+    case 'Transfer':
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
+    case 'IncomeCredit':
+      return <IconCirclePercentage className={className} aria-hidden="true" />;
+    case 'MarketValuationAdjustment':
+      return <IconTrendingUp className={className} aria-hidden="true" />;
+    case 'LoanDisbursement':
+      return <IconCreditCardPay className={className} aria-hidden="true" />;
+    case 'LoanRepayment':
+      return <IconCreditCardRefund className={className} aria-hidden="true" />;
+    case 'LoanInterestAccrual':
+      return <IconMoneybagEdit className={className} aria-hidden="true" />;
+    default:
+      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
   }
-
-  if (displayType === 'Withdrawal') {
-    return t('investments.types.Withdrawal');
-  }
-
-  return t(`investments.types.${getOperationTypeName(item.type)}`);
 }
 
 function renderOperationDetails(
