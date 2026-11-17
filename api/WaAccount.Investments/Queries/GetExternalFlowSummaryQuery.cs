@@ -109,8 +109,5 @@ public class GetExternalFlowSummaryQueryHandler(
             .ToList();
     }
 
-    private static bool IsExternalFlowType(DbOperationType type)
-    {
-        return type == DbOperationType.ExternalFlow;
-    }
+    private static bool IsExternalFlowType(DbOperationType type) => type == DbOperationType.ExternalFlow;
 }

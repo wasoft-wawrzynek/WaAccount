@@ -1,6 +1,6 @@
 using WaAccount.Investments.Database.Models;
 
-namespace WaAccount.Investments.Services;
+namespace WaAccount.Investments.Services.Obsolete;
 
 public class LedgerState
 {

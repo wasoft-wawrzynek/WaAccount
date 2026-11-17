@@ -1,11 +1,14 @@
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Common.Auth;
 using WaAccount.Common.Extensions;
 using WaAccount.Investments.Configuration;
 using WaAccount.Investments.Database.Extensions;
+using WaAccount.Investments.Dto;
 using WaAccount.Investments.Queries;
 using WaAccount.Investments.Services;
+using WaAccount.Investments.Validators;
 
 namespace WaAccount.Investments.Extensions;
 
@@ -16,15 +19,10 @@ public static class ServiceCollectionExtensions
         services.Configure<InvestmentsOptions>(configuration.GetSection(InvestmentsOptions.SectionName));
         services.AddNbpExchangeRateClient();
         services.AddInvestmentsDatabase(configuration);
+        services.AddInvestmentValidators();
         services.AddScoped<IInvestmentsLedgerService, InvestmentsLedgerService>();
         services.AddScoped<IAccountBalancePlnValuationService, AccountBalancePlnValuationService>();
         services.AddScoped<IYearlyInterestAccrualService, YearlyInterestAccrualService>();
-        services.AddScoped<OperationWriteInfrastructure>();
-        services.AddScoped<ExternalFlowOperationWriteService>();
-        services.AddScoped<TransferOperationWriteService>();
-        services.AddScoped<IncomeCreditOperationWriteService>();
-        services.AddScoped<MarketValuationAdjustmentOperationWriteService>();
-        services.AddScoped<LoanInterestAccrualOperationWriteService>();
         services.AddScoped<IRolesEnricher, InvestmentsRolesEnricher>();
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetInvestmentsSummaryQuery>());
 
@@ -42,5 +40,16 @@ public static class ServiceCollectionExtensions
 
         serviceProvider.MigrateInvestmentsDatabase();
         return serviceProvider;
+    }
+
+    private static IServiceCollection AddInvestmentValidators(this IServiceCollection services)
+    {
+        services.AddScoped<IValidator<ExternalFlowOperationRequest>, ExternalFlowOperationRequestValidator>();
+        services.AddScoped<IValidator<TransferOperationRequest>, TransferOperationRequestValidator>();
+        services.AddScoped<IValidator<IncomeCreditOperationRequest>, IncomeCreditOperationRequestValidator>();
+        services.AddScoped<IValidator<LoanInterestAccrualOperationRequest>, LoanInterestAccrualOperationRequestValidator>();
+        services.AddScoped<IValidator<MarketValuationAdjustmentOperationRequest>, MarketValuationAdjustmentOperationRequestValidator>();
+
+        return services;
     }
 }

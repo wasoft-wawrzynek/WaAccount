@@ -1,6 +1,7 @@
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Helpers;
+using WaAccount.Investments.Services.Obsolete;
 
 namespace WaAccount.Investments.Services;
 
@@ -14,6 +15,7 @@ public interface IInvestmentsLedgerService
         IReadOnlyDictionary<int, string>? accountCurrenciesById = null);
 }
 
+[Obsolete("This service should not exist. Ledger state should be built in the command handlers.")]
 public class InvestmentsLedgerService(IOperationRepository operationRepository, IAccountRepository accountRepository) : IInvestmentsLedgerService
 {
     public async Task<LedgerState> BuildStateAsync(string userId, CancellationToken cancellationToken = default)
@@ -154,10 +156,7 @@ public class InvestmentsLedgerService(IOperationRepository operationRepository, 
         state.TotalInLoans = state.LoanBalances.Values.Where(value => value > 0).Sum();
     }
 
-    private static bool IsMainCurrency(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById)
-    {
-        return InvestmentsCurrency.IsMainCurrencyAccount(accountId, accountCurrenciesById);
-    }
+    private static bool IsMainCurrency(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById) => InvestmentsCurrency.IsMainCurrencyAccount(accountId, accountCurrenciesById);
 
     private static void ApplyEntry(
         InternalOperationEntry entry,
@@ -177,10 +176,7 @@ public class InvestmentsLedgerService(IOperationRepository operationRepository, 
         state.AccountBalances[entry.AccountId] = updated;
     }
 
-    private static decimal GetAccountBalance(Dictionary<int, decimal> balances, int accountId)
-    {
-        return balances.TryGetValue(accountId, out var value) ? value : 0m;
-    }
+    private static decimal GetAccountBalance(Dictionary<int, decimal> balances, int accountId) => balances.TryGetValue(accountId, out var value) ? value : 0m;
 
     private static void EnsureAccountExists(int accountId, IReadOnlyDictionary<int, AccountType> accountKindsById)
     {

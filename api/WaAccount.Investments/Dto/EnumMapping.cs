@@ -6,73 +6,55 @@ namespace WaAccount.Investments.Dto;
 
 public static class EnumMapping
 {
-    public static DbAccountType ToDomain(this AccountKind value)
+    public static DbAccountType ToDomain(this AccountKind value) => value switch
     {
-        return value switch
-        {
-            AccountKind.CapitalProtected => DbAccountType.CapitalProtected,
-            AccountKind.MarketValued => DbAccountType.MarketValued,
-            AccountKind.Loan => DbAccountType.Loan,
-            _ => throw new InvalidOperationException($"Unsupported account kind '{value}'.")
-        };
-    }
+        AccountKind.CapitalProtected => DbAccountType.CapitalProtected,
+        AccountKind.MarketValued => DbAccountType.MarketValued,
+        AccountKind.Loan => DbAccountType.Loan,
+        _ => throw new InvalidOperationException($"Unsupported account kind '{value}'.")
+    };
 
-    public static DbLiquidity ToDomain(this AccountLiquidity value)
+    public static DbLiquidity ToDomain(this AccountLiquidity value) => value switch
     {
-        return value switch
-        {
-            AccountLiquidity.Instant => DbLiquidity.Instant,
-            AccountLiquidity.Delayed => DbLiquidity.Delayed,
-            AccountLiquidity.LockedUntilRetirement => DbLiquidity.LockedUntilRetirement,
-            _ => throw new InvalidOperationException($"Unsupported account liquidity '{value}'.")
-        };
-    }
+        AccountLiquidity.Instant => DbLiquidity.Instant,
+        AccountLiquidity.Delayed => DbLiquidity.Delayed,
+        AccountLiquidity.LockedUntilRetirement => DbLiquidity.LockedUntilRetirement,
+        _ => throw new InvalidOperationException($"Unsupported account liquidity '{value}'.")
+    };
 
-    public static DbOperationType ToDomain(this OperationType value)
+    public static DbOperationType ToDomain(this OperationType value) => value switch
     {
-        return value switch
-        {
-            OperationType.ExternalFlow => DbOperationType.ExternalFlow,
-            OperationType.Transfer => DbOperationType.Transfer,
-            OperationType.IncomeCredit => DbOperationType.IncomeCredit,
-            OperationType.MarketValuationAdjustment => DbOperationType.MarketValuationAdjustment,
-            OperationType.LoanInterestAccrual => DbOperationType.LoanInterestAccrual,
-            _ => throw new InvalidOperationException($"Unsupported operation type '{value}'.")
-        };
-    }
+        OperationType.ExternalFlow => DbOperationType.ExternalFlow,
+        OperationType.Transfer => DbOperationType.Transfer,
+        OperationType.IncomeCredit => DbOperationType.IncomeCredit,
+        OperationType.MarketValuationAdjustment => DbOperationType.MarketValuationAdjustment,
+        OperationType.LoanInterestAccrual => DbOperationType.LoanInterestAccrual,
+        _ => throw new InvalidOperationException($"Unsupported operation type '{value}'.")
+    };
 
-    public static AccountKind ToContract(this DbAccountType value)
+    public static AccountKind ToContract(this DbAccountType value) => value switch
     {
-        return value switch
-        {
-            DbAccountType.CapitalProtected => AccountKind.CapitalProtected,
-            DbAccountType.MarketValued => AccountKind.MarketValued,
-            DbAccountType.Loan => AccountKind.Loan,
-            _ => throw new InvalidOperationException($"Unsupported account kind '{value}'.")
-        };
-    }
+        DbAccountType.CapitalProtected => AccountKind.CapitalProtected,
+        DbAccountType.MarketValued => AccountKind.MarketValued,
+        DbAccountType.Loan => AccountKind.Loan,
+        _ => throw new InvalidOperationException($"Unsupported account kind '{value}'.")
+    };
 
-    public static AccountLiquidity ToContract(this DbLiquidity value)
+    public static AccountLiquidity ToContract(this DbLiquidity value) => value switch
     {
-        return value switch
-        {
-            DbLiquidity.Instant => AccountLiquidity.Instant,
-            DbLiquidity.Delayed => AccountLiquidity.Delayed,
-            DbLiquidity.LockedUntilRetirement => AccountLiquidity.LockedUntilRetirement,
-            _ => throw new InvalidOperationException($"Unsupported account liquidity '{value}'.")
-        };
-    }
+        DbLiquidity.Instant => AccountLiquidity.Instant,
+        DbLiquidity.Delayed => AccountLiquidity.Delayed,
+        DbLiquidity.LockedUntilRetirement => AccountLiquidity.LockedUntilRetirement,
+        _ => throw new InvalidOperationException($"Unsupported account liquidity '{value}'.")
+    };
 
-    public static OperationType ToContract(this DbOperationType value)
+    public static OperationType ToContract(this DbOperationType value) => value switch
     {
-        return value switch
-        {
-            DbOperationType.ExternalFlow => OperationType.ExternalFlow,
-            DbOperationType.Transfer => OperationType.Transfer,
-            DbOperationType.IncomeCredit => OperationType.IncomeCredit,
-            DbOperationType.MarketValuationAdjustment => OperationType.MarketValuationAdjustment,
-            DbOperationType.LoanInterestAccrual => OperationType.LoanInterestAccrual,
-            _ => throw new InvalidOperationException($"Unsupported operation type '{value}'.")
-        };
-    }
+        DbOperationType.ExternalFlow => OperationType.ExternalFlow,
+        DbOperationType.Transfer => OperationType.Transfer,
+        DbOperationType.IncomeCredit => OperationType.IncomeCredit,
+        DbOperationType.MarketValuationAdjustment => OperationType.MarketValuationAdjustment,
+        DbOperationType.LoanInterestAccrual => OperationType.LoanInterestAccrual,
+        _ => throw new InvalidOperationException($"Unsupported operation type '{value}'.")
+    };
 }

@@ -184,7 +184,7 @@ function renderOperationDetails(
 
   return (
     <p className="text-sm text-light-700 dark:text-gray-300">
-      <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+      {item.destinationAccount?.name ?? '—'}
     </p>
   );
 }

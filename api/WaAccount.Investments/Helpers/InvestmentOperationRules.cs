@@ -136,20 +136,11 @@ public static class OperationRules
         EnsureTransferCurrencyAmounts(sourceAccount, destinationAccount, destinationAmount);
     }
 
-    public static void ValidateLoanInterestAccrualAccountKinds(Account? destinationAccount)
-    {
-        EnsureLoan(destinationAccount, "Destination account for loan interest accrual");
-    }
+    public static void ValidateLoanInterestAccrualAccountKinds(Account? destinationAccount) => EnsureLoan(destinationAccount, "Destination account for loan interest accrual");
 
-    public static void ValidateIncomeCreditAccountKinds(Account? destinationAccount)
-    {
-        EnsureCapitalProtected(destinationAccount, "Destination account for income credit");
-    }
+    public static void ValidateIncomeCreditAccountKinds(Account? destinationAccount) => EnsureCapitalProtected(destinationAccount, "Destination account for income credit");
 
-    public static void ValidateMarketValuationAdjustmentAccountKinds(Account? destinationAccount)
-    {
-        EnsureMarketValued(destinationAccount, "Destination account for market valuation adjustment");
-    }
+    public static void ValidateMarketValuationAdjustmentAccountKinds(Account? destinationAccount) => EnsureMarketValued(destinationAccount, "Destination account for market valuation adjustment");
 
     private static void EnsureDateProvided(DateTime date)
     {

@@ -150,9 +150,7 @@ public class GetDiversificationSummaryQueryHandler(
     private static DiversificationCategoryBreakdown BuildBreakdown(
         decimal valuePln,
         decimal totalValuedPln,
-        IReadOnlyCollection<AccountProjection> categoryAccounts)
-    {
-        return new DiversificationCategoryBreakdown
+        IReadOnlyCollection<AccountProjection> categoryAccounts) => new DiversificationCategoryBreakdown
         {
             ValuePln = valuePln,
             Share = totalValuedPln <= 0m ? 0m : valuePln / totalValuedPln,
@@ -160,20 +158,16 @@ public class GetDiversificationSummaryQueryHandler(
                 .Select(ToDto)
                 .ToList(),
         };
-    }
 
-    private static DiversificationAccount ToDto(AccountProjection projection)
+    private static DiversificationAccount ToDto(AccountProjection projection) => new DiversificationAccount
     {
-        return new DiversificationAccount
-        {
-            Id = projection.Id,
-            Name = projection.Name,
-            CurrencyCode = projection.CurrencyCode,
-            Balance = projection.Balance,
-            ApproximateBalancePln = projection.ApproximateBalancePln,
-            ValueForSharePln = projection.ValueForSharePln,
-        };
-    }
+        Id = projection.Id,
+        Name = projection.Name,
+        CurrencyCode = projection.CurrencyCode,
+        Balance = projection.Balance,
+        ApproximateBalancePln = projection.ApproximateBalancePln,
+        ValueForSharePln = projection.ValueForSharePln,
+    };
 
     private static AccountProjection ToProjection(
         Account account,

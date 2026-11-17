@@ -1,6 +1,6 @@
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Dto;
-using WaAccount.Investments.Services;
+using WaAccount.Investments.Services.Obsolete;
 
 namespace WaAccount.Investments.Queries;
 
@@ -45,9 +45,7 @@ internal static class OperationMapping
             : null;
     }
 
-    public static Dictionary<int, OperationAccount> CreateAccountLookup(IEnumerable<Account> accounts)
-    {
-        return accounts.ToDictionary(
+    public static Dictionary<int, OperationAccount> CreateAccountLookup(IEnumerable<Account> accounts) => accounts.ToDictionary(
             item => item.Id,
             item => new OperationAccount
             {
@@ -56,5 +54,4 @@ internal static class OperationMapping
                 CurrencyCode = item.CurrencyCode
             },
             comparer: EqualityComparer<int>.Default);
-    }
 }

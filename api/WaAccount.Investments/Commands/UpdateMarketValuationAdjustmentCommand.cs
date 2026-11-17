@@ -1,0 +1,113 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Dto;
+using WaAccount.Investments.Helpers;
+using WaAccount.Investments.Services;
+using WaAccount.Investments.Services.Obsolete;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
+
+namespace WaAccount.Investments.Commands;
+
+public record UpdateMarketValuationAdjustmentCommand(int OperationId, string UserId, MarketValuationAdjustmentOperationRequest Request) : IRequest;
+
+public class UpdateMarketValuationAdjustmentCommandHandler(
+    IAccountRepository accountRepository,
+    IOperationRepository operationRepository,
+    IInvestmentsLedgerService ledgerService,
+    ILogger<UpdateMarketValuationAdjustmentCommandHandler> logger)
+    : IRequestHandler<UpdateMarketValuationAdjustmentCommand>
+{
+    private readonly AccountLoader accountLoader = new(accountRepository);
+    private readonly LedgerValidator ledgerValidator = new(ledgerService);
+
+    public async Task Handle(UpdateMarketValuationAdjustmentCommand command, CancellationToken cancellationToken)
+    {
+        var (operationId, userId, request) = command;
+
+        // Get existing operation
+        var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
+            ?? throw new InvalidOperationException($"Operation {operationId} not found.");
+
+        // Normalize input
+        var operationDate = NormalizeHelper.NormalizeDate(request.Date);
+        var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
+
+        // Load account
+        var accountMap = await accountLoader.LoadAsync(userId, null, request.DestinationAccountId, cancellationToken);
+        var destinationAccount = accountMap[request.DestinationAccountId];
+
+        // Validate account is active
+        accountLoader.EnsureActive(destinationAccount, request.DestinationAccountId, "destination");
+
+        // Validate account kind
+        AccountValidationHelper.ValidateMarketValuationAdjustmentAccount(destinationAccount);
+
+        // Load and validate ledger
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
+        var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
+
+        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
+
+        // Calculate delta between requested value and current balance before this operation (excluding this operation)
+        var currentBalance = ledgerValidator.CalculateAccountBalanceBefore(
+            ledgerSnapshot,
+            operationDate,
+            operationId,
+            request.DestinationAccountId,
+            excludedOperationId: operationId);
+
+        var delta = request.CurrentAccountValue - currentBalance;
+        if (delta == 0)
+        {
+            throw new InvalidOperationException(
+                "Current account value matches the existing balance. No market valuation update is needed.");
+        }
+
+        // Build operation entries with calculated delta
+        var entries = (
+            InternalEntries: new List<InternalOperationEntry>
+            {
+                new()
+                {
+                    AccountId = request.DestinationAccountId,
+                    Amount = delta,
+                }
+            },
+            ExternalEntries: new List<ExternalOperationEntry>()
+        );
+
+        // Simulate updated operation to validate ledger
+        var simulatedOperation = new Operation
+        {
+            Id = operationId,
+            UserId = userId,
+            Type = DbOperationType.MarketValuationAdjustment,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = existingOperation.CreatedAt,
+            InternalOperationEntries = [.. entries.InternalEntries],
+            ExternalOperationEntries = [.. entries.ExternalEntries]
+        };
+
+        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+
+        // Update operation
+        var operationToUpdate = new Operation
+        {
+            Id = operationId,
+            UserId = userId,
+            Type = DbOperationType.MarketValuationAdjustment,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = existingOperation.CreatedAt,
+            InternalOperationEntries = entries.InternalEntries,
+            ExternalOperationEntries = entries.ExternalEntries
+        };
+
+        await operationRepository.UpdateAsync(operationToUpdate, cancellationToken);
+
+        logger.LogInformation("Updated market-valuation-adjustment operation {OperationId} for user {UserId}.", operationId, userId);
+    }
+}

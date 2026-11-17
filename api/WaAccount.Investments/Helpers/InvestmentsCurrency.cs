@@ -14,21 +14,15 @@ public static class InvestmentsCurrency
         return currencyCode.Trim().ToUpperInvariant();
     }
 
-    public static bool IsMainCurrencyCode(string? currencyCode)
-    {
-        return string.Equals(
+    public static bool IsMainCurrencyCode(string? currencyCode) => string.Equals(
             NormalizeCurrencyCode(currencyCode),
             MainCurrencyCode,
             StringComparison.OrdinalIgnoreCase);
-    }
 
-    public static bool HaveSameCurrencyCodes(string? leftCurrencyCode, string? rightCurrencyCode)
-    {
-        return string.Equals(
+    public static bool HaveSameCurrencyCodes(string? leftCurrencyCode, string? rightCurrencyCode) => string.Equals(
             NormalizeCurrencyCode(leftCurrencyCode),
             NormalizeCurrencyCode(rightCurrencyCode),
             StringComparison.OrdinalIgnoreCase);
-    }
 
     public static bool IsMainCurrencyAccount(
         int accountId,

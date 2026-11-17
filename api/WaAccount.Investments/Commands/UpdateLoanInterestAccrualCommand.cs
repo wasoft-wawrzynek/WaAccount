@@ -1,0 +1,98 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Dto;
+using WaAccount.Investments.Helpers;
+using WaAccount.Investments.Services;
+using WaAccount.Investments.Services.Obsolete;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
+
+namespace WaAccount.Investments.Commands;
+
+public record UpdateLoanInterestAccrualCommand(int OperationId, string UserId, LoanInterestAccrualOperationRequest Request) : IRequest;
+
+public class UpdateLoanInterestAccrualCommandHandler(
+    IAccountRepository accountRepository,
+    IOperationRepository operationRepository,
+    IInvestmentsLedgerService ledgerService,
+    ILogger<UpdateLoanInterestAccrualCommandHandler> logger)
+    : IRequestHandler<UpdateLoanInterestAccrualCommand>
+{
+    private readonly AccountLoader accountLoader = new(accountRepository);
+    private readonly LedgerValidator ledgerValidator = new(ledgerService);
+
+    public async Task Handle(UpdateLoanInterestAccrualCommand command, CancellationToken cancellationToken)
+    {
+        var (operationId, userId, request) = command;
+
+        // Get existing operation
+        var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
+            ?? throw new InvalidOperationException($"Operation {operationId} not found.");
+
+        // Normalize input
+        var operationDate = NormalizeHelper.NormalizeDate(request.Date);
+        var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
+
+        // Load account
+        var accountMap = await accountLoader.LoadAsync(userId, null, request.DestinationAccountId, cancellationToken);
+        var destinationAccount = accountMap[request.DestinationAccountId];
+
+        // Validate account is active
+        accountLoader.EnsureActive(destinationAccount, request.DestinationAccountId, "destination");
+
+        // Validate account kind
+        AccountValidationHelper.ValidateLoanInterestAccrualAccount(destinationAccount);
+
+        // Build operation entries
+        var entries = (
+            InternalEntries: new List<InternalOperationEntry>
+            {
+                new()
+                {
+                    AccountId = request.DestinationAccountId,
+                    Amount = request.Amount,
+                }
+            },
+            ExternalEntries: new List<ExternalOperationEntry>()
+        );
+
+        // Load and validate ledger
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
+        var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
+
+        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
+
+        // Simulate updated operation to validate ledger
+        var simulatedOperation = new Operation
+        {
+            Id = operationId,
+            UserId = userId,
+            Type = DbOperationType.LoanInterestAccrual,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = existingOperation.CreatedAt,
+            InternalOperationEntries = [.. entries.InternalEntries],
+            ExternalOperationEntries = [.. entries.ExternalEntries]
+        };
+
+        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+
+        // Update operation
+        var operationToUpdate = new Operation
+        {
+            Id = operationId,
+            UserId = userId,
+            Type = DbOperationType.LoanInterestAccrual,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = existingOperation.CreatedAt,
+            InternalOperationEntries = entries.InternalEntries,
+            ExternalOperationEntries = entries.ExternalEntries
+        };
+
+        await operationRepository.UpdateAsync(operationToUpdate, cancellationToken);
+
+        logger.LogInformation("Updated loan-interest-accrual operation {OperationId} for user {UserId}.", operationId, userId);
+    }
+}
