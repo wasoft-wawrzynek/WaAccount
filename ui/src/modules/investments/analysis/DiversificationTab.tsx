@@ -156,12 +156,6 @@ export function DiversificationTab({ refreshToken }: Props) {
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-end">
-        <p className="text-xs sm:text-sm font-semibold text-dark-600 dark:text-dark-300">
-          {t('investments.analysis.diversification.summary.valuedBase', { value: formatCurrency(summary.totalValuedPln) })}
-        </p>
-      </div>
-
       {summary.valuedAccountCount === 0 ? (
         <section className="rounded-2xl border border-amber-400/40 dark:border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/20 p-4 sm:p-5">
           <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
@@ -229,15 +223,10 @@ function DimensionCard({
     share: category.breakdown.share,
   }));
 
-  const totalValue = section.categories.reduce((sum, category) => sum + category.breakdown.valuePln, 0);
-
   return (
     <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h4 className="text-base sm:text-lg font-bold text-dark-900 dark:text-white">{section.title}</h4>
-        <p className="text-xs font-semibold text-dark-600 dark:text-dark-300">
-          {formatCurrency(totalValue)}
-        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-10 items-start">
@@ -273,24 +262,21 @@ interface CategoryCardProps {
 function CategoryCard({ category, color, formatShare, t }: CategoryCardProps) {
   return (
     <article className="space-y-2 pb-3 border-b border-dark-200/70 dark:border-dark-700/70 last:border-b-0 last:pb-0">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />
             <p className="text-sm font-semibold text-dark-900 dark:text-dark-100 truncate">{category.label}</p>
           </div>
-          <p className="text-xs text-dark-500 dark:text-dark-400 mt-0.5">
-            {formatCurrency(category.breakdown.valuePln)}
-          </p>
         </div>
 
-        <p className="text-sm font-bold text-dark-900 dark:text-dark-100 whitespace-nowrap">
-          {formatShare(category.breakdown.share)}
-        </p>
+        <div className="flex gap-2 align-center text-sm font-bold text-dark-900 dark:text-primary-500 whitespace-nowrap">
+          <span className="text-xs text-dark-500 dark:text-dark-400 mt-0.5">{formatCurrency(category.breakdown.valuePln)} - </span> {formatShare(category.breakdown.share)}
+        </div>
       </div>
 
       {category.breakdown.accounts.length === 0 ? (
-        <p className="text-xs text-dark-500 dark:text-dark-400 italic">
+        <p className="text-xs text-dark-500 dark:text-dark-400 italic ml-5">
           {t('investments.analysis.diversification.category.empty')}
         </p>
       ) : (
@@ -303,13 +289,10 @@ function CategoryCard({ category, color, formatShare, t }: CategoryCardProps) {
             return (
               <div
                 key={account.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-start"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 items-start ml-5"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-dark-900 dark:text-dark-100 truncate">{account.name}</p>
-                  <p className="text-[11px] text-dark-500 dark:text-dark-400 truncate">
-                    {account.currencyCode}
-                  </p>
                 </div>
 
                 <div className="text-right">

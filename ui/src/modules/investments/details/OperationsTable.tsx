@@ -159,7 +159,7 @@ function renderOperationDetails(
   if (displayType === 'Deposit') {
     return (
       <p className="text-sm text-light-700 dark:text-gray-300">
-        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+        {item.destinationAccount?.name ?? '—'}
       </p>
     );
   }
@@ -167,7 +167,7 @@ function renderOperationDetails(
   if (displayType === 'Withdrawal') {
     return (
       <p className="text-sm text-light-700 dark:text-gray-300">
-        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.sourceAccount')}:</span> {item.sourceAccount?.name ?? '—'}
+        {item.sourceAccount?.name ?? '—'}
       </p>
     );
   }
@@ -175,9 +175,9 @@ function renderOperationDetails(
   if (displayType === 'Transfer') {
     return (
       <p className="text-sm text-light-700 dark:text-gray-300">
-        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.sourceAccount')}:</span> {item.sourceAccount?.name ?? '—'}
+        {item.sourceAccount?.name ?? '—'}
         <span className="mx-2 text-light-500 dark:text-gray-500">→</span>
-        <span className="font-semibold text-light-600 dark:text-gray-400">{t('investments.analysis.table.destinationAccount')}:</span> {item.destinationAccount?.name ?? '—'}
+        {item.destinationAccount?.name ?? '—'}
       </p>
     );
   }

@@ -67,7 +67,7 @@ export function AccountsSection({
               </button>
               <div className="flex items-center gap-2">
                 <div className="text-right whitespace-nowrap">
-                  <span className="font-bold block text-dark-900 dark:text-primary-300">
+                  <span className="font-bold block text-dark-900 dark:text-light-300">
                     {formatCurrency(account.balance, account.currencyCode)}
                   </span>
                   {formatApproximatePln(account.approximateBalancePln) ? (

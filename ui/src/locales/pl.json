@@ -301,7 +301,6 @@
       },
       "accountsTitle": "Konta",
       "loansTitle": "Pożyczki",
-      "manageButton": "Zarządzaj w trybie edycji",
       "noLoans": "Brak pożyczek.",
       "table": {
         "date": "Data",
@@ -333,9 +332,8 @@
           "pageSizeInline": "Na stronę"
         },
         "list": {
-          "title": "Lista operacji wejścia i wyjścia",
-          "empty": "Brak operacji dla aktualnych filtrów.",
-          "externalSource": "Poza funduszem"
+          "title": "Operacje zewnętrzne",
+          "empty": "Brak operacji dla aktualnych filtrów."
         },
         "pagination": {
           "summary": "Pozycje {{start}}-{{end}} z {{total}}",
@@ -346,9 +344,6 @@
       "diversification": {
         "noAccounts": "Brak aktywnych kont do analizy.",
         "noValuedAccounts": "Obecnie brak wyceny PLN potrzebnej do obliczania udziałów procentowych.",
-        "summary": {
-          "valuedBase": "Podstawa wyceny: {{value}}"
-        },
         "dimensions": {
           "liquidity": "Według dostępności",
           "currency": "Według waluty",

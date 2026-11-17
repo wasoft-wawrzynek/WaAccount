@@ -60,7 +60,7 @@ export function LoansSection({
                 <p className="text-xs text-light-600 dark:text-gray-400 truncate">{loan.purpose || '—'}</p>
               </button>
               <div className="flex items-center gap-2">
-                <span className="font-bold whitespace-nowrap text-dark-900 dark:text-primary-300">{formatCurrency(-Math.abs(loan.balance))}</span>
+                <span className="font-bold whitespace-nowrap text-dark-900 dark:text-light-300">{formatCurrency(-Math.abs(loan.balance))}</span>
                 <IconButton
                   variant="default"
                   size="sm"

@@ -263,10 +263,10 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
                       aria-label={optionLabel}
                       title={optionLabel}
                       className={[
-                        'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors',
+                        'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors text-dark-600 dark:text-gray-300',
                         active
-                          ? 'border-primary-600/50 dark:border-primary-500/50 bg-primary-500/15 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300'
-                          : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 text-dark-600 dark:text-gray-300 hover:border-primary-500/40 dark:hover:border-primary-500/40',
+                          ? 'border-primary-600/50 dark:border-primary-500/50'
+                          : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 hover:border-primary-500/40 dark:hover:border-primary-500/40',
                       ].join(' ')}
                     >
                       <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${option.visualType}`)}>
@@ -413,7 +413,7 @@ function StatCard({ title, value, hint }: { title: string; value: string; hint: 
   return (
     <div className="rounded-xl border border-dark-200/70 dark:border-dark-700/80 bg-dark-100/20 dark:bg-dark-900/35 p-4">
       <p className="text-xs uppercase tracking-wide font-bold text-dark-500 dark:text-dark-400">{title}</p>
-      <p className="mt-2 text-xl font-black text-dark-900 dark:text-primary-300">{value}</p>
+      <p className="mt-2 text-xl font-black text-dark-900 dark:text-light-300">{value}</p>
       <p className="mt-1 text-xs text-dark-500 dark:text-dark-400">{hint}</p>
     </div>
   );
@@ -532,7 +532,7 @@ function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem 
             </span>
           </div>
 
-          {renderBusinessDetails(t, operation)}
+          {renderBusinessDetails(operation)}
         </div>
 
         <p className="text-base font-black text-right whitespace-nowrap text-dark-700 dark:text-gray-300">
@@ -544,12 +544,10 @@ function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem 
 }
 
 function renderBusinessDetails(
-  t: (key: string, options?: Record<string, unknown>) => string,
   operation: ExternalFlowOperationItem
 ) {
-  const externalSource = t('investments.analysis.external.list.externalSource');
-  const sourceName = operation.sourceAccount?.name ?? externalSource;
-  const destinationName = operation.destinationAccount?.name ?? externalSource;
+  const sourceName = operation.sourceAccount?.name!;
+  const destinationName = operation.destinationAccount?.name!;
 
   if (operation.type === ExternalOperationType.Deposit) {
     return (

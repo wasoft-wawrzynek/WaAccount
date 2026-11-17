@@ -3,18 +3,16 @@ import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../../api/investments/endpoints';
 import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../../api/investments/models';
-import { AppButton } from '../../../components/ui/AppButton';
 import { getAccountKindName } from '../enumLabels';
 import { formatApproximatePln, formatCurrency } from '../helpers';
 
 interface Props {
   refreshToken: number;
-  onOpenEdit: () => void;
   onOpenAccountDetails: (account: AccountItem) => void;
   onOpenLoanDetails: (loan: LoanItem) => void;
 }
 
-export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function OverviewTab({ refreshToken, onOpenAccountDetails, onOpenLoanDetails }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -87,11 +85,10 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
           <h2 className="text-[11px] font-black uppercase tracking-[0.2em] text-primary-700 dark:text-primary-400 mb-1">
             {t('investments.analysis.cards.mainBalance')}
           </h2>
-          <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-primary-300">
+          <div className="text-3xl md:text-4xl font-extrabold tracking-tight text-dark-900 dark:text-light-300">
             {formatCurrency(summary.mainBalanceWithEstimatedPln)}
           </div>
         </div>
-        <AppButton variant="primary" onClick={onOpenEdit}>{t('investments.analysis.manageButton')}</AppButton>
       </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -124,7 +121,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
                   </p>
                 </div>
                 <div className="text-right whitespace-nowrap">
-                  <p className="font-bold text-dark-900 dark:text-primary-300">
+                  <p className="font-bold text-dark-900 dark:text-light-300">
                     {formatCurrency(account.balance, account.currencyCode)}
                   </p>
                   {formatApproximatePln(account.approximateBalancePln) ? (
@@ -159,7 +156,7 @@ export function OverviewTab({ refreshToken, onOpenEdit, onOpenAccountDetails, on
                   <p className="font-semibold text-dark-900 dark:text-dark-100 truncate">{loan.name}</p>
                   <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{loan.purpose}</p>
                 </div>
-                <p className="font-bold text-dark-900 dark:text-primary-300">{formatCurrency(-Math.abs(loan.balance))}</p>
+                <p className="font-bold text-dark-900 dark:text-light-300">{formatCurrency(-Math.abs(loan.balance))}</p>
               </button>
             ))}
           </div>
@@ -173,7 +170,7 @@ function StatCard({ title, value }: { title: string; value: string }) {
   return (
     <div className="rounded-xl border border-dark-200/70 dark:border-dark-700/80 bg-dark-100/20 dark:bg-dark-900/35 p-4">
       <p className="text-xs uppercase tracking-wide font-bold text-dark-500 dark:text-dark-400">{title}</p>
-      <p className="mt-2 text-xl font-black text-dark-900 dark:text-primary-300">{value}</p>
+      <p className="mt-2 text-xl font-black text-dark-900 dark:text-light-300">{value}</p>
     </div>
   );
 }

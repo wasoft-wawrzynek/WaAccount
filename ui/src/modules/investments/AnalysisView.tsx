@@ -12,12 +12,11 @@ const INVESTMENTS_ANALYSIS_TABS: InvestmentsAnalysisTab[] = ['overview', 'extern
 
 interface Props {
   refreshToken: number;
-  onOpenEdit: () => void;
   onOpenAccountDetails: (account: AccountItem, tab: InvestmentsAnalysisTab) => void;
   onOpenLoanDetails: (loan: LoanItem, tab: InvestmentsAnalysisTab) => void;
 }
 
-export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function AnalysisView({ refreshToken, onOpenAccountDetails, onOpenLoanDetails }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { analysisTab } = useParams<{ analysisTab?: string }>();
@@ -46,7 +45,6 @@ export function AnalysisView({ refreshToken, onOpenEdit, onOpenAccountDetails, o
       {activeTab === 'overview' && (
         <OverviewTab
           refreshToken={refreshToken}
-          onOpenEdit={onOpenEdit}
           onOpenAccountDetails={(account) => onOpenAccountDetails(account, activeTab)}
           onOpenLoanDetails={(loan) => onOpenLoanDetails(loan, activeTab)}
         />

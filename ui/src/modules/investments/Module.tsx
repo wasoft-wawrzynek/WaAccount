@@ -159,7 +159,6 @@ export function Module() {
           element={(
             <AnalysisView
               refreshToken={refreshToken}
-              onOpenEdit={() => navigate('/investments/edit')}
               onOpenAccountDetails={(account, analysisTab) => openAccountDetails('analysis', account, analysisTab)}
               onOpenLoanDetails={(loan, analysisTab) => openLoanDetails('analysis', loan, analysisTab)}
             />
