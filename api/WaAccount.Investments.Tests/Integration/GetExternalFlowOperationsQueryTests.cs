@@ -6,6 +6,7 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Queries;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
+using DtoAccountKind = WaAccount.Investments.Dto.AccountKind;
 using DtoExternalFlowBusinessType = WaAccount.Investments.Dto.ExternalOperationType;
 
 namespace WaAccount.Investments.Tests.Integration;
@@ -167,7 +168,9 @@ public class GetExternalFlowOperationsQueryTests
         disbursements.Items[0].Type.Should().Be(DtoExternalFlowBusinessType.LoanDisbursement);
         disbursements.Items[0].Amount.Should().Be(-800m);
         disbursements.Items[0].SourceAccount?.Name.Should().Be("Savings");
+        disbursements.Items[0].SourceAccount?.Kind.Should().Be(DtoAccountKind.CapitalProtected);
         disbursements.Items[0].DestinationAccount?.Name.Should().Be("Self loan");
+        disbursements.Items[0].DestinationAccount?.Kind.Should().Be(DtoAccountKind.Loan);
 
         var repayments = await handler.Handle(
             new GetExternalFlowOperationsQuery(
@@ -183,7 +186,9 @@ public class GetExternalFlowOperationsQueryTests
         repayments.Items[0].Type.Should().Be(DtoExternalFlowBusinessType.LoanRepayment);
         repayments.Items[0].Amount.Should().Be(500m);
         repayments.Items[0].SourceAccount?.Name.Should().Be("Self loan");
+        repayments.Items[0].SourceAccount?.Kind.Should().Be(DtoAccountKind.Loan);
         repayments.Items[0].DestinationAccount?.Name.Should().Be("Savings");
+        repayments.Items[0].DestinationAccount?.Kind.Should().Be(DtoAccountKind.CapitalProtected);
     }
 
     private static async Task AddExternalFlowOperationAsync(

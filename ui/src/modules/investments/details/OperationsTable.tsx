@@ -11,7 +11,11 @@ import {
   IconTrendingUp,
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { InvestmentOperationType, type OperationItem } from '../../../api/investments/models';
+import {
+  InvestmentAccountKind,
+  InvestmentOperationType,
+  type OperationItem,
+} from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
 import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
 import {
@@ -68,7 +72,7 @@ export function OperationsTable({ operations, canManage, busy, onEditOperation, 
                   <span className="text-xs font-semibold text-light-600 dark:text-gray-400">{formatDate(item.date)}</span>
                 </div>
 
-                {renderOperationDetails(t, item, displayType)}
+                {renderOperationDetails(item, displayType)}
               </div>
 
               <div className="shrink-0 text-right flex items-start gap-2">
@@ -114,6 +118,17 @@ function resolveDisplayType(item: OperationItem): OperationDisplayType {
   }
 
   if (item.type === InvestmentOperationType.Transfer) {
+    const sourceIsLoan = item.sourceAccount?.kind === InvestmentAccountKind.Loan;
+    const destinationIsLoan = item.destinationAccount?.kind === InvestmentAccountKind.Loan;
+
+    if (!sourceIsLoan && destinationIsLoan) {
+      return 'LoanDisbursement';
+    }
+
+    if (sourceIsLoan && !destinationIsLoan) {
+      return 'LoanRepayment';
+    }
+
     return 'Transfer';
   }
 
@@ -152,7 +167,6 @@ function renderOperationTypeIcon(type: OperationDisplayType, className: string) 
 }
 
 function renderOperationDetails(
-  t: (key: string, options?: Record<string, unknown>) => string,
   item: OperationItem,
   displayType: OperationDisplayType
 ) {
@@ -172,7 +186,7 @@ function renderOperationDetails(
     );
   }
 
-  if (displayType === 'Transfer') {
+  if (displayType === 'Transfer' || displayType === 'LoanDisbursement' || displayType === 'LoanRepayment') {
     return (
       <p className="text-sm text-light-700 dark:text-gray-300">
         {item.sourceAccount?.name ?? '—'}
@@ -230,6 +244,32 @@ function resolveOperationAmountView(item: OperationItem, displayType: OperationD
     };
   }
 
+  if (displayType === 'LoanDisbursement' || displayType === 'LoanRepayment') {
+    const amountCurrencyCode = normalizeCurrencyCode(displayType === 'LoanDisbursement'
+      ? item.sourceAccount?.currencyCode
+      : item.destinationAccount?.currencyCode);
+
+    if (item.destinationAmount !== null) {
+      const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
+      const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
+      return {
+        main: displayType === 'LoanDisbursement'
+          ? formatSignedCurrency(-Math.abs(item.amount), sourceCurrencyCode)
+          : formatSignedCurrency(Math.abs(item.amount), sourceCurrencyCode),
+        secondary: formatCurrency(item.destinationAmount, destinationCurrencyCode),
+        mainFirst: true,
+      };
+    }
+
+    return {
+      main: displayType === 'LoanDisbursement'
+        ? formatSignedCurrency(-Math.abs(item.amount), amountCurrencyCode)
+        : formatSignedCurrency(Math.abs(item.amount), amountCurrencyCode),
+      secondary: null,
+      mainFirst: true,
+    };
+  }
+
   if (displayType === 'Transfer' && item.destinationAmount !== null) {
     const sourceCurrencyCode = normalizeCurrencyCode(item.sourceAccount?.currencyCode);
     const destinationCurrencyCode = normalizeCurrencyCode(item.destinationAccount?.currencyCode);
@@ -279,8 +319,12 @@ function resolveSignedValue(item: OperationItem, displayType: OperationDisplayTy
     return Math.abs(item.amount);
   }
 
-  if (displayType === 'Withdrawal') {
+  if (displayType === 'Withdrawal' || displayType === 'LoanDisbursement') {
     return -Math.abs(item.amount);
+  }
+
+  if (displayType === 'LoanRepayment') {
+    return Math.abs(item.amount);
   }
 
   if (displayType === 'MarketValuationAdjustment') {

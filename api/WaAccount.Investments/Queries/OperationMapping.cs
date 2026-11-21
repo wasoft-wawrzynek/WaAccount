@@ -51,7 +51,8 @@ internal static class OperationMapping
             {
                 Id = item.Id,
                 Name = item.Name,
-                CurrencyCode = item.CurrencyCode
+                CurrencyCode = item.CurrencyCode,
+                Kind = item.AccountType.ToContract()
             },
             comparer: EqualityComparer<int>.Default);
 }

@@ -44,6 +44,7 @@ export interface OperationAccount {
   id: number;
   name: string;
   currencyCode: string;
+  kind: InvestmentAccountKind;
 }
 
 export interface InvestmentsSummary {
