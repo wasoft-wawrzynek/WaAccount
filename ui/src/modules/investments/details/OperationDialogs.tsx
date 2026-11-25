@@ -14,6 +14,7 @@ import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, labelClass } from '../edit/formStyles';
 import { ModalShell } from '../edit/ModalShell';
+import { getLocalDateInputValue } from '../helpers';
 
 type OperationDialogType =
   | 'Deposit'
@@ -147,6 +148,8 @@ function OperationDialogShell({
           <label className={labelClass}>{t('investments.edit.dateLabel')}</label>
           <input
             type="date"
+            required
+            max={getLocalDateInputValue()}
             value={date}
             onChange={(event) => onDateChange(event.target.value)}
             className={inputClass}
@@ -393,6 +396,7 @@ export function MarketValuationDialog({
           type="number"
           step="0.01"
           min="0"
+          required
           value={currentAccountValue}
           onChange={(event) => onCurrentAccountValueChange(event.target.value)}
           className={inputClass}

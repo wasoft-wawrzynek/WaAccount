@@ -30,6 +30,8 @@ public class UpdateIncomeCreditCommandHandler(
         var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Operation {operationId} not found.");
 
+        OperationTypeGuard.EnsureType(existingOperation, DbOperationType.IncomeCredit);
+
         // Normalize input
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
@@ -76,7 +78,7 @@ public class UpdateIncomeCreditCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
 
         // Update operation
         var operationToUpdate = new Operation
@@ -91,7 +93,7 @@ public class UpdateIncomeCreditCommandHandler(
             ExternalOperationEntries = entries.ExternalEntries
         };
 
-        await operationRepository.UpdateAsync(operationToUpdate, cancellationToken);
+        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated income-credit operation {OperationId} for user {UserId}.", operationId, userId);
     }

@@ -1,4 +1,5 @@
 using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Services.Obsolete;
@@ -31,14 +32,29 @@ internal sealed class LedgerValidator(IInvestmentsLedgerService ledgerService)
         return priorState.AccountBalances.TryGetValue(accountId, out var value) ? value : 0m;
     }
 
-    internal void Validate(LedgerSnapshot snapshot, Operation simulatedOperation, int? excludedOperationId = null)
+    /// <summary>
+    /// Applies a write (add/replace <paramref name="simulatedOperation"/>, or remove <paramref name="excludedOperationId"/>
+    /// when there is no simulated operation), keeps every other market valuation at its value, and validates the result.
+    /// </summary>
+    /// <returns>Valuation deltas that must be saved together with the write.</returns>
+    internal List<ValuationDeltaUpdate> Validate(LedgerSnapshot snapshot, Operation? simulatedOperation, int? excludedOperationId = null)
     {
         var simulatedOperations = snapshot.ExistingOperations
             .Where(item => !excludedOperationId.HasValue || item.Id != excludedOperationId.Value)
-            .Concat([simulatedOperation])
+            .Concat(simulatedOperation is null ? [] : [simulatedOperation])
             .ToList();
 
-        ledgerService.BuildState(simulatedOperations, snapshot.AccountKindsById, snapshot.AccountCurrenciesById);
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(
+            snapshot.ExistingOperations,
+            simulatedOperations,
+            writtenOperationId: simulatedOperation?.Id ?? excludedOperationId);
+
+        ledgerService.BuildState(
+            MarketValuationRebalancer.Apply(simulatedOperations, valuationUpdates),
+            snapshot.AccountKindsById,
+            snapshot.AccountCurrenciesById);
+
+        return valuationUpdates;
     }
 
     internal record LedgerSnapshot(

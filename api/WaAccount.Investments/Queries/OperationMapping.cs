@@ -26,6 +26,7 @@ internal static class OperationMapping
             Notes = operation.Description,
             MainBalanceAfter = projection.MainBalanceAfter,
             LoanBalanceAfter = projection.LoanBalanceAfter,
+            DestinationAccountBalanceAfter = projection.DestinationAccountBalanceAfter,
             CreatedAt = operation.CreatedAt,
             UpdatedAt = operation.CreatedAt
         };

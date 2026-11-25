@@ -21,6 +21,13 @@ public class InvestmentsAccountFunctions(UserContext userContext, ISender sender
         return new OkObjectResult(result);
     }
 
+    [Function("Investments_GetCurrencies")]
+    public async Task<IActionResult> GetCurrencies([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/currencies")] HttpRequest request)
+    {
+        var result = await sender.Send(new GetCurrenciesQuery());
+        return new OkObjectResult(result);
+    }
+
     [Function("Investments_GetAccountDetails")]
     public async Task<IActionResult> GetAccountDetails([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "investments/accounts/{accountId:int}")] HttpRequest request, int accountId)
     {

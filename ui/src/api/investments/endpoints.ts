@@ -4,6 +4,7 @@ import type {
   AccountItem,
   AccountDetails,
   CreateAccountRequest,
+  CurrencyItem,
   UpdateAccountRequest,
   InvestmentsSummary,
   DiversificationSummary,
@@ -78,6 +79,15 @@ export const getInvestmentsSummary = async (): Promise<InvestmentsSummary> => {
 
   const data = await apiClient.get<InvestmentsSummary>('/investments/summary');
   investmentsCache.set(CACHE_KEYS.summary, data);
+  return data;
+};
+
+export const getInvestmentsCurrencies = async (): Promise<CurrencyItem[]> => {
+  const cached = investmentsCache.get<CurrencyItem[]>(CACHE_KEYS.currencies);
+  if (cached) return cached;
+
+  const data = await apiClient.get<CurrencyItem[]>('/investments/currencies');
+  investmentsCache.set(CACHE_KEYS.currencies, data);
   return data;
 };
 

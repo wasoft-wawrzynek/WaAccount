@@ -24,6 +24,8 @@ public class YearlyInterestAccrualResult
 
     public int SkippedOperations { get; set; }
 
+    public int FailedOperations { get; set; }
+
     public decimal TotalAccruedAmount { get; set; }
 }
 
@@ -94,24 +96,33 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
 
                 try
                 {
-                    await operationRepository.AddAsync(operation, cancellationToken);
+                    // Loan accounts can't hold market valuations, so no valuation rebalancing is needed here.
+                    await operationRepository.AddAsync(operation, cancellationToken: cancellationToken);
                     result.AccruedOperations++;
                     result.TotalAccruedAmount += interestAmount;
                 }
-                catch (DbUpdateException)
+                catch (DbUpdateException exception)
                 {
-                    result.SkippedOperations++;
+                    result.FailedOperations++;
+                    logger.LogWarning(
+                        exception,
+                        "Failed to save year-end interest accrual for loan {LoanId} (account {AccountId}) of user {UserId}, year {Year}.",
+                        loan.Id,
+                        loan.AccountId,
+                        user.Id,
+                        year);
                 }
             }
         }
 
         logger.LogInformation(
-            "Yearly interest accrual finished for year {Year}. Users={Users}, Loans={Loans}, AccruedOperations={AccruedOperations}, Skipped={SkippedOperations}, Amount={TotalAccruedAmount}",
+            "Yearly interest accrual finished for year {Year}. Users={Users}, Loans={Loans}, AccruedOperations={AccruedOperations}, Skipped={SkippedOperations}, Failed={FailedOperations}, Amount={TotalAccruedAmount}",
             result.Year,
             result.ProcessedUsers,
             result.ProcessedLoans,
             result.AccruedOperations,
             result.SkippedOperations,
+            result.FailedOperations,
             result.TotalAccruedAmount);
 
         return result;

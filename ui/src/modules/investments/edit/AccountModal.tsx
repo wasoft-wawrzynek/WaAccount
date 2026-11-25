@@ -1,6 +1,7 @@
-import type { FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { InvestmentAccountKind, InvestmentAccountLiquidity } from '../../../api/investments/models';
+import { getInvestmentsCurrencies } from '../../../api/investments/endpoints';
+import type { CurrencyItem, InvestmentAccountKind, InvestmentAccountLiquidity } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect, type SelectOption } from '../../../components/ui/AppSelect';
 import { MAIN_CURRENCY_CODE } from '../currency';
@@ -45,6 +46,33 @@ export function AccountModal({
   setLiquidity,
 }: Props) {
   const { t } = useTranslation();
+  const [currencies, setCurrencies] = useState<CurrencyItem[]>([]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    let cancelled = false;
+    getInvestmentsCurrencies()
+      .then((items) => {
+        if (!cancelled) setCurrencies(items);
+      })
+      .catch(() => {
+        // Keep the fallback option below; creating the account still validates the currency server-side.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  // Until the list loads (or if it fails), still show the current code.
+  const selectedCode = currencyCode || MAIN_CURRENCY_CODE;
+  const loadedOptions: SelectOption[] = currencies.map((item) => ({ value: item.code, label: `${item.code} · ${item.name}` }));
+  const currencyOptions = currencies.some((item) => item.code === selectedCode)
+    ? loadedOptions
+    : [{ value: selectedCode, label: selectedCode }, ...loadedOptions];
 
   return (
     <ModalShell
@@ -68,15 +96,14 @@ export function AccountModal({
 
         <div>
           <label className={labelClass}>{t('investments.edit.accountCurrencyLabel')}</label>
-          <input
+          <AppSelect
             id="account-currency"
-            type="text"
-            value={currencyCode}
-            onChange={(event) => setCurrencyCode(event.target.value)}
-            className={`${inputClass} uppercase`}
-            placeholder={MAIN_CURRENCY_CODE}
-            maxLength={3}
-            disabled={saving}
+            value={currencyCode || MAIN_CURRENCY_CODE}
+            onChange={setCurrencyCode}
+            options={currencyOptions}
+            required
+            // The backend rejects currency changes after creation.
+            disabled={saving || isEditing}
           />
         </div>
 

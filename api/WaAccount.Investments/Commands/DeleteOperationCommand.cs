@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Services;
+using WaAccount.Investments.Services.Obsolete;
 
 namespace WaAccount.Investments.Commands;
 
@@ -20,13 +21,14 @@ public class DeleteOperationCommandHandler(IOperationRepository operationReposit
             ?? throw new InvalidOperationException($"Operation {command.OperationId} not found.");
 
         var existingOperations = await operationRepository.GetByUserIdAsync(command.UserId, cancellationToken);
-        var simulatedOperations = existingOperations.Where(item => item.Id != command.OperationId).ToList();
         var accounts = await accountRepository.GetByUserIdAsync(command.UserId, includeInactive: true, cancellationToken);
-        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.AccountType);
-        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
-        ledgerService.BuildState(simulatedOperations, accountKindsById, accountCurrenciesById);
+        var ledgerValidator = new LedgerValidator(ledgerService);
+        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, accounts);
 
-        await operationRepository.DeleteAsync(operation, cancellationToken);
+        // Removing the operation; other market valuations keep their values.
+        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation: null, excludedOperationId: command.OperationId);
+
+        await operationRepository.DeleteAsync(operation, valuationUpdates, cancellationToken);
         logger.LogInformation("Deleted investment operation {OperationId} for user {UserId}.", command.OperationId, command.UserId);
     }
 }

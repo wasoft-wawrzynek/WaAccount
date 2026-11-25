@@ -131,13 +131,10 @@ public class InvestmentsDbContext : DbContext
             .HasForeignKey(item => item.OperationId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // No "Amount <> 0" check here: a market valuation's delta is rebalanced when earlier operations change
+        // and may legitimately become 0. Non-zero amounts for other operation types are enforced by the app.
         modelBuilder.Entity<InternalOperationEntry>()
-            .ToTable("InternalOperationEntries", tableBuilder =>
-            {
-                tableBuilder.HasCheckConstraint(
-                    "CK_InternalOperationEntries_Amount_NotZero",
-                    "\"Amount\" <> 0");
-            })
+            .ToTable("InternalOperationEntries")
             .HasKey(item => item.Id);
 
         modelBuilder.Entity<InternalOperationEntry>()

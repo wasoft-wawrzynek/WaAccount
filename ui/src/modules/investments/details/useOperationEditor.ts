@@ -26,7 +26,7 @@ import {
   isMainCurrencyCode,
   normalizeCurrencyCode,
 } from '../currency';
-import { toUtcIsoDate } from '../helpers';
+import { getLocalDateInputValue, toUtcIsoDate } from '../helpers';
 
 export const OperationEditorType = {
   Deposit: 'Deposit',
@@ -55,14 +55,11 @@ interface OpenOperationOptions {
 }
 
 function getTodayDateInputValue(): string {
-  return new Date().toISOString().slice(0, 10);
+  return getLocalDateInputValue();
 }
 
 function getMonthStartDateInputValue(): string {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-  return `${year}-${month}-01`;
+  return `${getLocalDateInputValue().slice(0, 7)}-01`;
 }
 
 function getDefaultDateForOperation(type: OperationEditorType): string {
@@ -326,7 +323,12 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setOperationType(resolvedOperationType);
     setOperationAmount(String(operation.amount));
     setOperationDestinationAmount(operation.destinationAmount ? String(operation.destinationAmount) : '');
-    setOperationCurrentAccountValue('');
+    // A market valuation pins the account to a value; prefill it so editing only notes/date keeps it.
+    setOperationCurrentAccountValue(
+      resolvedOperationType === OperationEditorType.MarketValuationAdjustment && operation.destinationAccountBalanceAfter != null
+        ? String(operation.destinationAccountBalanceAfter)
+        : '',
+    );
     setOperationDate(operation.date.slice(0, 10));
     setSourceAccountId(operation.sourceAccount ? String(operation.sourceAccount.id) : '');
     setDestinationAccountId(operation.destinationAccount ? String(operation.destinationAccount.id) : '');
@@ -369,7 +371,8 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
 
     let currentAccountValue: number | undefined;
     if (requiresCurrentAccountValue) {
-      currentAccountValue = Number(operationCurrentAccountValue);
+      // Number('') is 0, so an empty field must be rejected explicitly.
+      currentAccountValue = operationCurrentAccountValue.trim() === '' ? Number.NaN : Number(operationCurrentAccountValue);
       if (!Number.isFinite(currentAccountValue) || currentAccountValue < 0) {
         setOperationModalError(t('investments.edit.currentAccountValueInvalid'));
         return;

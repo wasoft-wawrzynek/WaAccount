@@ -207,10 +207,7 @@ namespace WaAccount.Investments.Database.Migrations
                     b.HasIndex("OperationId")
                         .HasDatabaseName("IX_InternalOperationEntries_OperationId");
 
-                    b.ToTable("InternalOperationEntries", "investments", t =>
-                        {
-                            t.HasCheckConstraint("CK_InternalOperationEntries_Amount_NotZero", "\"Amount\" <> 0");
-                        });
+                    b.ToTable("InternalOperationEntries", "investments");
                 });
 
             modelBuilder.Entity("WaAccount.Investments.Database.Models.Loan", b =>

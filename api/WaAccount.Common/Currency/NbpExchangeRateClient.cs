@@ -10,6 +10,9 @@ public sealed class NbpExchangeRateClient(HttpClient httpClient, IMemoryCache me
     private const int MaxLookbackDays = 10;
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(60);
 
+    // NBP errors (429/5xx/empty payload) are cached briefly so an outage doesn't hammer the API but recovers quickly.
+    private static readonly TimeSpan TransientFailureCacheDuration = TimeSpan.FromMinutes(1);
+
     public async Task<NbpExchangeRateResult?> GetRateToPlnAsync(string currencyCode, DateTime date, CancellationToken cancellationToken = default)
     {
         var code = NormalizeCurrencyCode(currencyCode);
@@ -26,12 +29,16 @@ public sealed class NbpExchangeRateClient(HttpClient httpClient, IMemoryCache me
             return cachedResult;
         }
 
-        var fetchedResult = await FetchRateToPlnAsync(httpClient, code, targetDate, cancellationToken);
-        memoryCache.Set(cacheKey, fetchedResult, CacheDuration);
+        var (fetchedResult, isTransientFailure) = await FetchRateToPlnAsync(httpClient, code, targetDate, cancellationToken);
+        memoryCache.Set(cacheKey, fetchedResult, isTransientFailure ? TransientFailureCacheDuration : CacheDuration);
         return fetchedResult;
     }
 
-    private static async Task<NbpExchangeRateResult?> FetchRateToPlnAsync(HttpClient httpClient, string currencyCode, DateTime targetDate, CancellationToken cancellationToken)
+    /// <returns>
+    /// The rate; or null with IsTransientFailure = true when NBP failed (worth retrying soon);
+    /// or null with IsTransientFailure = false when NBP has no rate within the lookback window.
+    /// </returns>
+    private static async Task<(NbpExchangeRateResult? Result, bool IsTransientFailure)> FetchRateToPlnAsync(HttpClient httpClient, string currencyCode, DateTime targetDate, CancellationToken cancellationToken)
     {
         var candidateDate = targetDate;
 
@@ -46,25 +53,25 @@ public sealed class NbpExchangeRateClient(HttpClient httpClient, IMemoryCache me
                 var rate = payload?.Rates?.FirstOrDefault();
                 if (rate is null)
                 {
-                    return null;
+                    return (null, true);
                 }
 
                 var effectiveDate = rate.EffectiveDate.Kind == DateTimeKind.Unspecified
                     ? DateTime.SpecifyKind(rate.EffectiveDate, DateTimeKind.Utc)
                     : rate.EffectiveDate;
 
-                return new NbpExchangeRateResult(payload?.Code ?? currencyCode, rate.Mid, effectiveDate);
+                return (new NbpExchangeRateResult(payload?.Code ?? currencyCode, rate.Mid, effectiveDate), false);
             }
 
             if (response.StatusCode != HttpStatusCode.NotFound)
             {
-                return null;
+                return (null, true);
             }
 
             candidateDate = candidateDate.AddDays(-1);
         }
 
-        return null;
+        return (null, false);
     }
 
     private static string NormalizeCurrencyCode(string currencyCode)

@@ -28,4 +28,5 @@ export const CACHE_KEYS = {
   accountDetails: (accountId: number) => `investments:account:${accountId}`,
   loans: 'investments:loans',
   loanDetails: (loanId: number) => `investments:loan:${loanId}`,
+  currencies: 'investments:currencies',
 };

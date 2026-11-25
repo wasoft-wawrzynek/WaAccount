@@ -38,4 +38,10 @@ public class LedgerOperationProjection
     public decimal MainBalanceAfter { get; set; }
 
     public decimal? LoanBalanceAfter { get; set; }
+
+    /// <summary>
+    /// Balance of <see cref="DestinationAccountId"/> right after this operation, in that account's currency.
+    /// Null when the operation has no destination account (e.g. a withdrawal).
+    /// </summary>
+    public decimal? DestinationAccountBalanceAfter { get; set; }
 }

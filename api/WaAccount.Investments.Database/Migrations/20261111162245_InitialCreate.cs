@@ -185,7 +185,6 @@ namespace WaAccount.Investments.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_InternalOperationEntries", x => x.Id);
-                    table.CheckConstraint("CK_InternalOperationEntries_Amount_NotZero", "\"Amount\" <> 0");
                     table.ForeignKey(
                         name: "FK_InternalOperationEntries_Accounts_AccountId",
                         column: x => x.AccountId,

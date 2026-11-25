@@ -143,8 +143,15 @@ export interface OperationItem {
   notes: string | null;
   mainBalanceAfter: number;
   loanBalanceAfter: number | null;
+  /** Balance of destinationAccount right after this operation, in that account's currency. */
+  destinationAccountBalanceAfter: number | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CurrencyItem {
+  code: string;
+  name: string;
 }
 
 export interface LoanItem {

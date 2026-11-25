@@ -60,7 +60,10 @@ public class InvestmentsLedgerService(IOperationRepository operationRepository, 
                 Amount = view.Amount,
                 DestinationAmount = view.DestinationAmount,
                 MainBalanceAfter = state.MainBalance,
-                LoanBalanceAfter = ResolveLoanBalanceAfter(view, state, accountKindsById)
+                LoanBalanceAfter = ResolveLoanBalanceAfter(view, state, accountKindsById),
+                DestinationAccountBalanceAfter = view.DestinationAccountId.HasValue
+                    ? GetAccountBalance(state.AccountBalances, view.DestinationAccountId.Value)
+                    : null
             });
         }
 

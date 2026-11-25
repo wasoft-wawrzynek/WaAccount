@@ -178,6 +178,55 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
+    public void BuildState_ProjectsDestinationAccountBalanceAfterPerAccount()
+    {
+        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
+        var accountKindsById = new Dictionary<int, AccountType>
+        {
+            [1] = AccountType.CapitalProtected,
+            [2] = AccountType.MarketValued,
+        };
+
+        var operations = new List<Operation>
+        {
+            CreateExternalFlowOperation(
+                id: 1,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: 500m,
+                date: new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc)),
+            CreateExternalFlowOperation(
+                id: 2,
+                userId: "u1",
+                accountId: 2,
+                signedExternalAmount: 200m,
+                date: new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc)),
+            CreateSingleInternalOperation(
+                id: 3,
+                userId: "u1",
+                type: OperationType.MarketValuationAdjustment,
+                accountId: 2,
+                signedAmount: -30m,
+                date: new DateTime(2026, 4, 3, 0, 0, 0, DateTimeKind.Utc)),
+            CreateExternalFlowOperation(
+                id: 4,
+                userId: "u1",
+                accountId: 1,
+                signedExternalAmount: -100m,
+                date: new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc))
+        };
+
+        var state = service.BuildState(operations, accountKindsById);
+        var byId = state.Operations.ToDictionary(item => item.Operation.Id);
+
+        // The valuation reports its own account's value, not the cross-account main balance.
+        byId[3].DestinationAccountBalanceAfter.Should().Be(170m);
+        byId[3].MainBalanceAfter.Should().Be(670m);
+        byId[2].DestinationAccountBalanceAfter.Should().Be(200m);
+        byId[4].DestinationAccountBalanceAfter.Should().BeNull();
+    }
+
+    [Fact]
     public void BuildState_WhenTransferHasDestinationAmount_CreditsDestinationWithDestinationAmount()
     {
         var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
@@ -390,33 +439,12 @@ public class InvestmentsLedgerServiceTests
 
         public Task<(List<Operation> Items, int TotalCount)> GetExternalFlowOperationsPageAsync(
             string userId,
-            IReadOnlyCollection<OperationType> types,
+            IReadOnlyCollection<ExternalFlowKind> kinds,
             int? year,
             int skip,
             int take,
             CancellationToken cancellationToken = default)
-        {
-            var query = operations
-                .Where(item => item.UserId == userId && types.Contains(item.Type));
-
-            if (year.HasValue)
-            {
-                query = query.Where(item => item.Date.Year == year.Value);
-            }
-
-            var ordered = query
-                .OrderByDescending(item => item.Date)
-                .ThenByDescending(item => item.Id)
-                .ToList();
-
-            var totalCount = ordered.Count;
-            var items = ordered
-                .Skip(skip)
-                .Take(take)
-                .ToList();
-
-            return Task.FromResult((items, totalCount));
-        }
+            => throw new NotSupportedException("Not used by ledger tests.");
 
         public Task<Operation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
             => Task.FromResult(operations.FirstOrDefault(item => item.UserId == userId && item.Id == operationId));
@@ -427,16 +455,16 @@ public class InvestmentsLedgerServiceTests
                 item.Date.Year == year &&
                 item.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0)));
 
-        public Task<Operation> AddAsync(Operation operation, CancellationToken cancellationToken = default)
+        public Task<Operation> AddAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
         {
             operations.Add(operation);
             return Task.FromResult(operation);
         }
 
-        public Task UpdateAsync(Operation operation, CancellationToken cancellationToken = default)
+        public Task UpdateAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
-        public Task DeleteAsync(Operation operation, CancellationToken cancellationToken = default)
+        public Task DeleteAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
     }
 

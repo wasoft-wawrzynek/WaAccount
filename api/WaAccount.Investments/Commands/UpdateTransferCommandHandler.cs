@@ -30,6 +30,8 @@ public class UpdateTransferCommandHandler(
         var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Operation {operationId} not found.");
 
+        OperationTypeGuard.EnsureType(existingOperation, DbOperationType.Transfer);
+
         // Normalize input
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
@@ -94,7 +96,7 @@ public class UpdateTransferCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
 
         // Update operation
         var operationToUpdate = new Operation
@@ -109,7 +111,7 @@ public class UpdateTransferCommandHandler(
             ExternalOperationEntries = entries.ExternalEntries
         };
 
-        await operationRepository.UpdateAsync(operationToUpdate, cancellationToken);
+        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated transfer operation {OperationId} for user {UserId}.", operationId, userId);
     }

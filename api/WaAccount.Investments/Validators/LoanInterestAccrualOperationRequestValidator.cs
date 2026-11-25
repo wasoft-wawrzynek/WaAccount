@@ -9,7 +9,8 @@ public class LoanInterestAccrualOperationRequestValidator : AbstractValidator<Lo
     {
         RuleFor(x => x.Date)
             .NotEmpty()
-            .WithMessage("Date is required.");
+            .WithMessage("Date is required.")
+            .NotInFuture();
 
         RuleFor(x => x.Amount)
             .GreaterThan(0)

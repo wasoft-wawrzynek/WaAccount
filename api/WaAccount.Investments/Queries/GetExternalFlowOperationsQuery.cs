@@ -40,24 +40,16 @@ public class GetExternalFlowOperationsQueryHandler(
             ];
         }
 
-        var domainTypes = ResolveDomainTypes(selectedTypes);
+        var skip = Math.Max(query.Skip, 0);
+        var take = query.Take <= 0 ? 20 : query.Take;
 
-        if (domainTypes.Count == 0)
-        {
-            return new PagedResult<ExternalFlowOperationItem>
-            {
-                Items = [],
-                TotalCount = 0,
-                HasMore = false,
-            };
-        }
-
-        var (operations, _) = await operationRepository.GetExternalFlowOperationsPageAsync(
+        // Filtering by kind, counting and paging happen in the database.
+        var (operations, totalCount) = await operationRepository.GetExternalFlowOperationsPageAsync(
             query.UserId,
-            domainTypes,
+            selectedTypes.Select(ToKind).ToList(),
             query.Year,
-            skip: 0,
-            take: int.MaxValue,
+            skip,
+            take,
             cancellationToken);
 
         var relatedAccountIds = operations
@@ -76,38 +68,22 @@ public class GetExternalFlowOperationsQueryHandler(
             .Select(item => item!)
             .ToList();
 
-        var totalCount = items.Count;
-        var skip = Math.Max(query.Skip, 0);
-        var take = query.Take <= 0 ? 20 : query.Take;
-        var pagedItems = items
-            .Skip(skip)
-            .Take(take)
-            .ToList();
-
         return new PagedResult<ExternalFlowOperationItem>
         {
-            Items = pagedItems,
+            Items = items,
             TotalCount = totalCount,
-            HasMore = skip + pagedItems.Count < totalCount,
+            HasMore = skip + operations.Count < totalCount,
         };
     }
 
-    private static List<DbOperationType> ResolveDomainTypes(IReadOnlyCollection<ExternalOperationType> selectedTypes)
+    private static ExternalFlowKind ToKind(ExternalOperationType type) => type switch
     {
-        var result = new HashSet<DbOperationType>();
-
-        if (selectedTypes.Contains(ExternalOperationType.Deposit) || selectedTypes.Contains(ExternalOperationType.Withdrawal))
-        {
-            result.Add(DbOperationType.ExternalFlow);
-        }
-
-        if (selectedTypes.Contains(ExternalOperationType.LoanDisbursement) || selectedTypes.Contains(ExternalOperationType.LoanRepayment))
-        {
-            result.Add(DbOperationType.Transfer);
-        }
-
-        return [.. result];
-    }
+        ExternalOperationType.Deposit => ExternalFlowKind.Deposit,
+        ExternalOperationType.Withdrawal => ExternalFlowKind.Withdrawal,
+        ExternalOperationType.LoanDisbursement => ExternalFlowKind.LoanDisbursement,
+        ExternalOperationType.LoanRepayment => ExternalFlowKind.LoanRepayment,
+        _ => throw new InvalidOperationException($"Unsupported external operation type '{type}'."),
+    };
 
     private static ExternalFlowOperationItem? MapOperation(
         Operation operation,

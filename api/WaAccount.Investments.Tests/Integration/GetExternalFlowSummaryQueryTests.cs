@@ -120,6 +120,41 @@ public class GetExternalFlowSummaryQueryTests
         result.YearlyPoints.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Handle_WhenStoredOperationIsInFutureYear_IncludesThatYearInsteadOfThrowing()
+    {
+        await using var dbContext = CreateDbContext();
+        var userRepository = new UserRepository(dbContext);
+        var accountRepository = new AccountRepository(dbContext);
+        var operationRepository = new OperationRepository(dbContext);
+        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
+
+        await userRepository.AddAsync("u1", "User One", "github");
+
+        var savings = await accountRepository.AddAsync(new Account
+        {
+            UserId = "u1",
+            Name = "Savings",
+            Description = string.Empty,
+            CurrencyCode = "PLN",
+            AccountType = AccountType.CapitalProtected,
+            Liquidity = Liquidity.Instant,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        var currentYear = DateTime.UtcNow.Year;
+        await AddExternalFlowOperationAsync(operationRepository, "u1", 100m, new DateTime(currentYear, 1, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+        await AddExternalFlowOperationAsync(operationRepository, "u1", 50m, new DateTime(currentYear + 1, 1, 2, 0, 0, 0, DateTimeKind.Utc), savings.Id);
+
+        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository, ledgerService);
+
+        var result = await handler.Handle(new GetExternalFlowSummaryQuery("u1"), CancellationToken.None);
+
+        result.YearlyPoints.Select(item => item.Year).Should().Equal(currentYear, currentYear + 1);
+        result.YearlyPoints[1].Deposited.Should().Be(50m);
+    }
+
     private static async Task AddExternalFlowOperationAsync(
         IOperationRepository operationRepository,
         string userId,

@@ -18,12 +18,13 @@ public class InvestmentsScheduledFunctions(ILogger<InvestmentsScheduledFunctions
         var result = await yearlyInterestAccrualService.AccrueForYearAsync(warsawNow.Year, cancellationToken);
 
         logger.LogInformation(
-            "Investments yearly loan interest accrual finished. Year={Year}, Users={Users}, Loans={Loans}, AccruedOperations={AccruedOperations}, Skipped={SkippedOperations}, Amount={TotalAccruedAmount}",
+            "Investments yearly loan interest accrual finished. Year={Year}, Users={Users}, Loans={Loans}, AccruedOperations={AccruedOperations}, Skipped={SkippedOperations}, Failed={FailedOperations}, Amount={TotalAccruedAmount}",
             result.Year,
             result.ProcessedUsers,
             result.ProcessedLoans,
             result.AccruedOperations,
             result.SkippedOperations,
+            result.FailedOperations,
             result.TotalAccruedAmount);
     }
 

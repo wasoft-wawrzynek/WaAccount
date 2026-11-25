@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ICurrencyRepository, CurrencyRepository>();
         services.AddScoped<ILoanRepository, LoanRepository>();
         services.AddScoped<IOperationRepository, OperationRepository>();
         return services;

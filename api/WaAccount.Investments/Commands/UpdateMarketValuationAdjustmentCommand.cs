@@ -30,6 +30,8 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
         var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Operation {operationId} not found.");
 
+        OperationTypeGuard.EnsureType(existingOperation, DbOperationType.MarketValuationAdjustment);
+
         // Normalize input
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
@@ -58,12 +60,9 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
             request.DestinationAccountId,
             excludedOperationId: operationId);
 
+        // A 0 delta is valid here: the valuation still pins the account value if earlier operations change later
+        // (and rebalancing can legitimately bring an existing valuation to 0, e.g. before editing only its notes).
         var delta = request.CurrentAccountValue - currentBalance;
-        if (delta == 0)
-        {
-            throw new InvalidOperationException(
-                "Current account value matches the existing balance. No market valuation update is needed.");
-        }
 
         // Build operation entries with calculated delta
         var entries = (
@@ -91,7 +90,7 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
 
         // Update operation
         var operationToUpdate = new Operation
@@ -106,7 +105,7 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
             ExternalOperationEntries = entries.ExternalEntries
         };
 
-        await operationRepository.UpdateAsync(operationToUpdate, cancellationToken);
+        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated market-valuation-adjustment operation {OperationId} for user {UserId}.", operationId, userId);
     }

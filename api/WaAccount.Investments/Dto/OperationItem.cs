@@ -22,6 +22,8 @@ public class OperationItem
 
     public decimal? LoanBalanceAfter { get; set; }
 
+    public decimal? DestinationAccountBalanceAfter { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

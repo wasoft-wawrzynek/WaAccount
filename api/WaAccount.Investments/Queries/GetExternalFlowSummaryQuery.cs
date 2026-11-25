@@ -79,7 +79,8 @@ public class GetExternalFlowSummaryQueryHandler(
         }
 
         var minYear = externalOperations.Min(item => item.Operation.Date.Year);
-        var maxYear = Math.Max(minYear, DateTime.UtcNow.Year);
+        // New operations can't be future-dated, but data stored before that rule may be; include its years.
+        var maxYear = Math.Max(externalOperations.Max(item => item.Operation.Date.Year), DateTime.UtcNow.Year);
 
         var perYear = Enumerable
             .Range(minYear, maxYear - minYear + 1)

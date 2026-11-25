@@ -74,7 +74,7 @@ public class CreateIncomeCreditCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        ledgerValidator.Validate(ledgerSnapshot, simulatedOperation);
+        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation);
 
         // Create and persist operation
         var operationToSave = new Operation
@@ -88,7 +88,7 @@ public class CreateIncomeCreditCommandHandler(
             ExternalOperationEntries = entries.ExternalEntries
         };
 
-        var savedOperation = await operationRepository.AddAsync(operationToSave, cancellationToken);
+        var savedOperation = await operationRepository.AddAsync(operationToSave, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Created income-credit operation {OperationId} for user {UserId}.", savedOperation.Id, userId);
 

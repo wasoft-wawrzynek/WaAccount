@@ -9,7 +9,8 @@ public class MarketValuationAdjustmentOperationRequestValidator : AbstractValida
     {
         RuleFor(x => x.Date)
             .NotEmpty()
-            .WithMessage("Date is required.");
+            .WithMessage("Date is required.")
+            .NotInFuture();
 
         RuleFor(x => x.CurrentAccountValue)
             .GreaterThanOrEqualTo(0)
