@@ -385,6 +385,7 @@
       "loanPurposePlaceholder": "Loan purpose",
       "amountLabel": "Amount",
       "destinationAmountLabel": "Destination amount",
+      "withdrawnAmountLabel": "Amount withdrawn",
       "currentAccountValueLabel": "Current account value",
       "dateLabel": "Date",
       "sourceAccountLabel": "Source account",

@@ -200,6 +200,12 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
       ? MAIN_CURRENCY_CODE
       : selectedDestinationAccountCurrencyCode)
     : undefined;
+  // Withdrawal from a non-PLN account: the amount is the PLN received, the extra field is what leaves the account.
+  const withdrawalAmountCurrencyCode = isExternalFlowWithdrawal
+    ? (externalFlowWithdrawalRequiresDestinationAmount
+      ? MAIN_CURRENCY_CODE
+      : selectedSourceAccountCurrencyCode)
+    : undefined;
 
   const sourceAccountOptions = useMemo(() => {
     if (operationType === OperationEditorType.Withdrawal || operationType === OperationEditorType.LoanDisbursement || operationType === OperationEditorType.Transfer) {
@@ -539,6 +545,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     selectedSourceAccountCurrencyCode,
     selectedDestinationAccountCurrencyCode,
     depositAmountCurrencyCode,
+    withdrawalAmountCurrencyCode,
     sourceAccountOptions,
     destinationAccountOptions,
     setOperationAmount,

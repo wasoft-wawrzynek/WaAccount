@@ -385,6 +385,7 @@
       "loanPurposePlaceholder": "Cel pożyczki",
       "amountLabel": "Kwota",
       "destinationAmountLabel": "Kwota docelowa",
+      "withdrawnAmountLabel": "Kwota wypłacona",
       "currentAccountValueLabel": "Aktualna wartość konta",
       "dateLabel": "Data",
       "sourceAccountLabel": "Konto źródłowe",

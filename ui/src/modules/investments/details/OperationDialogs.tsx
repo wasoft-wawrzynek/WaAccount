@@ -268,13 +268,26 @@ export function WithdrawalDialog({
   date,
   notes,
   amount,
+  destinationAmount,
   sourceAccount,
+  showDestinationAmount,
+  amountCurrencyCode,
+  destinationAmountCurrencyCode,
   onDateChange,
   onNotesChange,
   onAmountChange,
+  onDestinationAmountChange,
   onClose,
   onSubmit,
-}: AmountDialogProps & { sourceAccount?: AccountSelectField }) {
+}: AmountDialogProps & {
+  /** Amount taken from a non-PLN source account, in that account's currency. */
+  destinationAmount: string;
+  sourceAccount?: AccountSelectField;
+  showDestinationAmount: boolean;
+  amountCurrencyCode?: string;
+  destinationAmountCurrencyCode?: string;
+  onDestinationAmountChange: (value: string) => void;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -293,7 +306,9 @@ export function WithdrawalDialog({
     >
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={labelClass}>
+          {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
+        </label>
         <input
           type="number"
           step="0.01"
@@ -303,6 +318,21 @@ export function WithdrawalDialog({
           className={inputClass}
         />
       </div>
+      {showDestinationAmount ? (
+        <div>
+          <label className={labelClass}>
+            {formatLabelWithCurrency(t('investments.edit.withdrawnAmountLabel'), destinationAmountCurrencyCode)}
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="0.01"
+            value={destinationAmount}
+            onChange={(event) => onDestinationAmountChange(event.target.value)}
+            className={inputClass}
+          />
+        </div>
+      ) : null}
     </OperationDialogShell>
   );
 }

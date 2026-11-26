@@ -261,10 +261,15 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
         amount={editor.operationAmount}
+        destinationAmount={editor.operationDestinationAmount}
         date={editor.operationDate}
         notes={editor.operationNotes}
         sourceAccount={editor.sourceAccountLocked ? undefined : sourceAccountField}
+        showDestinationAmount={editor.requiresDestinationAmount}
+        amountCurrencyCode={editor.withdrawalAmountCurrencyCode}
+        destinationAmountCurrencyCode={editor.selectedSourceAccountCurrencyCode}
         onAmountChange={editor.setOperationAmount}
+        onDestinationAmountChange={editor.setOperationDestinationAmount}
         onDateChange={editor.setOperationDate}
         onNotesChange={editor.setOperationNotes}
         onClose={editor.closeOperationModal}
