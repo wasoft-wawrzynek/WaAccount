@@ -19,7 +19,6 @@ public class UpdateTransferCommandHandler(
     ILogger<UpdateTransferCommandHandler> logger)
     : IRequestHandler<UpdateTransferCommand>
 {
-    private readonly AccountLoader accountLoader = new(accountRepository);
     private readonly LedgerValidator ledgerValidator = new(ledgerService);
 
     public async Task Handle(UpdateTransferCommand command, CancellationToken cancellationToken)
@@ -36,19 +35,24 @@ public class UpdateTransferCommandHandler(
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
 
-        // Load accounts
-        var accountMap = await accountLoader.LoadAsync(
-            userId,
-            request.SourceAccountId,
-            request.DestinationAccountId,
-            cancellationToken);
+        // Load accounts (the full list is also needed for ledger validation)
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
 
-        var sourceAccount = accountMap[request.SourceAccountId];
-        var destinationAccount = accountMap[request.DestinationAccountId];
+        var sourceAccount = allAccounts.Find(item => item.Id == request.SourceAccountId)
+            ?? throw new InvalidOperationException($"Source account {request.SourceAccountId} not found.");
+        var destinationAccount = allAccounts.Find(item => item.Id == request.DestinationAccountId)
+            ?? throw new InvalidOperationException($"Destination account {request.DestinationAccountId} not found.");
 
         // Validate accounts are active
-        accountLoader.EnsureActive(sourceAccount, request.SourceAccountId, "source");
-        accountLoader.EnsureActive(destinationAccount, request.DestinationAccountId, "destination");
+        if (!sourceAccount.IsActive)
+        {
+            throw new InvalidOperationException($"Cannot use archived source account {sourceAccount.Id}.");
+        }
+
+        if (!destinationAccount.IsActive)
+        {
+            throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
+        }
 
         // Validate account kinds
         AccountValidationHelper.ValidateTransferAccounts(sourceAccount, destinationAccount, request.DestinationAmount);
@@ -78,7 +82,6 @@ public class UpdateTransferCommandHandler(
         );
 
         // Load and validate ledger
-        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
         var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);

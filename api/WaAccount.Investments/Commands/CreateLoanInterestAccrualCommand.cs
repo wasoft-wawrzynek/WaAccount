@@ -19,7 +19,6 @@ public class CreateLoanInterestAccrualCommandHandler(
     ILogger<CreateLoanInterestAccrualCommandHandler> logger)
     : IRequestHandler<CreateLoanInterestAccrualCommand, int>
 {
-    private readonly AccountLoader accountLoader = new(accountRepository);
     private readonly LedgerValidator ledgerValidator = new(ledgerService);
 
     public async Task<int> Handle(CreateLoanInterestAccrualCommand command, CancellationToken cancellationToken)
@@ -30,12 +29,17 @@ public class CreateLoanInterestAccrualCommandHandler(
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
 
-        // Load account
-        var accountMap = await accountLoader.LoadAsync(userId, null, request.DestinationAccountId, cancellationToken);
-        var destinationAccount = accountMap[request.DestinationAccountId];
+        // Load accounts (the full list is also needed for ledger validation)
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
+
+        var destinationAccount = allAccounts.Find(item => item.Id == request.DestinationAccountId)
+            ?? throw new InvalidOperationException($"Destination account {request.DestinationAccountId} not found.");
 
         // Validate account is active
-        accountLoader.EnsureActive(destinationAccount, request.DestinationAccountId, "destination");
+        if (!destinationAccount.IsActive)
+        {
+            throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
+        }
 
         // Validate account kind
         AccountValidationHelper.ValidateLoanInterestAccrualAccount(destinationAccount);
@@ -54,7 +58,6 @@ public class CreateLoanInterestAccrualCommandHandler(
         );
 
         // Load and validate ledger
-        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
         var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);

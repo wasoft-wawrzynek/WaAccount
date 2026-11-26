@@ -19,7 +19,6 @@ public class CreateExternalFlowCommandHandler(
     ILogger<CreateExternalFlowCommandHandler> logger)
     : IRequestHandler<CreateExternalFlowCommand, int>
 {
-    private readonly AccountLoader accountLoader = new(accountRepository);
     private readonly LedgerValidator ledgerValidator = new(ledgerService);
 
     public async Task<int> Handle(CreateExternalFlowCommand command, CancellationToken cancellationToken)
@@ -30,23 +29,28 @@ public class CreateExternalFlowCommandHandler(
         var operationDate = NormalizeHelper.NormalizeDate(request.Date);
         var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
 
-        // Load accounts
-        var accountMap = await accountLoader.LoadAsync(
-            userId,
-            request.SourceAccountId,
-            request.DestinationAccountId,
-            cancellationToken);
+        // Load accounts (the full list is also needed for ledger validation)
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
 
-        var sourceAccount = request.SourceAccountId.HasValue
-            ? accountMap[request.SourceAccountId.Value]
+        var sourceAccount = request.SourceAccountId is { } sourceAccountId
+            ? allAccounts.Find(item => item.Id == sourceAccountId)
+                ?? throw new InvalidOperationException($"Source account {sourceAccountId} not found.")
             : null;
-        var destinationAccount = request.DestinationAccountId.HasValue
-            ? accountMap[request.DestinationAccountId.Value]
+        var destinationAccount = request.DestinationAccountId is { } destinationAccountId
+            ? allAccounts.Find(item => item.Id == destinationAccountId)
+                ?? throw new InvalidOperationException($"Destination account {destinationAccountId} not found.")
             : null;
 
         // Validate accounts are active
-        accountLoader.EnsureActive(sourceAccount, request.SourceAccountId, "source");
-        accountLoader.EnsureActive(destinationAccount, request.DestinationAccountId, "destination");
+        if (sourceAccount is { IsActive: false })
+        {
+            throw new InvalidOperationException($"Cannot use archived source account {sourceAccount.Id}.");
+        }
+
+        if (destinationAccount is { IsActive: false })
+        {
+            throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
+        }
 
         // Validate account kinds
         AccountValidationHelper.ValidateExternalFlowAccounts(sourceAccount, destinationAccount, request.DestinationAmount);
@@ -58,7 +62,6 @@ public class CreateExternalFlowCommandHandler(
         var entries = BuildEntries(request.SourceAccountId, request.DestinationAccountId, request.Amount, resolvedDestinationAmount);
 
         // Load and validate ledger
-        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
         var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
