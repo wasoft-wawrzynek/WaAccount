@@ -1,11 +1,4 @@
 import { useMemo, useState } from 'react';
-import {
-  IconCashBanknoteMinus,
-  IconCashBanknotePlus,
-  IconCreditCardPay,
-  IconCreditCardRefund,
-  IconSwitchHorizontal,
-} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import {
   getExternalFlowOperations,
@@ -13,7 +6,6 @@ import {
 } from '../../../../api/investments/endpoints';
 import {
   ExternalOperationType,
-  type ExternalFlowOperationItem,
   type ExternalFlowYearlyPoint,
 } from '../../../../api/investments/models';
 import { AppSelect } from '../../../../components/ui/AppSelect';
@@ -21,16 +13,13 @@ import { ErrorBanner } from '../../../../components/ui/ErrorBanner';
 import { Pagination } from '../../../../components/ui/Pagination';
 import { Panel } from '../../../../components/ui/Panel';
 import { useAsyncData } from '../../../../hooks/useAsyncData';
-import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../../shared/currency';
-import {
-  formatCurrency,
-  formatDate,
-  formatSignedCurrency,
-  getSignedAmountClass,
-} from '../../shared/helpers';
+import { OperationKindLabel } from '../../operations/OperationKindLabel';
+import { OperationRow } from '../../operations/OperationRow';
+import { EXTERNAL_OPERATION_KINDS } from '../../operations/operationKinds';
+import { formatCurrency } from '../../shared/helpers';
 import { StatCard } from '../../shared/StatCard';
 
-const DEFAULT_TYPES: ExternalOperationType[] = [
+const FILTER_TYPES: ExternalOperationType[] = [
   ExternalOperationType.Deposit,
   ExternalOperationType.Withdrawal,
   ExternalOperationType.LoanDisbursement,
@@ -41,16 +30,9 @@ const PAGE_SIZE_OPTIONS = [20, 50, 100];
 const CHART_DEPOSITED_COLOR = 'rgb(132 255 0)';
 const CHART_NET_FLOW_COLOR = 'rgb(77 153 0)';
 
-type ExternalFlowVisualType =
-  | 'Deposit'
-  | 'Withdrawal'
-  | 'LoanDisbursement'
-  | 'LoanRepayment'
-  | 'Transfer';
-
 export function ExternalFlowsTab() {
   const { t } = useTranslation();
-  const [selectedTypes, setSelectedTypes] = useState<ExternalOperationType[]>(DEFAULT_TYPES);
+  const [selectedTypes, setSelectedTypes] = useState<ExternalOperationType[]>(FILTER_TYPES);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
@@ -68,15 +50,6 @@ export function ExternalFlowsTab() {
   const operationItems = operations.data?.items ?? [];
   const totalCount = operations.data?.totalCount ?? 0;
 
-  const operationTypeOptions = useMemo(
-    () => [
-      { value: ExternalOperationType.Deposit, visualType: 'Deposit' as const },
-      { value: ExternalOperationType.Withdrawal, visualType: 'Withdrawal' as const },
-      { value: ExternalOperationType.LoanDisbursement, visualType: 'LoanDisbursement' as const },
-      { value: ExternalOperationType.LoanRepayment, visualType: 'LoanRepayment' as const },
-    ],
-    []
-  );
 
   const availableYears = useMemo(
     () => (summary?.yearlyPoints ?? []).map((item) => item.year).sort((a, b) => b - a),
@@ -175,15 +148,17 @@ export function ExternalFlowsTab() {
               {t('investments.analysis.external.filters.types')}
             </p>
             <div className="flex flex-wrap gap-2">
-              {operationTypeOptions.map((option) => {
-                const active = selectedTypes.includes(option.value);
-                const optionLabel = t(`investments.types.${option.visualType}`);
+              {FILTER_TYPES.map((type) => {
+                const kind = EXTERNAL_OPERATION_KINDS[type];
+                const active = selectedTypes.includes(type);
+                const optionLabel = t(`investments.types.${kind}`);
                 return (
                   <button
-                    key={option.value}
+                    key={type}
                     type="button"
-                    onClick={() => handleTypeToggle(option.value)}
+                    onClick={() => handleTypeToggle(type)}
                     aria-label={optionLabel}
+                    aria-pressed={active}
                     title={optionLabel}
                     className={[
                       'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors text-dark-600 dark:text-gray-300',
@@ -192,11 +167,7 @@ export function ExternalFlowsTab() {
                         : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 hover:border-primary-500/40 dark:hover:border-primary-500/40',
                     ].join(' ')}
                   >
-                    <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${option.visualType}`)}>
-                      {renderExternalFlowTypeIcon(option.visualType, 'h-4 w-4 shrink-0')}
-                      <span className="hidden sm:inline">{t(`investments.typesShort.${option.visualType}`)}</span>
-                      <span className="sr-only sm:hidden">{t(`investments.types.${option.visualType}`)}</span>
-                    </span>
+                    <OperationKindLabel kind={kind} />
                   </button>
                 );
               })}
@@ -236,7 +207,7 @@ export function ExternalFlowsTab() {
         ) : (
           <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
             {operationItems.map((operation) => (
-              <OperationRowItem key={operation.id} operation={operation} />
+              <OperationRow key={operation.id} kind={EXTERNAL_OPERATION_KINDS[operation.type]} operation={operation} />
             ))}
           </div>
         )}
@@ -364,156 +335,6 @@ function YearlyFlowsChart({ points, emptyLabel }: { points: ExternalFlowYearlyPo
   );
 }
 
-function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem }) {
-  const { t } = useTranslation();
-  const styles = getTypeStyles(operation);
-  const amountClass = getSignedAmountClass(operation.amount);
-  const amountView = resolveOperationAmountView(operation);
-  const visualType = mapExternalOperationTypeToVisualType(operation.type);
-
-  return (
-    <article className="py-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-dark-500 dark:text-dark-400">{formatDate(operation.date)}</span>
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${styles.badgeClass}`}>
-              <span
-                className="inline-flex items-center gap-1.5 min-w-0"
-                title={t(`investments.types.${visualType}`)}
-              >
-                {renderExternalFlowTypeIcon(visualType, 'h-4 w-4 shrink-0')}
-                <span className="hidden sm:inline">{t(`investments.typesShort.${visualType}`)}</span>
-                <span className="sr-only sm:hidden">{t(`investments.types.${visualType}`)}</span>
-              </span>
-            </span>
-          </div>
-
-          {renderBusinessDetails(operation)}
-        </div>
-
-        <p className="text-base font-black text-right whitespace-nowrap text-dark-700 dark:text-gray-300">
-          {renderAmountView(amountView, amountClass)}
-        </p>
-      </div>
-    </article>
-  );
-}
-
-function renderBusinessDetails(
-  operation: ExternalFlowOperationItem
-) {
-  const sourceName = operation.sourceAccount?.name ?? '—';
-  const destinationName = operation.destinationAccount?.name ?? '—';
-
-  if (operation.type === ExternalOperationType.Deposit) {
-    return (
-      <p className="text-sm text-dark-700 dark:text-gray-300">{destinationName}</p>
-    );
-  }
-
-  if (operation.type === ExternalOperationType.Withdrawal) {
-    return (
-      <p className="text-sm text-dark-700 dark:text-gray-300">{sourceName}</p>
-    );
-  }
-
-  return (
-    <p className="text-sm text-dark-700 dark:text-gray-300">
-      {sourceName}
-      <span className="mx-2 text-dark-400 dark:text-dark-500"> → </span>
-      {destinationName}
-    </p>
-  );
-}
-
-interface OperationAmountView {
-  main: string;
-  secondary: string | null;
-  mainFirst: boolean;
-}
-
-function resolveOperationAmountView(operation: ExternalFlowOperationItem): OperationAmountView {
-  if (operation.type === ExternalOperationType.Deposit) {
-    if (operation.destinationAmount !== null && operation.destinationAccount) {
-      const destinationCurrencyCode = normalizeCurrencyCode(operation.destinationAccount.currencyCode);
-      if (destinationCurrencyCode !== MAIN_CURRENCY_CODE) {
-        return {
-          main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
-          secondary: formatCurrency(operation.destinationAmount, destinationCurrencyCode),
-          mainFirst: true,
-        };
-      }
-    }
-
-    return {
-      main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
-      secondary: null,
-      mainFirst: true,
-    };
-  }
-
-  if (operation.type === ExternalOperationType.Withdrawal) {
-    if (operation.destinationAmount !== null && operation.sourceAccount) {
-      const sourceCurrencyCode = normalizeCurrencyCode(operation.sourceAccount.currencyCode);
-      if (sourceCurrencyCode !== MAIN_CURRENCY_CODE) {
-        return {
-          main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
-          secondary: formatCurrency(operation.destinationAmount, sourceCurrencyCode),
-          mainFirst: false,
-        };
-      }
-    }
-
-    return {
-      main: formatSignedCurrency(operation.amount, MAIN_CURRENCY_CODE),
-      secondary: null,
-      mainFirst: true,
-    };
-  }
-
-  const sourceCurrencyCode = normalizeCurrencyCode(operation.sourceAccount?.currencyCode);
-  const destinationCurrencyCode = normalizeCurrencyCode(operation.destinationAccount?.currencyCode);
-
-  if (operation.destinationAmount !== null) {
-    return {
-      main: formatSignedCurrency(operation.amount, sourceCurrencyCode),
-      secondary: formatCurrency(operation.destinationAmount, destinationCurrencyCode),
-      mainFirst: true,
-    };
-  }
-
-  return {
-    main: formatSignedCurrency(operation.amount, sourceCurrencyCode),
-    secondary: null,
-    mainFirst: true,
-  };
-}
-
-function renderAmountView(view: OperationAmountView, mainClass: string) {
-  if (!view.secondary) {
-    return <span className={mainClass}>{view.main}</span>;
-  }
-
-  if (view.mainFirst) {
-    return (
-      <>
-        <span className={mainClass}>{view.main}</span>
-        <span className="mx-1.5 text-dark-400 dark:text-dark-500">→</span>
-        <span className="font-semibold">{view.secondary}</span>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <span className="font-semibold">{view.secondary}</span>
-      <span className="mx-1.5 text-dark-400 dark:text-dark-500">→</span>
-      <span className={mainClass}>{view.main}</span>
-    </>
-  );
-}
-
 function buildChartTickValues(minValue: number, maxValue: number): number[] {
   if (Number.isNaN(minValue) || Number.isNaN(maxValue)) {
     return [0];
@@ -525,54 +346,4 @@ function buildChartTickValues(minValue: number, maxValue: number): number[] {
 
   const midpoint = Number(((maxValue + minValue) / 2).toFixed(2));
   return Array.from(new Set([maxValue, midpoint, 0, minValue].map((value) => Number(value.toFixed(2))))).sort((a, b) => b - a);
-}
-
-function getTypeStyles(operation: ExternalFlowOperationItem): { badgeClass: string } {
-  if (operation.amount > 0) {
-    return {
-      badgeClass: 'bg-primary-100 dark:bg-primary-900/40 text-primary-800 dark:text-primary-300',
-    };
-  }
-
-  if (operation.amount < 0) {
-    return {
-      badgeClass: 'bg-red-100 dark:bg-red-950/45 text-red-800 dark:text-red-300',
-    };
-  }
-
-  return {
-    badgeClass: 'bg-dark-200/70 dark:bg-dark-800/80 text-dark-700 dark:text-gray-200',
-  };
-}
-
-function mapExternalOperationTypeToVisualType(type: ExternalOperationType): ExternalFlowVisualType {
-  switch (type) {
-    case ExternalOperationType.Deposit:
-      return 'Deposit';
-    case ExternalOperationType.Withdrawal:
-      return 'Withdrawal';
-    case ExternalOperationType.LoanDisbursement:
-      return 'LoanDisbursement';
-    case ExternalOperationType.LoanRepayment:
-      return 'LoanRepayment';
-    default:
-      return 'Transfer';
-  }
-}
-
-function renderExternalFlowTypeIcon(type: ExternalFlowVisualType, className: string) {
-  switch (type) {
-    case 'Deposit':
-      return <IconCashBanknotePlus className={className} aria-hidden="true" />;
-    case 'Withdrawal':
-      return <IconCashBanknoteMinus className={className} aria-hidden="true" />;
-    case 'LoanDisbursement':
-      return <IconCreditCardPay className={className} aria-hidden="true" />;
-    case 'LoanRepayment':
-      return <IconCreditCardRefund className={className} aria-hidden="true" />;
-    case 'Transfer':
-      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
-    default:
-      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
-  }
 }

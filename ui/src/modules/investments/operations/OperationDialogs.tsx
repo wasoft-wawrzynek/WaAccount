@@ -1,14 +1,4 @@
 import type { FormEvent, ReactNode } from 'react';
-import {
-  IconCashBanknoteMinus,
-  IconCashBanknotePlus,
-  IconCirclePercentage,
-  IconCreditCardPay,
-  IconCreditCardRefund,
-  IconMoneybagEdit,
-  IconSwitchHorizontal,
-  IconTrendingUp,
-} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../components/ui/AppButton';
 import { ErrorBanner } from '../../../components/ui/ErrorBanner';
@@ -16,16 +6,7 @@ import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, compactLabelClass } from '../../../components/ui/formStyles';
 import { Modal } from '../../../components/ui/Modal';
 import { getLocalDateInputValue } from '../shared/helpers';
-
-type OperationDialogType =
-  | 'Deposit'
-  | 'Withdrawal'
-  | 'Transfer'
-  | 'IncomeCredit'
-  | 'MarketValuationAdjustment'
-  | 'LoanDisbursement'
-  | 'LoanRepayment'
-  | 'LoanInterestAccrual';
+import { OPERATION_KINDS, type OperationKind } from './operationKinds';
 
 interface AccountOption {
   value: string;
@@ -67,42 +48,20 @@ function formatLabelWithCurrency(label: string, currencyCode?: string): string {
 function getDialogTitle(
   t: (key: string, options?: Record<string, unknown>) => string,
   isEditing: boolean,
-  typeName: OperationDialogType
+  typeName: OperationKind
 ): ReactNode {
   const typeLabel = t(`investments.types.${typeName}`);
+  const TitleIcon = OPERATION_KINDS[typeName].icon;
   const titleText = isEditing
     ? t('investments.detail.dialog.editTitle', { type: typeLabel })
     : t('investments.detail.dialog.addTitle', { type: typeLabel });
 
   return (
     <span className="inline-flex items-center gap-2">
-      {renderOperationTypeIcon(typeName, 'h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300')}
+      <TitleIcon className="h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
       <span>{titleText}</span>
     </span>
   );
-}
-
-function renderOperationTypeIcon(typeName: OperationDialogType, className: string): ReactNode {
-  switch (typeName) {
-    case 'Deposit':
-      return <IconCashBanknotePlus className={className} aria-hidden="true" />;
-    case 'Withdrawal':
-      return <IconCashBanknoteMinus className={className} aria-hidden="true" />;
-    case 'Transfer':
-      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
-    case 'IncomeCredit':
-      return <IconCirclePercentage className={className} aria-hidden="true" />;
-    case 'MarketValuationAdjustment':
-      return <IconTrendingUp className={className} aria-hidden="true" />;
-    case 'LoanDisbursement':
-      return <IconCreditCardPay className={className} aria-hidden="true" />;
-    case 'LoanRepayment':
-      return <IconCreditCardRefund className={className} aria-hidden="true" />;
-    case 'LoanInterestAccrual':
-      return <IconMoneybagEdit className={className} aria-hidden="true" />;
-    default:
-      return <IconSwitchHorizontal className={className} aria-hidden="true" />;
-  }
 }
 
 function renderAccountSelect(

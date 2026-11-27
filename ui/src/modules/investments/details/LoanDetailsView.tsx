@@ -1,9 +1,4 @@
 import { useMemo } from 'react';
-import {
-  IconCreditCardPay,
-  IconCreditCardRefund,
-  IconMoneybagEdit,
-} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import {
   getInvestmentsAccounts,
@@ -11,7 +6,6 @@ import {
 } from '../../../api/investments/endpoints';
 import type { AccountItem } from '../../../api/investments/models';
 import { LoadingCard } from '../../../components/LoadingCard';
-import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
 import { Panel } from '../../../components/ui/Panel';
 import { useAsyncData } from '../../../hooks/useAsyncData';
@@ -28,7 +22,9 @@ import {
   WithdrawalDialog,
 } from '../operations/OperationDialogs';
 import { OperationsTable } from '../operations/OperationsTable';
-import { OperationEditorType, useOperationEditor } from '../operations/useOperationEditor';
+import { OperationActionButton } from '../operations/OperationActionButton';
+import { OperationKind } from '../operations/operationKinds';
+import { useOperationEditor } from '../operations/useOperationEditor';
 
 const NO_ACCOUNTS: AccountItem[] = [];
 
@@ -103,48 +99,31 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
 
       {canManage ? (
         <div className="flex flex-wrap items-center gap-2">
-          <AppButton
-            variant="primary"
+          <OperationActionButton
+            kind={OperationKind.LoanDisbursement}
+            primary
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.LoanDisbursement,
+              type: OperationKind.LoanDisbursement,
               destinationAccountId: details.accountId,
               lockDestination: true,
             })}
-            aria-label={t('investments.edit.actions.loanDisbursement')}
-            title={t('investments.edit.actions.loanDisbursement')}
-          >
-            <IconCreditCardPay className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.LoanDisbursement')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.LoanDisbursement')}</span>
-          </AppButton>
-          <AppButton
-            variant="secondary"
+          />
+          <OperationActionButton
+            kind={OperationKind.LoanRepayment}
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.LoanRepayment,
+              type: OperationKind.LoanRepayment,
               sourceAccountId: details.accountId,
               lockSource: true,
             })}
-            aria-label={t('investments.edit.actions.loanRepayment')}
-            title={t('investments.edit.actions.loanRepayment')}
-          >
-            <IconCreditCardRefund className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.LoanRepayment')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.LoanRepayment')}</span>
-          </AppButton>
-          <AppButton
-            variant="secondary"
+          />
+          <OperationActionButton
+            kind={OperationKind.LoanInterestAccrual}
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.LoanInterestAccrual,
+              type: OperationKind.LoanInterestAccrual,
               destinationAccountId: details.accountId,
               lockDestination: true,
             })}
-            aria-label={t('investments.edit.actions.loanInterestAccrual')}
-            title={t('investments.edit.actions.loanInterestAccrual')}
-          >
-            <IconMoneybagEdit className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.LoanInterestAccrual')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.LoanInterestAccrual')}</span>
-          </AppButton>
+          />
         </div>
       ) : null}
 
@@ -159,7 +138,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       </Panel>
 
       <DepositDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Deposit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Deposit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -180,7 +159,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <WithdrawalDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Withdrawal}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Withdrawal}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -201,7 +180,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <IncomeCreditDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.IncomeCredit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.IncomeCredit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -217,7 +196,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <MarketValuationDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.MarketValuationAdjustment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.MarketValuationAdjustment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -233,7 +212,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <TransferDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Transfer}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Transfer}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -255,7 +234,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <LoanDisbursementDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanDisbursement}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanDisbursement}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -277,7 +256,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <LoanRepaymentDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanRepayment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanRepayment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -299,7 +278,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
       />
 
       <LoanInterestAccrualDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanInterestAccrual}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanInterestAccrual}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}

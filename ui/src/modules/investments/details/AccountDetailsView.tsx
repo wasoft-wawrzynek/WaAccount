@@ -1,11 +1,4 @@
 import { useMemo } from 'react';
-import {
-  IconCashBanknoteMinus,
-  IconCashBanknotePlus,
-  IconCirclePercentage,
-  IconSwitchHorizontal,
-  IconTrendingUp,
-} from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import {
   getInvestmentsAccountDetails,
@@ -13,7 +6,6 @@ import {
 } from '../../../api/investments/endpoints';
 import { InvestmentAccountKind, type AccountItem } from '../../../api/investments/models';
 import { LoadingCard } from '../../../components/LoadingCard';
-import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
 import { Panel } from '../../../components/ui/Panel';
 import { useAsyncData } from '../../../hooks/useAsyncData';
@@ -31,7 +23,9 @@ import {
   WithdrawalDialog,
 } from '../operations/OperationDialogs';
 import { OperationsTable } from '../operations/OperationsTable';
-import { OperationEditorType, useOperationEditor } from '../operations/useOperationEditor';
+import { OperationActionButton } from '../operations/OperationActionButton';
+import { OperationKind } from '../operations/operationKinds';
+import { useOperationEditor } from '../operations/useOperationEditor';
 
 const NO_ACCOUNTS: AccountItem[] = [];
 
@@ -88,6 +82,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
   }
 
   const { details } = data;
+  const emptyBalanceReason = details.balance <= 0 ? t('investments.edit.insufficientBalance') : undefined;
 
   return (
     <section className="space-y-4">
@@ -115,81 +110,52 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
 
       {canManage ? (
         <div className="flex flex-wrap items-center gap-2">
-          <AppButton
-            variant="primary"
+          <OperationActionButton
+            kind={OperationKind.Deposit}
+            primary
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.Deposit,
+              type: OperationKind.Deposit,
               destinationAccountId: details.id,
               lockDestination: true,
             })}
-            aria-label={t('investments.edit.actions.deposit')}
-            title={t('investments.edit.actions.deposit')}
-          >
-            <IconCashBanknotePlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.Deposit')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.Deposit')}</span>
-          </AppButton>
-          <AppButton
-            variant="secondary"
-            disabled={details.balance <= 0}
+          />
+          <OperationActionButton
+            kind={OperationKind.Withdrawal}
+            disabledReason={emptyBalanceReason}
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.Withdrawal,
+              type: OperationKind.Withdrawal,
               sourceAccountId: details.id,
               lockSource: true,
             })}
-            aria-label={t('investments.edit.actions.withdrawal')}
-            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : t('investments.edit.actions.withdrawal')}
-          >
-            <IconCashBanknoteMinus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.Withdrawal')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.Withdrawal')}</span>
-          </AppButton>
-          <AppButton
-            variant="secondary"
-            disabled={details.balance <= 0}
+          />
+          <OperationActionButton
+            kind={OperationKind.Transfer}
+            disabledReason={emptyBalanceReason}
             onClick={() => editor.openCreateOperation({
-              type: OperationEditorType.Transfer,
+              type: OperationKind.Transfer,
               sourceAccountId: details.id,
               lockSource: true,
             })}
-            aria-label={t('investments.edit.actions.transfer')}
-            title={details.balance <= 0 ? t('investments.edit.insufficientBalance') : t('investments.edit.actions.transfer')}
-          >
-            <IconSwitchHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">{t('investments.typesShort.Transfer')}</span>
-            <span className="sr-only sm:hidden">{t('investments.types.Transfer')}</span>
-          </AppButton>
+          />
           {details.kind === InvestmentAccountKind.CapitalProtected ? (
-            <AppButton
-              variant="secondary"
+            <OperationActionButton
+              kind={OperationKind.IncomeCredit}
               onClick={() => editor.openCreateOperation({
-                type: OperationEditorType.IncomeCredit,
+                type: OperationKind.IncomeCredit,
                 destinationAccountId: details.id,
                 lockDestination: true,
               })}
-              aria-label={t('investments.edit.actions.incomeCredit')}
-              title={t('investments.edit.actions.incomeCredit')}
-            >
-              <IconCirclePercentage className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('investments.typesShort.IncomeCredit')}</span>
-              <span className="sr-only sm:hidden">{t('investments.types.IncomeCredit')}</span>
-            </AppButton>
+            />
           ) : null}
           {details.kind === InvestmentAccountKind.MarketValued ? (
-            <AppButton
-              variant="secondary"
+            <OperationActionButton
+              kind={OperationKind.MarketValuationAdjustment}
               onClick={() => editor.openCreateOperation({
-                type: OperationEditorType.MarketValuationAdjustment,
+                type: OperationKind.MarketValuationAdjustment,
                 destinationAccountId: details.id,
                 lockDestination: true,
               })}
-              aria-label={t('investments.edit.actions.marketValuation')}
-              title={t('investments.edit.actions.marketValuation')}
-            >
-              <IconTrendingUp className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('investments.typesShort.MarketValuationAdjustment')}</span>
-              <span className="sr-only sm:hidden">{t('investments.types.MarketValuationAdjustment')}</span>
-            </AppButton>
+            />
           ) : null}
         </div>
       ) : null}
@@ -205,7 +171,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       </Panel>
 
       <DepositDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Deposit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Deposit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -226,7 +192,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <WithdrawalDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Withdrawal}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Withdrawal}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -247,7 +213,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <IncomeCreditDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.IncomeCredit}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.IncomeCredit}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -263,7 +229,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <MarketValuationDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.MarketValuationAdjustment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.MarketValuationAdjustment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -279,7 +245,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <TransferDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Transfer}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.Transfer}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -301,7 +267,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <LoanDisbursementDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanDisbursement}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanDisbursement}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -323,7 +289,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <LoanRepaymentDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanRepayment}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanRepayment}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
@@ -345,7 +311,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
       />
 
       <LoanInterestAccrualDialog
-        open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.LoanInterestAccrual}
+        open={editor.isOperationModalOpen && editor.operationType === OperationKind.LoanInterestAccrual}
         saving={editor.saving}
         isEditing={editor.isEditingOperation}
         error={editor.operationModalError}
