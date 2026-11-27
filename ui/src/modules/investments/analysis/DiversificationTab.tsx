@@ -16,10 +16,6 @@ const LIQUIDITY_COLORS = ['#79B84D', '#2FA58A', '#4D9BC7'];
 const CURRENCY_COLORS = ['#79B84D', '#50B97D', '#2FA58A', '#3F9DB8', '#4D9BC7', '#6488D2', '#B89952'];
 const MARKET_IMPACT_COLORS = ['#79B84D', '#3F9DB8'];
 
-interface Props {
-  refreshToken: number;
-}
-
 interface ChartSlice {
   id: string;
   color: string;
@@ -27,7 +23,7 @@ interface ChartSlice {
   share: number;
 }
 
-export function DiversificationTab({ refreshToken }: Props) {
+export function DiversificationTab() {
   const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -48,7 +44,7 @@ export function DiversificationTab({ refreshToken }: Props) {
 
   useEffect(() => {
     loadData();
-  }, [loadData, refreshToken]);
+  }, [loadData]);
 
   const shareFormatter = useMemo(
     () => new Intl.NumberFormat(i18n.language || undefined, {

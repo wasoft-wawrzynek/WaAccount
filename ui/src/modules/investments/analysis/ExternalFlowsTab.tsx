@@ -46,11 +46,7 @@ type ExternalFlowVisualType =
   | 'LoanRepayment'
   | 'Transfer';
 
-interface Props {
-  refreshToken: number;
-}
-
-export function ExternalFlowsTab({ refreshToken }: Props) {
+export function ExternalFlowsTab() {
   const { t } = useTranslation();
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
@@ -131,11 +127,11 @@ export function ExternalFlowsTab({ refreshToken }: Props) {
 
   useEffect(() => {
     loadSummary();
-  }, [loadSummary, refreshToken]);
+  }, [loadSummary]);
 
   useEffect(() => {
     loadOperations();
-  }, [loadOperations, refreshToken]);
+  }, [loadOperations]);
 
   const totalPages = useMemo(() => {
     const pages = Math.ceil(operationsPage.totalCount / pageSize);

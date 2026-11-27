@@ -7,12 +7,11 @@ import { getAccountKindName } from '../enumLabels';
 import { formatApproximatePln, formatCurrency } from '../helpers';
 
 interface Props {
-  refreshToken: number;
   onOpenAccountDetails: (account: AccountItem) => void;
   onOpenLoanDetails: (loan: LoanItem) => void;
 }
 
-export function OverviewTab({ refreshToken, onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,7 +42,7 @@ export function OverviewTab({ refreshToken, onOpenAccountDetails, onOpenLoanDeta
 
   useEffect(() => {
     loadData();
-  }, [loadData, refreshToken]);
+  }, [loadData]);
 
   if (loading) {
     return (

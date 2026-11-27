@@ -19,12 +19,7 @@ import {
 } from '../../../api/investments/models';
 import { MAIN_CURRENCY_CODE } from '../currency';
 
-interface Props {
-  onChanged: () => void;
-  refreshToken: number;
-}
-
-export function useEditViewController({ onChanged, refreshToken }: Props) {
+export function useEditViewController() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState('');
@@ -46,9 +41,9 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
   const [loanName, setLoanName] = useState('');
   const [loanPurpose, setLoanPurpose] = useState('');
 
+  // `loading` covers only the initial load; reloads after a save keep the lists on screen.
   const loadData = useCallback(async () => {
     try {
-      setLoading(true);
       setPageError('');
       const [accountsData, loansData] = await Promise.all([
         getInvestmentsAccounts(),
@@ -65,7 +60,7 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
 
   useEffect(() => {
     loadData();
-  }, [loadData, refreshToken]);
+  }, [loadData]);
 
   const nonLoanAccounts = useMemo(
     () => accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan),
@@ -172,7 +167,6 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
       setAccountModalOpen(false);
       resetAccountForm();
       await loadData();
-      onChanged();
     } catch (err) {
       setAccountModalError((err as ApiError).message || t('common.error'));
     } finally {
@@ -206,7 +200,6 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
       setLoanModalOpen(false);
       resetLoanForm();
       await loadData();
-      onChanged();
     } catch (err) {
       setLoanModalError((err as ApiError).message || t('common.error'));
     } finally {
@@ -242,7 +235,6 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
       setPageError('');
       await deleteInvestmentsLoan(loan.id);
       await loadData();
-      onChanged();
     } catch (err) {
       setPageError((err as ApiError).message || t('common.error'));
     } finally {
@@ -260,7 +252,6 @@ export function useEditViewController({ onChanged, refreshToken }: Props) {
       setPageError('');
       await archiveInvestmentsAccount(account.id);
       await loadData();
-      onChanged();
     } catch (err) {
       setPageError((err as ApiError).message || t('common.error'));
     } finally {

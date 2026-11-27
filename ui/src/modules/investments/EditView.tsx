@@ -7,15 +7,13 @@ import { LoansSection } from './edit/LoansSection';
 import { useEditViewController } from './edit/useEditViewController';
 
 interface Props {
-  refreshToken: number;
-  onChanged: () => void;
   onOpenAccountDetails: (account: AccountItem) => void;
   onOpenLoanDetails: (loan: LoanItem) => void;
 }
 
-export function EditView({ refreshToken, onChanged, onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function EditView({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
   const { t } = useTranslation();
-  const controller = useEditViewController({ onChanged, refreshToken });
+  const controller = useEditViewController();
 
   if (controller.loading) {
     return <div className="text-sm font-semibold text-light-600 dark:text-gray-300">{t('common.loading')}</div>;

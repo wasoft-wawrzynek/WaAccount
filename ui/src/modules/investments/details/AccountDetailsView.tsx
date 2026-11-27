@@ -35,10 +35,9 @@ interface Props {
   mode: WorkspaceMode;
   accountId: number;
   onBack: () => void;
-  onChanged: () => void;
 }
 
-export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props) {
+export function AccountDetailsView({ mode, accountId, onBack }: Props) {
   const { t } = useTranslation();
   const canManage = mode === 'edit';
   const [loading, setLoading] = useState(true);
@@ -74,14 +73,9 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
     loadData();
   }, [loadData]);
 
-  const onOperationCommitted = useCallback(async () => {
-    await loadData();
-    onChanged();
-  }, [loadData, onChanged]);
-
   const editor = useOperationEditor({
     accounts,
-    onCommitted: onOperationCommitted,
+    onCommitted: loadData,
   });
 
   const sourceAccountField = useMemo(
@@ -102,7 +96,8 @@ export function AccountDetailsView({ mode, accountId, onBack, onChanged }: Props
     [editor.destinationAccountId, editor.destinationAccountOptions, editor.setDestinationAccountId]
   );
 
-  if (loading) {
+  // Only the first load replaces the view; reloads after a save keep the current content.
+  if (loading && !details) {
     return <div className="text-sm font-semibold text-light-600 dark:text-gray-300">{t('common.loading')}</div>;
   }
 

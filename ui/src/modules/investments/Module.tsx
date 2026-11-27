@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { AccountItem, LoanItem } from '../../api/investments/models';
 import { WorkspaceHeader, type InvestmentsMode } from './WorkspaceHeader';
@@ -68,10 +67,9 @@ function mapPathToMode(pathname: string, nextMode: InvestmentsMode): string {
 interface DetailRouteProps {
   mode: InvestmentsMode;
   analysisTab?: InvestmentsAnalysisTab;
-  onChanged: () => void;
 }
 
-function AccountDetailsRoute({ mode, analysisTab, onChanged }: DetailRouteProps) {
+function AccountDetailsRoute({ mode, analysisTab }: DetailRouteProps) {
   const navigate = useNavigate();
   const { accountId } = useParams<{ accountId: string }>();
   const parsedAccountId = Number(accountId);
@@ -89,12 +87,11 @@ function AccountDetailsRoute({ mode, analysisTab, onChanged }: DetailRouteProps)
       mode={mode}
       accountId={parsedAccountId}
       onBack={() => navigate(backPath)}
-      onChanged={onChanged}
     />
   );
 }
 
-function LoanDetailsRoute({ mode, analysisTab, onChanged }: DetailRouteProps) {
+function LoanDetailsRoute({ mode, analysisTab }: DetailRouteProps) {
   const navigate = useNavigate();
   const { loanId } = useParams<{ loanId: string }>();
   const parsedLoanId = Number(loanId);
@@ -112,7 +109,6 @@ function LoanDetailsRoute({ mode, analysisTab, onChanged }: DetailRouteProps) {
       mode={mode}
       loanId={parsedLoanId}
       onBack={() => navigate(backPath)}
-      onChanged={onChanged}
     />
   );
 }
@@ -121,11 +117,6 @@ export function Module() {
   const location = useLocation();
   const navigate = useNavigate();
   const mode = getModeFromPath(location.pathname);
-  const [refreshToken, setRefreshToken] = useState(0);
-
-  const triggerRefresh = () => {
-    setRefreshToken((value) => value + 1);
-  };
 
   const openAccountDetails = (nextMode: InvestmentsMode, account: AccountItem, analysisTab: InvestmentsAnalysisTab = DEFAULT_ANALYSIS_TAB) => {
     if (nextMode === 'analysis') {
@@ -158,7 +149,6 @@ export function Module() {
           path="analysis/:analysisTab"
           element={(
             <AnalysisView
-              refreshToken={refreshToken}
               onOpenAccountDetails={(account, analysisTab) => openAccountDetails('analysis', account, analysisTab)}
               onOpenLoanDetails={(loan, analysisTab) => openLoanDetails('analysis', loan, analysisTab)}
             />
@@ -166,19 +156,17 @@ export function Module() {
         />
         <Route
           path="analysis/:analysisTab/accounts/:accountId"
-          element={<AnalysisAccountDetailsRoute onChanged={triggerRefresh} />}
+          element={<AnalysisAccountDetailsRoute />}
         />
         <Route
           path="analysis/:analysisTab/loans/:loanId"
-          element={<AnalysisLoanDetailsRoute onChanged={triggerRefresh} />}
+          element={<AnalysisLoanDetailsRoute />}
         />
 
         <Route
           path="edit"
           element={(
             <EditView
-              refreshToken={refreshToken}
-              onChanged={triggerRefresh}
               onOpenAccountDetails={(account) => openAccountDetails('edit', account)}
               onOpenLoanDetails={(loan) => openLoanDetails('edit', loan)}
             />
@@ -186,11 +174,11 @@ export function Module() {
         />
         <Route
           path="edit/accounts/:accountId"
-          element={<AccountDetailsRoute mode="edit" onChanged={triggerRefresh} />}
+          element={<AccountDetailsRoute mode="edit" />}
         />
         <Route
           path="edit/loans/:loanId"
-          element={<LoanDetailsRoute mode="edit" onChanged={triggerRefresh} />}
+          element={<LoanDetailsRoute mode="edit" />}
         />
 
         <Route path="*" element={<Navigate to={`analysis/${DEFAULT_ANALYSIS_TAB}`} replace />} />
@@ -199,26 +187,24 @@ export function Module() {
   );
 }
 
-function AnalysisAccountDetailsRoute({ onChanged }: { onChanged: () => void }) {
+function AnalysisAccountDetailsRoute() {
   const { analysisTab } = useParams<{ analysisTab?: string }>();
 
   return (
     <AccountDetailsRoute
       mode="analysis"
       analysisTab={normalizeAnalysisTab(analysisTab)}
-      onChanged={onChanged}
     />
   );
 }
 
-function AnalysisLoanDetailsRoute({ onChanged }: { onChanged: () => void }) {
+function AnalysisLoanDetailsRoute() {
   const { analysisTab } = useParams<{ analysisTab?: string }>();
 
   return (
     <LoanDetailsRoute
       mode="analysis"
       analysisTab={normalizeAnalysisTab(analysisTab)}
-      onChanged={onChanged}
     />
   );
 }
