@@ -8,7 +8,7 @@ namespace WaAccount.Investments.Queries;
 
 public record GetLoansQuery(string UserId) : IRequest<List<LoanItem>>;
 
-public class GetLoansQueryHandler(ILoanRepository loanRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetLoansQuery, List<LoanItem>>
+public class GetLoansQueryHandler(ILoanRepository loanRepository, IAccountRepository accountRepository, IOperationRepository operationRepository) : IRequestHandler<GetLoansQuery, List<LoanItem>>
 {
     public async Task<List<LoanItem>> Handle(GetLoansQuery request, CancellationToken cancellationToken)
     {
@@ -18,7 +18,9 @@ public class GetLoansQueryHandler(ILoanRepository loanRepository, IInvestmentsLe
         }
 
         var loans = await loanRepository.GetByUserIdAsync(request.UserId, includeInactive: false, cancellationToken);
-        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
+        var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var state = LedgerState.Build(allOperations, allAccounts);
 
         return loans
             .Select(loan => new LoanItem

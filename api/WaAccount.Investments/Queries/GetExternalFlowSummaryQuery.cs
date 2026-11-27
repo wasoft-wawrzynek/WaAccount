@@ -11,8 +11,7 @@ public record GetExternalFlowSummaryQuery(string UserId) : IRequest<ExternalFlow
 
 public class GetExternalFlowSummaryQueryHandler(
     IOperationRepository operationRepository,
-    IAccountRepository accountRepository,
-    IInvestmentsLedgerService ledgerService) : IRequestHandler<GetExternalFlowSummaryQuery, ExternalFlowSummary>
+    IAccountRepository accountRepository) : IRequestHandler<GetExternalFlowSummaryQuery, ExternalFlowSummary>
 {
     public async Task<ExternalFlowSummary> Handle(GetExternalFlowSummaryQuery request, CancellationToken cancellationToken)
     {
@@ -44,8 +43,8 @@ public class GetExternalFlowSummaryQueryHandler(
         var yearlyPoints = BuildYearlyPoints(externalOperations);
         var yearsInAverage = yearlyPoints.Count;
 
-        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var state = LedgerState.Build(operations, allAccounts);
         var activeLoanAccountIds = allAccounts
             .Where(item => item.IsActive && item.AccountType == AccountType.Loan)
             .Select(item => item.Id)

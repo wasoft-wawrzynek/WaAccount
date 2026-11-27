@@ -9,7 +9,7 @@ public record GetAccountsQuery(string UserId, bool IncludeArchived) : IRequest<L
 
 public class GetAccountsQueryHandler(
     IAccountRepository accountRepository,
-    IInvestmentsLedgerService ledgerService,
+    IOperationRepository operationRepository,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountsQuery, List<AccountItem>>
 {
     public async Task<List<AccountItem>> Handle(GetAccountsQuery request, CancellationToken cancellationToken)
@@ -19,8 +19,10 @@ public class GetAccountsQueryHandler(
             throw new InvalidOperationException("User id is required.");
         }
 
-        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, request.IncludeArchived, cancellationToken);
+        var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var state = LedgerState.Build(allOperations, allAccounts);
+        var accounts = request.IncludeArchived ? allAccounts : allAccounts.Where(item => item.IsActive).ToList();
         var plnValuation = await accountBalancePlnValuationService.BuildAsync(accounts, state.AccountBalances, state.MainBalance, cancellationToken);
 
         return accounts

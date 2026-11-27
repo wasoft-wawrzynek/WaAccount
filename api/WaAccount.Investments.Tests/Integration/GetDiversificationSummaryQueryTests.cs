@@ -19,7 +19,6 @@ public class GetDiversificationSummaryQueryTests
         var userRepository = new UserRepository(dbContext);
         var accountRepository = new AccountRepository(dbContext);
         var operationRepository = new OperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
         var valuationService = new StubAccountBalancePlnValuationService(new Dictionary<int, decimal?>
         {
             [2] = 4500m,
@@ -79,7 +78,7 @@ public class GetDiversificationSummaryQueryTests
         await AddDepositAsync(operationRepository, "u1", delayedEur.Id, amount: 1000m);
         await AddDepositAsync(operationRepository, "u1", retirementUsdWithoutValuation.Id, amount: 800m);
 
-        var handler = new GetDiversificationSummaryQueryHandler(accountRepository, ledgerService, valuationService);
+        var handler = new GetDiversificationSummaryQueryHandler(accountRepository, operationRepository, valuationService);
 
         var result = await handler.Handle(new GetDiversificationSummaryQuery("u1"), CancellationToken.None);
 

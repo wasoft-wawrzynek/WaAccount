@@ -10,7 +10,7 @@ public record GetDiversificationSummaryQuery(string UserId) : IRequest<Diversifi
 
 public class GetDiversificationSummaryQueryHandler(
     IAccountRepository accountRepository,
-    IInvestmentsLedgerService ledgerService,
+    IOperationRepository operationRepository,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetDiversificationSummaryQuery, DiversificationSummary>
 {
     private const string MainCurrencyCode = "PLN";
@@ -35,10 +35,11 @@ public class GetDiversificationSummaryQueryHandler(
             throw new InvalidOperationException("User id is required.");
         }
 
-        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
-        var accounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: false, cancellationToken);
-        var nonLoanAccounts = accounts
-            .Where(account => account.AccountType != AccountType.Loan)
+        var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
+        var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var state = LedgerState.Build(allOperations, allAccounts);
+        var nonLoanAccounts = allAccounts
+            .Where(account => account.IsActive && account.AccountType != AccountType.Loan)
             .ToList();
 
         var plnValuation = await accountBalancePlnValuationService.BuildAsync(nonLoanAccounts, state.AccountBalances, state.MainBalance, cancellationToken);

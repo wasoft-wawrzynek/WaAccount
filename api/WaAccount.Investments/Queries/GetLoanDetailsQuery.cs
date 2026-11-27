@@ -8,7 +8,7 @@ namespace WaAccount.Investments.Queries;
 
 public record GetLoanDetailsQuery(string UserId, int LoanId) : IRequest<LoanDetails?>;
 
-public class GetLoanDetailsQueryHandler(ILoanRepository loanRepository, IAccountRepository accountRepository, IOperationRepository operationRepository, IInvestmentsLedgerService ledgerService) : IRequestHandler<GetLoanDetailsQuery, LoanDetails?>
+public class GetLoanDetailsQueryHandler(ILoanRepository loanRepository, IAccountRepository accountRepository, IOperationRepository operationRepository) : IRequestHandler<GetLoanDetailsQuery, LoanDetails?>
 {
     public async Task<LoanDetails?> Handle(GetLoanDetailsQuery request, CancellationToken cancellationToken)
     {
@@ -25,9 +25,7 @@ public class GetLoanDetailsQueryHandler(ILoanRepository loanRepository, IAccount
 
         var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
-        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.AccountType);
-        var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
-        var state = ledgerService.BuildState(allOperations, accountKindsById, accountCurrenciesById);
+        var state = LedgerState.Build(allOperations, allAccounts);
         var projectionsForLoan = state.Operations
             .Where(item =>
                 item.SourceAccountId == loan.AccountId ||

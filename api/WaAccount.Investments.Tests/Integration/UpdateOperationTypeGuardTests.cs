@@ -39,7 +39,6 @@ public class UpdateOperationTypeGuardTests
         var handler = new UpdateTransferCommandHandler(
             accountRepository,
             operationRepository,
-            new InvestmentsLedgerService(operationRepository, accountRepository),
             NullLogger<UpdateTransferCommandHandler>.Instance);
 
         var action = () => handler.Handle(

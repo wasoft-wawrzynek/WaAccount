@@ -20,7 +20,6 @@ public static class ServiceCollectionExtensions
         services.AddNbpExchangeRateClient();
         services.AddInvestmentsDatabase(configuration);
         services.AddInvestmentValidators();
-        services.AddScoped<IInvestmentsLedgerService, InvestmentsLedgerService>();
         services.AddScoped<IAccountBalancePlnValuationService, AccountBalancePlnValuationService>();
         services.AddScoped<IYearlyInterestAccrualService, YearlyInterestAccrualService>();
         services.AddScoped<IRolesEnricher, InvestmentsRolesEnricher>();

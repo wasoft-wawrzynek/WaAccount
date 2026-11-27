@@ -1,6 +1,6 @@
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Dto;
-using WaAccount.Investments.Services.Obsolete;
+using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Queries;
 

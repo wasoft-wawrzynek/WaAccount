@@ -23,7 +23,7 @@ public class MarketValuationRebalanceCommandTests
         var valuation = await fixture.AddValuationAsync(delta: -900m, Day(2));
 
         var handler = new UpdateExternalFlowCommandHandler(
-            fixture.Accounts, fixture.Operations, fixture.Ledger, NullLogger<UpdateExternalFlowCommandHandler>.Instance);
+            fixture.Accounts, fixture.Operations, NullLogger<UpdateExternalFlowCommandHandler>.Instance);
         await handler.Handle(
             new UpdateExternalFlowCommand(deposit.Id, "u1", new ExternalFlowOperationRequest
             {
@@ -46,7 +46,7 @@ public class MarketValuationRebalanceCommandTests
         var valuation = await fixture.AddValuationAsync(delta: -400m, Day(3)); // value 1100
 
         var handler = new DeleteOperationCommandHandler(
-            fixture.Operations, fixture.Accounts, fixture.Ledger, NullLogger<DeleteOperationCommandHandler>.Instance);
+            fixture.Operations, fixture.Accounts, NullLogger<DeleteOperationCommandHandler>.Instance);
         await handler.Handle(new DeleteOperationCommand(secondDeposit.Id, "u1"), CancellationToken.None);
 
         (await fixture.EntryAmountAsync(valuation.Id)).Should().Be(100m);
@@ -61,7 +61,7 @@ public class MarketValuationRebalanceCommandTests
         var valuation = await fixture.AddValuationAsync(delta: 100m, Day(2)); // value 1100
 
         var handler = new UpdateExternalFlowCommandHandler(
-            fixture.Accounts, fixture.Operations, fixture.Ledger, NullLogger<UpdateExternalFlowCommandHandler>.Instance);
+            fixture.Accounts, fixture.Operations, NullLogger<UpdateExternalFlowCommandHandler>.Instance);
         await handler.Handle(
             new UpdateExternalFlowCommand(deposit.Id, "u1", new ExternalFlowOperationRequest
             {
@@ -86,14 +86,11 @@ public class MarketValuationRebalanceCommandTests
             this.dbContext = dbContext;
             Accounts = new AccountRepository(dbContext);
             Operations = new OperationRepository(dbContext);
-            Ledger = new InvestmentsLedgerService(Operations, Accounts);
         }
 
         public AccountRepository Accounts { get; }
 
         public OperationRepository Operations { get; }
-
-        public InvestmentsLedgerService Ledger { get; }
 
         public Account Broker { get; private set; } = null!;
 
@@ -147,7 +144,7 @@ public class MarketValuationRebalanceCommandTests
 
         public async Task<decimal> BrokerBalanceAsync()
         {
-            var state = await Ledger.BuildStateAsync("u1");
+            var state = LedgerState.Build(await Operations.GetByUserIdAsync("u1"), await Accounts.GetByUserIdAsync("u1", includeInactive: true));
             return state.AccountBalances[Broker.Id];
         }
 

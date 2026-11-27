@@ -5,7 +5,6 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
-using WaAccount.Investments.Services.Obsolete;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Commands;
@@ -15,12 +14,9 @@ public record CreateIncomeCreditCommand(string UserId, IncomeCreditOperationRequ
 public class CreateIncomeCreditCommandHandler(
     IAccountRepository accountRepository,
     IOperationRepository operationRepository,
-    IInvestmentsLedgerService ledgerService,
     ILogger<CreateIncomeCreditCommandHandler> logger)
     : IRequestHandler<CreateIncomeCreditCommand, int>
 {
-    private readonly LedgerValidator ledgerValidator = new(ledgerService);
-
     public async Task<int> Handle(CreateIncomeCreditCommand command, CancellationToken cancellationToken)
     {
         var (userId, request) = command;
@@ -57,11 +53,10 @@ public class CreateIncomeCreditCommandHandler(
             ExternalEntries: new List<ExternalOperationEntry>()
         );
 
-        // Load and validate ledger
+        // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
-        var nextOperationId = GetNextOperationId(ledgerSnapshot);
+        var nextOperationId = GetNextOperationId(existingOperations);
         var createdAt = DateTime.UtcNow;
 
         // Simulate operation to validate ledger
@@ -77,7 +72,11 @@ public class CreateIncomeCreditCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation);
+        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
+        // then the replay throws if any ledger rule is broken
+        List<Operation> operationsAfter = [.. existingOperations, simulatedOperation];
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: simulatedOperation.Id);
+        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
         // Create and persist operation
         var operationToSave = new Operation
@@ -98,7 +97,7 @@ public class CreateIncomeCreditCommandHandler(
         return savedOperation.Id;
     }
 
-    private static int GetNextOperationId(LedgerValidator.LedgerSnapshot snapshot) => snapshot.ExistingOperations.Count == 0
+    private static int GetNextOperationId(IReadOnlyCollection<Operation> operations) => operations.Count == 0
             ? 1
-            : snapshot.ExistingOperations.Max(item => item.Id) + 1;
+            : operations.Max(item => item.Id) + 1;
 }

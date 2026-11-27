@@ -20,7 +20,6 @@ public class YearlyInterestAccrualServiceTests
         var accountRepository = new AccountRepository(dbContext);
         var loanRepository = new LoanRepository(dbContext);
         var operationRepository = new OperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
@@ -108,7 +107,7 @@ public class YearlyInterestAccrualServiceTests
             userRepository,
             loanRepository,
             operationRepository,
-            ledgerService,
+            accountRepository,
             options,
             NullLogger<YearlyInterestAccrualService>.Instance);
 

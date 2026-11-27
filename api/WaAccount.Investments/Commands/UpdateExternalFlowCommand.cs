@@ -5,7 +5,6 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
-using WaAccount.Investments.Services.Obsolete;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Commands;
@@ -15,12 +14,9 @@ public record UpdateExternalFlowCommand(int OperationId, string UserId, External
 public class UpdateExternalFlowCommandHandler(
     IAccountRepository accountRepository,
     IOperationRepository operationRepository,
-    IInvestmentsLedgerService ledgerService,
     ILogger<UpdateExternalFlowCommandHandler> logger)
     : IRequestHandler<UpdateExternalFlowCommand>
 {
-    private readonly LedgerValidator ledgerValidator = new(ledgerService);
-
     public async Task Handle(UpdateExternalFlowCommand command, CancellationToken cancellationToken)
     {
         var (operationId, userId, request) = command;
@@ -67,10 +63,8 @@ public class UpdateExternalFlowCommandHandler(
         var resolvedDestinationAmount = isMainCurrency ? null : request.DestinationAmount;
         var entries = BuildEntries(request.SourceAccountId, request.DestinationAccountId, request.Amount, resolvedDestinationAmount);
 
-        // Load and validate ledger
+        // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
-
-        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
 
         // Simulate updated operation to validate ledger
         var simulatedOperation = new Operation
@@ -85,7 +79,14 @@ public class UpdateExternalFlowCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
+        // then the replay throws if any ledger rule is broken
+        var operationsAfter = existingOperations
+            .Where(item => item.Id != operationId)
+            .Append(simulatedOperation)
+            .ToList();
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
+        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
         // Update operation
         var operationToUpdate = new Operation

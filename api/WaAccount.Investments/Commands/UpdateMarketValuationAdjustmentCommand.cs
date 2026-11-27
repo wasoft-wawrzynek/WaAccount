@@ -5,7 +5,6 @@ using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
-using WaAccount.Investments.Services.Obsolete;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
 namespace WaAccount.Investments.Commands;
@@ -15,12 +14,9 @@ public record UpdateMarketValuationAdjustmentCommand(int OperationId, string Use
 public class UpdateMarketValuationAdjustmentCommandHandler(
     IAccountRepository accountRepository,
     IOperationRepository operationRepository,
-    IInvestmentsLedgerService ledgerService,
     ILogger<UpdateMarketValuationAdjustmentCommandHandler> logger)
     : IRequestHandler<UpdateMarketValuationAdjustmentCommand>
 {
-    private readonly LedgerValidator ledgerValidator = new(ledgerService);
-
     public async Task Handle(UpdateMarketValuationAdjustmentCommand command, CancellationToken cancellationToken)
     {
         var (operationId, userId, request) = command;
@@ -50,18 +46,16 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
         // Validate account kind
         AccountValidationHelper.ValidateMarketValuationAdjustmentAccount(destinationAccount);
 
-        // Load and validate ledger
+        // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        var ledgerSnapshot = ledgerValidator.CreateSnapshot(existingOperations, allAccounts);
-
         // Calculate delta between requested value and current balance before this operation (excluding this operation)
-        var currentBalance = ledgerValidator.CalculateAccountBalanceBefore(
-            ledgerSnapshot,
-            operationDate,
-            operationId,
-            request.DestinationAccountId,
-            excludedOperationId: operationId);
+        var currentBalance = existingOperations
+            .Where(item => item.Id != operationId &&
+                (item.Date < operationDate || (item.Date == operationDate && item.Id < operationId)))
+            .SelectMany(item => item.InternalOperationEntries)
+            .Where(entry => entry.AccountId == request.DestinationAccountId)
+            .Sum(entry => entry.Amount);
 
         // A 0 delta is valid here: the valuation still pins the account value if earlier operations change later
         // (and rebalancing can legitimately bring an existing valuation to 0, e.g. before editing only its notes).
@@ -93,7 +87,14 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
             ExternalOperationEntries = [.. entries.ExternalEntries]
         };
 
-        var valuationUpdates = ledgerValidator.Validate(ledgerSnapshot, simulatedOperation, excludedOperationId: operationId);
+        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
+        // then the replay throws if any ledger rule is broken
+        var operationsAfter = existingOperations
+            .Where(item => item.Id != operationId)
+            .Append(simulatedOperation)
+            .ToList();
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
+        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
         // Update operation
         var operationToUpdate = new Operation

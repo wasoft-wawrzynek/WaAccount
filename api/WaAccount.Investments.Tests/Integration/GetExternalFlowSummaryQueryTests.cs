@@ -17,7 +17,6 @@ public class GetExternalFlowSummaryQueryTests
         var userRepository = new UserRepository(dbContext);
         var accountRepository = new AccountRepository(dbContext);
         var operationRepository = new OperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
@@ -55,7 +54,7 @@ public class GetExternalFlowSummaryQueryTests
         await AddExternalFlowOperationAsync(operationRepository, "u1", -100m, new DateTime(firstYear + 1, 10, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
         await AddTransferOperationAsync(operationRepository, "u1", amount: 100m, new DateTime(firstYear + 1, 12, 10, 0, 0, 0, DateTimeKind.Utc), sourceAccountId: savings.Id, destinationAccountId: loan.Id);
 
-        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository, ledgerService);
+        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository);
 
         var result = await handler.Handle(new GetExternalFlowSummaryQuery("u1"), CancellationToken.None);
 
@@ -83,7 +82,6 @@ public class GetExternalFlowSummaryQueryTests
         var userRepository = new UserRepository(dbContext);
         var accountRepository = new AccountRepository(dbContext);
         var operationRepository = new OperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
@@ -107,7 +105,7 @@ public class GetExternalFlowSummaryQueryTests
             date: new DateTime(DateTime.UtcNow.Year, 1, 5, 0, 0, 0, DateTimeKind.Utc),
             destinationAccountId: savings.Id);
 
-        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository, ledgerService);
+        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository);
 
         var result = await handler.Handle(new GetExternalFlowSummaryQuery("u1"), CancellationToken.None);
 
@@ -127,7 +125,6 @@ public class GetExternalFlowSummaryQueryTests
         var userRepository = new UserRepository(dbContext);
         var accountRepository = new AccountRepository(dbContext);
         var operationRepository = new OperationRepository(dbContext);
-        var ledgerService = new InvestmentsLedgerService(operationRepository, accountRepository);
 
         await userRepository.AddAsync("u1", "User One", "github");
 
@@ -147,7 +144,7 @@ public class GetExternalFlowSummaryQueryTests
         await AddExternalFlowOperationAsync(operationRepository, "u1", 100m, new DateTime(currentYear, 1, 10, 0, 0, 0, DateTimeKind.Utc), savings.Id);
         await AddExternalFlowOperationAsync(operationRepository, "u1", 50m, new DateTime(currentYear + 1, 1, 2, 0, 0, 0, DateTimeKind.Utc), savings.Id);
 
-        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository, ledgerService);
+        var handler = new GetExternalFlowSummaryQueryHandler(operationRepository, accountRepository);
 
         var result = await handler.Handle(new GetExternalFlowSummaryQuery("u1"), CancellationToken.None);
 

@@ -1,20 +1,18 @@
 using FluentAssertions;
 using WaAccount.Investments.Database.Models;
-using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Tests.Unit;
 
-public class InvestmentsLedgerServiceTests
+public class LedgerStateTests
 {
     [Fact]
-    public void BuildState_WhenExternalFlowsAndLoanTransfersAreProvided_ComputesBalances()
+    public void Build_WhenExternalFlowsAndLoanTransfersAreProvided_ComputesBalances()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [10] = AccountType.Loan,
+            CreateAccount(1, AccountType.CapitalProtected),
+            CreateAccount(10, AccountType.Loan),
         };
 
         var operations = new List<Operation>
@@ -49,26 +47,23 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById);
+        var state = LedgerState.Build(operations, accounts);
 
         state.MainBalance.Should().Be(750m);
         state.TotalDeposited.Should().Be(1000m);
         state.TotalWithdrawn.Should().Be(100m);
         state.TotalLoanDisbursed.Should().Be(200m);
         state.TotalLoanRepaid.Should().Be(50m);
-        state.TotalInLoans.Should().Be(150m);
-        state.LoanBalances.Should().ContainKey(10);
-        state.LoanBalances[10].Should().Be(150m);
+        state.AccountBalances[10].Should().Be(150m);
         state.Operations.Should().HaveCount(4);
     }
 
     [Fact]
-    public void BuildState_WhenMainBalanceWouldGoNegative_Throws()
+    public void Build_WhenMainBalanceWouldGoNegative_Throws()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
+            CreateAccount(1, AccountType.CapitalProtected),
         };
 
         var operations = new List<Operation>
@@ -81,20 +76,19 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var action = () => service.BuildState(operations, accountKindsById);
+        var action = () => LedgerState.Build(operations, accounts);
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("*balance cannot be negative*");
     }
 
     [Fact]
-    public void BuildState_WhenRepaymentExceedsLoanBalance_Throws()
+    public void Build_WhenRepaymentExceedsLoanBalance_Throws()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [11] = AccountType.Loan,
+            CreateAccount(1, AccountType.CapitalProtected),
+            CreateAccount(11, AccountType.Loan),
         };
 
         var operations = new List<Operation>
@@ -123,20 +117,19 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 3, 3, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var action = () => service.BuildState(operations, accountKindsById);
+        var action = () => LedgerState.Build(operations, accounts);
 
         action.Should().Throw<InvalidOperationException>()
             .WithMessage("*balance cannot be negative*");
     }
 
     [Fact]
-    public void BuildState_WhenIncomeCreditAndMarketValuationAreProvided_ComputesSignedAdjustment()
+    public void Build_WhenIncomeCreditAndMarketValuationAreProvided_ComputesSignedAdjustment()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [2] = AccountType.MarketValued,
+            CreateAccount(1, AccountType.CapitalProtected),
+            CreateAccount(2, AccountType.MarketValued),
         };
 
         var operations = new List<Operation>
@@ -169,7 +162,7 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById);
+        var state = LedgerState.Build(operations, accounts);
 
         state.TotalDeposited.Should().Be(700m);
         state.MainBalance.Should().Be(720m);
@@ -178,13 +171,12 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
-    public void BuildState_ProjectsDestinationAccountBalanceAfterPerAccount()
+    public void Build_ProjectsDestinationAccountBalanceAfterPerAccount()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [2] = AccountType.MarketValued,
+            CreateAccount(1, AccountType.CapitalProtected),
+            CreateAccount(2, AccountType.MarketValued),
         };
 
         var operations = new List<Operation>
@@ -216,7 +208,7 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 4, 4, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById);
+        var state = LedgerState.Build(operations, accounts);
         var byId = state.Operations.ToDictionary(item => item.Operation.Id);
 
         // The valuation reports its own account's value, not the cross-account main balance.
@@ -227,13 +219,12 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
-    public void BuildState_WhenTransferHasDestinationAmount_CreditsDestinationWithDestinationAmount()
+    public void Build_WhenTransferHasDestinationAmount_CreditsDestinationWithDestinationAmount()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [2] = AccountType.MarketValued,
+            CreateAccount(1, AccountType.CapitalProtected),
+            CreateAccount(2, AccountType.MarketValued),
         };
 
         var operations = new List<Operation>
@@ -254,7 +245,7 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById);
+        var state = LedgerState.Build(operations, accounts);
 
         state.AccountBalances[1].Should().Be(600m);
         state.AccountBalances[2].Should().Be(100m);
@@ -262,18 +253,12 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
-    public void BuildState_WhenTransferMovesFundsToDifferentCurrency_MainBalanceCountsOnlyPlnAccounts()
+    public void Build_WhenTransferMovesFundsToDifferentCurrency_MainBalanceCountsOnlyPlnAccounts()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.CapitalProtected,
-            [2] = AccountType.MarketValued,
-        };
-        var accountCurrenciesById = new Dictionary<int, string>
-        {
-            [1] = "PLN",
-            [2] = "EUR",
+            CreateAccount(1, AccountType.CapitalProtected, "PLN"),
+            CreateAccount(2, AccountType.MarketValued, "EUR"),
         };
 
         var operations = new List<Operation>
@@ -294,7 +279,7 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 11, 1, 1, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
+        var state = LedgerState.Build(operations, accounts);
 
         state.AccountBalances[1].Should().Be(5700m);
         state.AccountBalances[2].Should().Be(1000m);
@@ -303,16 +288,11 @@ public class InvestmentsLedgerServiceTests
     }
 
     [Fact]
-    public void BuildState_WhenForeignCurrencyExternalFlowUsesDestinationAmount_CreditsDestinationWithStoredAmount()
+    public void Build_WhenForeignCurrencyExternalFlowUsesDestinationAmount_CreditsDestinationWithStoredAmount()
     {
-        var service = new InvestmentsLedgerService(new StubOperationRepository([]), new StubAccountRepository([]));
-        var accountKindsById = new Dictionary<int, AccountType>
+        var accounts = new List<Account>
         {
-            [1] = AccountType.MarketValued,
-        };
-        var accountCurrenciesById = new Dictionary<int, string>
-        {
-            [1] = "EUR",
+            CreateAccount(1, AccountType.MarketValued, "EUR"),
         };
 
         var operations = new List<Operation>
@@ -326,7 +306,7 @@ public class InvestmentsLedgerServiceTests
                 date: new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc))
         };
 
-        var state = service.BuildState(operations, accountKindsById, accountCurrenciesById);
+        var state = LedgerState.Build(operations, accounts);
 
         state.TotalDeposited.Should().Be(10000m);
         state.AccountBalances[1].Should().Be(2642.73m);
@@ -429,63 +409,13 @@ public class InvestmentsLedgerServiceTests
         };
     }
 
-    private sealed class StubOperationRepository(List<Operation> operations) : IOperationRepository
+    private static Account CreateAccount(int id, AccountType accountType, string currencyCode = "PLN") => new Account
     {
-        public Task<List<Operation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Where(item => item.UserId == userId).ToList());
-
-        public Task<List<Operation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Where(item => item.UserId == userId && item.InternalOperationEntries.Any(entry => entry.AccountId == accountId)).ToList());
-
-        public Task<(List<Operation> Items, int TotalCount)> GetExternalFlowOperationsPageAsync(
-            string userId,
-            IReadOnlyCollection<ExternalFlowKind> kinds,
-            int? year,
-            int skip,
-            int take,
-            CancellationToken cancellationToken = default)
-            => throw new NotSupportedException("Not used by ledger tests.");
-
-        public Task<Operation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.FirstOrDefault(item => item.UserId == userId && item.Id == operationId));
-
-        public Task<bool> HasInterestAccrualAsync(int loanAccountId, int year, CancellationToken cancellationToken = default)
-            => Task.FromResult(operations.Any(item =>
-                item.Type == OperationType.LoanInterestAccrual &&
-                item.Date.Year == year &&
-                item.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0)));
-
-        public Task<Operation> AddAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
-        {
-            operations.Add(operation);
-            return Task.FromResult(operation);
-        }
-
-        public Task UpdateAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
-            => Task.CompletedTask;
-
-        public Task DeleteAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
-            => Task.CompletedTask;
-    }
-
-    private sealed class StubAccountRepository(List<Account> accounts) : IAccountRepository
-    {
-        public Task<List<Account>> GetByUserIdAsync(string userId, bool includeInactive, CancellationToken cancellationToken = default)
-            => Task.FromResult(accounts.Where(item => item.UserId == userId && (includeInactive || item.IsActive)).ToList());
-
-        public Task<Account?> GetByIdAsync(int accountId, string userId, CancellationToken cancellationToken = default)
-            => Task.FromResult(accounts.FirstOrDefault(item => item.UserId == userId && item.Id == accountId));
-
-        public Task<List<Account>> GetByIdsAsync(string userId, IReadOnlyCollection<int> accountIds, CancellationToken cancellationToken = default)
-            => Task.FromResult(accounts.Where(item => item.UserId == userId && accountIds.Contains(item.Id)).ToList());
-
-        public Task<Account> AddAsync(Account account, CancellationToken cancellationToken = default)
-        {
-            accounts.Add(account);
-            return Task.FromResult(account);
-        }
-
-        public Task UpdateAsync(Account account, CancellationToken cancellationToken = default)
-            => Task.CompletedTask;
-    }
+        Id = id,
+        UserId = "u1",
+        Name = $"Account {id}",
+        AccountType = accountType,
+        CurrencyCode = currencyCode,
+        IsActive = true,
+    };
 }

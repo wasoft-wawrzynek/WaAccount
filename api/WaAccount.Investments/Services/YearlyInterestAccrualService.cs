@@ -29,7 +29,7 @@ public class YearlyInterestAccrualResult
     public decimal TotalAccruedAmount { get; set; }
 }
 
-public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanRepository loanRepository, IOperationRepository operationRepository, IInvestmentsLedgerService ledgerService, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
+public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanRepository loanRepository, IOperationRepository operationRepository, IAccountRepository accountRepository, IOptions<InvestmentsOptions> options, ILogger<YearlyInterestAccrualService> logger) : IYearlyInterestAccrualService
 {
     public async Task<YearlyInterestAccrualResult> AccrueForYearAsync(int year, CancellationToken cancellationToken = default)
     {
@@ -50,7 +50,9 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
         {
             result.ProcessedUsers++;
 
-            var state = await ledgerService.BuildStateAsync(user.Id, cancellationToken);
+            var operations = await operationRepository.GetByUserIdAsync(user.Id, cancellationToken);
+            var accounts = await accountRepository.GetByUserIdAsync(user.Id, includeInactive: true, cancellationToken);
+            var state = LedgerState.Build(operations, accounts);
             var loans = await loanRepository.GetByUserIdAsync(user.Id, includeInactive: false, cancellationToken);
 
             foreach (var loan in loans)

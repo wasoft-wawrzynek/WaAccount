@@ -9,7 +9,7 @@ public record GetInvestmentsSummaryQuery(string UserId) : IRequest<InvestmentsSu
 
 public class GetInvestmentsSummaryQueryHandler(
     IAccountRepository accountRepository,
-    IInvestmentsLedgerService ledgerService,
+    IOperationRepository operationRepository,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetInvestmentsSummaryQuery, InvestmentsSummary>
 {
     public async Task<InvestmentsSummary> Handle(GetInvestmentsSummaryQuery request, CancellationToken cancellationToken)
@@ -19,8 +19,9 @@ public class GetInvestmentsSummaryQueryHandler(
             throw new InvalidOperationException("User id is required.");
         }
 
-        var state = await ledgerService.BuildStateAsync(request.UserId, cancellationToken);
+        var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
+        var state = LedgerState.Build(allOperations, allAccounts);
         var activeAccounts = allAccounts.Where(item => item.IsActive).ToList();
         var plnValuation = await accountBalancePlnValuationService.BuildAsync(allAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
         var loanAccountIds = activeAccounts

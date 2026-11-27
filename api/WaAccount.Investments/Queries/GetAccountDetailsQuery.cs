@@ -11,7 +11,6 @@ public record GetAccountDetailsQuery(string UserId, int AccountId) : IRequest<Ac
 public class GetAccountDetailsQueryHandler(
     IAccountRepository accountRepository,
     IOperationRepository operationRepository,
-    IInvestmentsLedgerService ledgerService,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetAccountDetailsQuery, AccountDetails?>
 {
     public async Task<AccountDetails?> Handle(GetAccountDetailsQuery request, CancellationToken cancellationToken)
@@ -29,9 +28,7 @@ public class GetAccountDetailsQueryHandler(
 
         var allOperations = await operationRepository.GetByUserIdAsync(request.UserId, cancellationToken);
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
-        var accountKindsById = allAccounts.ToDictionary(item => item.Id, item => item.AccountType);
-        var accountCurrenciesById = allAccounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
-        var state = ledgerService.BuildState(allOperations, accountKindsById, accountCurrenciesById);
+        var state = LedgerState.Build(allOperations, allAccounts);
         var projectionsForAccount = state.Operations
             .Where(item =>
                 item.SourceAccountId == request.AccountId ||
