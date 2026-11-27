@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Common.Currency;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Extensions;
-using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Services;
 
@@ -29,7 +28,7 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
 
         var accountsByCurrency = accounts
             .Where(account => !account.IsLoan() && !account.IsInMainCurrency())
-            .GroupBy(account => CurrencyHelper.NormalizeCurrencyCode(account.CurrencyCode), StringComparer.OrdinalIgnoreCase);
+            .GroupBy(account => account.CurrencyCode);
 
         foreach (var currencyGroup in accountsByCurrency)
         {

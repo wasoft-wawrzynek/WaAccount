@@ -2,35 +2,9 @@ namespace WaAccount.Investments.Helpers;
 
 public static class CurrencyHelper
 {
+    /// <summary>
+    /// Stored currency codes are always upper-case ISO codes (they are a foreign key to the seeded Currencies table),
+    /// so they can be compared directly.
+    /// </summary>
     public const string MainCurrencyCode = "PLN";
-
-    public static string NormalizeCurrencyCode(string? currencyCode)
-    {
-        if (string.IsNullOrWhiteSpace(currencyCode))
-        {
-            return MainCurrencyCode;
-        }
-
-        return currencyCode.Trim().ToUpperInvariant();
-    }
-
-    public static bool IsMainCurrencyCode(string? currencyCode) => string.Equals(
-            NormalizeCurrencyCode(currencyCode),
-            MainCurrencyCode,
-            StringComparison.OrdinalIgnoreCase);
-
-    public static bool HaveSameCurrencyCodes(string? leftCurrencyCode, string? rightCurrencyCode) => string.Equals(
-            NormalizeCurrencyCode(leftCurrencyCode),
-            NormalizeCurrencyCode(rightCurrencyCode),
-            StringComparison.OrdinalIgnoreCase);
-
-    public static bool IsMainCurrencyAccount(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById)
-    {
-        if (accountCurrenciesById is null || !accountCurrenciesById.TryGetValue(accountId, out var currencyCode))
-        {
-            return true;
-        }
-
-        return IsMainCurrencyCode(currencyCode);
-    }
 }

@@ -313,6 +313,44 @@ public class LedgerStateTests
         state.MainBalance.Should().Be(0m);
     }
 
+    [Fact]
+    public void Build_WhenIncomeCreditAmountIsNotPositive_Throws()
+    {
+        var accounts = new List<Account> { CreateAccount(1, AccountType.CapitalProtected) };
+        var operations = new List<Operation>
+        {
+            CreateSingleInternalOperation(id: 1, userId: "u1", type: OperationType.IncomeCredit, accountId: 1, signedAmount: -5m, date: new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc)),
+        };
+
+        var action = () => LedgerState.Build(operations, accounts);
+
+        action.Should().Throw<InvalidOperationException>().WithMessage("Operation 1 (IncomeCredit) has invalid entries.");
+    }
+
+    [Fact]
+    public void Build_WhenExternalFlowHasNoExternalEntry_Throws()
+    {
+        var accounts = new List<Account> { CreateAccount(1, AccountType.CapitalProtected) };
+        var deposit = CreateExternalFlowOperation(id: 1, userId: "u1", accountId: 1, signedExternalAmount: 100m, date: new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc));
+        deposit.ExternalOperationEntries = [];
+
+        var action = () => LedgerState.Build([deposit], accounts);
+
+        action.Should().Throw<InvalidOperationException>().WithMessage("Operation 1 (ExternalFlow) has invalid entries.");
+    }
+
+    [Fact]
+    public void Build_WhenTransferHasNoDestinationEntry_Throws()
+    {
+        var accounts = new List<Account> { CreateAccount(1, AccountType.CapitalProtected), CreateAccount(2, AccountType.MarketValued) };
+        var transfer = CreateTransferOperation(id: 1, userId: "u1", sourceAccountId: 1, destinationAccountId: 2, sourceAmount: 10m, destinationAmount: 10m, date: new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc));
+        transfer.InternalOperationEntries = [.. transfer.InternalOperationEntries.Where(item => item.Amount < 0)];
+
+        var action = () => LedgerState.Build([transfer], accounts);
+
+        action.Should().Throw<InvalidOperationException>().WithMessage("Operation 1 (Transfer) has invalid entries.");
+    }
+
     private static Operation CreateExternalFlowOperation(
         int id,
         string userId,

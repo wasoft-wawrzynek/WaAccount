@@ -43,7 +43,7 @@ public class GetDiversificationSummaryQueryTests
             UserId = "u1",
             Name = "ETF EUR",
             Description = string.Empty,
-            CurrencyCode = "eur",
+            CurrencyCode = "EUR",
             AccountType = AccountType.MarketValued,
             Liquidity = Liquidity.Delayed,
             IsActive = true,

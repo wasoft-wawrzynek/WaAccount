@@ -2,6 +2,7 @@ using MediatR;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
@@ -59,11 +60,10 @@ public class GetExternalFlowOperationsQueryHandler(
 
         var accounts = await accountRepository.GetByIdsAsync(query.UserId, relatedAccountIds, cancellationToken);
         var accountLookup = OperationMapping.CreateAccountLookup(accounts);
-        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
-        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.AccountType);
+        var accountsById = accounts.ToDictionary(item => item.Id);
 
         var items = operations
-            .Select(operation => MapOperation(operation, selectedTypes, accountLookup, accountKindsById, accountCurrenciesById))
+            .Select(operation => MapOperation(operation, selectedTypes, accountLookup, accountsById))
             .Where(item => item is not null)
             .Select(item => item!)
             .ToList();
@@ -89,11 +89,10 @@ public class GetExternalFlowOperationsQueryHandler(
         Operation operation,
         ISet<ExternalOperationType> selectedTypes,
         IReadOnlyDictionary<int, OperationAccount> accountLookup,
-        IReadOnlyDictionary<int, AccountType> accountKindsById,
-        IReadOnlyDictionary<int, string> accountCurrenciesById)
+        IReadOnlyDictionary<int, Account> accountsById)
     {
-        var view = OperationEntryViewResolver.Resolve(operation, accountCurrenciesById);
-        var businessType = ResolveBusinessType(operation, view, accountKindsById);
+        var view = OperationEntryViewResolver.Resolve(operation, accountsById);
+        var businessType = ResolveBusinessType(operation, view, accountsById);
         if (!businessType.HasValue || !selectedTypes.Contains(businessType.Value))
         {
             return null;
@@ -116,41 +115,25 @@ public class GetExternalFlowOperationsQueryHandler(
     private static ExternalOperationType? ResolveBusinessType(
         Operation operation,
         OperationEntryView view,
-        IReadOnlyDictionary<int, AccountType> accountKindsById)
+        IReadOnlyDictionary<int, Account> accountsById)
     {
         switch (operation.Type)
         {
             case DbOperationType.ExternalFlow:
-            {
-                if (operation.ExternalOperationEntries.Count != 1)
-                {
-                    throw new InvalidOperationException($"External-flow operation {operation.Id} must contain exactly one external entry.");
-                }
-
-                var externalEntry = operation.ExternalOperationEntries.Single();
-                return externalEntry.Amount > 0
+                return operation.ExternalOperationEntries.Single().Amount > 0
                     ? ExternalOperationType.Deposit
                     : ExternalOperationType.Withdrawal;
-            }
             case DbOperationType.Transfer:
             {
-                if (!view.SourceAccountId.HasValue || !view.DestinationAccountId.HasValue)
-                {
-                    return null;
-                }
+                var sourceIsLoan = accountsById[view.SourceAccountId!.Value].IsLoan();
+                var destinationIsLoan = accountsById[view.DestinationAccountId!.Value].IsLoan();
 
-                if (!accountKindsById.TryGetValue(view.SourceAccountId.Value, out var sourceKind) ||
-                    !accountKindsById.TryGetValue(view.DestinationAccountId.Value, out var destinationKind))
-                {
-                    return null;
-                }
-
-                if (destinationKind == AccountType.Loan && sourceKind != AccountType.Loan)
+                if (destinationIsLoan && !sourceIsLoan)
                 {
                     return ExternalOperationType.LoanDisbursement;
                 }
 
-                if (sourceKind == AccountType.Loan && destinationKind != AccountType.Loan)
+                if (sourceIsLoan && !destinationIsLoan)
                 {
                     return ExternalOperationType.LoanRepayment;
                 }

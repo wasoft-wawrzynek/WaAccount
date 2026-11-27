@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
-using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Commands;
 
@@ -19,7 +18,7 @@ public class CreateAccountCommandHandler(IUserRepository userRepository, IAccoun
         }
 
         // Accounts.CurrencyCode is a FK to Currencies; check up front so an unknown code is a 400, not a DB error.
-        var currencyCode = CurrencyHelper.NormalizeCurrencyCode(command.Request.CurrencyCode);
+        var currencyCode = command.Request.CurrencyCode.Trim().ToUpperInvariant();
         var supportedCodes = (await currencyRepository.GetAllAsync(cancellationToken)).Select(item => item.Code).ToList();
         if (!supportedCodes.Contains(currencyCode, StringComparer.OrdinalIgnoreCase))
         {

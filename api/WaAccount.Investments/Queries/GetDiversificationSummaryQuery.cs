@@ -2,6 +2,7 @@ using MediatR;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Queries;
@@ -13,8 +14,6 @@ public class GetDiversificationSummaryQueryHandler(
     IOperationRepository operationRepository,
     IAccountBalancePlnValuationService accountBalancePlnValuationService) : IRequestHandler<GetDiversificationSummaryQuery, DiversificationSummary>
 {
-    private const string MainCurrencyCode = "PLN";
-
     private static readonly Liquidity[] LiquidityOrder =
     [
         Liquidity.Instant,
@@ -39,7 +38,7 @@ public class GetDiversificationSummaryQueryHandler(
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
         var state = LedgerState.Build(allOperations, allAccounts);
         var nonLoanAccounts = allAccounts
-            .Where(account => account.IsActive && account.AccountType != AccountType.Loan)
+            .Where(account => account.IsActive && !account.IsLoan())
             .ToList();
 
         var approximatePlnBalances = await accountBalancePlnValuationService.GetApproximatePlnBalancesAsync(nonLoanAccounts, state.AccountBalances, cancellationToken);
@@ -57,10 +56,10 @@ public class GetDiversificationSummaryQueryHandler(
             .ToList();
 
         var currencyCategories = projections
-            .GroupBy(item => item.CurrencyCode, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(item => item.CurrencyCode)
             .Select(group => BuildCurrencyCategory(group.Key, group.ToList(), totalValuedPln))
             .OrderByDescending(item => item.Breakdown.ValuePln)
-            .ThenBy(item => item.CurrencyCode, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(item => item.CurrencyCode, StringComparer.Ordinal)
             .ToList();
 
         var marketInfluenceCategories = MarketInfluenceOrder
@@ -187,31 +186,15 @@ public class GetDiversificationSummaryQueryHandler(
         {
             Id = account.Id,
             Name = account.Name,
-            CurrencyCode = NormalizeCurrencyCode(account.CurrencyCode),
+            CurrencyCode = account.CurrencyCode,
             Liquidity = account.Liquidity,
             Balance = balance,
             ApproximateBalancePln = approximateBalancePln,
-            ValueForSharePln = ResolveValueForSharePln(balance, account.CurrencyCode, approximateBalancePln),
-            MarketInfluence = account.AccountType == AccountType.MarketValued
+            ValueForSharePln = account.IsInMainCurrency() ? balance : approximateBalancePln,
+            MarketInfluence = account.IsMarketValued()
                 ? MarketInfluence.MarketIndexed
                 : MarketInfluence.InterestBased,
         };
-    }
-
-    private static decimal? ResolveValueForSharePln(decimal balance, string currencyCode, decimal? approximateBalancePln)
-    {
-        if (string.Equals(currencyCode?.Trim(), MainCurrencyCode, StringComparison.OrdinalIgnoreCase))
-        {
-            return balance;
-        }
-
-        return approximateBalancePln;
-    }
-
-    private static string NormalizeCurrencyCode(string currencyCode)
-    {
-        var normalized = currencyCode?.Trim().ToUpperInvariant();
-        return string.IsNullOrWhiteSpace(normalized) ? MainCurrencyCode : normalized;
     }
 
     private sealed class AccountProjection

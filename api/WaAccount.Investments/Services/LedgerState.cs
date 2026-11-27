@@ -1,5 +1,5 @@
 using WaAccount.Investments.Database.Models;
-using WaAccount.Investments.Helpers;
+using WaAccount.Investments.Extensions;
 
 namespace WaAccount.Investments.Services;
 
@@ -34,25 +34,23 @@ public class LedgerState
     /// <param name="accounts">All of the user's accounts, including archived ones.</param>
     public static LedgerState Build(IEnumerable<Operation> operations, IReadOnlyCollection<Account> accounts)
     {
-        var accountKindsById = accounts.ToDictionary(item => item.Id, item => item.AccountType);
-        var accountCurrenciesById = accounts.ToDictionary(item => item.Id, item => item.CurrencyCode);
+        var accountsById = accounts.ToDictionary(item => item.Id);
         var state = new LedgerState();
 
         foreach (var operation in operations.OrderBy(item => item.Date).ThenBy(item => item.Id))
         {
-            if (operation.InternalOperationEntries.Count == 0)
-            {
-                throw new InvalidOperationException($"Operation {operation.Id} has no internal entries.");
-            }
+            EnsureWellFormed(operation);
 
             foreach (var entry in operation.InternalOperationEntries)
             {
-                state.ApplyEntry(entry, operation, accountKindsById);
+                state.ApplyEntry(entry, operation, accountsById);
             }
 
-            var view = OperationEntryViewResolver.Resolve(operation, accountCurrenciesById);
-            state.AccumulateTotals(operation, accountKindsById);
-            state.MainBalance = state.CalculateMainBalance(accountKindsById, accountCurrenciesById);
+            var view = OperationEntryViewResolver.Resolve(operation, accountsById);
+            state.AccumulateTotals(operation, accountsById);
+            state.MainBalance = state.AccountBalances
+                .Where(item => accountsById[item.Key] is var account && !account.IsLoan() && account.IsInMainCurrency())
+                .Sum(item => item.Value);
 
             state.Operations.Add(new LedgerOperationProjection
             {
@@ -62,7 +60,7 @@ public class LedgerState
                 Amount = view.Amount,
                 DestinationAmount = view.DestinationAmount,
                 MainBalanceAfter = state.MainBalance,
-                LoanBalanceAfter = state.ResolveLoanBalanceAfter(view, accountKindsById),
+                LoanBalanceAfter = state.ResolveLoanBalanceAfter(view, accountsById),
                 DestinationAccountBalanceAfter = view.DestinationAccountId.HasValue
                     ? state.GetAccountBalance(view.DestinationAccountId.Value)
                     : null
@@ -72,82 +70,34 @@ public class LedgerState
         return state;
     }
 
-    private void AccumulateTotals(Operation operation, IReadOnlyDictionary<int, AccountType> accountKindsById)
+    /// <summary>Checks that the operation's entries have the shape its type requires.</summary>
+    private static void EnsureWellFormed(Operation operation)
     {
-        if (operation.Type == OperationType.ExternalFlow)
+        var entries = operation.InternalOperationEntries;
+        var isWellFormed = operation.Type switch
         {
-            if (operation.ExternalOperationEntries.Count != 1)
-            {
-                throw new InvalidOperationException($"External-flow operation {operation.Id} must contain exactly one external entry.");
-            }
+            OperationType.Transfer =>
+                entries.Any(item => item.Amount < 0) && entries.Any(item => item.Amount > 0),
+            OperationType.ExternalFlow =>
+                operation.ExternalOperationEntries.Count == 1 &&
+                operation.ExternalOperationEntries.Single().Amount is var externalAmount && externalAmount != 0 &&
+                entries.Any(item => Math.Sign(item.Amount) == Math.Sign(externalAmount)),
+            OperationType.IncomeCredit or OperationType.LoanInterestAccrual =>
+                entries.Count == 1 && entries.Single().Amount > 0,
+            OperationType.MarketValuationAdjustment =>
+                entries.Count == 1,
+            _ => false,
+        };
 
-            var externalEntry = operation.ExternalOperationEntries.Single();
-            if (externalEntry.Amount > 0)
-            {
-                TotalDeposited += externalEntry.Amount;
-            }
-            else if (externalEntry.Amount < 0)
-            {
-                TotalWithdrawn += -externalEntry.Amount;
-            }
-
-            return;
-        }
-
-        if (operation.Type != OperationType.Transfer)
+        if (!isWellFormed)
         {
-            return;
-        }
-
-        foreach (var internalEntry in operation.InternalOperationEntries)
-        {
-            if (!accountKindsById.TryGetValue(internalEntry.AccountId, out var accountKind) || accountKind != AccountType.Loan)
-            {
-                continue;
-            }
-
-            if (internalEntry.Amount > 0)
-            {
-                TotalLoanDisbursed += internalEntry.Amount;
-            }
-            else if (internalEntry.Amount < 0)
-            {
-                TotalLoanRepaid += -internalEntry.Amount;
-            }
+            throw new InvalidOperationException($"Operation {operation.Id} ({operation.Type}) has invalid entries.");
         }
     }
 
-    private decimal? ResolveLoanBalanceAfter(OperationEntryView view, IReadOnlyDictionary<int, AccountType> accountKindsById)
+    private void ApplyEntry(InternalOperationEntry entry, Operation operation, IReadOnlyDictionary<int, Account> accountsById)
     {
-        if (view.SourceAccountId.HasValue &&
-            accountKindsById.TryGetValue(view.SourceAccountId.Value, out var sourceKind) &&
-            sourceKind == AccountType.Loan)
-        {
-            return GetAccountBalance(view.SourceAccountId.Value);
-        }
-
-        if (view.DestinationAccountId.HasValue &&
-            accountKindsById.TryGetValue(view.DestinationAccountId.Value, out var destinationKind) &&
-            destinationKind == AccountType.Loan)
-        {
-            return GetAccountBalance(view.DestinationAccountId.Value);
-        }
-
-        return null;
-    }
-
-    private decimal CalculateMainBalance(
-        IReadOnlyDictionary<int, AccountType> accountKindsById,
-        IReadOnlyDictionary<int, string> accountCurrenciesById) => AccountBalances
-            .Where(item =>
-                accountKindsById.TryGetValue(item.Key, out var kind) &&
-                kind != AccountType.Loan &&
-                CurrencyHelper.IsMainCurrencyAccount(item.Key, accountCurrenciesById))
-            .Sum(item => item.Value);
-
-    private void ApplyEntry(InternalOperationEntry entry, Operation operation, IReadOnlyDictionary<int, AccountType> accountKindsById)
-    {
-        if (!accountKindsById.ContainsKey(entry.AccountId))
+        if (!accountsById.ContainsKey(entry.AccountId))
         {
             throw new InvalidOperationException($"Operation references account {entry.AccountId}, but this account does not exist.");
         }
@@ -160,6 +110,49 @@ public class LedgerState
         }
 
         AccountBalances[entry.AccountId] = updated;
+    }
+
+    private void AccumulateTotals(Operation operation, IReadOnlyDictionary<int, Account> accountsById)
+    {
+        if (operation.Type == OperationType.ExternalFlow)
+        {
+            var externalAmount = operation.ExternalOperationEntries.Single().Amount;
+            if (externalAmount > 0)
+            {
+                TotalDeposited += externalAmount;
+            }
+            else
+            {
+                TotalWithdrawn -= externalAmount;
+            }
+
+            return;
+        }
+
+        if (operation.Type != OperationType.Transfer)
+        {
+            return;
+        }
+
+        foreach (var entry in operation.InternalOperationEntries.Where(item => accountsById[item.AccountId].IsLoan()))
+        {
+            if (entry.Amount > 0)
+            {
+                TotalLoanDisbursed += entry.Amount;
+            }
+            else if (entry.Amount < 0)
+            {
+                TotalLoanRepaid -= entry.Amount;
+            }
+        }
+    }
+
+    private decimal? ResolveLoanBalanceAfter(OperationEntryView view, IReadOnlyDictionary<int, Account> accountsById)
+    {
+        var loanAccountId = new[] { view.SourceAccountId, view.DestinationAccountId }
+            .FirstOrDefault(accountId => accountId.HasValue && accountsById[accountId.Value].IsLoan());
+
+        return loanAccountId.HasValue ? GetAccountBalance(loanAccountId.Value) : null;
     }
 
     private decimal GetAccountBalance(int accountId) => AccountBalances.TryGetValue(accountId, out var value) ? value : 0m;

@@ -11,8 +11,7 @@ public static class AccountExtensions
 
     public static bool IsMarketValued(this Account account) => account.AccountType == AccountType.MarketValued;
 
-    public static bool IsInMainCurrency(this Account account) => CurrencyHelper.IsMainCurrencyCode(account.CurrencyCode);
+    public static bool IsInMainCurrency(this Account account) => account.CurrencyCode == CurrencyHelper.MainCurrencyCode;
 
-    public static bool HasSameCurrencyAs(this Account account, Account other) =>
-        CurrencyHelper.HaveSameCurrencyCodes(account.CurrencyCode, other.CurrencyCode);
+    public static bool HasSameCurrencyAs(this Account account, Account other) => account.CurrencyCode == other.CurrencyCode;
 }
