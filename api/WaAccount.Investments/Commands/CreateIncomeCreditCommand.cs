@@ -43,64 +43,41 @@ public class CreateIncomeCreditCommandHandler(
             throw new InvalidOperationException("Destination account for income credit must be a capital protected account.");
         }
 
-        // Build operation entries
-        var entries = (
-            InternalEntries: new List<InternalOperationEntry>
-            {
-                new()
+        // Load existing operations
+        var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
+
+        // Build the operation; its temporary id orders it after existing same-date operations in the ledger check below
+        var operation = new Operation
+        {
+            Id = existingOperations.Select(item => item.Id).DefaultIfEmpty().Max() + 1,
+            UserId = userId,
+            Type = DbOperationType.IncomeCredit,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = DateTime.UtcNow,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
                 {
                     AccountId = request.DestinationAccountId,
                     Amount = request.Amount,
                 }
-            },
-            ExternalEntries: new List<ExternalOperationEntry>()
-        );
-
-        // Load existing operations
-        var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
-
-        var nextOperationId = GetNextOperationId(existingOperations);
-        var createdAt = DateTime.UtcNow;
-
-        // Simulate operation to validate ledger
-        var simulatedOperation = new Operation
-        {
-            Id = nextOperationId,
-            UserId = userId,
-            Type = DbOperationType.IncomeCredit,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = createdAt,
-            InternalOperationEntries = [.. entries.InternalEntries],
-            ExternalOperationEntries = [.. entries.ExternalEntries]
+            ],
+            ExternalOperationEntries = [],
         };
 
         // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
         // then the replay throws if any ledger rule is broken
-        List<Operation> operationsAfter = [.. existingOperations, simulatedOperation];
-        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: simulatedOperation.Id);
+        List<Operation> operationsAfter = [.. existingOperations, operation];
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operation.Id);
         LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
-        // Create and persist operation
-        var operationToSave = new Operation
-        {
-            UserId = userId,
-            Type = DbOperationType.IncomeCredit,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = createdAt,
-            InternalOperationEntries = entries.InternalEntries,
-            ExternalOperationEntries = entries.ExternalEntries
-        };
-
-        var savedOperation = await operationRepository.AddAsync(operationToSave, valuationUpdates, cancellationToken);
+        // Persist the operation; the database assigns its real id
+        operation.Id = 0;
+        var savedOperation = await operationRepository.AddAsync(operation, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Created income-credit operation {OperationId} for user {UserId}.", savedOperation.Id, userId);
 
         return savedOperation.Id;
     }
-
-    private static int GetNextOperationId(IReadOnlyCollection<Operation> operations) => operations.Count == 0
-            ? 1
-            : operations.Max(item => item.Id) + 1;
 }

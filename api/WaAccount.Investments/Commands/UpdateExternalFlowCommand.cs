@@ -85,30 +85,8 @@ public class UpdateExternalFlowCommandHandler(
         // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        // Simulate updated operation to validate ledger
-        var simulatedOperation = new Operation
-        {
-            Id = operationId,
-            UserId = userId,
-            Type = DbOperationType.ExternalFlow,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = existingOperation.CreatedAt,
-            InternalOperationEntries = [.. entries.InternalEntries],
-            ExternalOperationEntries = [.. entries.ExternalEntries]
-        };
-
-        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
-        // then the replay throws if any ledger rule is broken
-        var operationsAfter = existingOperations
-            .Where(item => item.Id != operationId)
-            .Append(simulatedOperation)
-            .ToList();
-        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
-        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
-
-        // Update operation
-        var operationToUpdate = new Operation
+        // Build the updated operation
+        var operation = new Operation
         {
             Id = operationId,
             UserId = userId,
@@ -117,10 +95,20 @@ public class UpdateExternalFlowCommandHandler(
             Description = operationNotes,
             CreatedAt = existingOperation.CreatedAt,
             InternalOperationEntries = entries.InternalEntries,
-            ExternalOperationEntries = entries.ExternalEntries
+            ExternalOperationEntries = entries.ExternalEntries,
         };
 
-        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
+        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
+        // then the replay throws if any ledger rule is broken
+        var operationsAfter = existingOperations
+            .Where(item => item.Id != operationId)
+            .Append(operation)
+            .ToList();
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
+        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
+
+        // Persist the operation
+        await operationRepository.UpdateAsync(operation, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated external-flow operation {OperationId} for user {UserId}.", operationId, userId);
     }

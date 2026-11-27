@@ -67,29 +67,11 @@ public class UpdateTransferCommandHandler(
             throw new InvalidOperationException("DestinationAmount is required when transfer currencies differ.");
         }
 
-        // Build operation entries
-        var entries = (
-            InternalEntries: new List<InternalOperationEntry>
-            {
-                new()
-                {
-                    AccountId = request.SourceAccountId,
-                    Amount = -request.Amount,
-                },
-                new()
-                {
-                    AccountId = request.DestinationAccountId,
-                    Amount = request.DestinationAmount ?? request.Amount,
-                }
-            },
-            ExternalEntries: new List<ExternalOperationEntry>()
-        );
-
         // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        // Simulate updated operation to validate ledger
-        var simulatedOperation = new Operation
+        // Build the updated operation
+        var operation = new Operation
         {
             Id = operationId,
             UserId = userId,
@@ -97,33 +79,33 @@ public class UpdateTransferCommandHandler(
             Date = operationDate,
             Description = operationNotes,
             CreatedAt = existingOperation.CreatedAt,
-            InternalOperationEntries = [.. entries.InternalEntries],
-            ExternalOperationEntries = [.. entries.ExternalEntries]
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = request.SourceAccountId,
+                    Amount = -request.Amount,
+                },
+                new InternalOperationEntry
+                {
+                    AccountId = request.DestinationAccountId,
+                    Amount = request.DestinationAmount ?? request.Amount,
+                }
+            ],
+            ExternalOperationEntries = [],
         };
 
         // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
         // then the replay throws if any ledger rule is broken
         var operationsAfter = existingOperations
             .Where(item => item.Id != operationId)
-            .Append(simulatedOperation)
+            .Append(operation)
             .ToList();
         var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
         LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
-        // Update operation
-        var operationToUpdate = new Operation
-        {
-            Id = operationId,
-            UserId = userId,
-            Type = DbOperationType.Transfer,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = existingOperation.CreatedAt,
-            InternalOperationEntries = entries.InternalEntries,
-            ExternalOperationEntries = entries.ExternalEntries
-        };
-
-        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
+        // Persist the operation
+        await operationRepository.UpdateAsync(operation, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated transfer operation {OperationId} for user {UserId}.", operationId, userId);
     }

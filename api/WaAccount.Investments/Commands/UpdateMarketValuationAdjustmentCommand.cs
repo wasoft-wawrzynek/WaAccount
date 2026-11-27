@@ -69,21 +69,8 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
         // (and rebalancing can legitimately bring an existing valuation to 0, e.g. before editing only its notes).
         var delta = request.CurrentAccountValue - currentBalance;
 
-        // Build operation entries with calculated delta
-        var entries = (
-            InternalEntries: new List<InternalOperationEntry>
-            {
-                new()
-                {
-                    AccountId = request.DestinationAccountId,
-                    Amount = delta,
-                }
-            },
-            ExternalEntries: new List<ExternalOperationEntry>()
-        );
-
-        // Simulate updated operation to validate ledger
-        var simulatedOperation = new Operation
+        // Build the updated operation
+        var operation = new Operation
         {
             Id = operationId,
             UserId = userId,
@@ -91,33 +78,28 @@ public class UpdateMarketValuationAdjustmentCommandHandler(
             Date = operationDate,
             Description = operationNotes,
             CreatedAt = existingOperation.CreatedAt,
-            InternalOperationEntries = [.. entries.InternalEntries],
-            ExternalOperationEntries = [.. entries.ExternalEntries]
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = request.DestinationAccountId,
+                    Amount = delta,
+                }
+            ],
+            ExternalOperationEntries = [],
         };
 
         // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
         // then the replay throws if any ledger rule is broken
         var operationsAfter = existingOperations
             .Where(item => item.Id != operationId)
-            .Append(simulatedOperation)
+            .Append(operation)
             .ToList();
         var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
         LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
-        // Update operation
-        var operationToUpdate = new Operation
-        {
-            Id = operationId,
-            UserId = userId,
-            Type = DbOperationType.MarketValuationAdjustment,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = existingOperation.CreatedAt,
-            InternalOperationEntries = entries.InternalEntries,
-            ExternalOperationEntries = entries.ExternalEntries
-        };
-
-        await operationRepository.UpdateAsync(operationToUpdate, valuationUpdates, cancellationToken);
+        // Persist the operation
+        await operationRepository.UpdateAsync(operation, valuationUpdates, cancellationToken);
 
         logger.LogInformation("Updated market-valuation-adjustment operation {OperationId} for user {UserId}.", operationId, userId);
     }

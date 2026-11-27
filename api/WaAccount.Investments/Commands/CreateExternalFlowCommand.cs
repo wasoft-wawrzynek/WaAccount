@@ -74,41 +74,28 @@ public class CreateExternalFlowCommandHandler(
         // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        var nextOperationId = GetNextOperationId(existingOperations);
-        var createdAt = DateTime.UtcNow;
-
-        // Simulate operation to validate ledger
-        var simulatedOperation = new Operation
+        // Build the operation; its temporary id orders it after existing same-date operations in the ledger check below
+        var operation = new Operation
         {
-            Id = nextOperationId,
+            Id = existingOperations.Select(item => item.Id).DefaultIfEmpty().Max() + 1,
             UserId = userId,
             Type = DbOperationType.ExternalFlow,
             Date = operationDate,
             Description = operationNotes,
-            CreatedAt = createdAt,
-            InternalOperationEntries = [.. entries.InternalEntries],
-            ExternalOperationEntries = [.. entries.ExternalEntries]
+            CreatedAt = DateTime.UtcNow,
+            InternalOperationEntries = entries.InternalEntries,
+            ExternalOperationEntries = entries.ExternalEntries,
         };
 
         // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
         // then the replay throws if any ledger rule is broken
-        List<Operation> operationsAfter = [.. existingOperations, simulatedOperation];
-        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: simulatedOperation.Id);
+        List<Operation> operationsAfter = [.. existingOperations, operation];
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operation.Id);
         LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
 
-        // Create and persist operation
-        var operationToSave = new Operation
-        {
-            UserId = userId,
-            Type = DbOperationType.ExternalFlow,
-            Date = operationDate,
-            Description = operationNotes,
-            CreatedAt = createdAt,
-            InternalOperationEntries = entries.InternalEntries,
-            ExternalOperationEntries = entries.ExternalEntries
-        };
-
-        var savedOperation = await operationRepository.AddAsync(operationToSave, valuationUpdates, cancellationToken);
+        // Persist the operation; the database assigns its real id
+        operation.Id = 0;
+        var savedOperation = await operationRepository.AddAsync(operation, valuationUpdates, cancellationToken);
 
         logger.LogInformation(
             "Created external-flow operation {OperationId} for user {UserId}.",
@@ -165,8 +152,4 @@ public class CreateExternalFlowCommandHandler(
             }
         );
     }
-
-    private static int GetNextOperationId(IReadOnlyCollection<Operation> operations) => operations.Count == 0
-            ? 1
-            : operations.Max(item => item.Id) + 1;
 }
