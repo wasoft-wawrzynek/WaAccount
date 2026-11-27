@@ -1,4 +1,5 @@
-import { useTranslation } from 'react-i18next';
+import { LoadingCard } from '../../../components/LoadingCard';
+import { ErrorBanner } from '../../../components/ui/ErrorBanner';
 import { AccountModal } from './AccountModal';
 import { AccountsSection } from './AccountsSection';
 import { LoanModal } from './LoanModal';
@@ -6,20 +7,19 @@ import { LoansSection } from './LoansSection';
 import { useEditViewController } from './useEditViewController';
 
 export function EditView() {
-  const { t } = useTranslation();
   const controller = useEditViewController();
 
-  if (controller.loading) {
-    return <div className="text-sm font-semibold text-light-600 dark:text-gray-300">{t('common.loading')}</div>;
+  if (controller.loadError) {
+    return <ErrorBanner message={controller.loadError.message} onRetry={controller.reload} />;
+  }
+
+  if (!controller.loaded) {
+    return <LoadingCard />;
   }
 
   return (
     <div className="space-y-6">
-      {controller.pageError ? (
-        <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-          {controller.pageError}
-        </div>
-      ) : null}
+      <ErrorBanner message={controller.actionError} />
 
       <AccountsSection
         accounts={controller.nonLoanAccounts}

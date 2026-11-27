@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { LoanItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { Panel } from '../../../components/ui/Panel';
 import { DetailsLink } from '../shared/DetailsLink';
 import { formatCurrency } from '../shared/helpers';
 import { investmentsPaths } from '../routes';
@@ -23,9 +24,9 @@ export function LoansSection({
   const { t } = useTranslation();
 
   return (
-    <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-dark-900 dark:text-white">{t('investments.edit.loansTitle')}</h3>
+    <Panel
+      title={t('investments.edit.loansTitle')}
+      actions={(
         <IconButton
           variant="primary"
           size="sm"
@@ -38,14 +39,14 @@ export function LoansSection({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
           </svg>
         </IconButton>
-      </div>
-
+      )}
+    >
       {loans.length === 0 ? (
         <p className="text-sm text-light-600 dark:text-gray-400">{t('investments.analysis.noLoans')}</p>
       ) : (
-            <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
+        <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
           {loans.map((loan) => (
-                <div key={loan.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div key={loan.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <DetailsLink
                 to={investmentsPaths.loanDetails('edit', loan.id)}
                 className="group text-left min-w-0 flex-1 rounded-lg px-1 py-1 -mx-1 transition-colors hover:bg-primary-100/40 dark:hover:bg-primary-900/20"
@@ -88,6 +89,6 @@ export function LoansSection({
           ))}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

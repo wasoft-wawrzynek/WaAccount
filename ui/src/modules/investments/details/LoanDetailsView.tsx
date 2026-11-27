@@ -1,19 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   IconCreditCardPay,
   IconCreditCardRefund,
   IconMoneybagEdit,
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../api';
 import {
   getInvestmentsAccounts,
   getInvestmentsLoanDetails,
 } from '../../../api/investments/endpoints';
-import { type AccountItem, type LoanDetails } from '../../../api/investments/models';
+import type { AccountItem } from '../../../api/investments/models';
+import { LoadingCard } from '../../../components/LoadingCard';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
+import { Panel } from '../../../components/ui/Panel';
+import { useAsyncData } from '../../../hooks/useAsyncData';
 import { formatCurrency } from '../shared/helpers';
+import { DetailsLoadError } from './DetailsLoadError';
 import {
   DepositDialog,
   IncomeCreditDialog,
@@ -27,6 +30,8 @@ import {
 import { OperationsTable } from '../operations/OperationsTable';
 import { OperationEditorType, useOperationEditor } from '../operations/useOperationEditor';
 
+const NO_ACCOUNTS: AccountItem[] = [];
+
 interface Props {
   canManage: boolean;
   loanId: number;
@@ -35,45 +40,21 @@ interface Props {
 
 export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [notFound, setNotFound] = useState(false);
-  const [details, setDetails] = useState<LoanDetails | null>(null);
-  const [accounts, setAccounts] = useState<AccountItem[]>([]);
-
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError('');
-
-      if (canManage) {
-        const [detailsData, accountsData] = await Promise.all([
-          getInvestmentsLoanDetails(loanId),
-          getInvestmentsAccounts(),
-        ]);
-        setDetails(detailsData);
-        setAccounts(accountsData);
-      } else {
-        const detailsData = await getInvestmentsLoanDetails(loanId);
-        setDetails(detailsData);
-        setAccounts([]);
-      }
-    } catch (err) {
-      const apiError = err as ApiError;
-      setNotFound(apiError.status === 404);
-      setError(apiError.message || t('common.error'));
-    } finally {
-      setLoading(false);
-    }
-  }, [canManage, loanId, t]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const { data, error, reload } = useAsyncData(
+    async () => {
+      // Accounts are only needed as operation counterparties, i.e. when operations can be edited.
+      const [details, accounts] = await Promise.all([
+        getInvestmentsLoanDetails(loanId),
+        canManage ? getInvestmentsAccounts() : NO_ACCOUNTS,
+      ]);
+      return { details, accounts };
+    },
+    [canManage, loanId]
+  );
 
   const editor = useOperationEditor({
-    accounts,
-    onCommitted: loadData,
+    accounts: data?.accounts ?? NO_ACCOUNTS,
+    onCommitted: reload,
   });
 
   const sourceAccountField = useMemo(
@@ -94,22 +75,16 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
     [editor.destinationAccountId, editor.destinationAccountOptions, editor.setDestinationAccountId]
   );
 
-  // Only the first load replaces the view; reloads after a save keep the current content.
-  if (loading && !details) {
-    return <div className="text-sm font-semibold text-light-600 dark:text-gray-300">{t('common.loading')}</div>;
+  if (error) {
+    return <DetailsLoadError error={error} onBack={onBack} onRetry={reload} />;
   }
 
-  if (error || !details) {
-    return (
-      <section className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300 space-y-3">
-        <p>{notFound ? t('investments.detail.notFound') : error || t('common.error')}</p>
-        <div className="flex items-center gap-2">
-          <BackIconButton onClick={onBack} label={t('investments.detail.backToList')} />
-          {notFound ? null : <AppButton variant="primary" onClick={loadData}>{t('common.retry')}</AppButton>}
-        </div>
-      </section>
-    );
+  // Reloads after a save keep the previous data, so only the first load shows this.
+  if (!data) {
+    return <LoadingCard />;
   }
+
+  const { details } = data;
 
   return (
     <section className="space-y-4">
@@ -173,8 +148,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
         </div>
       ) : null}
 
-      <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-        <h4 className="text-lg font-bold text-dark-900 dark:text-white">{t('investments.detail.operationsTitle')}</h4>
+      <Panel title={t('investments.detail.operationsTitle')}>
         <OperationsTable
           operations={details.operations}
           canManage={canManage}
@@ -182,7 +156,7 @@ export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
           onEditOperation={editor.openEditOperation}
           onDeleteOperation={editor.deleteOperation}
         />
-      </section>
+      </Panel>
 
       <DepositDialog
         open={editor.isOperationModalOpen && editor.operationType === OperationEditorType.Deposit}

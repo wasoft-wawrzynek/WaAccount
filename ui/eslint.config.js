@@ -15,6 +15,10 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
+    rules: {
+      // Check the dependency list passed to useAsyncData like useEffect's.
+      'react-hooks/exhaustive-deps': ['warn', { additionalHooks: '^useAsyncData$' }],
+    },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,

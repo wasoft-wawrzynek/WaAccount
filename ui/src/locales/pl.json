@@ -3,6 +3,11 @@
     "error": "Wystąpił błąd",
     "loading": "Ładowanie...",
     "retry": "Ponów",
+    "pagination": {
+      "label": "Paginacja",
+      "previous": "Poprzednia",
+      "next": "Następna"
+    },
     "processing": "Przetwarzanie...",
     "logout": "Wyloguj się",
     "edit": "Edytuj",
@@ -336,9 +341,7 @@
           "empty": "Brak operacji dla aktualnych filtrów."
         },
         "pagination": {
-          "summary": "Pozycje {{start}}-{{end}} z {{total}}",
-          "previous": "Poprzednia",
-          "next": "Następna"
+          "summary": "Pozycje {{start}}-{{end}} z {{total}}"
         }
       },
       "diversification": {

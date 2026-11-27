@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../../api';
 import { getInvestmentsDiversification } from '../../../../api/investments/endpoints';
 import {
   MarketInfluence,
   type DiversificationCategoryBreakdown,
-  type DiversificationSummary,
 } from '../../../../api/investments/models';
+import { ErrorBanner } from '../../../../components/ui/ErrorBanner';
+import { Panel } from '../../../../components/ui/Panel';
+import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { MAIN_CURRENCY_CODE } from '../../shared/currency';
 import { getAccountLiquidityName } from '../../shared/enumLabels';
 import { formatApproximatePln, formatCurrency } from '../../shared/helpers';
@@ -25,26 +26,7 @@ interface ChartSlice {
 
 export function DiversificationTab() {
   const { t, i18n } = useTranslation();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [summary, setSummary] = useState<DiversificationSummary | null>(null);
-
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError('');
-      const data = await getInvestmentsDiversification();
-      setSummary(data);
-    } catch (err) {
-      setError((err as ApiError).message || t('common.error'));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const { data: summary, error, reload } = useAsyncData(getInvestmentsDiversification, []);
 
   const shareFormatter = useMemo(
     () => new Intl.NumberFormat(i18n.language || undefined, {
@@ -104,7 +86,11 @@ export function DiversificationTab() {
     ] as DimensionSection[];
   }, [summary, t]);
 
-  if (loading) {
+  if (error) {
+    return <ErrorBanner message={error.message} onRetry={reload} />;
+  }
+
+  if (!summary) {
     return (
       <section className="space-y-4">
         <div className="rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-white/50 dark:bg-dark-900/35 p-4 sm:p-5 animate-pulse">
@@ -125,28 +111,13 @@ export function DiversificationTab() {
     );
   }
 
-  if (error) {
+  if (summary.accountCount === 0) {
     return (
-      <section className="rounded-2xl border border-red-300/70 dark:border-red-500/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3 flex items-center gap-3">
-        <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-        <button
-          type="button"
-          onClick={loadData}
-          className="ml-auto text-sm font-semibold text-red-700 dark:text-red-300 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-200"
-        >
-          {t('common.retry')}
-        </button>
-      </section>
-    );
-  }
-
-  if (!summary || summary.accountCount === 0) {
-    return (
-      <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5">
+      <Panel>
         <p className="text-sm text-dark-600 dark:text-dark-300">
           {t('investments.analysis.diversification.noAccounts')}
         </p>
-      </section>
+      </Panel>
     );
   }
 
@@ -220,11 +191,7 @@ function DimensionCard({
   }));
 
   return (
-    <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h4 className="text-base sm:text-lg font-bold text-dark-900 dark:text-white">{section.title}</h4>
-      </div>
-
+    <Panel title={section.title}>
       <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-10 items-start">
         <DonutChart
           title={section.title}
@@ -244,7 +211,7 @@ function DimensionCard({
           ))}
         </div>
       </div>
-    </section>
+    </Panel>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { AccountItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { Panel } from '../../../components/ui/Panel';
 import { DetailsLink } from '../shared/DetailsLink';
 import { getAccountKindName, getAccountLiquidityName } from '../shared/enumLabels';
 import { formatApproximatePln, formatCurrency } from '../shared/helpers';
@@ -24,9 +25,9 @@ export function AccountsSection({
   const { t } = useTranslation();
 
   return (
-    <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-lg font-bold text-dark-900 dark:text-white">{t('investments.edit.accountsTitle')}</h3>
+    <Panel
+      title={t('investments.edit.accountsTitle')}
+      actions={(
         <IconButton
           variant="primary"
           size="sm"
@@ -39,8 +40,8 @@ export function AccountsSection({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
           </svg>
         </IconButton>
-      </div>
-
+      )}
+    >
       {accounts.length === 0 ? (
         <p className="text-sm text-light-600 dark:text-gray-400">{t('investments.edit.noAccounts')}</p>
       ) : (
@@ -104,6 +105,6 @@ export function AccountsSection({
           ))}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

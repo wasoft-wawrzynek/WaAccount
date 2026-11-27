@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   IconCashBanknoteMinus,
   IconCashBanknotePlus,
@@ -7,7 +7,6 @@ import {
   IconSwitchHorizontal,
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../../api';
 import {
   getExternalFlowOperations,
   getExternalFlowSummary,
@@ -15,11 +14,13 @@ import {
 import {
   ExternalOperationType,
   type ExternalFlowOperationItem,
-  type ExternalFlowSummary,
   type ExternalFlowYearlyPoint,
-  type InvestmentsPagedResult,
 } from '../../../../api/investments/models';
 import { AppSelect } from '../../../../components/ui/AppSelect';
+import { ErrorBanner } from '../../../../components/ui/ErrorBanner';
+import { Pagination } from '../../../../components/ui/Pagination';
+import { Panel } from '../../../../components/ui/Panel';
+import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../../shared/currency';
 import {
   formatCurrency,
@@ -27,6 +28,7 @@ import {
   formatSignedCurrency,
   getSignedAmountClass,
 } from '../../shared/helpers';
+import { StatCard } from '../../shared/StatCard';
 
 const DEFAULT_TYPES: ExternalOperationType[] = [
   ExternalOperationType.Deposit,
@@ -48,22 +50,23 @@ type ExternalFlowVisualType =
 
 export function ExternalFlowsTab() {
   const { t } = useTranslation();
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState('');
-  const [summary, setSummary] = useState<ExternalFlowSummary | null>(null);
-
-  const [operationsLoading, setOperationsLoading] = useState(true);
-  const [operationsError, setOperationsError] = useState('');
-  const [operationsPage, setOperationsPage] = useState<InvestmentsPagedResult<ExternalFlowOperationItem>>({
-    items: [],
-    totalCount: 0,
-    hasMore: false,
-  });
-
   const [selectedTypes, setSelectedTypes] = useState<ExternalOperationType[]>(DEFAULT_TYPES);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const { data: summary, error: summaryError, reload: reloadSummary } = useAsyncData(getExternalFlowSummary, []);
+  const operations = useAsyncData(
+    () => getExternalFlowOperations({
+      types: selectedTypes,
+      year: selectedYear,
+      skip: (currentPage - 1) * pageSize,
+      take: pageSize,
+    }),
+    [currentPage, pageSize, selectedTypes, selectedYear]
+  );
+  const operationItems = operations.data?.items ?? [];
+  const totalCount = operations.data?.totalCount ?? 0;
 
   const operationTypeOptions = useMemo(
     () => [
@@ -80,80 +83,19 @@ export function ExternalFlowsTab() {
     [summary]
   );
 
-  useEffect(() => {
-    if (selectedYear !== null && !availableYears.includes(selectedYear)) {
-      setSelectedYear(null);
-      setCurrentPage(1);
-    }
-  }, [availableYears, selectedYear]);
+  // Every filter change resets `currentPage` to 1 and the year can only be picked from `availableYears`,
+  // so neither needs re-validating against the loaded data.
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
-  const loadSummary = useCallback(async () => {
-    try {
-      setSummaryLoading(true);
-      setSummaryError('');
-      const data = await getExternalFlowSummary();
-      setSummary(data);
-    } catch (err) {
-      setSummaryError((err as ApiError).message || t('common.error'));
-    } finally {
-      setSummaryLoading(false);
-    }
-  }, [t]);
-
-  const loadOperations = useCallback(async () => {
-    if (selectedTypes.length === 0) {
-      setOperationsPage({ items: [], totalCount: 0, hasMore: false });
-      setOperationsLoading(false);
-      setOperationsError('');
-      return;
-    }
-
-    try {
-      setOperationsLoading(true);
-      setOperationsError('');
-      const result = await getExternalFlowOperations({
-        types: selectedTypes,
-        year: selectedYear,
-        skip: (currentPage - 1) * pageSize,
-        take: pageSize,
-      });
-      setOperationsPage(result);
-    } catch (err) {
-      setOperationsError((err as ApiError).message || t('common.error'));
-    } finally {
-      setOperationsLoading(false);
-    }
-  }, [currentPage, pageSize, selectedTypes, selectedYear, t]);
-
-  useEffect(() => {
-    loadSummary();
-  }, [loadSummary]);
-
-  useEffect(() => {
-    loadOperations();
-  }, [loadOperations]);
-
-  const totalPages = useMemo(() => {
-    const pages = Math.ceil(operationsPage.totalCount / pageSize);
-    return Math.max(1, pages || 1);
-  }, [operationsPage.totalCount, pageSize]);
-
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
-
-  const pageStart = operationsPage.totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const pageEnd = Math.min(currentPage * pageSize, operationsPage.totalCount);
+  const pageStart = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const pageEnd = Math.min(currentPage * pageSize, totalCount);
 
   const yearSelectOptions = useMemo(() => {
     const allOption = [{ value: 'all', label: t('investments.analysis.external.filters.allYears') }];
     return allOption.concat(availableYears.map((year) => ({ value: String(year), label: String(year) })));
   }, [availableYears, t]);
 
-  const paginationPages = useMemo(() => buildVisiblePages(currentPage, totalPages), [currentPage, totalPages]);
-
+  // At least one type always stays selected.
   const handleTypeToggle = (type: ExternalOperationType) => {
     setSelectedTypes((prev) => {
       if (prev.includes(type)) {
@@ -172,25 +114,16 @@ export function ExternalFlowsTab() {
 
   return (
     <section className="space-y-6">
-      {summaryLoading ? (
+      {summaryError ? (
+        <ErrorBanner message={summaryError.message} onRetry={reloadSummary} />
+      ) : !summary ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-pulse">
           <div className="h-28 rounded-2xl bg-dark-100/70 dark:bg-dark-800/60" />
           <div className="h-28 rounded-2xl bg-dark-100/70 dark:bg-dark-800/60" />
           <div className="h-28 rounded-2xl bg-dark-100/70 dark:bg-dark-800/60" />
           <div className="h-28 rounded-2xl bg-dark-100/70 dark:bg-dark-800/60" />
         </div>
-      ) : summaryError ? (
-        <section className="rounded-2xl border border-red-300/70 dark:border-red-500/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3 flex items-center gap-3">
-          <p className="text-sm text-red-700 dark:text-red-300">{summaryError}</p>
-          <button
-            type="button"
-            onClick={loadSummary}
-            className="ml-auto text-sm font-semibold text-red-700 dark:text-red-300 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-200"
-          >
-            {t('common.retry')}
-          </button>
-        </section>
-      ) : summary ? (
+      ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <StatCard
@@ -215,11 +148,9 @@ export function ExternalFlowsTab() {
             />
           </div>
 
-          <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <h4 className="text-base sm:text-lg font-bold text-dark-900 dark:text-white">
-                {t('investments.analysis.external.chart.title')}
-              </h4>
+          <Panel
+            title={t('investments.analysis.external.chart.title')}
+            actions={(
               <div className="flex items-center gap-4 text-xs font-semibold">
                 <span className="inline-flex items-center gap-2 text-dark-700 dark:text-gray-300">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_DEPOSITED_COLOR }} />
@@ -230,95 +161,81 @@ export function ExternalFlowsTab() {
                   {t('investments.analysis.external.chart.netFlowSeries')}
                 </span>
               </div>
-            </div>
+            )}
+          >
             <YearlyFlowsChart points={summary.yearlyPoints} emptyLabel={t('investments.analysis.external.chart.empty')} />
-          </section>
+          </Panel>
         </>
-      ) : null}
+      )}
 
-      <section className="rounded-2xl border border-primary-600/20 dark:border-primary-500/20 bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col gap-3">
-          <h4 className="text-base sm:text-lg font-bold text-dark-900 dark:text-white">
-            {t('investments.analysis.external.list.title')}
-          </h4>
-
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
-                {t('investments.analysis.external.filters.types')}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {operationTypeOptions.map((option) => {
-                  const active = selectedTypes.includes(option.value);
-                  const optionLabel = t(`investments.types.${option.visualType}`);
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => handleTypeToggle(option.value)}
-                      aria-label={optionLabel}
-                      title={optionLabel}
-                      className={[
-                        'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors text-dark-600 dark:text-gray-300',
-                        active
-                          ? 'border-primary-600/50 dark:border-primary-500/50'
-                          : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 hover:border-primary-500/40 dark:hover:border-primary-500/40',
-                      ].join(' ')}
-                    >
-                      <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${option.visualType}`)}>
-                        {renderExternalFlowTypeIcon(option.visualType, 'h-4 w-4 shrink-0')}
-                        <span className="hidden sm:inline">{t(`investments.typesShort.${option.visualType}`)}</span>
-                        <span className="sr-only sm:hidden">{t(`investments.types.${option.visualType}`)}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+      <Panel title={t('investments.analysis.external.list.title')}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
+              {t('investments.analysis.external.filters.types')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {operationTypeOptions.map((option) => {
+                const active = selectedTypes.includes(option.value);
+                const optionLabel = t(`investments.types.${option.visualType}`);
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => handleTypeToggle(option.value)}
+                    aria-label={optionLabel}
+                    title={optionLabel}
+                    className={[
+                      'px-3 py-1.5 rounded-xl text-sm font-semibold border transition-colors text-dark-600 dark:text-gray-300',
+                      active
+                        ? 'border-primary-600/50 dark:border-primary-500/50'
+                        : 'border-dark-300/70 dark:border-dark-700 bg-white/60 dark:bg-dark-900/40 hover:border-primary-500/40 dark:hover:border-primary-500/40',
+                    ].join(' ')}
+                  >
+                    <span className="inline-flex items-center gap-1.5 min-w-0" title={t(`investments.types.${option.visualType}`)}>
+                      {renderExternalFlowTypeIcon(option.visualType, 'h-4 w-4 shrink-0')}
+                      <span className="hidden sm:inline">{t(`investments.typesShort.${option.visualType}`)}</span>
+                      <span className="sr-only sm:hidden">{t(`investments.types.${option.visualType}`)}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
-            <div className="sm:ml-auto">
-              <label className="block text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
-                {t('investments.analysis.external.filters.year')}
-              </label>
-              <AppSelect
-                fullWidth={false}
-                size="sm"
-                className="min-w-[9.5rem]"
-                value={selectedYear === null ? 'all' : String(selectedYear)}
-                onChange={(value) => {
-                  setSelectedYear(value === 'all' ? null : Number.parseInt(value, 10));
-                  setCurrentPage(1);
-                }}
-                options={yearSelectOptions}
-              />
-            </div>
+          <div className="sm:ml-auto">
+            <label className="block text-xs font-bold uppercase tracking-[0.16em] text-dark-500 dark:text-dark-400 mb-2">
+              {t('investments.analysis.external.filters.year')}
+            </label>
+            <AppSelect
+              fullWidth={false}
+              size="sm"
+              className="min-w-[9.5rem]"
+              value={selectedYear === null ? 'all' : String(selectedYear)}
+              onChange={(value) => {
+                setSelectedYear(value === 'all' ? null : Number.parseInt(value, 10));
+                setCurrentPage(1);
+              }}
+              options={yearSelectOptions}
+            />
           </div>
         </div>
 
-        {operationsError ? (
-          <section className="rounded-2xl border border-red-300/70 dark:border-red-500/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3 flex items-center gap-3">
-            <p className="text-sm text-red-700 dark:text-red-300">{operationsError}</p>
-            <button
-              type="button"
-              onClick={loadOperations}
-              className="ml-auto text-sm font-semibold text-red-700 dark:text-red-300 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-200"
-            >
-              {t('common.retry')}
-            </button>
-          </section>
-        ) : operationsLoading ? (
+        {operations.error ? (
+          <ErrorBanner message={operations.error.message} onRetry={operations.reload} />
+        ) : operations.loading ? (
           <div className="space-y-2 animate-pulse">
             <div className="h-12 rounded-xl bg-dark-100/70 dark:bg-dark-800/60" />
             <div className="h-12 rounded-xl bg-dark-100/70 dark:bg-dark-800/60" />
             <div className="h-12 rounded-xl bg-dark-100/70 dark:bg-dark-800/60" />
           </div>
-        ) : operationsPage.items.length === 0 ? (
+        ) : operationItems.length === 0 ? (
           <p className="text-sm text-dark-500 dark:text-dark-400 italic">
             {t('investments.analysis.external.list.empty')}
           </p>
         ) : (
           <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
-            {operationsPage.items.map((operation) => (
+            {operationItems.map((operation) => (
               <OperationRowItem key={operation.id} operation={operation} />
             ))}
           </div>
@@ -329,7 +246,7 @@ export function ExternalFlowsTab() {
             {t('investments.analysis.external.pagination.summary', {
               start: pageStart,
               end: pageEnd,
-              total: operationsPage.totalCount,
+              total: totalCount,
             })}
           </p>
 
@@ -351,67 +268,11 @@ export function ExternalFlowsTab() {
               />
             </div>
 
-            <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((value) => Math.max(1, value - 1))}
-                disabled={currentPage <= 1}
-                aria-label={t('investments.analysis.external.pagination.previous')}
-                title={t('investments.analysis.external.pagination.previous')}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-
-              {paginationPages.map((page, index) => (
-                page < 0 ? (
-                  <span key={`gap-${index}`} className="px-2 text-dark-400 dark:text-dark-500">…</span>
-                ) : (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => setCurrentPage(page)}
-                    className={[
-                      'h-9 min-w-9 px-2 rounded-lg border text-sm font-semibold transition-colors',
-                      page === currentPage
-                        ? 'border-primary-600/60 dark:border-primary-500/60 bg-primary-500/15 dark:bg-primary-500/20 text-primary-700 dark:text-primary-300'
-                        : 'border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 hover:border-primary-500/40',
-                    ].join(' ')}
-                  >
-                    {page}
-                  </button>
-                )
-              ))}
-
-              <button
-                type="button"
-                onClick={() => setCurrentPage((value) => Math.min(totalPages, value + 1))}
-                disabled={currentPage >= totalPages}
-                aria-label={t('investments.analysis.external.pagination.next')}
-                title={t('investments.analysis.external.pagination.next')}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-dark-300/80 dark:border-dark-700 bg-white/70 dark:bg-dark-900/35 text-dark-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
           </div>
         </div>
-      </section>
+      </Panel>
     </section>
-  );
-}
-
-function StatCard({ title, value, hint }: { title: string; value: string; hint: string }) {
-  return (
-    <div className="rounded-xl border border-dark-200/70 dark:border-dark-700/80 bg-dark-100/20 dark:bg-dark-900/35 p-4">
-      <p className="text-xs uppercase tracking-wide font-bold text-dark-500 dark:text-dark-400">{title}</p>
-      <p className="mt-2 text-xl font-black text-dark-900 dark:text-light-300">{value}</p>
-      <p className="mt-1 text-xs text-dark-500 dark:text-dark-400">{hint}</p>
-    </div>
   );
 }
 
@@ -714,34 +575,4 @@ function renderExternalFlowTypeIcon(type: ExternalFlowVisualType, className: str
     default:
       return <IconSwitchHorizontal className={className} aria-hidden="true" />;
   }
-}
-
-function buildVisiblePages(currentPage: number, totalPages: number): number[] {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
-  }
-
-  const pages: number[] = [];
-  const start = Math.max(1, currentPage - 2);
-  const end = Math.min(totalPages, currentPage + 2);
-
-  if (start > 1) {
-    pages.push(1);
-    if (start > 2) {
-      pages.push(-1);
-    }
-  }
-
-  for (let page = start; page <= end; page += 1) {
-    pages.push(page);
-  }
-
-  if (end < totalPages) {
-    if (end < totalPages - 1) {
-      pages.push(-2);
-    }
-    pages.push(totalPages);
-  }
-
-  return pages;
 }

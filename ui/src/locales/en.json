@@ -3,6 +3,11 @@
     "error": "Error occurred",
     "loading": "Loading...",
     "retry": "Retry",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "processing": "Processing...",
     "logout": "Logout",
     "edit": "Edit",
@@ -336,9 +341,7 @@
           "empty": "No operations for current filters."
         },
         "pagination": {
-          "summary": "Rows {{start}}-{{end}} of {{total}}",
-          "previous": "Previous",
-          "next": "Next"
+          "summary": "Rows {{start}}-{{end}} of {{total}}"
         }
       },
       "diversification": {

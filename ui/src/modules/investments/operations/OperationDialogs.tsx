@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../components/ui/AppButton';
+import { ErrorBanner } from '../../../components/ui/ErrorBanner';
 import { AppSelect } from '../../../components/ui/AppSelect';
 import { inputClass, compactLabelClass } from '../../../components/ui/formStyles';
 import { Modal } from '../../../components/ui/Modal';
@@ -165,11 +166,7 @@ function OperationDialogShell({
           />
         </div>
 
-        {error ? (
-          <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-            {error}
-          </div>
-        ) : null}
+        <ErrorBanner message={error} />
 
         <div className="flex justify-end gap-2">
           <AppButton variant="secondary" type="button" onClick={onClose} disabled={saving}>

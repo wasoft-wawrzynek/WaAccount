@@ -1,47 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../../api';
 import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../../../api/investments/endpoints';
-import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../../../api/investments/models';
+import { InvestmentAccountKind } from '../../../../api/investments/models';
+import { ErrorBanner } from '../../../../components/ui/ErrorBanner';
+import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { DetailsLink } from '../../shared/DetailsLink';
 import { getAccountKindName } from '../../shared/enumLabels';
 import { formatApproximatePln, formatCurrency } from '../../shared/helpers';
+import { StatCard } from '../../shared/StatCard';
 import { investmentsPaths } from '../../routes';
+
+async function loadOverview() {
+  const [summary, accounts, loans] = await Promise.all([
+    getInvestmentsSummary(),
+    getInvestmentsAccounts(),
+    getInvestmentsLoans(),
+  ]);
+  return { summary, accounts, loans };
+}
 
 export function OverviewTab() {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [summary, setSummary] = useState<InvestmentsSummary | null>(null);
-  const [accounts, setAccounts] = useState<AccountItem[]>([]);
-  const [loans, setLoans] = useState<LoanItem[]>([]);
+  const { data, error, reload } = useAsyncData(loadOverview, []);
 
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError('');
+  if (error) {
+    return <ErrorBanner message={error.message} onRetry={reload} />;
+  }
 
-      const [summaryData, accountsData, loansData] = await Promise.all([
-        getInvestmentsSummary(),
-        getInvestmentsAccounts(),
-        getInvestmentsLoans(),
-      ]);
-
-      setSummary(summaryData);
-      setAccounts(accountsData);
-      setLoans(loansData);
-    } catch (err) {
-      setError((err as ApiError).message || t('common.error'));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  if (loading) {
+  if (!data) {
     return (
       <section className="rounded-2xl border border-dark-200/70 dark:border-dark-700/80 bg-gradient-to-br from-white/60 to-white/35 dark:from-dark-900/40 dark:to-dark-900/20 p-4 md:p-5 animate-pulse">
         <div className="h-4 w-48 rounded bg-dark-200/60 dark:bg-dark-700/70" />
@@ -53,25 +38,7 @@ export function OverviewTab() {
     );
   }
 
-  if (error) {
-    return (
-      <section className="rounded-2xl border border-red-300/70 dark:border-red-500/30 bg-red-50/60 dark:bg-red-950/20 px-4 py-3 flex items-center gap-3">
-        <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
-        <button
-          type="button"
-          onClick={loadData}
-          className="ml-auto text-sm font-semibold text-red-700 dark:text-red-300 underline underline-offset-2 hover:text-red-800 dark:hover:text-red-200"
-        >
-          {t('common.retry')}
-        </button>
-      </section>
-    );
-  }
-
-  if (!summary) {
-    return null;
-  }
-
+  const { summary, accounts, loans } = data;
   const nonLoanAccounts = accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan);
 
   return (
@@ -157,14 +124,5 @@ export function OverviewTab() {
         )}
       </section>
     </section>
-  );
-}
-
-function StatCard({ title, value }: { title: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-dark-200/70 dark:border-dark-700/80 bg-dark-100/20 dark:bg-dark-900/35 p-4">
-      <p className="text-xs uppercase tracking-wide font-bold text-dark-500 dark:text-dark-400">{title}</p>
-      <p className="mt-2 text-xl font-black text-dark-900 dark:text-light-300">{value}</p>
-    </div>
   );
 }

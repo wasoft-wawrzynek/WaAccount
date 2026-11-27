@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import {
@@ -17,17 +17,26 @@ import {
   type AccountItem,
   type LoanItem,
 } from '../../../api/investments/models';
+import { useAsyncData } from '../../../hooks/useAsyncData';
 import { MAIN_CURRENCY_CODE } from '../shared/currency';
+
+const NO_ITEMS: never[] = [];
+
+async function loadAccountsAndLoans() {
+  const [accounts, loans] = await Promise.all([getInvestmentsAccounts(), getInvestmentsLoans()]);
+  return { accounts, loans };
+}
 
 export function useEditViewController() {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(true);
-  const [pageError, setPageError] = useState('');
+  const { data, error: loadError, reload } = useAsyncData(loadAccountsAndLoans, []);
+  const accounts: AccountItem[] = data?.accounts ?? NO_ITEMS;
+  const loans: LoanItem[] = data?.loans ?? NO_ITEMS;
+  /** Error of the last archive/delete action from the lists. */
+  const [actionError, setActionError] = useState('');
   const [accountModalError, setAccountModalError] = useState('');
   const [loanModalError, setLoanModalError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [accounts, setAccounts] = useState<AccountItem[]>([]);
-  const [loans, setLoans] = useState<LoanItem[]>([]);
   const [isAccountModalOpen, setAccountModalOpen] = useState(false);
   const [isLoanModalOpen, setLoanModalOpen] = useState(false);
 
@@ -40,27 +49,6 @@ export function useEditViewController() {
   const [editingLoanId, setEditingLoanId] = useState<number | null>(null);
   const [loanName, setLoanName] = useState('');
   const [loanPurpose, setLoanPurpose] = useState('');
-
-  // `loading` covers only the initial load; reloads after a save keep the lists on screen.
-  const loadData = useCallback(async () => {
-    try {
-      setPageError('');
-      const [accountsData, loansData] = await Promise.all([
-        getInvestmentsAccounts(),
-        getInvestmentsLoans(),
-      ]);
-      setAccounts(accountsData);
-      setLoans(loansData);
-    } catch (err) {
-      setPageError((err as ApiError).message || t('common.error'));
-    } finally {
-      setLoading(false);
-    }
-  }, [t]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   const nonLoanAccounts = useMemo(
     () => accounts.filter((account) => account.kind !== InvestmentAccountKind.Loan),
@@ -166,7 +154,7 @@ export function useEditViewController() {
 
       setAccountModalOpen(false);
       resetAccountForm();
-      await loadData();
+      await reload();
     } catch (err) {
       setAccountModalError((err as ApiError).message || t('common.error'));
     } finally {
@@ -199,7 +187,7 @@ export function useEditViewController() {
 
       setLoanModalOpen(false);
       resetLoanForm();
-      await loadData();
+      await reload();
     } catch (err) {
       setLoanModalError((err as ApiError).message || t('common.error'));
     } finally {
@@ -232,11 +220,11 @@ export function useEditViewController() {
 
     try {
       setSaving(true);
-      setPageError('');
+      setActionError('');
       await deleteInvestmentsLoan(loan.id);
-      await loadData();
+      await reload();
     } catch (err) {
-      setPageError((err as ApiError).message || t('common.error'));
+      setActionError((err as ApiError).message || t('common.error'));
     } finally {
       setSaving(false);
     }
@@ -249,20 +237,22 @@ export function useEditViewController() {
 
     try {
       setSaving(true);
-      setPageError('');
+      setActionError('');
       await archiveInvestmentsAccount(account.id);
-      await loadData();
+      await reload();
     } catch (err) {
-      setPageError((err as ApiError).message || t('common.error'));
+      setActionError((err as ApiError).message || t('common.error'));
     } finally {
       setSaving(false);
     }
   };
 
   return {
-    loading,
+    loaded: data !== undefined,
+    loadError,
+    reload,
     saving,
-    pageError,
+    actionError,
     accountModalError,
     loanModalError,
     nonLoanAccounts,
