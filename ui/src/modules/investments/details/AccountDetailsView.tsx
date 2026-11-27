@@ -15,8 +15,8 @@ import {
 import { InvestmentAccountKind, type AccountDetails, type AccountItem } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
-import { getAccountKindName, getAccountLiquidityName } from '../enumLabels';
-import { formatApproximatePln, formatCurrency } from '../helpers';
+import { getAccountKindName, getAccountLiquidityName } from '../shared/enumLabels';
+import { formatApproximatePln, formatCurrency } from '../shared/helpers';
 import {
   DepositDialog,
   IncomeCreditDialog,
@@ -26,9 +26,9 @@ import {
   MarketValuationDialog,
   TransferDialog,
   WithdrawalDialog,
-} from './OperationDialogs';
-import { OperationsTable } from './OperationsTable';
-import { OperationEditorType, useOperationEditor } from './useOperationEditor';
+} from '../operations/OperationDialogs';
+import { OperationsTable } from '../operations/OperationsTable';
+import { OperationEditorType, useOperationEditor } from '../operations/useOperationEditor';
 
 interface Props {
   canManage: boolean;

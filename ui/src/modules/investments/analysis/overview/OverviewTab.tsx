@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../api';
-import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../../api/investments/endpoints';
-import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../../api/investments/models';
-import { DetailsLink } from '../DetailsLink';
-import { getAccountKindName } from '../enumLabels';
-import { formatApproximatePln, formatCurrency } from '../helpers';
-import { investmentsPaths } from '../routes';
+import type { ApiError } from '../../../../api';
+import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../../../api/investments/endpoints';
+import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../../../api/investments/models';
+import { DetailsLink } from '../../shared/DetailsLink';
+import { getAccountKindName } from '../../shared/enumLabels';
+import { formatApproximatePln, formatCurrency } from '../../shared/helpers';
+import { investmentsPaths } from '../../routes';
 
 export function OverviewTab() {
   const { t } = useTranslation();

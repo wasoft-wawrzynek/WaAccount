@@ -12,9 +12,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect } from '../../../components/ui/AppSelect';
-import { inputClass, labelClass } from '../edit/formStyles';
-import { ModalShell } from '../edit/ModalShell';
-import { getLocalDateInputValue } from '../helpers';
+import { inputClass, compactLabelClass } from '../../../components/ui/formStyles';
+import { Modal } from '../../../components/ui/Modal';
+import { getLocalDateInputValue } from '../shared/helpers';
 
 type OperationDialogType =
   | 'Deposit'
@@ -114,7 +114,7 @@ function renderAccountSelect(
 
   return (
     <div>
-      <label className={labelClass}>{label}</label>
+      <label className={compactLabelClass}>{label}</label>
       <AppSelect
         value={field.accountId}
         onChange={field.onAccountIdChange}
@@ -140,12 +140,12 @@ function OperationDialogShell({
   const { t } = useTranslation();
 
   return (
-    <ModalShell open={open} title={title} onClose={onClose}>
+    <Modal open={open} title={title} onClose={onClose}>
       <form onSubmit={onSubmit} className="space-y-4">
         {children}
 
         <div>
-          <label className={labelClass}>{t('investments.edit.dateLabel')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.dateLabel')}</label>
           <input
             type="date"
             required
@@ -157,7 +157,7 @@ function OperationDialogShell({
         </div>
 
         <div>
-          <label className={labelClass}>{t('investments.edit.notesLabel')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.notesLabel')}</label>
           <textarea
             value={notes}
             onChange={(event) => onNotesChange(event.target.value)}
@@ -180,7 +180,7 @@ function OperationDialogShell({
           </AppButton>
         </div>
       </form>
-    </ModalShell>
+    </Modal>
   );
 }
 
@@ -229,7 +229,7 @@ export function DepositDialog({
     >
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>
+        <label className={compactLabelClass}>
           {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
         </label>
         <input
@@ -243,7 +243,7 @@ export function DepositDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>
+          <label className={compactLabelClass}>
             {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
           </label>
           <input
@@ -306,7 +306,7 @@ export function WithdrawalDialog({
     >
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       <div>
-        <label className={labelClass}>
+        <label className={compactLabelClass}>
           {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
         </label>
         <input
@@ -320,7 +320,7 @@ export function WithdrawalDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>
+          <label className={compactLabelClass}>
             {formatLabelWithCurrency(t('investments.edit.withdrawnAmountLabel'), destinationAmountCurrencyCode)}
           </label>
           <input
@@ -370,7 +370,7 @@ export function IncomeCreditDialog({
     >
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={compactLabelClass}>{t('investments.edit.amountLabel')}</label>
         <input
           type="number"
           step="0.01"
@@ -421,7 +421,7 @@ export function MarketValuationDialog({
     >
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.currentAccountValueLabel')}</label>
+        <label className={compactLabelClass}>{t('investments.edit.currentAccountValueLabel')}</label>
         <input
           type="number"
           step="0.01"
@@ -484,7 +484,7 @@ export function TransferDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>
+        <label className={compactLabelClass}>
           {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
         </label>
         <input
@@ -498,7 +498,7 @@ export function TransferDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>
+          <label className={compactLabelClass}>
             {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
           </label>
           <input
@@ -563,7 +563,7 @@ export function LoanDisbursementDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>
+        <label className={compactLabelClass}>
           {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
         </label>
         <input
@@ -577,7 +577,7 @@ export function LoanDisbursementDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>
+          <label className={compactLabelClass}>
             {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
           </label>
           <input
@@ -642,7 +642,7 @@ export function LoanRepaymentDialog({
       {renderAccountSelect(t('investments.edit.sourceAccountLabel'), sourceAccount)}
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>
+        <label className={compactLabelClass}>
           {formatLabelWithCurrency(t('investments.edit.amountLabel'), amountCurrencyCode)}
         </label>
         <input
@@ -656,7 +656,7 @@ export function LoanRepaymentDialog({
       </div>
       {showDestinationAmount ? (
         <div>
-          <label className={labelClass}>
+          <label className={compactLabelClass}>
             {formatLabelWithCurrency(t('investments.edit.destinationAmountLabel'), destinationAmountCurrencyCode)}
           </label>
           <input
@@ -708,7 +708,7 @@ export function LoanInterestAccrualDialog({
     >
       {renderAccountSelect(t('investments.edit.destinationAccountLabel'), destinationAccount)}
       <div>
-        <label className={labelClass}>{t('investments.edit.amountLabel')}</label>
+        <label className={compactLabelClass}>{t('investments.edit.amountLabel')}</label>
         <input
           type="number"
           step="0.01"

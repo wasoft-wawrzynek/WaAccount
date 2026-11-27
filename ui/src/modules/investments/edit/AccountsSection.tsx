@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { AccountItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
-import { DetailsLink } from '../DetailsLink';
-import { getAccountKindName, getAccountLiquidityName } from '../enumLabels';
-import { formatApproximatePln, formatCurrency } from '../helpers';
+import { DetailsLink } from '../shared/DetailsLink';
+import { getAccountKindName, getAccountLiquidityName } from '../shared/enumLabels';
+import { formatApproximatePln, formatCurrency } from '../shared/helpers';
 import { investmentsPaths } from '../routes';
 
 interface Props {

@@ -4,9 +4,9 @@ import { getInvestmentsCurrencies } from '../../../api/investments/endpoints';
 import type { CurrencyItem, InvestmentAccountKind, InvestmentAccountLiquidity } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { AppSelect, type SelectOption } from '../../../components/ui/AppSelect';
-import { MAIN_CURRENCY_CODE } from '../currency';
-import { inputClass, labelClass } from './formStyles';
-import { ModalShell } from './ModalShell';
+import { MAIN_CURRENCY_CODE } from '../shared/currency';
+import { inputClass, compactLabelClass } from '../../../components/ui/formStyles';
+import { Modal } from '../../../components/ui/Modal';
 
 interface Props {
   open: boolean;
@@ -75,14 +75,14 @@ export function AccountModal({
     : [{ value: selectedCode, label: selectedCode }, ...loadedOptions];
 
   return (
-    <ModalShell
+    <Modal
       open={open}
       title={isEditing ? t('investments.edit.accountEditTitle') : t('investments.edit.accountAddTitle')}
       onClose={onClose}
     >
       <form className="space-y-4" onSubmit={onSubmit}>
         <div>
-          <label className={labelClass}>{t('investments.edit.accountNameLabel')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.accountNameLabel')}</label>
           <input
             id="account-name"
             type="text"
@@ -95,7 +95,7 @@ export function AccountModal({
         </div>
 
         <div>
-          <label className={labelClass}>{t('investments.edit.accountCurrencyLabel')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.accountCurrencyLabel')}</label>
           <AppSelect
             id="account-currency"
             value={currencyCode || MAIN_CURRENCY_CODE}
@@ -109,7 +109,7 @@ export function AccountModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>{t('investments.edit.accountKindLabel')}</label>
+            <label className={compactLabelClass}>{t('investments.edit.accountKindLabel')}</label>
             <AppSelect
               value={kind}
               onChange={(value) => setKind(Number.parseInt(value, 10) as InvestmentAccountKind)}
@@ -119,7 +119,7 @@ export function AccountModal({
           </div>
 
           <div>
-            <label className={labelClass}>{t('investments.edit.accountLiquidityLabel')}</label>
+            <label className={compactLabelClass}>{t('investments.edit.accountLiquidityLabel')}</label>
             <AppSelect
               value={liquidity}
               onChange={(value) => setLiquidity(Number.parseInt(value, 10) as InvestmentAccountLiquidity)}
@@ -144,6 +144,6 @@ export function AccountModal({
           </AppButton>
         </div>
       </form>
-    </ModalShell>
+    </Modal>
   );
 }

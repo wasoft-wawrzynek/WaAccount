@@ -1,7 +1,7 @@
 import {
   InvestmentAccountKind,
   InvestmentAccountLiquidity,
-} from '../../api/investments/models';
+} from '../../../api/investments/models';
 
 export type InvestmentAccountKindName = 'CapitalProtected' | 'MarketValued' | 'Loan';
 

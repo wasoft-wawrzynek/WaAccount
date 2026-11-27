@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { LoanItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
-import { DetailsLink } from '../DetailsLink';
-import { formatCurrency } from '../helpers';
+import { DetailsLink } from '../shared/DetailsLink';
+import { formatCurrency } from '../shared/helpers';
 import { investmentsPaths } from '../routes';
 
 interface Props {

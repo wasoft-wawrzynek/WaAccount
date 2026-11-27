@@ -13,7 +13,7 @@ import {
 import { type AccountItem, type LoanDetails } from '../../../api/investments/models';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
-import { formatCurrency } from '../helpers';
+import { formatCurrency } from '../shared/helpers';
 import {
   DepositDialog,
   IncomeCreditDialog,
@@ -23,9 +23,9 @@ import {
   MarketValuationDialog,
   TransferDialog,
   WithdrawalDialog,
-} from './OperationDialogs';
-import { OperationsTable } from './OperationsTable';
-import { OperationEditorType, useOperationEditor } from './useOperationEditor';
+} from '../operations/OperationDialogs';
+import { OperationsTable } from '../operations/OperationsTable';
+import { OperationEditorType, useOperationEditor } from '../operations/useOperationEditor';
 
 interface Props {
   canManage: boolean;

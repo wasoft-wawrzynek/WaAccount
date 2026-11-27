@@ -17,7 +17,7 @@ import {
   type AccountItem,
   type LoanItem,
 } from '../../../api/investments/models';
-import { MAIN_CURRENCY_CODE } from '../currency';
+import { MAIN_CURRENCY_CODE } from '../shared/currency';
 
 export function useEditViewController() {
   const { t } = useTranslation();

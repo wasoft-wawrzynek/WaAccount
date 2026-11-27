@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import type { WorkspaceMode } from '../../components/WorkspaceModeSwitch';
 import { WorkspaceHeader } from './WorkspaceHeader';
-import { AnalysisView } from './AnalysisView';
-import { EditView } from './EditView';
+import { AnalysisView } from './analysis/AnalysisView';
+import { EditView } from './edit/EditView';
 import { AccountDetailsView } from './details/AccountDetailsView';
 import { LoanDetailsView } from './details/LoanDetailsView';
 import { DEFAULT_ANALYSIS_TAB, investmentsPaths, useBackToList } from './routes';

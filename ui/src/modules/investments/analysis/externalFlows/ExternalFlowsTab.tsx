@@ -7,26 +7,26 @@ import {
   IconSwitchHorizontal,
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../api';
+import type { ApiError } from '../../../../api';
 import {
   getExternalFlowOperations,
   getExternalFlowSummary,
-} from '../../../api/investments/endpoints';
+} from '../../../../api/investments/endpoints';
 import {
   ExternalOperationType,
   type ExternalFlowOperationItem,
   type ExternalFlowSummary,
   type ExternalFlowYearlyPoint,
   type InvestmentsPagedResult,
-} from '../../../api/investments/models';
-import { AppSelect } from '../../../components/ui/AppSelect';
-import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
+} from '../../../../api/investments/models';
+import { AppSelect } from '../../../../components/ui/AppSelect';
+import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../../shared/currency';
 import {
   formatCurrency,
   formatDate,
   formatSignedCurrency,
   getSignedAmountClass,
-} from '../helpers';
+} from '../../shared/helpers';
 
 const DEFAULT_TYPES: ExternalOperationType[] = [
   ExternalOperationType.Deposit,

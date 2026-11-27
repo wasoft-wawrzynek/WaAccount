@@ -1,8 +1,8 @@
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppButton } from '../../../components/ui/AppButton';
-import { inputClass, labelClass } from './formStyles';
-import { ModalShell } from './ModalShell';
+import { inputClass, compactLabelClass } from '../../../components/ui/formStyles';
+import { Modal } from '../../../components/ui/Modal';
 
 interface Props {
   open: boolean;
@@ -32,14 +32,14 @@ export function LoanModal({
   const { t } = useTranslation();
 
   return (
-    <ModalShell
+    <Modal
       open={open}
       title={isEditing ? t('investments.edit.editLoanTitle') : t('investments.edit.addLoanTitle')}
       onClose={onClose}
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className={labelClass}>{t('investments.edit.loanNamePlaceholder')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.loanNamePlaceholder')}</label>
           <input
             value={loanName}
             onChange={(event) => onLoanNameChange(event.target.value)}
@@ -48,7 +48,7 @@ export function LoanModal({
           />
         </div>
         <div>
-          <label className={labelClass}>{t('investments.edit.loanPurposePlaceholder')}</label>
+          <label className={compactLabelClass}>{t('investments.edit.loanPurposePlaceholder')}</label>
           <input
             value={loanPurpose}
             onChange={(event) => onLoanPurposeChange(event.target.value)}
@@ -70,6 +70,6 @@ export function LoanModal({
           </AppButton>
         </div>
       </form>
-    </ModalShell>
+    </Modal>
   );
 }

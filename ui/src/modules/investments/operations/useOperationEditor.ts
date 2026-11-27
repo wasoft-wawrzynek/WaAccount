@@ -25,8 +25,8 @@ import {
   haveSameCurrencyCodes,
   isMainCurrencyCode,
   normalizeCurrencyCode,
-} from '../currency';
-import { getLocalDateInputValue, toUtcIsoDate } from '../helpers';
+} from '../shared/currency';
+import { getLocalDateInputValue, toUtcIsoDate } from '../shared/helpers';
 
 export const OperationEditorType = {
   Deposit: 'Deposit',

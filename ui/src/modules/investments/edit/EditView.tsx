@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { AccountModal } from './edit/AccountModal';
-import { AccountsSection } from './edit/AccountsSection';
-import { LoanModal } from './edit/LoanModal';
-import { LoansSection } from './edit/LoansSection';
-import { useEditViewController } from './edit/useEditViewController';
+import { AccountModal } from './AccountModal';
+import { AccountsSection } from './AccountsSection';
+import { LoanModal } from './LoanModal';
+import { LoansSection } from './LoansSection';
+import { useEditViewController } from './useEditViewController';
 
 export function EditView() {
   const { t } = useTranslation();

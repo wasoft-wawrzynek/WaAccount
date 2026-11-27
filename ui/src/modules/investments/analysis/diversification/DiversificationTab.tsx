@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../api';
-import { getInvestmentsDiversification } from '../../../api/investments/endpoints';
+import type { ApiError } from '../../../../api';
+import { getInvestmentsDiversification } from '../../../../api/investments/endpoints';
 import {
   MarketInfluence,
   type DiversificationCategoryBreakdown,
   type DiversificationSummary,
-} from '../../../api/investments/models';
-import { MAIN_CURRENCY_CODE } from '../currency';
-import { getAccountLiquidityName } from '../enumLabels';
-import { formatApproximatePln, formatCurrency } from '../helpers';
+} from '../../../../api/investments/models';
+import { MAIN_CURRENCY_CODE } from '../../shared/currency';
+import { getAccountLiquidityName } from '../../shared/enumLabels';
+import { formatApproximatePln, formatCurrency } from '../../shared/helpers';
 
 const LIQUIDITY_COLORS = ['#79B84D', '#2FA58A', '#4D9BC7'];
 const CURRENCY_COLORS = ['#79B84D', '#50B97D', '#2FA58A', '#3F9DB8', '#4D9BC7', '#6488D2', '#B89952'];

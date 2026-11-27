@@ -17,13 +17,13 @@ import {
   type OperationItem,
 } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
-import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../currency';
+import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from '../shared/currency';
 import {
   formatCurrency,
   formatDate,
   formatSignedCurrency,
   getSignedAmountClass,
-} from '../helpers';
+} from '../shared/helpers';
 
 interface Props {
   operations: OperationItem[];
