@@ -3,15 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { ApiError } from '../../../api';
 import { getInvestmentsAccounts, getInvestmentsLoans, getInvestmentsSummary } from '../../../api/investments/endpoints';
 import { InvestmentAccountKind, type AccountItem, type InvestmentsSummary, type LoanItem } from '../../../api/investments/models';
+import { DetailsLink } from '../DetailsLink';
 import { getAccountKindName } from '../enumLabels';
 import { formatApproximatePln, formatCurrency } from '../helpers';
+import { investmentsPaths } from '../routes';
 
-interface Props {
-  onOpenAccountDetails: (account: AccountItem) => void;
-  onOpenLoanDetails: (loan: LoanItem) => void;
-}
-
-export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function OverviewTab() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -107,10 +104,9 @@ export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) 
         ) : (
           <div className="grid gap-2">
             {nonLoanAccounts.map((account) => (
-              <button
+              <DetailsLink
                 key={account.id}
-                type="button"
-                onClick={() => onOpenAccountDetails(account)}
+                to={investmentsPaths.accountDetails('analysis', account.id)}
                 className="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-dark-100/30 dark:bg-dark-800/30 border-l-2 border-dark-300 dark:border-dark-700 text-left"
               >
                 <div className="min-w-0">
@@ -129,7 +125,7 @@ export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) 
                     </p>
                   ) : null}
                 </div>
-              </button>
+              </DetailsLink>
             ))}
           </div>
         )}
@@ -145,10 +141,9 @@ export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) 
         ) : (
           <div className="grid gap-2">
             {loans.map((loan) => (
-              <button
+              <DetailsLink
                 key={loan.id}
-                type="button"
-                onClick={() => onOpenLoanDetails(loan)}
+                to={investmentsPaths.loanDetails('analysis', loan.id)}
                 className="w-full flex items-center justify-between gap-3 px-3 py-2.5 bg-dark-100/30 dark:bg-dark-800/30 border-l-2 border-dark-300 dark:border-dark-700 text-left"
               >
                 <div className="min-w-0">
@@ -156,7 +151,7 @@ export function OverviewTab({ onOpenAccountDetails, onOpenLoanDetails }: Props) 
                   <p className="text-xs text-dark-500 dark:text-dark-400 truncate">{loan.purpose}</p>
                 </div>
                 <p className="font-bold text-dark-900 dark:text-light-300">{formatCurrency(-Math.abs(loan.balance))}</p>
-              </button>
+              </DetailsLink>
             ))}
           </div>
         )}

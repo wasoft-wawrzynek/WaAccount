@@ -11,7 +11,6 @@ import {
   getInvestmentsLoanDetails,
 } from '../../../api/investments/endpoints';
 import { type AccountItem, type LoanDetails } from '../../../api/investments/models';
-import type { WorkspaceMode } from '../../../components/WorkspaceModeSwitch';
 import { AppButton } from '../../../components/ui/AppButton';
 import { BackIconButton } from '../../../components/ui/BackIconButton';
 import { formatCurrency } from '../helpers';
@@ -29,16 +28,16 @@ import { OperationsTable } from './OperationsTable';
 import { OperationEditorType, useOperationEditor } from './useOperationEditor';
 
 interface Props {
-  mode: WorkspaceMode;
+  canManage: boolean;
   loanId: number;
   onBack: () => void;
 }
 
-export function LoanDetailsView({ mode, loanId, onBack }: Props) {
+export function LoanDetailsView({ canManage, loanId, onBack }: Props) {
   const { t } = useTranslation();
-  const canManage = mode === 'edit';
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notFound, setNotFound] = useState(false);
   const [details, setDetails] = useState<LoanDetails | null>(null);
   const [accounts, setAccounts] = useState<AccountItem[]>([]);
 
@@ -60,7 +59,9 @@ export function LoanDetailsView({ mode, loanId, onBack }: Props) {
         setAccounts([]);
       }
     } catch (err) {
-      setError((err as ApiError).message || t('common.error'));
+      const apiError = err as ApiError;
+      setNotFound(apiError.status === 404);
+      setError(apiError.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -101,10 +102,10 @@ export function LoanDetailsView({ mode, loanId, onBack }: Props) {
   if (error || !details) {
     return (
       <section className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300 space-y-3">
-        <p>{error || t('common.error')}</p>
+        <p>{notFound ? t('investments.detail.notFound') : error || t('common.error')}</p>
         <div className="flex items-center gap-2">
           <BackIconButton onClick={onBack} label={t('investments.detail.backToList')} />
-          <AppButton variant="primary" onClick={loadData}>{t('common.retry')}</AppButton>
+          {notFound ? null : <AppButton variant="primary" onClick={loadData}>{t('common.retry')}</AppButton>}
         </div>
       </section>
     );

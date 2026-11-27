@@ -421,6 +421,7 @@
     },
     "detail": {
       "backToList": "Back to list",
+      "notFound": "This item does not exist or has been removed.",
       "operationsTitle": "Operations",
       "noOperations": "No operations for this item yet.",
       "dialog": {

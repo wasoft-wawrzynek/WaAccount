@@ -1,17 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import type { AccountItem, LoanItem } from '../../api/investments/models';
 import { AccountModal } from './edit/AccountModal';
 import { AccountsSection } from './edit/AccountsSection';
 import { LoanModal } from './edit/LoanModal';
 import { LoansSection } from './edit/LoansSection';
 import { useEditViewController } from './edit/useEditViewController';
 
-interface Props {
-  onOpenAccountDetails: (account: AccountItem) => void;
-  onOpenLoanDetails: (loan: LoanItem) => void;
-}
-
-export function EditView({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function EditView() {
   const { t } = useTranslation();
   const controller = useEditViewController();
 
@@ -33,7 +27,6 @@ export function EditView({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
         onAddAccount={controller.openAddAccountModal}
         onEditAccount={controller.onEditAccount}
         onArchiveAccount={controller.onArchiveAccount}
-        onOpenDetails={onOpenAccountDetails}
       />
 
       <LoansSection
@@ -42,7 +35,6 @@ export function EditView({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
         onAddLoan={controller.openAddLoanModal}
         onEditLoan={controller.onEditLoan}
         onDeleteLoan={controller.onDeleteLoan}
-        onOpenDetails={onOpenLoanDetails}
       />
 
       <AccountModal

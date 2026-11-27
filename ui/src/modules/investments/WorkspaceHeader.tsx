@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { WorkspaceModeSwitch, type WorkspaceMode } from '../../components/WorkspaceModeSwitch';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { WorkspaceModeSwitch } from '../../components/WorkspaceModeSwitch';
+import { getModeFromPath, switchModePath } from './routes';
 
-export type InvestmentsMode = WorkspaceMode;
-
-interface Props {
-  mode: InvestmentsMode;
-  onModeChange: (mode: InvestmentsMode) => void;
-}
-
-export function WorkspaceHeader({ mode, onModeChange }: Props) {
+export function WorkspaceHeader() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -18,8 +15,8 @@ export function WorkspaceHeader({ mode, onModeChange }: Props) {
           {t('investments.title')}
         </h2>
         <WorkspaceModeSwitch
-          value={mode}
-          onChange={onModeChange}
+          value={getModeFromPath(pathname)}
+          onChange={(nextMode) => navigate(switchModePath(pathname, nextMode), { replace: true })}
         />
       </div>
     </div>

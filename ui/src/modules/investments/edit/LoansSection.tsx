@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { LoanItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { DetailsLink } from '../DetailsLink';
 import { formatCurrency } from '../helpers';
+import { investmentsPaths } from '../routes';
 
 interface Props {
   loans: LoanItem[];
@@ -9,7 +11,6 @@ interface Props {
   onAddLoan: () => void;
   onEditLoan: (loan: LoanItem) => void;
   onDeleteLoan: (loan: LoanItem) => void;
-  onOpenDetails: (loan: LoanItem) => void;
 }
 
 export function LoansSection({
@@ -18,7 +19,6 @@ export function LoansSection({
   onAddLoan,
   onEditLoan,
   onDeleteLoan,
-  onOpenDetails,
 }: Props) {
   const { t } = useTranslation();
 
@@ -46,9 +46,8 @@ export function LoansSection({
             <div className="divide-y divide-primary-600/10 dark:divide-primary-500/10">
           {loans.map((loan) => (
                 <div key={loan.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <button
-                type="button"
-                onClick={() => onOpenDetails(loan)}
+              <DetailsLink
+                to={investmentsPaths.loanDetails('edit', loan.id)}
                 className="group text-left min-w-0 flex-1 rounded-lg px-1 py-1 -mx-1 transition-colors hover:bg-primary-100/40 dark:hover:bg-primary-900/20"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -58,7 +57,7 @@ export function LoansSection({
                   </svg>
                 </div>
                 <p className="text-xs text-light-600 dark:text-gray-400 truncate">{loan.purpose || '—'}</p>
-              </button>
+              </DetailsLink>
               <div className="flex items-center gap-2">
                 <span className="font-bold whitespace-nowrap text-dark-900 dark:text-light-300">{formatCurrency(-Math.abs(loan.balance))}</span>
                 <IconButton

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { AccountItem } from '../../../api/investments/models';
 import { IconButton } from '../../../components/ui/IconButton';
+import { DetailsLink } from '../DetailsLink';
 import { getAccountKindName, getAccountLiquidityName } from '../enumLabels';
 import { formatApproximatePln, formatCurrency } from '../helpers';
+import { investmentsPaths } from '../routes';
 
 interface Props {
   accounts: AccountItem[];
@@ -10,7 +12,6 @@ interface Props {
   onAddAccount: () => void;
   onEditAccount: (account: AccountItem) => void;
   onArchiveAccount: (account: AccountItem) => void;
-  onOpenDetails: (account: AccountItem) => void;
 }
 
 export function AccountsSection({
@@ -19,7 +20,6 @@ export function AccountsSection({
   onAddAccount,
   onEditAccount,
   onArchiveAccount,
-  onOpenDetails,
 }: Props) {
   const { t } = useTranslation();
 
@@ -50,9 +50,8 @@ export function AccountsSection({
               key={account.id}
               className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
-              <button
-                type="button"
-                onClick={() => onOpenDetails(account)}
+              <DetailsLink
+                to={investmentsPaths.accountDetails('edit', account.id)}
                 className="group text-left min-w-0 flex-1 rounded-lg px-1 py-1 -mx-1 transition-colors hover:bg-primary-100/40 dark:hover:bg-primary-900/20"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -64,7 +63,7 @@ export function AccountsSection({
                 <p className="text-xs text-light-600 dark:text-gray-400 truncate">
                   {account.currencyCode} · {t(`investments.accountKind.${getAccountKindName(account.kind)}`)} · {t(`investments.accountLiquidity.${getAccountLiquidityName(account.liquidity)}`)}
                 </p>
-              </button>
+              </DetailsLink>
               <div className="flex items-center gap-2">
                 <div className="text-right whitespace-nowrap">
                   <span className="font-bold block text-dark-900 dark:text-light-300">

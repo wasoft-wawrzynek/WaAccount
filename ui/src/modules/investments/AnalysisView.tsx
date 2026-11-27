@@ -1,56 +1,38 @@
+import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import type { AccountItem, LoanItem } from '../../api/investments/models';
 import { TabStrip } from '../../components/TabStrip';
 import { DiversificationTab } from './analysis/DiversificationTab';
 import { ExternalFlowsTab } from './analysis/ExternalFlowsTab';
 import { OverviewTab } from './analysis/OverviewTab';
+import { ANALYSIS_TABS, investmentsPaths, isAnalysisTab, type AnalysisTab } from './routes';
 
-export type InvestmentsAnalysisTab = 'overview' | 'external-flows' | 'diversification';
+const TAB_CONTENT: Record<AnalysisTab, { labelKey: string; Component: ComponentType }> = {
+  overview: { labelKey: 'investments.analysis.tabs.overview', Component: OverviewTab },
+  'external-flows': { labelKey: 'investments.analysis.tabs.externalFlows', Component: ExternalFlowsTab },
+  diversification: { labelKey: 'investments.analysis.tabs.diversification', Component: DiversificationTab },
+};
 
-const INVESTMENTS_ANALYSIS_TABS: InvestmentsAnalysisTab[] = ['overview', 'external-flows', 'diversification'];
-
-interface Props {
-  onOpenAccountDetails: (account: AccountItem, tab: InvestmentsAnalysisTab) => void;
-  onOpenLoanDetails: (loan: LoanItem, tab: InvestmentsAnalysisTab) => void;
-}
-
-export function AnalysisView({ onOpenAccountDetails, onOpenLoanDetails }: Props) {
+export function AnalysisView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { analysisTab } = useParams<{ analysisTab?: string }>();
-  const activeTab = INVESTMENTS_ANALYSIS_TABS.includes(analysisTab as InvestmentsAnalysisTab)
-    ? (analysisTab as InvestmentsAnalysisTab)
-    : 'overview';
+  const { analysisTab } = useParams<{ analysisTab: string }>();
 
-  if (analysisTab !== activeTab) {
-    return <Navigate to={`/investments/analysis/${activeTab}`} replace />;
+  if (!isAnalysisTab(analysisTab)) {
+    return <Navigate to={investmentsPaths.analysis()} replace />;
   }
 
-  const tabs = [
-    { value: 'overview' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.overview') },
-    { value: 'external-flows' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.externalFlows') },
-    { value: 'diversification' as InvestmentsAnalysisTab, label: t('investments.analysis.tabs.diversification') },
-  ];
+  const { Component: ActiveTab } = TAB_CONTENT[analysisTab];
 
   return (
     <section className="space-y-6">
       <TabStrip
-        value={activeTab}
-        onChange={(tab) => navigate(`/investments/analysis/${tab}`)}
-        options={tabs}
+        value={analysisTab}
+        onChange={(tab) => navigate(investmentsPaths.analysis(tab), { replace: true })}
+        options={ANALYSIS_TABS.map((tab) => ({ value: tab, label: t(TAB_CONTENT[tab].labelKey) }))}
       />
 
-      {activeTab === 'overview' && (
-        <OverviewTab
-          onOpenAccountDetails={(account) => onOpenAccountDetails(account, activeTab)}
-          onOpenLoanDetails={(loan) => onOpenLoanDetails(loan, activeTab)}
-        />
-      )}
-
-      {activeTab === 'external-flows' && <ExternalFlowsTab />}
-
-      {activeTab === 'diversification' && <DiversificationTab />}
+      <ActiveTab />
     </section>
   );
 }
