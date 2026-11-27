@@ -1,6 +1,6 @@
 namespace WaAccount.Investments.Helpers;
 
-public static class CurrencyHelper
+public static class CurrencyConstants
 {
     /// <summary>
     /// Stored currency codes are always upper-case ISO codes (they are a foreign key to the seeded Currencies table),
