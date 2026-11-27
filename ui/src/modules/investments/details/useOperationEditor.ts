@@ -54,10 +54,6 @@ interface OpenOperationOptions {
   lockDestination?: boolean;
 }
 
-function getTodayDateInputValue(): string {
-  return getLocalDateInputValue();
-}
-
 function getMonthStartDateInputValue(): string {
   return `${getLocalDateInputValue().slice(0, 7)}-01`;
 }
@@ -67,7 +63,7 @@ function getDefaultDateForOperation(type: OperationEditorType): string {
     return getMonthStartDateInputValue();
   }
 
-  return getTodayDateInputValue();
+  return getLocalDateInputValue();
 }
 
 function resolveEditorType(operation: OperationItem, accountById: Map<number, AccountItem>): OperationEditorType {
@@ -114,7 +110,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
   const [operationAmount, setOperationAmount] = useState('');
   const [operationDestinationAmount, setOperationDestinationAmount] = useState('');
   const [operationCurrentAccountValue, setOperationCurrentAccountValue] = useState('');
-  const [operationDate, setOperationDate] = useState(getTodayDateInputValue());
+  const [operationDate, setOperationDate] = useState(getLocalDateInputValue());
   const [sourceAccountId, setSourceAccountId] = useState('');
   const [destinationAccountId, setDestinationAccountId] = useState('');
   const [sourceAccountLocked, setSourceAccountLocked] = useState(false);
@@ -282,7 +278,7 @@ export function useOperationEditor({ accounts, onCommitted }: UseOperationEditor
     setOperationAmount('');
     setOperationDestinationAmount('');
     setOperationCurrentAccountValue('');
-    setOperationDate(getTodayDateInputValue());
+    setOperationDate(getLocalDateInputValue());
     setSourceAccountId('');
     setDestinationAccountId('');
     setSourceAccountLocked(false);

@@ -546,8 +546,8 @@ function OperationRowItem({ operation }: { operation: ExternalFlowOperationItem 
 function renderBusinessDetails(
   operation: ExternalFlowOperationItem
 ) {
-  const sourceName = operation.sourceAccount?.name!;
-  const destinationName = operation.destinationAccount?.name!;
+  const sourceName = operation.sourceAccount?.name ?? '—';
+  const destinationName = operation.destinationAccount?.name ?? '—';
 
   if (operation.type === ExternalOperationType.Deposit) {
     return (

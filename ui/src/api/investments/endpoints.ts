@@ -23,44 +23,32 @@ import type {
   LoanInterestAccrualOperationRequest,
 } from './models';
 
-export const getInvestmentsAccounts = async (includeArchived = false): Promise<AccountItem[]> => {
-  if (!includeArchived) {
-    const cached = investmentsCache.get<AccountItem[]>(CACHE_KEYS.accounts);
-    if (cached) return cached;
-  }
+// Every mutation clears the whole cache: account and loan names and balances appear in
+// summaries and in other accounts' operation lists, so partial invalidation goes stale.
 
-  const query = includeArchived ? '?includeArchived=true' : '';
-  const data = await apiClient.get<AccountItem[]>(`/investments/accounts${query}`);
+export const getInvestmentsAccounts = async (): Promise<AccountItem[]> => {
+  const cached = investmentsCache.get<AccountItem[]>(CACHE_KEYS.accounts);
+  if (cached) return cached;
 
-  if (!includeArchived) {
-    investmentsCache.set(CACHE_KEYS.accounts, data);
-  }
-
+  const data = await apiClient.get<AccountItem[]>('/investments/accounts');
+  investmentsCache.set(CACHE_KEYS.accounts, data);
   return data;
 };
 
 export const createInvestmentsAccount = async (request: CreateAccountRequest): Promise<number> => {
   const id = await apiClient.post<number>('/investments/accounts', request);
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
+  investmentsCache.invalidateAll();
   return id;
 };
 
 export const updateInvestmentsAccount = async (accountId: number, request: UpdateAccountRequest): Promise<void> => {
   await apiClient.put<void>(`/investments/accounts/${accountId}`, request);
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
+  investmentsCache.invalidateAll();
 };
 
 export const archiveInvestmentsAccount = async (accountId: number): Promise<void> => {
   await apiClient.post<void>(`/investments/accounts/${accountId}/archive`, {});
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.accountDetails(accountId));
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
+  investmentsCache.invalidateAll();
 };
 
 export const getInvestmentsAccountDetails = async (accountId: number): Promise<AccountDetails> => {
@@ -112,32 +100,18 @@ export const getInvestmentsLoanDetails = async (loanId: number): Promise<LoanDet
 
 export const createInvestmentsLoan = async (request: CreateLoanRequest): Promise<number> => {
   const id = await apiClient.post<number>('/investments/loans', request);
-  investmentsCache.invalidate(CACHE_KEYS.loans);
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.summary);
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
+  investmentsCache.invalidateAll();
   return id;
 };
 
 export const updateInvestmentsLoan = async (loanId: number, request: UpdateLoanRequest): Promise<void> => {
   await apiClient.put<void>(`/investments/loans/${loanId}`, request);
-  investmentsCache.invalidate(CACHE_KEYS.loans);
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.summary);
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
-  investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
+  investmentsCache.invalidateAll();
 };
 
 export const deleteInvestmentsLoan = async (loanId: number): Promise<void> => {
   await apiClient.delete<void>(`/investments/loans/${loanId}`);
-  investmentsCache.invalidate(CACHE_KEYS.loans);
-  investmentsCache.invalidate(CACHE_KEYS.accounts);
-  investmentsCache.invalidate(CACHE_KEYS.summary);
-  investmentsCache.invalidate(CACHE_KEYS.externalFlowSummary);
-  investmentsCache.invalidate(CACHE_KEYS.diversification);
-  investmentsCache.invalidate(CACHE_KEYS.loanDetails(loanId));
+  investmentsCache.invalidateAll();
 };
 
 export const getInvestmentsDiversification = async (): Promise<DiversificationSummary> => {

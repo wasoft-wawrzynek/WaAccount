@@ -11,10 +11,6 @@ export const investmentsCache = {
     store.set(key, { data });
   },
 
-  invalidate(key: string): void {
-    store.delete(key);
-  },
-
   invalidateAll(): void {
     store.clear();
   },
