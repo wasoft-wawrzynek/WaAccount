@@ -34,7 +34,7 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, IAccountRe
             UserId = command.UserId,
             Name = command.Request.Name.Trim(),
             Description = command.Request.Purpose?.Trim() ?? string.Empty,
-            CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+            CurrencyCode = CurrencyHelper.MainCurrencyCode,
             AccountType = AccountType.Loan,
             Liquidity = Liquidity.Delayed,
             IsActive = true,

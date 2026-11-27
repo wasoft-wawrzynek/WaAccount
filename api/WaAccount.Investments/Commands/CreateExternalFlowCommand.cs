@@ -140,7 +140,7 @@ public class CreateExternalFlowCommandHandler(
                     new()
                     {
                         Amount = amount,
-                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                        CurrencyCode = CurrencyHelper.MainCurrencyCode,
                     }
                 }
             );
@@ -160,7 +160,7 @@ public class CreateExternalFlowCommandHandler(
                 new()
                 {
                     Amount = -amount,
-                    CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                    CurrencyCode = CurrencyHelper.MainCurrencyCode,
                 }
             }
         );

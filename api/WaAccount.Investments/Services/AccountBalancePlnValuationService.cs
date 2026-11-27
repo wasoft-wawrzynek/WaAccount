@@ -27,11 +27,11 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
         var accountsToConvert = accounts
             .Where(account =>
                 account.AccountType != AccountType.Loan &&
-                !InvestmentsCurrency.IsMainCurrencyCode(account.CurrencyCode))
+                !CurrencyHelper.IsMainCurrencyCode(account.CurrencyCode))
             .Select(account => new AccountToConvert
             {
                 AccountId = account.Id,
-                CurrencyCode = InvestmentsCurrency.NormalizeCurrencyCode(account.CurrencyCode),
+                CurrencyCode = CurrencyHelper.NormalizeCurrencyCode(account.CurrencyCode),
                 Balance = accountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
             })
             .ToList();

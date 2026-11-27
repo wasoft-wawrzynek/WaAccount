@@ -21,7 +21,7 @@ public class UpdateAccountCommandHandler(IAccountRepository accountRepository, I
         var account = await accountRepository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
 
-        var requestedCurrencyCode = InvestmentsCurrency.NormalizeCurrencyCode(command.Request.CurrencyCode);
+        var requestedCurrencyCode = CurrencyHelper.NormalizeCurrencyCode(command.Request.CurrencyCode);
         if (!string.Equals(account.CurrencyCode, requestedCurrencyCode, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("CurrencyCode cannot be changed after account creation.");

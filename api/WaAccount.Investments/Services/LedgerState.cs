@@ -142,7 +142,7 @@ public class LedgerState
             .Where(item =>
                 accountKindsById.TryGetValue(item.Key, out var kind) &&
                 kind != AccountType.Loan &&
-                InvestmentsCurrency.IsMainCurrencyAccount(item.Key, accountCurrenciesById))
+                CurrencyHelper.IsMainCurrencyAccount(item.Key, accountCurrenciesById))
             .Sum(item => item.Value);
 
     private void ApplyEntry(InternalOperationEntry entry, Operation operation, IReadOnlyDictionary<int, AccountType> accountKindsById)

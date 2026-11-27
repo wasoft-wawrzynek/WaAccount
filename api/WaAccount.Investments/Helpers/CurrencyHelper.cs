@@ -1,6 +1,6 @@
 namespace WaAccount.Investments.Helpers;
 
-public static class InvestmentsCurrency
+public static class CurrencyHelper
 {
     public const string MainCurrencyCode = "PLN";
 
@@ -24,9 +24,7 @@ public static class InvestmentsCurrency
             NormalizeCurrencyCode(rightCurrencyCode),
             StringComparison.OrdinalIgnoreCase);
 
-    public static bool IsMainCurrencyAccount(
-        int accountId,
-        IReadOnlyDictionary<int, string>? accountCurrenciesById)
+    public static bool IsMainCurrencyAccount(int accountId, IReadOnlyDictionary<int, string>? accountCurrenciesById)
     {
         if (accountCurrenciesById is null || !accountCurrenciesById.TryGetValue(accountId, out var currencyCode))
         {

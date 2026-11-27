@@ -156,7 +156,7 @@ internal static class OperationEntryViewResolver
             return internalMagnitude == externalMagnitude ? null : internalMagnitude;
         }
 
-        return InvestmentsCurrency.IsMainCurrencyCode(currencyCode)
+        return CurrencyHelper.IsMainCurrencyCode(currencyCode)
             ? null
             : internalMagnitude;
     }
@@ -180,7 +180,7 @@ internal static class OperationEntryViewResolver
             return destinationAmount == sourceAmount ? null : destinationAmount;
         }
 
-        var sameCurrency = InvestmentsCurrency.HaveSameCurrencyCodes(sourceCurrencyCode, destinationCurrencyCode);
+        var sameCurrency = CurrencyHelper.HaveSameCurrencyCodes(sourceCurrencyCode, destinationCurrencyCode);
         if (sameCurrency)
         {
             return null;
