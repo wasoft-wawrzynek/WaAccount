@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/helpers';
 import { OperationAmount } from './OperationAmount';
 import { OperationKindLabel } from './OperationKindLabel';
-import { OPERATION_KINDS, getSignedAmount, type OperationKind, type OperationLike } from './operationKinds';
+import { getAccountSides, getSignedAmount, type OperationKind, type OperationLike } from './operationKinds';
 
 interface Props {
   kind: OperationKind;
@@ -46,16 +46,17 @@ export function OperationRow({ kind, operation, actions }: Props) {
 function OperationAccounts({ kind, operation }: { kind: OperationKind; operation: OperationLike }) {
   const sourceName = operation.sourceAccount?.name ?? '—';
   const destinationName = operation.destinationAccount?.name ?? '—';
+  const sides = getAccountSides(kind);
 
   return (
     <p className="text-sm text-light-700 dark:text-gray-300">
-      {OPERATION_KINDS[kind].accounts === 'both' ? (
+      {sides === 'both' ? (
         <>
           {sourceName}
           <span className="mx-2 text-light-500 dark:text-gray-500">→</span>
           {destinationName}
         </>
-      ) : OPERATION_KINDS[kind].accounts === 'source' ? sourceName : destinationName}
+      ) : sides === 'source' ? sourceName : destinationName}
     </p>
   );
 }

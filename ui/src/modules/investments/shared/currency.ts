@@ -5,10 +5,6 @@ export const normalizeCurrencyCode = (currencyCode?: string | null): string => {
   return normalized || MAIN_CURRENCY_CODE;
 };
 
-export const isMainCurrencyCode = (currencyCode?: string | null): boolean => {
-  return normalizeCurrencyCode(currencyCode) === MAIN_CURRENCY_CODE;
-};
-
 export const haveSameCurrencyCodes = (leftCurrencyCode?: string | null, rightCurrencyCode?: string | null): boolean => {
   return normalizeCurrencyCode(leftCurrencyCode) === normalizeCurrencyCode(rightCurrencyCode);
 };

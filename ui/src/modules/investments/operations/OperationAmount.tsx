@@ -1,6 +1,6 @@
 import { MAIN_CURRENCY_CODE, haveSameCurrencyCodes, normalizeCurrencyCode } from '../shared/currency';
 import { formatCurrency, formatSignedCurrency, getSignedAmountClass } from '../shared/helpers';
-import { OPERATION_KINDS, getSignedAmount, type OperationKind, type OperationLike } from './operationKinds';
+import { OPERATION_KINDS, getAccountSides, getSignedAmount, type OperationKind, type OperationLike } from './operationKinds';
 
 interface Props {
   kind: OperationKind;
@@ -32,7 +32,7 @@ export function OperationAmount({ kind, operation }: Props) {
   const converted = <span className="font-semibold">{formatCurrency(operation.destinationAmount, convertedCurrency)}</span>;
   const arrow = <span className="mx-1.5 text-light-500 dark:text-gray-500">→</span>;
   // External flows store the main-currency amount; a withdrawal's converted amount is on the (source) account side.
-  const convertedFirst = config.isExternalFlow && config.accounts === 'source';
+  const convertedFirst = config.isExternalFlow && getAccountSides(kind) === 'source';
 
   return convertedFirst
     ? <>{converted}{arrow}{amount}</>
@@ -40,7 +40,8 @@ export function OperationAmount({ kind, operation }: Props) {
 }
 
 function getCurrencies(kind: OperationKind, operation: OperationLike) {
-  const { accounts, isExternalFlow } = OPERATION_KINDS[kind];
+  const { isExternalFlow } = OPERATION_KINDS[kind];
+  const accounts = getAccountSides(kind);
   const sourceCurrency = normalizeCurrencyCode(operation.sourceAccount?.currencyCode);
   const destinationCurrency = normalizeCurrencyCode(operation.destinationAccount?.currencyCode);
 

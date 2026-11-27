@@ -42,12 +42,18 @@ export interface OperationLike {
   destinationAccount: OperationAccount | null;
 }
 
+/** Accounts holding the user's own money (everything except loans). */
+const OWN_FUNDS_ACCOUNT_KINDS: InvestmentAccountKind[] = [InvestmentAccountKind.CapitalProtected, InvestmentAccountKind.MarketValued];
+
 interface OperationKindConfig {
   icon: Icon;
   /** `investments.edit.actions.*` key of the button that creates this kind. */
   actionLabelKey: string;
-  /** Which accounts describe the operation. */
-  accounts: 'source' | 'destination' | 'both';
+  /** Account kinds allowed as the source / destination; a missing side is not part of the operation. */
+  sourceAccountKinds?: InvestmentAccountKind[];
+  destinationAccountKinds?: InvestmentAccountKind[];
+  /** New operations of this kind default to the first day of the current month (monthly statements). */
+  datedToMonthStart?: boolean;
   /** Money entering or leaving the user's own funds; the amount is stored in the main currency. */
   isExternalFlow: boolean;
   /**
@@ -61,56 +67,61 @@ export const OPERATION_KINDS: Record<OperationKind, OperationKindConfig> = {
   Deposit: {
     icon: IconCashBanknotePlus,
     actionLabelKey: 'deposit',
-    accounts: 'destination',
+    destinationAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
     isExternalFlow: true,
     amountSign: 'in',
   },
   Withdrawal: {
     icon: IconCashBanknoteMinus,
     actionLabelKey: 'withdrawal',
-    accounts: 'source',
+    sourceAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
     isExternalFlow: true,
     amountSign: 'out',
   },
   Transfer: {
     icon: IconSwitchHorizontal,
     actionLabelKey: 'transfer',
-    accounts: 'both',
+    sourceAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
+    destinationAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
     isExternalFlow: false,
     amountSign: 'unsigned',
   },
   LoanDisbursement: {
     icon: IconCreditCardPay,
     actionLabelKey: 'loanDisbursement',
-    accounts: 'both',
+    sourceAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
+    destinationAccountKinds: [InvestmentAccountKind.Loan],
     isExternalFlow: false,
     amountSign: 'out',
   },
   LoanRepayment: {
     icon: IconCreditCardRefund,
     actionLabelKey: 'loanRepayment',
-    accounts: 'both',
+    sourceAccountKinds: [InvestmentAccountKind.Loan],
+    destinationAccountKinds: OWN_FUNDS_ACCOUNT_KINDS,
     isExternalFlow: false,
     amountSign: 'in',
   },
   LoanInterestAccrual: {
     icon: IconMoneybagEdit,
     actionLabelKey: 'loanInterestAccrual',
-    accounts: 'destination',
+    destinationAccountKinds: [InvestmentAccountKind.Loan],
     isExternalFlow: false,
     amountSign: 'unsigned',
   },
   IncomeCredit: {
     icon: IconCirclePercentage,
     actionLabelKey: 'incomeCredit',
-    accounts: 'destination',
+    destinationAccountKinds: [InvestmentAccountKind.CapitalProtected],
+    datedToMonthStart: true,
     isExternalFlow: false,
     amountSign: 'unsigned',
   },
   MarketValuationAdjustment: {
     icon: IconTrendingUp,
     actionLabelKey: 'marketValuation',
-    accounts: 'destination',
+    destinationAccountKinds: [InvestmentAccountKind.MarketValued],
+    datedToMonthStart: true,
     isExternalFlow: false,
     amountSign: 'stored',
   },
@@ -161,4 +172,16 @@ export function getSignedAmount(kind: OperationKind, amount: number): number {
     default:
       return amount;
   }
+}
+
+export type AccountSides = 'source' | 'destination' | 'both';
+
+/** Which accounts take part in operations of this kind. */
+export function getAccountSides(kind: OperationKind): AccountSides {
+  const { sourceAccountKinds, destinationAccountKinds } = OPERATION_KINDS[kind];
+  if (sourceAccountKinds && destinationAccountKinds) {
+    return 'both';
+  }
+
+  return sourceAccountKinds ? 'source' : 'destination';
 }
