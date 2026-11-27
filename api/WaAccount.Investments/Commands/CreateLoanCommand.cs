@@ -4,7 +4,6 @@ using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Helpers;
-using WaAccount.Investments.Services;
 
 namespace WaAccount.Investments.Commands;
 
@@ -17,11 +16,6 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, IAccountRe
         if (string.IsNullOrWhiteSpace(command.UserId))
         {
             throw new InvalidOperationException("User id is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(command.Request.Name))
-        {
-            throw new InvalidOperationException("Loan name is required.");
         }
 
         var user = await userRepository.GetByIdAsync(command.UserId, cancellationToken);
@@ -38,8 +32,8 @@ public class CreateLoanCommandHandler(IUserRepository userRepository, IAccountRe
         var loanAccount = new Account
         {
             UserId = command.UserId,
-            Name = AccountRules.NormalizeName(command.Request.Name),
-            Description = AccountRules.NormalizePurpose(command.Request.Purpose),
+            Name = command.Request.Name.Trim(),
+            Description = command.Request.Purpose?.Trim() ?? string.Empty,
             CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
             AccountType = AccountType.Loan,
             Liquidity = Liquidity.Delayed,

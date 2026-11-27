@@ -19,5 +19,9 @@ public class MarketValuationAdjustmentOperationRequestValidator : AbstractValida
         RuleFor(x => x.DestinationAccountId)
             .GreaterThan(0)
             .WithMessage("DestinationAccountId is required for market valuation adjustment operations.");
+
+        RuleFor(x => x.Notes)
+            .MaximumLength(500)
+            .WithMessage("Notes cannot be longer than 500 characters.");
     }
 }

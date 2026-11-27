@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
-using WaAccount.Investments.Services;
+using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Commands;
 
@@ -19,7 +19,7 @@ public class CreateAccountCommandHandler(IUserRepository userRepository, IAccoun
         }
 
         // Accounts.CurrencyCode is a FK to Currencies; check up front so an unknown code is a 400, not a DB error.
-        var currencyCode = AccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode);
+        var currencyCode = InvestmentsCurrency.NormalizeCurrencyCode(command.Request.CurrencyCode);
         var supportedCodes = (await currencyRepository.GetAllAsync(cancellationToken)).Select(item => item.Code).ToList();
         if (!supportedCodes.Contains(currencyCode, StringComparer.OrdinalIgnoreCase))
         {
@@ -41,8 +41,8 @@ public class CreateAccountCommandHandler(IUserRepository userRepository, IAccoun
         var account = new Account
         {
             UserId = command.UserId,
-            Name = AccountRules.NormalizeName(command.Request.Name),
-            Description = AccountRules.NormalizePurpose(command.Request.Purpose),
+            Name = command.Request.Name.Trim(),
+            Description = command.Request.Purpose?.Trim() ?? string.Empty,
             CurrencyCode = currencyCode,
             AccountType = command.Request.Kind.ToDomain(),
             Liquidity = command.Request.Liquidity.ToDomain(),

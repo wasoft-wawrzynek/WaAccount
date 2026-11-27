@@ -5,6 +5,7 @@ using Microsoft.Azure.Functions.Worker;
 using WaAccount.Common.Auth;
 using WaAccount.Investments.Commands;
 using WaAccount.Investments.Dto;
+using FromBodyAttribute = Microsoft.Azure.Functions.Worker.Http.FromBodyAttribute;
 using WaAccount.Investments.Queries;
 
 namespace WaAccount.Investments.Functions;
@@ -36,27 +37,15 @@ public class InvestmentsAccountFunctions(UserContext userContext, ISender sender
     }
 
     [Function("Investments_CreateAccount")]
-    public async Task<IActionResult> CreateAccount([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts")] HttpRequest request)
+    public async Task<IActionResult> CreateAccount([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/accounts")] HttpRequest request, [FromBody] CreateAccountRequest body)
     {
-        var body = await request.ReadFromJsonAsync<CreateAccountRequest>();
-        if (body is null)
-        {
-            return new BadRequestObjectResult("Invalid request body.");
-        }
-
         var accountId = await sender.Send(new CreateAccountCommand(userContext.UserId ?? string.Empty, userContext.UserName, userContext.IdentityProvider, body));
         return new ObjectResult(accountId) { StatusCode = StatusCodes.Status201Created };
     }
 
     [Function("Investments_UpdateAccount")]
-    public async Task<IActionResult> UpdateAccount([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/accounts/{accountId:int}")] HttpRequest request, int accountId)
+    public async Task<IActionResult> UpdateAccount([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/accounts/{accountId:int}")] HttpRequest request, int accountId, [FromBody] UpdateAccountRequest body)
     {
-        var body = await request.ReadFromJsonAsync<UpdateAccountRequest>();
-        if (body is null)
-        {
-            return new BadRequestObjectResult("Invalid request body.");
-        }
-
         await sender.Send(new UpdateAccountCommand(accountId, userContext.UserId ?? string.Empty, body));
         return new StatusCodeResult(StatusCodes.Status204NoContent);
     }

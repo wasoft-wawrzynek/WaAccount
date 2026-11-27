@@ -5,33 +5,22 @@ using Microsoft.Azure.Functions.Worker;
 using WaAccount.Common.Auth;
 using WaAccount.Investments.Commands;
 using WaAccount.Investments.Dto;
+using FromBodyAttribute = Microsoft.Azure.Functions.Worker.Http.FromBodyAttribute;
 
 namespace WaAccount.Investments.Functions;
 
 public class InvestmentsLoanFunctions(UserContext userContext, ISender sender)
 {
     [Function("Investments_CreateLoan")]
-    public async Task<IActionResult> CreateLoan([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loans")] HttpRequest request)
+    public async Task<IActionResult> CreateLoan([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "investments/loans")] HttpRequest request, [FromBody] CreateLoanRequest body)
     {
-        var body = await request.ReadFromJsonAsync<CreateLoanRequest>();
-        if (body is null)
-        {
-            return new BadRequestObjectResult("Invalid request body.");
-        }
-
         var loanId = await sender.Send(new CreateLoanCommand(userContext.UserId ?? string.Empty, userContext.UserName, userContext.IdentityProvider, body));
         return new ObjectResult(loanId) { StatusCode = StatusCodes.Status201Created };
     }
 
     [Function("Investments_UpdateLoan")]
-    public async Task<IActionResult> UpdateLoan([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/loans/{loanId:int}")] HttpRequest request, int loanId)
+    public async Task<IActionResult> UpdateLoan([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "investments/loans/{loanId:int}")] HttpRequest request, int loanId, [FromBody] UpdateLoanRequest body)
     {
-        var body = await request.ReadFromJsonAsync<UpdateLoanRequest>();
-        if (body is null)
-        {
-            return new BadRequestObjectResult("Invalid request body.");
-        }
-
         await sender.Send(new UpdateLoanCommand(loanId, userContext.UserId ?? string.Empty, body));
         return new StatusCodeResult(StatusCodes.Status204NoContent);
     }

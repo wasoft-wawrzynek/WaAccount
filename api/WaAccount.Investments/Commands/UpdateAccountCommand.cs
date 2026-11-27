@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
-using WaAccount.Investments.Services;
+using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Commands;
 
@@ -21,7 +21,7 @@ public class UpdateAccountCommandHandler(IAccountRepository accountRepository, I
         var account = await accountRepository.GetByIdAsync(command.AccountId, command.UserId, cancellationToken)
             ?? throw new InvalidOperationException($"Account {command.AccountId} not found.");
 
-        var requestedCurrencyCode = AccountRules.NormalizeCurrencyCode(command.Request.CurrencyCode);
+        var requestedCurrencyCode = InvestmentsCurrency.NormalizeCurrencyCode(command.Request.CurrencyCode);
         if (!string.Equals(account.CurrencyCode, requestedCurrencyCode, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("CurrencyCode cannot be changed after account creation.");
@@ -36,8 +36,8 @@ public class UpdateAccountCommandHandler(IAccountRepository accountRepository, I
             }
         }
 
-        account.Name = AccountRules.NormalizeName(command.Request.Name);
-        account.Description = AccountRules.NormalizePurpose(command.Request.Purpose);
+        account.Name = command.Request.Name.Trim();
+        account.Description = command.Request.Purpose?.Trim() ?? string.Empty;
         account.AccountType = requestedType;
         account.Liquidity = command.Request.Liquidity.ToDomain();
 

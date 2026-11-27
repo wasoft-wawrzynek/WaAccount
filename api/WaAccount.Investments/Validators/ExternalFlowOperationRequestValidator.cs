@@ -25,5 +25,9 @@ public class ExternalFlowOperationRequestValidator : AbstractValidator<ExternalF
             .GreaterThan(0)
             .When(x => x.DestinationAmount.HasValue)
             .WithMessage("DestinationAmount must be greater than 0 when provided.");
+
+        RuleFor(x => x.Notes)
+            .MaximumLength(500)
+            .WithMessage("Notes cannot be longer than 500 characters.");
     }
 }

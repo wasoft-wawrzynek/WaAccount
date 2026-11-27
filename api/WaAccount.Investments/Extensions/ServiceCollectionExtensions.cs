@@ -48,6 +48,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IValidator<IncomeCreditOperationRequest>, IncomeCreditOperationRequestValidator>();
         services.AddScoped<IValidator<LoanInterestAccrualOperationRequest>, LoanInterestAccrualOperationRequestValidator>();
         services.AddScoped<IValidator<MarketValuationAdjustmentOperationRequest>, MarketValuationAdjustmentOperationRequestValidator>();
+        services.AddScoped<IValidator<CreateAccountRequest>, CreateAccountRequestValidator>();
+        services.AddScoped<IValidator<UpdateAccountRequest>, UpdateAccountRequestValidator>();
+        services.AddScoped<IValidator<CreateLoanRequest>, CreateLoanRequestValidator>();
+        services.AddScoped<IValidator<UpdateLoanRequest>, UpdateLoanRequestValidator>();
 
         return services;
     }

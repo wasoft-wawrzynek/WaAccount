@@ -21,4 +21,21 @@ public class OperationRequestValidatorTests
         result.IsValid.Should().BeFalse();
         result.Errors.Select(item => item.ErrorMessage).Should().Contain("CurrentAccountValue cannot be negative.");
     }
+
+    [Fact]
+    public void TransferValidator_WhenNotesAreTooLong_ReturnsError()
+    {
+        var request = new TransferOperationRequest
+        {
+            Amount = 10m,
+            Date = DateTime.UtcNow,
+            SourceAccountId = 1,
+            DestinationAccountId = 2,
+            Notes = new string('a', 501),
+        };
+
+        var result = new TransferOperationRequestValidator().Validate(request);
+
+        result.Errors.Select(item => item.ErrorMessage).Should().Equal("Notes cannot be longer than 500 characters.");
+    }
 }

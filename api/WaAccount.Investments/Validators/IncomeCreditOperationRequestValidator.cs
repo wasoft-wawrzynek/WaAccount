@@ -19,5 +19,9 @@ public class IncomeCreditOperationRequestValidator : AbstractValidator<IncomeCre
         RuleFor(x => x.DestinationAccountId)
             .GreaterThan(0)
             .WithMessage("DestinationAccountId is required for income credit operations.");
+
+        RuleFor(x => x.Notes)
+            .MaximumLength(500)
+            .WithMessage("Notes cannot be longer than 500 characters.");
     }
 }
