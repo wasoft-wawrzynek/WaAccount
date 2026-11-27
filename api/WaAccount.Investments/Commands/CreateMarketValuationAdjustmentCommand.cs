@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
@@ -38,7 +39,10 @@ public class CreateMarketValuationAdjustmentCommandHandler(
         }
 
         // Validate account kind
-        AccountValidationHelper.ValidateMarketValuationAdjustmentAccount(destinationAccount);
+        if (!destinationAccount.IsMarketValued())
+        {
+            throw new InvalidOperationException("Destination account for market valuation adjustment must be a market-valued account.");
+        }
 
         // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);

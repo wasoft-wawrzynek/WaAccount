@@ -13,7 +13,8 @@ builder.ConfigureFunctionsWebApplication();
 
 builder
     .AddAuthentication(builder.Configuration)
-    .AddExceptionHandling();
+    .AddExceptionHandling()
+    .AddRequestValidation();
 
 builder.Services
     .AddInvoices(builder.Configuration)

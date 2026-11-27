@@ -31,4 +31,10 @@ internal static class SetupExtensions
         builder.UseMiddleware<ExceptionHandlingMiddleware>();
         return builder;
     }
+
+    public static IFunctionsWorkerApplicationBuilder AddRequestValidation(this IFunctionsWorkerApplicationBuilder builder)
+    {
+        builder.UseMiddleware<RequestValidationMiddleware>();
+        return builder;
+    }
 }

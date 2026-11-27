@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
@@ -38,7 +39,10 @@ public class CreateIncomeCreditCommandHandler(
         }
 
         // Validate account kind
-        AccountValidationHelper.ValidateIncomeCreditAccount(destinationAccount);
+        if (!destinationAccount.IsCapitalProtected())
+        {
+            throw new InvalidOperationException("Destination account for income credit must be a capital protected account.");
+        }
 
         // Build operation entries
         var entries = (

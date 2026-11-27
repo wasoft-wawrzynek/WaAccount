@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
@@ -54,14 +55,27 @@ public class UpdateExternalFlowCommandHandler(
             throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
         }
 
-        // Validate account kinds
-        AccountValidationHelper.ValidateExternalFlowAccounts(sourceAccount, destinationAccount, request.DestinationAmount);
+        // Validate account kind and destination amount against account currency
+        // (the request validator ensures exactly one of the accounts is set)
+        var account = sourceAccount ?? destinationAccount!;
+        if (account.IsLoan())
+        {
+            var label = sourceAccount is not null ? "Source" : "Destination";
+            throw new InvalidOperationException($"{label} account for external flow cannot be a loan account.");
+        }
+
+        if (account.IsInMainCurrency() && request.DestinationAmount.HasValue)
+        {
+            throw new InvalidOperationException("DestinationAmount must be empty when external-flow account is in PLN.");
+        }
+
+        if (!account.IsInMainCurrency() && !request.DestinationAmount.HasValue)
+        {
+            throw new InvalidOperationException("DestinationAmount is required when external-flow account currency differs from PLN.");
+        }
 
         // Build operation entries
-        var account = sourceAccount ?? destinationAccount;
-        var isMainCurrency = InvestmentsCurrency.IsMainCurrencyCode(account?.CurrencyCode);
-        var resolvedDestinationAmount = isMainCurrency ? null : request.DestinationAmount;
-        var entries = BuildEntries(request.SourceAccountId, request.DestinationAccountId, request.Amount, resolvedDestinationAmount);
+        var entries = BuildEntries(request.SourceAccountId, request.DestinationAccountId, request.Amount, request.DestinationAmount);
 
         // Load existing operations
         var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
@@ -134,28 +148,23 @@ public class UpdateExternalFlowCommandHandler(
             );
         }
 
-        if (sourceAccountId.HasValue)
-        {
-            return (
-                new List<InternalOperationEntry>
+        return (
+            new List<InternalOperationEntry>
+            {
+                new()
                 {
-                    new()
-                    {
-                        AccountId = sourceAccountId.Value,
-                        Amount = -(destinationAmount ?? amount),
-                    }
-                },
-                new List<ExternalOperationEntry>
-                {
-                    new()
-                    {
-                        Amount = -amount,
-                        CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
-                    }
+                    AccountId = sourceAccountId!.Value,
+                    Amount = -(destinationAmount ?? amount),
                 }
-            );
-        }
-
-        throw new InvalidOperationException("External flow requires source or destination account.");
+            },
+            new List<ExternalOperationEntry>
+            {
+                new()
+                {
+                    Amount = -amount,
+                    CurrencyCode = InvestmentsCurrency.MainCurrencyCode,
+                }
+            }
+        );
     }
 }

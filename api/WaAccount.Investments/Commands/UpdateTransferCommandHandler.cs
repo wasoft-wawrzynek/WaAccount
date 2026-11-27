@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
@@ -50,14 +51,17 @@ public class UpdateTransferCommandHandler(
             throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
         }
 
-        // Validate account kinds
-        AccountValidationHelper.ValidateTransferAccounts(sourceAccount, destinationAccount, request.DestinationAmount);
+        // Validate destination amount against account currencies
+        var sameCurrency = sourceAccount.HasSameCurrencyAs(destinationAccount);
+        if (sameCurrency && request.DestinationAmount.HasValue)
+        {
+            throw new InvalidOperationException("DestinationAmount must be empty when transfer currencies are identical.");
+        }
 
-        // Resolve destination amount based on currency match
-        var sameCurrency = InvestmentsCurrency.HaveSameCurrencyCodes(
-            sourceAccount.CurrencyCode,
-            destinationAccount.CurrencyCode);
-        var resolvedDestinationAmount = sameCurrency ? null : request.DestinationAmount;
+        if (!sameCurrency && !request.DestinationAmount.HasValue)
+        {
+            throw new InvalidOperationException("DestinationAmount is required when transfer currencies differ.");
+        }
 
         // Build operation entries
         var entries = (
@@ -71,7 +75,7 @@ public class UpdateTransferCommandHandler(
                 new()
                 {
                     AccountId = request.DestinationAccountId,
-                    Amount = resolvedDestinationAmount ?? request.Amount,
+                    Amount = request.DestinationAmount ?? request.Amount,
                 }
             },
             ExternalEntries: new List<ExternalOperationEntry>()
