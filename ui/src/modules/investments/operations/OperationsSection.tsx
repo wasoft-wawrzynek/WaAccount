@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ApiError } from '../../../api';
 import { deleteInvestmentOperation } from '../../../api/investments/endpoints';
 import type { OperationItem } from '../../../api/investments/models';
 import { ErrorBanner } from '../../../components/ui/ErrorBanner';
 import { Panel } from '../../../components/ui/Panel';
+import { useConfirmedAction } from '../../../hooks/useConfirmedAction';
 import { OperationActionButton } from './OperationActionButton';
 import { OperationDialog } from './OperationDialog';
 import { createDraftFromOperation, createOperationDraft, type ContextAccount, type OperationDraft } from './operationForm';
@@ -32,25 +32,12 @@ export function OperationsSection({ operations, contextAccount, actions, onChang
   const { t } = useTranslation();
   const canManage = actions !== undefined;
   const [draft, setDraft] = useState<OperationDraft | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
+  const deleteAction = useConfirmedAction(onChanged);
 
-  const deleteOperation = async (operation: OperationItem) => {
-    if (!window.confirm(t('investments.edit.confirmDeleteOperation'))) {
-      return;
-    }
-
-    try {
-      setDeleting(true);
-      setDeleteError('');
-      await deleteInvestmentOperation(operation.id);
-      await onChanged();
-    } catch (err) {
-      setDeleteError((err as ApiError).message || t('common.error'));
-    } finally {
-      setDeleting(false);
-    }
-  };
+  const deleteOperation = (operation: OperationItem) => deleteAction.run(
+    t('investments.edit.confirmDeleteOperation'),
+    () => deleteInvestmentOperation(operation.id)
+  );
 
   return (
     <>
@@ -66,13 +53,13 @@ export function OperationsSection({ operations, contextAccount, actions, onChang
         </div>
       ) : null}
 
-      <ErrorBanner message={deleteError} />
+      <ErrorBanner message={deleteAction.error} />
 
       <Panel title={t('investments.detail.operationsTitle')}>
         <OperationsTable
           operations={operations}
           canManage={canManage}
-          busy={deleting}
+          busy={deleteAction.busy}
           onEditOperation={(operation) => setDraft(createDraftFromOperation(operation))}
           onDeleteOperation={deleteOperation}
         />
