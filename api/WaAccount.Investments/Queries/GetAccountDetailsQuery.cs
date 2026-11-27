@@ -34,7 +34,7 @@ public class GetAccountDetailsQueryHandler(
                 item.SourceAccountId == request.AccountId ||
                 item.DestinationAccountId == request.AccountId)
             .ToList();
-        var plnValuation = await accountBalancePlnValuationService.BuildAsync([account], state.AccountBalances, state.MainBalance, cancellationToken);
+        var approximatePlnBalances = await accountBalancePlnValuationService.GetApproximatePlnBalancesAsync([account], state.AccountBalances, cancellationToken);
         var accountLookup = OperationMapping.CreateAccountLookup(allAccounts);
 
         return new AccountDetails
@@ -49,7 +49,7 @@ public class GetAccountDetailsQueryHandler(
             CreatedAt = account.CreatedAt,
             UpdatedAt = account.CreatedAt,
             Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
-            ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
+            ApproximateBalancePln = approximatePlnBalances.TryGetValue(account.Id, out var approximateBalancePln)
                 ? approximateBalancePln
                 : null,
             Operations = projectionsForAccount.Select(item => OperationMapping.ToItem(item, accountLookup)).ToList()

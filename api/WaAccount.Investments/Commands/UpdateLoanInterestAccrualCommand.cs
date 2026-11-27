@@ -4,7 +4,6 @@ using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
 using WaAccount.Investments.Dto;
 using WaAccount.Investments.Extensions;
-using WaAccount.Investments.Helpers;
 using WaAccount.Investments.Services;
 using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
 
@@ -26,11 +25,16 @@ public class UpdateLoanInterestAccrualCommandHandler(
         var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
             ?? throw new InvalidOperationException($"Operation {operationId} not found.");
 
-        OperationTypeGuard.EnsureType(existingOperation, DbOperationType.LoanInterestAccrual);
+        // An update must never convert an operation into another type (e.g. a year-end interest accrual into a transfer)
+        if (existingOperation.Type != DbOperationType.LoanInterestAccrual)
+        {
+            throw new InvalidOperationException(
+                $"Operation {existingOperation.Id} is of type {existingOperation.Type} and cannot be updated as {DbOperationType.LoanInterestAccrual}.");
+        }
 
         // Normalize input
-        var operationDate = NormalizeHelper.NormalizeDate(request.Date);
-        var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
+        var operationDate = request.Date.AsUtc();
+        var operationNotes = request.Notes.TrimToNull();
 
         // Load accounts (the full list is also needed for ledger validation)
         var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);

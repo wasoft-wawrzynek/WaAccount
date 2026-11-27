@@ -23,7 +23,7 @@ public class GetInvestmentsSummaryQueryHandler(
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
         var state = LedgerState.Build(allOperations, allAccounts);
         var activeAccounts = allAccounts.Where(item => item.IsActive).ToList();
-        var plnValuation = await accountBalancePlnValuationService.BuildAsync(allAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
+        var approximatePlnBalances = await accountBalancePlnValuationService.GetApproximatePlnBalancesAsync(allAccounts, state.AccountBalances, cancellationToken);
         var loanAccountIds = activeAccounts
             .Where(item => item.AccountType == WaAccount.Investments.Database.Models.AccountType.Loan)
             .Select(item => item.Id)
@@ -39,7 +39,7 @@ public class GetInvestmentsSummaryQueryHandler(
         return new InvestmentsSummary
         {
             MainBalance = state.MainBalance,
-            MainBalanceWithEstimatedPln = plnValuation.MainBalance,
+            MainBalanceWithEstimatedPln = state.MainBalance + approximatePlnBalances.Values.Sum(value => value ?? 0m),
             TotalDeposited = state.TotalDeposited,
             TotalWithdrawn = state.TotalWithdrawn,
             TotalLoanDisbursed = state.TotalLoanDisbursed,

@@ -154,22 +154,12 @@ public class GetDiversificationSummaryQueryTests
 
     private sealed class StubAccountBalancePlnValuationService(IReadOnlyDictionary<int, decimal?> accountBalances) : IAccountBalancePlnValuationService
     {
-        public Task<AccountBalancePlnValuation> BuildAsync(
+        public Task<Dictionary<int, decimal?>> GetApproximatePlnBalancesAsync(
             IReadOnlyCollection<Account> accounts,
             IReadOnlyDictionary<int, decimal> accountBalancesById,
-            decimal mainBalance,
-            CancellationToken cancellationToken = default)
-        {
-            var balances = accounts
-                .ToDictionary(
-                    account => account.Id,
-                    account => accountBalances.TryGetValue(account.Id, out var value) ? value : null);
-
-            return Task.FromResult(new AccountBalancePlnValuation
-            {
-                AccountBalances = balances,
-                MainBalance = mainBalance,
-            });
-        }
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(accounts.ToDictionary(
+                account => account.Id,
+                account => accountBalances.TryGetValue(account.Id, out var value) ? value : null));
     }
 }

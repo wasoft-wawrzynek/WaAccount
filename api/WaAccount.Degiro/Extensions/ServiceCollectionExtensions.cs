@@ -31,18 +31,8 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceProvider RunDegiro(this IServiceProvider serviceProvider)
-    {
-        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-        var shouldMigrate = configuration.GetValue<bool?>("RunMigrations") ?? false;
-        if (!shouldMigrate)
-        {
-            return serviceProvider;
-        }
-
-        serviceProvider.MigrateDegiroDatabase();
-        return serviceProvider;
-    }
+    public static IServiceProvider RunDegiro(this IServiceProvider serviceProvider) =>
+        serviceProvider.MigrateIfEnabled(provider => provider.MigrateDegiroDatabase());
 
     private static IServiceCollection AddCsvProcessors(this IServiceCollection services)
     { 

@@ -9,7 +9,7 @@ namespace WaAccount.Investments.Tests.Unit;
 public class AccountBalancePlnValuationServiceTests
 {
     [Fact]
-    public async Task BuildAsync_WhenForeignCurrencyAccountExists_ReturnsApproximatePlnAndExtendedMainBalance()
+    public async Task GetApproximatePlnBalancesAsync_WhenForeignCurrencyAccountExists_ReturnsApproximatePln()
     {
         var client = new StubNbpExchangeRateClient();
         client.SetResponse("EUR", new NbpExchangeRateResult("EUR", 4.25m, TestDate));
@@ -26,15 +26,14 @@ public class AccountBalancePlnValuationServiceTests
             [2] = 200m,
         };
 
-        var result = await service.BuildAsync(accounts, balances, mainBalance: 1000m);
+        var result = await service.GetApproximatePlnBalancesAsync(accounts, balances);
 
-        result.AccountBalances[1].Should().BeNull();
-        result.AccountBalances[2].Should().Be(850m);
-        result.MainBalance.Should().Be(1850m);
+        result[1].Should().BeNull();
+        result[2].Should().Be(850m);
     }
 
     [Fact]
-    public async Task BuildAsync_WhenRateIsUnavailable_UsesSoftFallbackWithoutThrowing()
+    public async Task GetApproximatePlnBalancesAsync_WhenRateIsUnavailable_UsesSoftFallbackWithoutThrowing()
     {
         var client = new StubNbpExchangeRateClient();
         client.SetResponse("USD", null);
@@ -49,14 +48,13 @@ public class AccountBalancePlnValuationServiceTests
             [5] = 10m,
         };
 
-        var result = await service.BuildAsync(accounts, balances, mainBalance: 500m);
+        var result = await service.GetApproximatePlnBalancesAsync(accounts, balances);
 
-        result.AccountBalances[5].Should().BeNull();
-        result.MainBalance.Should().Be(500m);
+        result[5].Should().BeNull();
     }
 
     [Fact]
-    public async Task BuildAsync_WhenMultipleAccountsShareCurrency_CallsNbpClientOncePerCurrency()
+    public async Task GetApproximatePlnBalancesAsync_WhenMultipleAccountsShareCurrency_CallsNbpClientOncePerCurrency()
     {
         var client = new StubNbpExchangeRateClient();
         client.SetResponse("EUR", new NbpExchangeRateResult("EUR", 4m, TestDate));
@@ -76,14 +74,14 @@ public class AccountBalancePlnValuationServiceTests
             [3] = 4m,
         };
 
-        await service.BuildAsync(accounts, balances, mainBalance: 0m);
+        await service.GetApproximatePlnBalancesAsync(accounts, balances);
 
         client.RequestedCurrencies.Should().BeEquivalentTo(["EUR", "USD"]);
         client.RequestedCurrencies.Should().HaveCount(2);
     }
 
     [Fact]
-    public async Task BuildAsync_WhenForeignLoanAccountExists_IgnoresItInPlnValuation()
+    public async Task GetApproximatePlnBalancesAsync_WhenForeignLoanAccountExists_IgnoresItInPlnValuation()
     {
         var client = new StubNbpExchangeRateClient();
         client.SetResponse("USD", new NbpExchangeRateResult("USD", 3.9m, TestDate));
@@ -98,10 +96,9 @@ public class AccountBalancePlnValuationServiceTests
             [9] = 100m,
         };
 
-        var result = await service.BuildAsync(accounts, balances, mainBalance: 700m);
+        var result = await service.GetApproximatePlnBalancesAsync(accounts, balances);
 
-        result.AccountBalances[9].Should().BeNull();
-        result.MainBalance.Should().Be(700m);
+        result[9].Should().BeNull();
         client.RequestedCurrencies.Should().BeEmpty();
     }
 

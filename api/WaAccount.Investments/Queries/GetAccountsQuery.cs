@@ -23,7 +23,7 @@ public class GetAccountsQueryHandler(
         var allAccounts = await accountRepository.GetByUserIdAsync(request.UserId, includeInactive: true, cancellationToken);
         var state = LedgerState.Build(allOperations, allAccounts);
         var accounts = request.IncludeArchived ? allAccounts : allAccounts.Where(item => item.IsActive).ToList();
-        var plnValuation = await accountBalancePlnValuationService.BuildAsync(accounts, state.AccountBalances, state.MainBalance, cancellationToken);
+        var approximatePlnBalances = await accountBalancePlnValuationService.GetApproximatePlnBalancesAsync(accounts, state.AccountBalances, cancellationToken);
 
         return accounts
             .Select(account => new AccountItem
@@ -36,7 +36,7 @@ public class GetAccountsQueryHandler(
                 Liquidity = account.Liquidity.ToContract(),
                 IsArchived = !account.IsActive,
                 Balance = state.AccountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
-                ApproximateBalancePln = plnValuation.AccountBalances.TryGetValue(account.Id, out var approximateBalancePln)
+                ApproximateBalancePln = approximatePlnBalances.TryGetValue(account.Id, out var approximateBalancePln)
                     ? approximateBalancePln
                     : null,
                 CreatedAt = account.CreatedAt,

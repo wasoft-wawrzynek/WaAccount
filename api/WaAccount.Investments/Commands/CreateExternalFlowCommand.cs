@@ -23,8 +23,8 @@ public class CreateExternalFlowCommandHandler(
         var (userId, request) = command;
 
         // Normalize input
-        var operationDate = NormalizeHelper.NormalizeDate(request.Date);
-        var operationNotes = NormalizeHelper.NormalizeNotes(request.Notes);
+        var operationDate = request.Date.AsUtc();
+        var operationNotes = request.Notes.TrimToNull();
 
         // Load accounts (the full list is also needed for ledger validation)
         var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);

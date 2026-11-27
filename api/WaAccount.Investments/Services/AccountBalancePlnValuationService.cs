@@ -1,45 +1,35 @@
 using Microsoft.Extensions.Logging;
 using WaAccount.Common.Currency;
 using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Extensions;
 using WaAccount.Investments.Helpers;
 
 namespace WaAccount.Investments.Services;
 
 public interface IAccountBalancePlnValuationService
 {
-    Task<AccountBalancePlnValuation> BuildAsync(
+    /// <summary>
+    /// Estimates the PLN value of each foreign-currency, non-loan account's balance using today's NBP rate.
+    /// The result has an entry for every account; it is null for PLN accounts, loans and currencies without a rate.
+    /// </summary>
+    Task<Dictionary<int, decimal?>> GetApproximatePlnBalancesAsync(
         IReadOnlyCollection<Account> accounts,
         IReadOnlyDictionary<int, decimal> accountBalances,
-        decimal mainBalance,
         CancellationToken cancellationToken = default);
 }
 
 public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchangeRateClient, ILogger<AccountBalancePlnValuationService> logger) : IAccountBalancePlnValuationService
 {
-    public async Task<AccountBalancePlnValuation> BuildAsync(
+    public async Task<Dictionary<int, decimal?>> GetApproximatePlnBalancesAsync(
         IReadOnlyCollection<Account> accounts,
         IReadOnlyDictionary<int, decimal> accountBalances,
-        decimal mainBalance,
         CancellationToken cancellationToken = default)
     {
-        var approximateBalancePlnByAccountId = accounts.ToDictionary(account => account.Id, _ => (decimal?)null);
+        var approximatePlnBalances = accounts.ToDictionary(account => account.Id, _ => (decimal?)null);
 
-        var accountsToConvert = accounts
-            .Where(account =>
-                account.AccountType != AccountType.Loan &&
-                !CurrencyHelper.IsMainCurrencyCode(account.CurrencyCode))
-            .Select(account => new AccountToConvert
-            {
-                AccountId = account.Id,
-                CurrencyCode = CurrencyHelper.NormalizeCurrencyCode(account.CurrencyCode),
-                Balance = accountBalances.TryGetValue(account.Id, out var balance) ? balance : 0m,
-            })
-            .ToList();
-
-        var additionalMainBalance = 0m;
-        var accountsByCurrency = accountsToConvert
-            .GroupBy(item => item.CurrencyCode, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        var accountsByCurrency = accounts
+            .Where(account => !account.IsLoan() && !account.IsInMainCurrency())
+            .GroupBy(account => CurrencyHelper.NormalizeCurrencyCode(account.CurrencyCode), StringComparer.OrdinalIgnoreCase);
 
         foreach (var currencyGroup in accountsByCurrency)
         {
@@ -51,17 +41,12 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
 
             foreach (var account in currencyGroup)
             {
-                var approximatePln = decimal.Round(account.Balance * rate.Value, 2, MidpointRounding.AwayFromZero);
-                approximateBalancePlnByAccountId[account.AccountId] = approximatePln;
-                additionalMainBalance += approximatePln;
+                var balance = accountBalances.TryGetValue(account.Id, out var value) ? value : 0m;
+                approximatePlnBalances[account.Id] = decimal.Round(balance * rate.Value, 2, MidpointRounding.AwayFromZero);
             }
         }
 
-        return new AccountBalancePlnValuation
-        {
-            AccountBalances = approximateBalancePlnByAccountId,
-            MainBalance = mainBalance + additionalMainBalance,
-        };
+        return approximatePlnBalances;
     }
 
     private async Task<decimal?> TryGetRateAsync(string currencyCode, CancellationToken cancellationToken)
@@ -82,14 +67,5 @@ public class AccountBalancePlnValuationService(INbpExchangeRateClient nbpExchang
             logger.LogWarning(exception, "NBP rate retrieval failed for currency {CurrencyCode}. Skipping PLN estimation.", currencyCode);
             return null;
         }
-    }
-
-    private sealed class AccountToConvert
-    {
-        public int AccountId { get; init; }
-
-        public string CurrencyCode { get; init; } = string.Empty;
-
-        public decimal Balance { get; init; }
     }
 }

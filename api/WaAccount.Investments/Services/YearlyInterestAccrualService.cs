@@ -65,7 +65,7 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
                     continue;
                 }
 
-                if (await operationRepository.HasInterestAccrualAsync(loan.AccountId, year, cancellationToken))
+                if (HasInterestAccrual(operations, loan.AccountId, year))
                 {
                     result.SkippedOperations++;
                     continue;
@@ -130,19 +130,12 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
         return result;
     }
 
-    private static DateTime GetWarsawYearEndUtc(int year)
-    {
-        var warsawYearEnd = new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Unspecified);
+    private static bool HasInterestAccrual(IEnumerable<Operation> operations, int loanAccountId, int year) => operations.Any(operation =>
+        operation.Type == OperationType.LoanInterestAccrual &&
+        operation.Date.Year == year &&
+        operation.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0));
 
-        try
-        {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
-            return TimeZoneInfo.ConvertTimeToUtc(warsawYearEnd, zone);
-        }
-        catch (TimeZoneNotFoundException)
-        {
-            var zone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
-            return TimeZoneInfo.ConvertTimeToUtc(warsawYearEnd, zone);
-        }
-    }
+    private static DateTime GetWarsawYearEndUtc(int year) => TimeZoneInfo.ConvertTimeToUtc(
+        new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Unspecified),
+        TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw"));
 }

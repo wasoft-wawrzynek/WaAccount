@@ -42,10 +42,10 @@ public class GetDiversificationSummaryQueryHandler(
             .Where(account => account.IsActive && account.AccountType != AccountType.Loan)
             .ToList();
 
-        var plnValuation = await accountBalancePlnValuationService.BuildAsync(nonLoanAccounts, state.AccountBalances, state.MainBalance, cancellationToken);
+        var approximatePlnBalances = await accountBalancePlnValuationService.GetApproximatePlnBalancesAsync(nonLoanAccounts, state.AccountBalances, cancellationToken);
 
         var projections = nonLoanAccounts
-            .Select(account => ToProjection(account, state.AccountBalances, plnValuation.AccountBalances))
+            .Select(account => ToProjection(account, state.AccountBalances, approximatePlnBalances))
             .ToList();
 
         var totalValuedPln = projections

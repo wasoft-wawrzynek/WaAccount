@@ -23,8 +23,6 @@ public interface IOperationRepository
 
     Task<Operation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default);
 
-    Task<bool> HasInterestAccrualAsync(int loanAccountId, int year, CancellationToken cancellationToken = default);
-
     /// <param name="valuationUpdates">Deltas of other market valuations to rewrite in the same save (see MarketValuationRebalancer).</param>
     Task<Operation> AddAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default);
 
@@ -137,20 +135,6 @@ public class OperationRepository(InvestmentsDbContext dbContext) : IOperationRep
             .FirstOrDefaultAsync(item => item.Id == operationId && item.UserId == userId, cancellationToken);
     }
 
-    public async Task<bool> HasInterestAccrualAsync(int loanAccountId, int year, CancellationToken cancellationToken = default)
-    {
-        var periodStart = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var periodEnd = periodStart.AddYears(1);
-
-        return await dbContext.Operations
-            .AsNoTracking()
-            .AnyAsync(item =>
-                item.Type == OperationType.LoanInterestAccrual &&
-                item.Date >= periodStart &&
-                item.Date < periodEnd &&
-                item.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0),
-                cancellationToken);
-    }
 
     public async Task<Operation> AddAsync(Operation operation, IReadOnlyCollection<ValuationDeltaUpdate>? valuationUpdates = null, CancellationToken cancellationToken = default)
     {
