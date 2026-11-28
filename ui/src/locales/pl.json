@@ -260,7 +260,6 @@
   "investments": {
     "title": "Inwestycje",
     "types": {
-      "ExternalFlow": "Przepływ zewnętrzny",
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
       "LoanDisbursement": "Wypłata pożyczki",
@@ -271,7 +270,6 @@
       "Transfer": "Transfer"
     },
     "typesShort": {
-      "ExternalFlow": "Zewn.",
       "Deposit": "Wpłata",
       "Withdrawal": "Wypłata",
       "LoanDisbursement": "Wypłata pożyczki",
@@ -307,14 +305,7 @@
       "accountsTitle": "Konta",
       "loansTitle": "Pożyczki",
       "noLoans": "Brak pożyczek.",
-      "table": {
-        "date": "Data",
-        "type": "Typ",
-        "loan": "Pożyczka",
-        "amount": "Kwota"
-      },
       "external": {
-        "title": "Przepływy zewnętrzne",
         "cards": {
           "totalDeposited": "Suma depozytów",
           "totalDepositedHint": "Łączna wartość przelewów do funduszu.",
@@ -385,8 +376,8 @@
       "accountCurrencyLabel": "Waluta",
       "accountKindLabel": "Typ",
       "accountLiquidityLabel": "Dostępność",
-      "loanNamePlaceholder": "Nazwa pożyczki",
-      "loanPurposePlaceholder": "Cel pożyczki",
+      "loanNameLabel": "Nazwa pożyczki",
+      "loanPurposeLabel": "Cel pożyczki",
       "amountLabel": "Kwota",
       "destinationAmountLabel": "Kwota docelowa",
       "withdrawnAmountLabel": "Kwota wypłacona",
@@ -394,7 +385,6 @@
       "dateLabel": "Data",
       "sourceAccountLabel": "Konto źródłowe",
       "destinationAccountLabel": "Konto docelowe",
-      "interestYearLabel": "Rok odsetek",
       "notesLabel": "Notatka",
       "noAccounts": "Brak kont.",
       "accountNameRequired": "Nazwa konta jest wymagana.",
@@ -407,8 +397,6 @@
       "destinationAccountRequired": "Wybierz konto docelowe dla tej operacji.",
       "accountsMustDiffer": "Konto źródłowe i docelowe muszą być różne.",
       "insufficientBalance": "To konto nie posiada dostępnych środków do wykonania tej operacji.",
-      "loanRequired": "Wybierz pożyczkę dla tej operacji.",
-      "interestYearRequired": "Rok odsetek jest wymagany.",
       "actions": {
         "deposit": "Dodaj wpłatę",
         "withdrawal": "Dodaj wypłatę",

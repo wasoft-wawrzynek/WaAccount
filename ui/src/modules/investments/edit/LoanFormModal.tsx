@@ -64,23 +64,21 @@ export function LoanFormModal({ loan, onClose, onSaved }: Props) {
     >
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label htmlFor={`${fieldId}-name`} className={compactLabelClass}>{t('investments.edit.loanNamePlaceholder')}</label>
+          <label htmlFor={`${fieldId}-name`} className={compactLabelClass}>{t('investments.edit.loanNameLabel')}</label>
           <input
             id={`${fieldId}-name`}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder={t('investments.edit.loanNamePlaceholder')}
             className={inputClass}
             disabled={saving}
           />
         </div>
         <div>
-          <label htmlFor={`${fieldId}-purpose`} className={compactLabelClass}>{t('investments.edit.loanPurposePlaceholder')}</label>
+          <label htmlFor={`${fieldId}-purpose`} className={compactLabelClass}>{t('investments.edit.loanPurposeLabel')}</label>
           <input
             id={`${fieldId}-purpose`}
             value={purpose}
             onChange={(event) => setPurpose(event.target.value)}
-            placeholder={t('investments.edit.loanPurposePlaceholder')}
             className={inputClass}
             disabled={saving}
           />

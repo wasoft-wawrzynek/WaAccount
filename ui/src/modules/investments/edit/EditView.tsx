@@ -13,7 +13,7 @@ import { ErrorBanner } from '../../../components/ui/ErrorBanner';
 import { useAsyncData } from '../../../hooks/useAsyncData';
 import { useConfirmedAction } from '../../../hooks/useConfirmedAction';
 import { investmentsPaths } from '../routes';
-import { getAccountKindName, getAccountLiquidityName } from '../shared/enumLabels';
+import { describeAccount } from '../shared/accountLabels';
 import { formatApproximatePln, formatCurrency } from '../shared/helpers';
 import { AccountFormModal } from './AccountFormModal';
 import { EditableListRow, EditableListSection } from './EditableList';
@@ -61,11 +61,7 @@ export function EditView() {
             key={account.id}
             detailsPath={investmentsPaths.accountDetails('edit', account.id)}
             title={account.name}
-            subtitle={[
-              account.currencyCode,
-              t(`investments.accountKind.${getAccountKindName(account.kind)}`),
-              t(`investments.accountLiquidity.${getAccountLiquidityName(account.liquidity)}`),
-            ].join(' · ')}
+            subtitle={describeAccount(account, t)}
             amount={formatCurrency(account.balance, account.currencyCode)}
             amountHint={formatApproximatePln(account.approximateBalancePln)}
             removeLabel={t('investments.edit.archiveAccountButton')}

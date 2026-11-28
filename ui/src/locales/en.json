@@ -260,7 +260,6 @@
   "investments": {
     "title": "Investments",
     "types": {
-      "ExternalFlow": "External flow",
       "Deposit": "Deposit",
       "Withdrawal": "Withdrawal",
       "LoanDisbursement": "Loan withdrawal",
@@ -271,7 +270,6 @@
       "Transfer": "Transfer"
     },
     "typesShort": {
-      "ExternalFlow": "External",
       "Deposit": "Deposit",
       "Withdrawal": "Withdrawal",
       "LoanDisbursement": "Loan draw",
@@ -307,14 +305,7 @@
       "accountsTitle": "Accounts",
       "loansTitle": "Loans",
       "noLoans": "No loans yet.",
-      "table": {
-        "date": "Date",
-        "type": "Type",
-        "loan": "Loan",
-        "amount": "Amount"
-      },
       "external": {
-        "title": "External flows",
         "cards": {
           "totalDeposited": "Total deposited",
           "totalDepositedHint": "Total value of transfers deposited into the fund.",
@@ -385,8 +376,8 @@
       "accountCurrencyLabel": "Currency",
       "accountKindLabel": "Type",
       "accountLiquidityLabel": "Availability",
-      "loanNamePlaceholder": "Loan name",
-      "loanPurposePlaceholder": "Loan purpose",
+      "loanNameLabel": "Loan name",
+      "loanPurposeLabel": "Loan purpose",
       "amountLabel": "Amount",
       "destinationAmountLabel": "Destination amount",
       "withdrawnAmountLabel": "Amount withdrawn",
@@ -394,7 +385,6 @@
       "dateLabel": "Date",
       "sourceAccountLabel": "Source account",
       "destinationAccountLabel": "Destination account",
-      "interestYearLabel": "Interest year",
       "notesLabel": "Notes",
       "noAccounts": "No accounts yet.",
       "accountNameRequired": "Account name is required.",
@@ -407,8 +397,6 @@
       "destinationAccountRequired": "Select a destination account for this operation.",
       "accountsMustDiffer": "Source and destination account must be different.",
       "insufficientBalance": "This account has no available funds for this operation.",
-      "loanRequired": "Select a loan for this operation.",
-      "interestYearRequired": "Interest year is required.",
       "actions": {
         "deposit": "Add deposit",
         "withdrawal": "Add withdrawal",

@@ -5,7 +5,7 @@ import { LoadingCard } from '../../../components/LoadingCard';
 import { useAsyncData } from '../../../hooks/useAsyncData';
 import { OperationKind } from '../operations/operationKinds';
 import { OperationsSection, type OperationAction } from '../operations/OperationsSection';
-import { getAccountKindName, getAccountLiquidityName } from '../shared/enumLabels';
+import { describeAccount } from '../shared/accountLabels';
 import { formatApproximatePln, formatCurrency } from '../shared/helpers';
 import { DetailsHeader } from './DetailsHeader';
 import { DetailsLoadError } from './DetailsLoadError';
@@ -33,11 +33,7 @@ export function AccountDetailsView({ canManage, accountId, onBack }: Props) {
     <section className="space-y-4">
       <DetailsHeader
         title={details.name}
-        subtitle={[
-          details.currencyCode,
-          t(`investments.accountKind.${getAccountKindName(details.kind)}`),
-          t(`investments.accountLiquidity.${getAccountLiquidityName(details.liquidity)}`),
-        ].join(' · ')}
+        subtitle={describeAccount(details, t)}
         balance={formatCurrency(details.balance, details.currencyCode)}
         balanceHint={formatApproximatePln(details.approximateBalancePln)}
         onBack={onBack}

@@ -4,7 +4,7 @@ import {
   type DiversificationCategoryBreakdown,
   type DiversificationSummary,
 } from '../../../../api/investments/models';
-import { getAccountLiquidityName } from '../../shared/enumLabels';
+import { getAccountLiquidityLabelKey } from '../../shared/accountLabels';
 
 export interface DimensionCategory {
   id: string;
@@ -26,7 +26,7 @@ export function buildDimensions(summary: DiversificationSummary, t: TFunction): 
       title: t('investments.analysis.diversification.dimensions.liquidity'),
       categories: summary.availabilityCategories.map((item) => ({
         id: `availability-${item.liquidity}`,
-        label: t(`investments.accountLiquidity.${getAccountLiquidityName(item.liquidity)}`),
+        label: t(getAccountLiquidityLabelKey(item.liquidity)),
         breakdown: item.breakdown,
       })),
     },

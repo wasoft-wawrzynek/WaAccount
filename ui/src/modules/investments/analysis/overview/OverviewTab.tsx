@@ -4,7 +4,7 @@ import { InvestmentAccountKind } from '../../../../api/investments/models';
 import { ErrorBanner } from '../../../../components/ui/ErrorBanner';
 import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { DetailsLink } from '../../shared/DetailsLink';
-import { getAccountKindName } from '../../shared/enumLabels';
+import { getAccountKindLabelKey } from '../../shared/accountLabels';
 import { formatApproximatePln, formatCurrency } from '../../shared/helpers';
 import { StatCard } from '../../shared/StatCard';
 import { investmentsPaths } from '../../routes';
@@ -79,7 +79,7 @@ export function OverviewTab() {
                 <div className="min-w-0">
                   <p className="font-semibold text-dark-900 dark:text-dark-100 truncate">{account.name}</p>
                   <p className="text-xs text-dark-500 dark:text-dark-400 truncate">
-                    {account.currencyCode} · {t(`investments.accountKind.${getAccountKindName(account.kind)}`)}
+                    {account.currencyCode} · {t(getAccountKindLabelKey(account.kind))}
                   </p>
                 </div>
                 <div className="text-right whitespace-nowrap">

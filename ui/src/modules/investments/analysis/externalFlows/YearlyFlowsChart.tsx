@@ -14,7 +14,7 @@ import {
 import type { ExternalFlowYearlyPoint } from '../../../../api/investments/models';
 import { ChartTooltipCard } from '../../../../components/charts/ChartTooltipCard';
 import { useChartColors } from '../../../../components/charts/chartTheme';
-import { formatCurrency } from '../../shared/helpers';
+import { formatCurrency, getFormatLocale } from '../../shared/helpers';
 
 const CHART_HEIGHT = 256;
 const CHART_MARGIN = { top: 12, bottom: 4, left: 4 };
@@ -40,7 +40,7 @@ export function YearlyFlowsChart({ points }: Props) {
   ];
 
   const compactFormatter = useMemo(
-    () => new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }),
+    () => new Intl.NumberFormat(getFormatLocale(i18n.language), { notation: 'compact', maximumFractionDigits: 1 }),
     [i18n.language]
   );
 

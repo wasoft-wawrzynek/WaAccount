@@ -17,6 +17,7 @@ import { ErrorBanner } from '../../../components/ui/ErrorBanner';
 import { compactLabelClass, inputClass } from '../../../components/ui/formStyles';
 import { Modal } from '../../../components/ui/Modal';
 import { useAsyncData } from '../../../hooks/useAsyncData';
+import { getAccountKindLabelKey, getAccountLiquidityLabelKey } from '../shared/accountLabels';
 import { MAIN_CURRENCY_CODE } from '../shared/currency';
 
 /** Loans are created as loans, so the kind select offers only the own-funds kinds. */
@@ -26,15 +27,6 @@ const LIQUIDITIES = [
   InvestmentAccountLiquidity.Delayed,
   InvestmentAccountLiquidity.LockedUntilRetirement,
 ] as const;
-const KIND_LABEL_KEYS: Record<(typeof ACCOUNT_KINDS)[number], string> = {
-  [InvestmentAccountKind.CapitalProtected]: 'investments.accountKind.CapitalProtected',
-  [InvestmentAccountKind.MarketValued]: 'investments.accountKind.MarketValued',
-};
-const LIQUIDITY_LABEL_KEYS: Record<InvestmentAccountLiquidity, string> = {
-  [InvestmentAccountLiquidity.Instant]: 'investments.accountLiquidity.Instant',
-  [InvestmentAccountLiquidity.Delayed]: 'investments.accountLiquidity.Delayed',
-  [InvestmentAccountLiquidity.LockedUntilRetirement]: 'investments.accountLiquidity.LockedUntilRetirement',
-};
 
 interface Props {
   /** The account to edit; omit to create one. */
@@ -142,7 +134,7 @@ export function AccountFormModal({ account, onClose, onSaved }: Props) {
               id={`${fieldId}-kind`}
               value={kind}
               onChange={(value) => setKind(Number(value) as InvestmentAccountKind)}
-              options={ACCOUNT_KINDS.map((value) => ({ value, label: t(KIND_LABEL_KEYS[value]) }))}
+              options={ACCOUNT_KINDS.map((value) => ({ value, label: t(getAccountKindLabelKey(value)) }))}
               disabled={saving}
             />
           </div>
@@ -153,7 +145,7 @@ export function AccountFormModal({ account, onClose, onSaved }: Props) {
               id={`${fieldId}-liquidity`}
               value={liquidity}
               onChange={(value) => setLiquidity(Number(value) as InvestmentAccountLiquidity)}
-              options={LIQUIDITIES.map((value) => ({ value, label: t(LIQUIDITY_LABEL_KEYS[value]) }))}
+              options={LIQUIDITIES.map((value) => ({ value, label: t(getAccountLiquidityLabelKey(value)) }))}
               disabled={saving}
             />
           </div>

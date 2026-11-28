@@ -1,18 +1,35 @@
+import i18n, { normalizeAppLanguage } from '../../../i18n';
 import { MAIN_CURRENCY_CODE, normalizeCurrencyCode } from './currency';
+
+/**
+ * Locale for numbers, amounts and dates: follows the UI language. Components re-render on language
+ * change through `useTranslation`, so formatting picks up the new locale.
+ */
+export const getFormatLocale = (language: string = i18n.language): string =>
+  normalizeAppLanguage(language) === 'en' ? 'en-US' : 'pl-PL';
+
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
 export const formatCurrency = (value: number | null | undefined, currencyCode = MAIN_CURRENCY_CODE): string => {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return '—';
   }
 
+  const locale = getFormatLocale();
   const normalizedCurrencyCode = normalizeCurrencyCode(currencyCode);
+  const cacheKey = `${locale}|${normalizedCurrencyCode}`;
+  let formatter = currencyFormatters.get(cacheKey);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: normalizedCurrencyCode,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    currencyFormatters.set(cacheKey, formatter);
+  }
 
-  return new Intl.NumberFormat('pl-PL', {
-    style: 'currency',
-    currency: normalizedCurrencyCode,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return formatter.format(value);
 };
 
 export const formatSignedCurrency = (value: number | null | undefined, currencyCode = MAIN_CURRENCY_CODE): string => {
@@ -57,7 +74,7 @@ export const formatApproximatePln = (value: number | null | undefined): string |
 };
 
 export const formatDate = (value: string): string => {
-  return new Intl.DateTimeFormat('pl-PL', {
+  return new Intl.DateTimeFormat(getFormatLocale(), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
