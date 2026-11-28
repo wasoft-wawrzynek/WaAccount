@@ -1,11 +1,18 @@
-import type { ComponentType } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { LoadingCard } from '../../../components/LoadingCard';
 import { TabStrip } from '../../../components/TabStrip';
-import { DiversificationTab } from './diversification/DiversificationTab';
-import { ExternalFlowsTab } from './externalFlows/ExternalFlowsTab';
 import { OverviewTab } from './overview/OverviewTab';
 import { ANALYSIS_TABS, investmentsPaths, isAnalysisTab, type AnalysisTab } from '../routes';
+
+// The chart tabs pull in the charting library; load them only when opened.
+const ExternalFlowsTab = lazy(() =>
+  import('./externalFlows/ExternalFlowsTab').then((module) => ({ default: module.ExternalFlowsTab }))
+);
+const DiversificationTab = lazy(() =>
+  import('./diversification/DiversificationTab').then((module) => ({ default: module.DiversificationTab }))
+);
 
 const TAB_CONTENT: Record<AnalysisTab, { labelKey: string; Component: ComponentType }> = {
   overview: { labelKey: 'investments.analysis.tabs.overview', Component: OverviewTab },
@@ -32,7 +39,9 @@ export function AnalysisView() {
         options={ANALYSIS_TABS.map((tab) => ({ value: tab, label: t(TAB_CONTENT[tab].labelKey) }))}
       />
 
-      <ActiveTab />
+      <Suspense fallback={<LoadingCard />}>
+        <ActiveTab />
+      </Suspense>
     </section>
   );
 }

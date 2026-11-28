@@ -358,7 +358,8 @@
         },
         "chart": {
           "empty": "No valued funds",
-          "ariaLabel": "{{title}} pie chart"
+          "ariaLabel": "{{title}} pie chart",
+          "other": "Other"
         },
         "category": {
           "empty": "No accounts in this category."

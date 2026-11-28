@@ -358,7 +358,8 @@
         },
         "chart": {
           "empty": "Brak wycenionych środków",
-          "ariaLabel": "Wykres kołowy: {{title}}"
+          "ariaLabel": "Wykres kołowy: {{title}}",
+          "other": "Pozostałe"
         },
         "category": {
           "empty": "Brak kont w tej kategorii."
