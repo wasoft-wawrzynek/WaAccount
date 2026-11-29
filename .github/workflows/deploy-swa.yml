@@ -52,6 +52,15 @@ jobs:
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
             --project ./api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
+
+      - name: Apply Mortgage database migrations
+        env:
+          Mortgage__ConnectionString: ${{ secrets.MORTGAGE_CONNECTION_STRING }}
+        run: |
+          dotnet restore ./api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef database update \
+            --project ./api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
           
       - name: Set up front-end production configuration
         run: |
