@@ -68,10 +68,13 @@ export function MainTopBar() {
     };
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
+  // Close both menus when the route changes (adjusted during render, not in an effect).
+  const [menuPathname, setMenuPathname] = useState(location.pathname);
+  if (menuPathname !== location.pathname) {
+    setMenuPathname(location.pathname);
     setModuleMenuOpen(false);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   const handleModuleChange = (module: AppModule) => {
     navigate(MODULE_ROUTES[module]);

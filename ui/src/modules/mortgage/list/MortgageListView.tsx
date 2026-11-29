@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMortgages } from '../../../api/mortgage/endpoints';
 import type { MortgageListItem } from '../../../api/mortgage/models';
@@ -24,13 +24,21 @@ export function MortgageListView({ onSelectMortgage, onCreateNew, onOpenAdmin, a
   const tRef = useRef(t);
   tRef.current = t;
 
+  // Effect Event: reads the latest props without making the one-time load re-run when they change.
+  const onMortgagesLoaded = useEffectEvent((data: MortgageListItem[]) => {
+    if (autoSelect && data.length === 1) {
+      onSelectMortgage(data[0]);
+      return true;
+    }
+    return false;
+  });
+
   useEffect(() => {
     const load = async () => {
       try {
         setLoading(true);
         const data = await getMortgages();
-        if (autoSelect && data.length === 1) {
-          onSelectMortgage(data[0]);
+        if (onMortgagesLoaded(data)) {
           return;
         }
         setMortgages(data);

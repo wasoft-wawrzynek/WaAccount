@@ -12,22 +12,26 @@ export function AdminScreen() {
   const { userId } = useParams<{ userId: string }>();
   const stateUser = location.state?.user as AdminUserListItem | undefined;
 
-  const [user, setUser] = useState<AdminUserListItem | undefined>(stateUser);
-  const [loading, setLoading] = useState(!stateUser && !!userId);
-  const [error, setError] = useState('');
+  // A user passed via navigation state is used directly; otherwise it is fetched by id.
+  // The fetch result is tagged with its id, so loading/error are derived for the current id.
+  const needsFetch = !stateUser && !!userId;
+  const [fetched, setFetched] = useState<{ userId: string; user?: AdminUserListItem; error?: string } | null>(null);
 
   useEffect(() => {
-    if (stateUser || !userId) return;
+    if (!needsFetch || !userId) return;
 
     let cancelled = false;
-    setLoading(true);
     getAdminUser(userId)
-      .then(data => { if (!cancelled) setUser(data); })
-      .catch(() => { if (!cancelled) setError('Failed to load user.'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .then(data => { if (!cancelled) setFetched({ userId, user: data }); })
+      .catch(() => { if (!cancelled) setFetched({ userId, error: 'Failed to load user.' }); });
 
     return () => { cancelled = true; };
-  }, [userId, stateUser]);
+  }, [userId, needsFetch]);
+
+  const fetchedForCurrent = needsFetch && fetched?.userId === userId ? fetched : null;
+  const loading = needsFetch && !fetchedForCurrent;
+  const error = fetchedForCurrent?.error ?? '';
+  const user = stateUser ?? fetchedForCurrent?.user;
 
   const handleSelectUser = (u: AdminUserListItem) => {
     navigate(`/mortgage/admin/${encodeURIComponent(u.userId)}`, { state: { user: u } });
