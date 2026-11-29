@@ -43,6 +43,15 @@ jobs:
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
             --project ./api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
+
+      - name: Apply Investments database migrations
+        env:
+          Investments__ConnectionString: ${{ secrets.INVESTMENTS_CONNECTION_STRING }}
+        run: |
+          dotnet restore ./api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef database update \
+            --project ./api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
           
       - name: Set up front-end production configuration
         run: |
@@ -86,6 +95,8 @@ jobs:
                 "Degiro__BaseFolderId=${{ vars.DEGIRO_BASE_FOLDER_ID }}" \
                 "Degiro__PitExportPathFormat=${{ vars.DEGIRO_PIT_EXPORT_PATH_FORMAT }}" \
                 "Mortgage__ConnectionString=${{ secrets.MORTGAGE_CONNECTION_STRING }}" \
+                "Investments__ConnectionString=${{ secrets.INVESTMENTS_CONNECTION_STRING }}" \
+                "Investments__SelfLoanInterestRate=${{ vars.INVESTMENTS_SELF_LOAN_INTEREST_RATE }}" \
                 "GoogleApi__ApplicationName=WaAccount" \
                 "GoogleApi__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
                 "GoogleApi__ClientSecret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
