@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDegiroSales } from '../../../../api';
 import { LoadingCard } from '../../../../components/LoadingCard';
@@ -15,7 +15,8 @@ export function SalesTab() {
   const [error, setError] = useState<string>('');
   const [expandedSaleKey, setExpandedSaleKey] = useState<string | null>(null);
 
-  const loadSales = async () => {
+  // Effect Event: runs once on mount but always sees the current translation function.
+  const loadSales = useEffectEvent(async () => {
     if (historyCache.sales) {
       setSalesResult(historyCache.sales);
       return;
@@ -33,7 +34,7 @@ export function SalesTab() {
     } finally {
       setSalesLoading(false);
     }
-  };
+  });
 
   useEffect(() => {
     void loadSales();

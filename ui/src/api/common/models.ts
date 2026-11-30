@@ -9,7 +9,7 @@
 export interface ApiError {
   message: string;
   status?: number;
-  details?: any;
+  details?: unknown;
 }
 
 /**
@@ -19,5 +19,5 @@ export interface ApiResponse<T> {
   success: boolean;
   message?: string;
   data?: T;
-  [key: string]: any;
+  [key: string]: unknown;
 }

@@ -6,6 +6,29 @@ import type { ApiError } from './index';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+/**
+ * Extracts a readable message from an error response body: a plain string,
+ * a validation result (`{ errors: string[] }`) or an object with a `message`.
+ */
+function getErrorMessage(data: unknown): string | undefined {
+  if (typeof data === 'string') {
+    return data.trim() || undefined;
+  }
+
+  if (data && typeof data === 'object') {
+    const { errors, message } = data as { errors?: unknown; message?: unknown };
+    if (Array.isArray(errors) && errors.length > 0) {
+      return errors.join(' ');
+    }
+
+    if (typeof message === 'string' && message) {
+      return message;
+    }
+  }
+
+  return undefined;
+}
+
 export class ApiClient {
   baseUrl: string;
 
@@ -35,7 +58,7 @@ export class ApiClient {
       const response = await fetch(url, config);
       
       // Try to parse JSON response
-      let data: any;
+      let data: unknown;
       const contentType = response.headers.get('content-type');
       if (contentType && contentType.includes('application/json')) {
         data = await response.json();
@@ -45,7 +68,7 @@ export class ApiClient {
 
       if (!response.ok) {
         throw {
-          message: data?.message || data || `Request failed with status ${response.status}`,
+          message: getErrorMessage(data) || `Request failed with status ${response.status}`,
           status: response.status,
           details: data,
         } as ApiError;
@@ -74,7 +97,7 @@ export class ApiClient {
   /**
    * POST request
    */
-  async post<T>(endpoint: string, data?: any, options?: RequestInit): Promise<T> {
+  async post<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: 'POST',
@@ -85,7 +108,7 @@ export class ApiClient {
   /**
    * PUT request
    */
-  async put<T>(endpoint: string, data?: any, options?: RequestInit): Promise<T> {
+  async put<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: 'PUT',

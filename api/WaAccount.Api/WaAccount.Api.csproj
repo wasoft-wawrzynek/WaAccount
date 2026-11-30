@@ -26,6 +26,7 @@
     <ProjectReference Include="..\WaAccount.Degiro\WaAccount.Degiro.csproj" />
     <ProjectReference Include="..\WaAccount.Mortgage\WaAccount.Mortgage.csproj" />
     <ProjectReference Include="..\WaAccount.Invoices\WaAccount.Invoices.csproj" />
+    <ProjectReference Include="..\WaAccount.Investments\WaAccount.Investments.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">

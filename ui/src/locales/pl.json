@@ -1,6 +1,13 @@
 {
   "common": {
     "error": "Wystąpił błąd",
+    "loading": "Ładowanie...",
+    "retry": "Ponów",
+    "pagination": {
+      "label": "Paginacja",
+      "previous": "Poprzednia",
+      "next": "Następna"
+    },
     "processing": "Przetwarzanie...",
     "logout": "Wyloguj się",
     "edit": "Edytuj",
@@ -10,7 +17,11 @@
     "cancel": "Anuluj",
     "add": "Dodaj",
     "added": "Dodano",
-    "delete": "Usuń"
+    "delete": "Usuń",
+    "workspaceMode": {
+      "analysis": "Analiza",
+      "edit": "Edycja"
+    }
   },
   "app": {
     "poweredBy": "Napędzane przez WaSoft",
@@ -31,7 +42,8 @@
     "modules": {
       "invoices": "Faktury",
       "degiro": "Degiro",
-      "mortgage": "Kredyt"
+      "mortgage": "Kredyt",
+      "investments": "Inwestycje"
     }
   },
   "auth": {
@@ -245,6 +257,171 @@
       }
     }
   },
+  "investments": {
+    "title": "Inwestycje",
+    "types": {
+      "Deposit": "Wpłata",
+      "Withdrawal": "Wypłata",
+      "LoanDisbursement": "Wypłata pożyczki",
+      "LoanRepayment": "Spłata pożyczki",
+      "LoanInterestAccrual": "Roczne odsetki",
+      "IncomeCredit": "Dopisanie odsetek / dywidendy",
+      "MarketValuationAdjustment": "Aktualizacja wyceny rynkowej",
+      "Transfer": "Transfer"
+    },
+    "typesShort": {
+      "Deposit": "Wpłata",
+      "Withdrawal": "Wypłata",
+      "LoanDisbursement": "Wypłata pożyczki",
+      "LoanRepayment": "Spłata pożyczki",
+      "LoanInterestAccrual": "Roczne odsetki",
+      "IncomeCredit": "Odsetki/dywid.",
+      "MarketValuationAdjustment": "Akt. wyceny",
+      "Transfer": "Transfer"
+    },
+    "accountKind": {
+      "CapitalProtected": "Kapitał gwarantowany",
+      "MarketValued": "Wycena rynkowa",
+      "Loan": "Pożyczka"
+    },
+    "accountLiquidity": {
+      "Instant": "Natychmiastowa",
+      "Delayed": "Opóźniona realizacja",
+      "LockedUntilRetirement": "Zablokowane do emerytury"
+    },
+    "analysis": {
+      "tabs": {
+        "overview": "Przegląd",
+        "externalFlows": "Przepływy zewnętrzne",
+        "diversification": "Dywersyfikacja"
+      },
+      "cards": {
+        "mainBalance": "Saldo główne",
+        "totalDeposited": "Suma wpłat",
+        "totalWithdrawn": "Suma wypłat",
+        "totalInLoans": "Aktualnie w pożyczkach",
+        "activeLoans": "Aktywne pożyczki"
+      },
+      "accountsTitle": "Konta",
+      "loansTitle": "Pożyczki",
+      "noLoans": "Brak pożyczek.",
+      "external": {
+        "cards": {
+          "totalDeposited": "Suma depozytów",
+          "totalDepositedHint": "Łączna wartość przelewów do funduszu.",
+          "totalInLoans": "Obecnie w pożyczkach",
+          "totalInLoansHint": "Część środków aktualnie ulokowana w pożyczkach.",
+          "avgYearlyDeposited": "Średnio rocznie: depozyty",
+          "avgYearlyNetFlow": "Średnio rocznie: przepływ netto",
+          "avgYearsHint": "{{count}} lat w średniej"
+        },
+        "chart": {
+          "title": "Tempo odkładania rok do roku",
+          "depositedSeries": "Depozyty",
+          "netFlowSeries": "Przepływ netto",
+          "empty": "Brak danych do wykresu."
+        },
+        "filters": {
+          "types": "Typy operacji",
+          "year": "Rok",
+          "allYears": "Wszystkie lata",
+          "pageSizeInline": "Na stronę"
+        },
+        "list": {
+          "title": "Operacje zewnętrzne",
+          "empty": "Brak operacji dla aktualnych filtrów."
+        },
+        "pagination": {
+          "summary": "Pozycje {{start}}-{{end}} z {{total}}"
+        }
+      },
+      "diversification": {
+        "noAccounts": "Brak aktywnych kont do analizy.",
+        "noValuedAccounts": "Obecnie brak wyceny PLN potrzebnej do obliczania udziałów procentowych.",
+        "dimensions": {
+          "liquidity": "Według dostępności",
+          "currency": "Według waluty",
+          "marketImpact": "Według wpływu rynku"
+        },
+        "marketImpact": {
+          "interestBased": "Odsetkowe",
+          "marketIndexed": "Zależne od waloryzacji rynkowej"
+        },
+        "chart": {
+          "empty": "Brak wycenionych środków",
+          "ariaLabel": "Wykres kołowy: {{title}}",
+          "other": "Pozostałe"
+        },
+        "category": {
+          "empty": "Brak kont w tej kategorii."
+        },
+        "unvalued": {
+          "title": "Konta bez wyceny PLN",
+          "hint": "Te konta są widoczne w rozpiskach, ale nie są wliczane do udziałów procentowych."
+        }
+      }
+    },
+    "edit": {
+      "accountsTitle": "Konta i instrumenty",
+      "loansTitle": "Pożyczki własne",
+      "addAccountButton": "Dodaj konto",
+      "archiveAccountButton": "Archiwizuj konto",
+      "addLoanButton": "Dodaj pożyczkę",
+      "accountAddTitle": "Dodaj konto",
+      "accountEditTitle": "Edytuj konto",
+      "addLoanTitle": "Dodaj pożyczkę",
+      "editLoanTitle": "Edytuj pożyczkę",
+      "accountNameLabel": "Nazwa konta",
+      "accountNamePlaceholder": "Nazwa konta lub instrumentu",
+      "accountCurrencyLabel": "Waluta",
+      "accountKindLabel": "Typ",
+      "accountLiquidityLabel": "Dostępność",
+      "loanNameLabel": "Nazwa pożyczki",
+      "loanPurposeLabel": "Cel pożyczki",
+      "amountLabel": "Kwota",
+      "destinationAmountLabel": "Kwota docelowa",
+      "withdrawnAmountLabel": "Kwota wypłacona",
+      "currentAccountValueLabel": "Aktualna wartość konta",
+      "dateLabel": "Data",
+      "sourceAccountLabel": "Konto źródłowe",
+      "destinationAccountLabel": "Konto docelowe",
+      "notesLabel": "Notatka",
+      "noAccounts": "Brak kont.",
+      "accountNameRequired": "Nazwa konta jest wymagana.",
+      "accountCurrencyInvalid": "Waluta musi być 3-literowym kodem, np. PLN.",
+      "loanNameRequired": "Nazwa pożyczki jest wymagana.",
+      "amountPositive": "Kwota musi być większa od zera.",
+      "destinationAmountPositive": "Kwota docelowa musi być większa od zera.",
+      "currentAccountValueInvalid": "Aktualna wartość konta musi być równa 0 lub większa.",
+      "sourceAccountRequired": "Wybierz konto źródłowe dla tej operacji.",
+      "destinationAccountRequired": "Wybierz konto docelowe dla tej operacji.",
+      "accountsMustDiffer": "Konto źródłowe i docelowe muszą być różne.",
+      "insufficientBalance": "To konto nie posiada dostępnych środków do wykonania tej operacji.",
+      "actions": {
+        "deposit": "Dodaj wpłatę",
+        "withdrawal": "Dodaj wypłatę",
+        "incomeCredit": "Dopisz odsetki lub dywidendę",
+        "marketValuation": "Zaktualizuj wycenę rynkową",
+        "transfer": "Przenieś środki",
+        "loanDisbursement": "Dodaj wypłatę pożyczki",
+        "loanRepayment": "Dodaj spłatę pożyczki",
+        "loanInterestAccrual": "Dodaj naliczenie odsetek"
+      },
+      "confirmArchiveAccount": "Zarchiwizować konto '{{name}}'?",
+      "confirmDeleteLoan": "Usunąć pożyczkę '{{name}}'?",
+      "confirmDeleteOperation": "Usunąć tę operację?"
+    },
+    "detail": {
+      "backToList": "Wróć do listy",
+      "notFound": "Ten element nie istnieje lub został usunięty.",
+      "operationsTitle": "Operacje",
+      "noOperations": "Brak operacji dla tego elementu.",
+      "dialog": {
+        "addTitle": "Dodaj: {{type}}",
+        "editTitle": "Edytuj: {{type}}"
+      }
+    }
+  },
   "mortgage": {
     "shared": {
       "back": "Wstecz"
@@ -278,10 +455,6 @@
     },
     "workspace": {
       "currentMortgage": "Kredyt",
-      "mode": {
-        "analysis": "Analiza",
-        "setup": "Konfiguracja"
-      },
       "sections": {
         "overview": "Przegląd",
         "timeline": "Harmonogram",

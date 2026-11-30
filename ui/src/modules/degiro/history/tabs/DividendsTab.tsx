@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDegiroDividends } from '../../../../api';
 import { LoadingCard } from '../../../../components/LoadingCard';
@@ -14,7 +14,8 @@ export function DividendsTab() {
   const [error, setError] = useState<string>('');
   const [expandedDividendKey, setExpandedDividendKey] = useState<string | null>(null);
 
-  const loadDividends = async () => {
+  // Effect Event: runs once on mount but always sees the current translation function.
+  const loadDividends = useEffectEvent(async () => {
     if (historyCache.dividends) {
       setDividendsResult(historyCache.dividends);
       return;
@@ -32,7 +33,7 @@ export function DividendsTab() {
     } finally {
       setDividendsLoading(false);
     }
-  };
+  });
 
   useEffect(() => {
     void loadDividends();

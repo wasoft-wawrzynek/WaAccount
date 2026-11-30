@@ -15,6 +15,8 @@
     "Invoices__Resend__InvoiceTemplateId": "00000000-0000-0000-0000-000000000001",
     "Invoices__Resend__ReminderTemplateId": "00000000-0000-0000-0000-000000000002",
     "GoogleApi__ApplicationName": "WaAccount",
+      "Investments__ConnectionString": "<secret>",
+      "Investments__SelfLoanInterestRate": "2",
     "GoogleApi__ClientId": "<secret>",
     "GoogleApi__ClientSecret": "<secret>",
     "GoogleApi__RefreshToken": "<secret>"

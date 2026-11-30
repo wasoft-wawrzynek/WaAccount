@@ -1,0 +1,94 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Models;
+using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Dto;
+using WaAccount.Investments.Extensions;
+using WaAccount.Investments.Services;
+using DbOperationType = WaAccount.Investments.Database.Models.OperationType;
+
+namespace WaAccount.Investments.Commands;
+
+public record UpdateLoanInterestAccrualCommand(int OperationId, string UserId, LoanInterestAccrualOperationRequest Request) : IRequest;
+
+public class UpdateLoanInterestAccrualCommandHandler(
+    IAccountRepository accountRepository,
+    IOperationRepository operationRepository,
+    ILogger<UpdateLoanInterestAccrualCommandHandler> logger)
+    : IRequestHandler<UpdateLoanInterestAccrualCommand>
+{
+    public async Task Handle(UpdateLoanInterestAccrualCommand command, CancellationToken cancellationToken)
+    {
+        var (operationId, userId, request) = command;
+
+        // Get existing operation
+        var existingOperation = await operationRepository.GetByIdAsync(operationId, userId, cancellationToken)
+            ?? throw new InvalidOperationException($"Operation {operationId} not found.");
+
+        // An update must never convert an operation into another type (e.g. a year-end interest accrual into a transfer)
+        if (existingOperation.Type != DbOperationType.LoanInterestAccrual)
+        {
+            throw new InvalidOperationException(
+                $"Operation {existingOperation.Id} is of type {existingOperation.Type} and cannot be updated as {DbOperationType.LoanInterestAccrual}.");
+        }
+
+        // Normalize input
+        var operationDate = request.Date.AsUtc();
+        var operationNotes = request.Notes.TrimToNull();
+
+        // Load accounts (the full list is also needed for ledger validation)
+        var allAccounts = await accountRepository.GetByUserIdAsync(userId, includeInactive: true, cancellationToken);
+
+        var destinationAccount = allAccounts.Find(item => item.Id == request.DestinationAccountId)
+            ?? throw new InvalidOperationException($"Destination account {request.DestinationAccountId} not found.");
+
+        // Validate account is active
+        if (!destinationAccount.IsActive)
+        {
+            throw new InvalidOperationException($"Cannot use archived destination account {destinationAccount.Id}.");
+        }
+
+        // Validate account kind
+        if (!destinationAccount.IsLoan())
+        {
+            throw new InvalidOperationException("Destination account for loan interest accrual must be a loan account.");
+        }
+
+        // Load existing operations
+        var existingOperations = await operationRepository.GetByUserIdAsync(userId, cancellationToken);
+
+        // Build the updated operation
+        var operation = new Operation
+        {
+            Id = operationId,
+            UserId = userId,
+            Type = DbOperationType.LoanInterestAccrual,
+            Date = operationDate,
+            Description = operationNotes,
+            CreatedAt = existingOperation.CreatedAt,
+            InternalOperationEntries =
+            [
+                new InternalOperationEntry
+                {
+                    AccountId = request.DestinationAccountId,
+                    Amount = request.Amount,
+                }
+            ],
+            ExternalOperationEntries = [],
+        };
+
+        // Validate the ledger after the write: other market valuations are rebalanced to keep their values,
+        // then the replay throws if any ledger rule is broken
+        var operationsAfter = existingOperations
+            .Where(item => item.Id != operationId)
+            .Append(operation)
+            .ToList();
+        var valuationUpdates = MarketValuationRebalancer.Rebalance(existingOperations, operationsAfter, writtenOperationId: operationId);
+        LedgerState.Build(MarketValuationRebalancer.Apply(operationsAfter, valuationUpdates), allAccounts);
+
+        // Persist the operation
+        await operationRepository.UpdateAsync(operation, valuationUpdates, cancellationToken);
+
+        logger.LogInformation("Updated loan-interest-accrual operation {OperationId} for user {UserId}.", operationId, userId);
+    }
+}

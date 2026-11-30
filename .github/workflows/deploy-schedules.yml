@@ -140,5 +140,15 @@ jobs:
                 "name": "Mortgage__ConnectionString",
                 "value": "${{ secrets.MORTGAGE_CONNECTION_STRING }}",
                 "slotSetting": false
+              },
+              {
+                "name": "Investments__ConnectionString",
+                "value": "${{ secrets.INVESTMENTS_CONNECTION_STRING }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Investments__SelfLoanInterestRate",
+                "value": "${{ vars.INVESTMENTS_SELF_LOAN_INTEREST_RATE }}",
+                "slotSetting": false
               }
             ]

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WaAccount.Common.Auth;
+using WaAccount.Common.Extensions;
 using WaAccount.Mortgage.Database.Extensions;
 using WaAccount.Mortgage.Queries;
 using WaAccount.Mortgage.Services;
@@ -19,16 +20,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceProvider RunMortgage(this IServiceProvider serviceProvider)
-    {
-        var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-        var shouldMigrate = configuration.GetValue<bool?>("RunMigrations") ?? false;
-        if (!shouldMigrate)
-        {
-            return serviceProvider;
-        }
-
-        serviceProvider.MigrateMortgageDatabase();
-        return serviceProvider;
-    }
+    public static IServiceProvider RunMortgage(this IServiceProvider serviceProvider) =>
+        serviceProvider.MigrateIfEnabled(provider => provider.MigrateMortgageDatabase());
 }

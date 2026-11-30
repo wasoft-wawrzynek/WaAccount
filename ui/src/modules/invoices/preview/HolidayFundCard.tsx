@@ -6,30 +6,33 @@ import { formatPln } from './helpers';
 
 export function HolidayFundCard({ year, month }: { year: number; month: number }) {
   const { t } = useTranslation();
-  const [holidayFund, setHolidayFund] = useState<HolidayFundCalculation | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  // The result is tagged with the month it belongs to, so switching months shows the
+  // loading state until that month's data arrives, without resetting state in the effect.
+  const requestKey = `${year}-${month}`;
+  const [result, setResult] = useState<{ key: string; fund: HolidayFundCalculation | null } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setHolidayFund(null); // Reset fund to null on switch before fetching
-    
+    const key = `${year}-${month}`;
+
     getHolidayFundStatus(year, month)
       .then((data) => {
         if (!cancelled) {
-          setHolidayFund(data);
-          setLoading(false);
+          setResult({ key, fund: data });
         }
       })
       .catch((err) => {
         if (!cancelled) {
           console.error("Failed to fetch holiday fund status", err);
-          setLoading(false);
+          setResult({ key, fund: null });
         }
       });
-      
+
     return () => { cancelled = true; };
   }, [year, month]);
+
+  const loading = result?.key !== requestKey;
+  const holidayFund = loading ? null : result.fund;
 
   if (loading) {
     return (

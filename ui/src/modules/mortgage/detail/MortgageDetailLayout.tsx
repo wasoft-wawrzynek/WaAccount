@@ -9,14 +9,13 @@ export function MortgageDetailLayout() {
   const { mortgageId } = useParams<{ mortgageId: string }>();
   const navigate = useNavigate();
   const id = Number(mortgageId);
-  if (!mortgageId || Number.isNaN(id)) {
-    return <Navigate to="/mortgage" replace />;
-  }
+  const isValidId = !!mortgageId && !Number.isNaN(id);
   const [mortgageName, setMortgageName] = useState('');
   const isSetup = useMatch('/mortgage/:mortgageId/setup/*');
   const activeMode: MortgageMode = isSetup ? 'setup' : 'analysis';
 
   useEffect(() => {
+    if (!isValidId) return;
     getMortgages()
       .then(list => {
         const found = list.find(m => m.id === id);
@@ -24,7 +23,11 @@ export function MortgageDetailLayout() {
         else navigate('/mortgage', { replace: true });
       })
       .catch(() => navigate('/mortgage', { replace: true }));
-  }, [id, navigate]);
+  }, [id, isValidId, navigate]);
+
+  if (!isValidId) {
+    return <Navigate to="/mortgage" replace />;
+  }
 
   return (
     <div className="space-y-6">

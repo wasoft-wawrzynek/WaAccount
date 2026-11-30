@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { compactInputClass, tableHeaderClass } from '../../../shared/styles';
 import { IconButton } from '../../../../../components/ui/IconButton';
@@ -64,11 +64,14 @@ export function RateChangesTable({
   const { t } = useTranslation();
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
 
-  useEffect(() => {
+  // Collapse all rows when leaving edit mode (adjusted during render, not in an effect).
+  const [prevIsEditMode, setPrevIsEditMode] = useState(isEditMode);
+  if (prevIsEditMode !== isEditMode) {
+    setPrevIsEditMode(isEditMode);
     if (!isEditMode) {
       setExpandedKeys(new Set());
     }
-  }, [isEditMode]);
+  }
 
   const toggleExpanded = (key: string) => {
     setExpandedKeys((prev) => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export type SelectSize = 'sm' | 'md' | 'lg';
 
@@ -55,15 +55,16 @@ export function AppSelect({
   const [open, setOpen] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const [touched, setTouched] = useState(false);
-  const instanceId = useRef(id ?? `app-select-${Math.random().toString(36).slice(2, 9)}`);
-  const listboxId = `${instanceId.current}-listbox`;
-  const getOptionId = (index: number) => `${instanceId.current}-option-${index}`;
+  const generatedId = useId();
+  const instanceId = id ?? `app-select-${generatedId}`;
+  const listboxId = `${instanceId}-listbox`;
+  const getOptionId = (index: number) => `${instanceId}-option-${index}`;
 
   const stringValue = value !== undefined ? String(value) : '';
   const hasValue = stringValue !== '';
   const selectedOption = options.find((o) => String(o.value) === stringValue);
   const showInvalid = required && touched && !hasValue;
-  const errorId = `${instanceId.current}-error`;
+  const errorId = `${instanceId}-error`;
 
   const close = useCallback(() => {
     setOpen(false);

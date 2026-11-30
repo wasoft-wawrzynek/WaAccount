@@ -1,0 +1,28 @@
+{
+  "name": "@waaccount/supabase-tools",
+  "version": "1.0.0",
+  "description": "Database backup and restore tools for Supabase",
+  "scripts": {
+    "backup": "node backup-db.js",
+    "restore": "node restore-db.js",
+    "backup:prod": "node backup-db.js \"$SUPABASE_PROD_CONNECTION_STRING\"",
+    "backup:test": "node backup-db.js \"$SUPABASE_TEST_CONNECTION_STRING\"",
+    "restore:test": "node restore-db.js \"$SUPABASE_TEST_CONNECTION_STRING\" full_backup.sql"
+  },
+  "keywords": [
+    "supabase",
+    "postgresql",
+    "backup",
+    "restore",
+    "database"
+  ],
+  "author": "WaAccount",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^18.0.8",
+    "pg": "^8.11.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

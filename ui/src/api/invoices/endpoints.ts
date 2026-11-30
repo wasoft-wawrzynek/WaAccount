@@ -40,13 +40,15 @@ export const getHolidayFundStatus = async (
 
   const promise = (async () => {
     try {
-      const result = await apiClient.get<HolidayFundCalculation>(`/invoices/holiday-fund/${year}/${month}`);
-      if (!result || (result as any) === '') {
+      // A 204 / empty body comes back from the client as an empty string.
+      const result = await apiClient.get<HolidayFundCalculation | ''>(`/invoices/holiday-fund/${year}/${month}`);
+      if (!result) {
         return null;
       }
       return result;
-    } catch (err: any) {
-      if (err?.response?.status === 204 || err?.status === 204) {
+    } catch (err) {
+      const error = err as { status?: number; response?: { status?: number } } | undefined;
+      if (error?.response?.status === 204 || error?.status === 204) {
         return null;
       }
       throw err;

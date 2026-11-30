@@ -11,6 +11,8 @@
 
 - **API Types**: Place types exposed in the API interface (request and response) in DTO folders.
 - **Constructors**: Use default constructors.
+- **Contract Enums**: In API/FE contracts, use enums (not strings) when values come from a known closed set.
+- **Nested Fragments**: If a DTO repeats the same group of fields in multiple places, extract that group into a dedicated nested sub-type instead of flattening many parallel properties.
 
 ## .NET & C# Best Practices
 
@@ -31,6 +33,12 @@
 - **Public Interface Methods**: Add XML documentation comments to public methods in interfaces.
 - **Code Comments**: Do not add comments explaining single lines of logic. Code should be self-explanatory.
 - Keep comments meaningful and focused on "why" rather than "what".
+
+## Frontend State Management
+
+- Treat `useRef` as a last resort.
+- Prefer state, props, callbacks, and context for passing or reacting to values.
+- Use refs only for imperative DOM access or for mutable values that must not trigger rerenders.
 
 ## Project Structure
 

@@ -1,0 +1,108 @@
+═══════════════════════════════════════════════════════════════════════════════
+  SUPABASE BACKUP & RESTORE - USAGE REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 BASIC COMMANDS
+
+  Setup (one-time):
+  └─ cp .env.example .env.local
+  └─ Edit .env.local with your connection strings
+
+  Backup (uses SUPABASE_PROD_CONNECTION_STRING from .env.local):
+  └─ node backup-db.js
+
+  Restore (uses SUPABASE_TEST_CONNECTION_STRING from .env.local):
+  └─ node restore-db.js
+  └─ node restore-db.js [snapshot-file]
+
+  Override connection string:
+  └─ node backup-db.js "postgresql://user:pass@host/postgres"
+  └─ node restore-db.js "postgresql://user:pass@host/postgres" [snapshot-file]
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔗 CONNECTION STRING FORMAT
+
+  postgresql://postgres.xxxxx:PASSWORD@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
+                   └─ User      └─ Password      └─ Host (Supabase region)
+
+  Find it in Supabase Dashboard:
+  ➜ Project Settings → Database → Connection string → URI tab
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📦 AVAILABLE SNAPSHOTS (in snapshots/ folder)
+
+  ✅ full_backup.sql              → All schemas + all data (2.12 MB)
+  ✅ degiro_snapshot.sql          → Only Degiro schema (784 KB)
+  ✅ mortgage_snapshot.sql        → Only Mortgage schema (201 KB)
+  ✅ investments_snapshot.sql     → Only Investments schema (4 KB)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 COMMON WORKFLOWS
+
+  1️⃣  RECOMMENDED: Use .env.local
+
+      # Setup .env.local (one-time)
+      cp .env.example .env.local
+      # Edit with your connection strings
+
+      # Backup production
+      node backup-db.js
+
+      # Restore to test
+      node restore-db.js full_backup.sql
+
+  2️⃣  ALTERNATIVE: Override connection strings on command line
+
+      # Backup production
+      node backup-db.js "postgresql://postgres.PROD:PASS@host/postgres"
+
+      # Restore to test
+      node restore-db.js "postgresql://postgres.TEST:PASS@host/postgres" full_backup.sql
+
+  3️⃣  RESET LOCAL TEST DB
+
+      node restore-db.js full_backup.sql
+
+  4️⃣  RESTORE ONLY DEGIRO SCHEMA
+
+      node restore-db.js degiro_snapshot.sql
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔐 SECURITY BEST PRACTICES
+
+  ✓ Create .env.local from .env.example (git-ignored)
+  ✓ Store connection strings in .env.local, never in code
+  ✓ Never commit .env.local to repository
+  ✓ Never share snapshot files with production data
+  ✓ Treat connection strings like passwords
+
+  Example .env.local:
+  ┌─────────────────────────────────────────────────────┐
+  │ SUPABASE_PROD_CONNECTION_STRING=postgresql://...    │
+  │ SUPABASE_TEST_CONNECTION_STRING=postgresql://...    │
+  └─────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚠️  THINGS TO REMEMBER
+
+  • Backup takes ~10 seconds
+  • Restore takes ~30 seconds
+  • Restore prompts for confirmation (type "yes")
+  • Snapshots are plain SQL (you can edit them manually)
+  • Old snapshots are never overwritten
+  • Run from: tools/supabase/
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION
+
+  Quick Start:    QUICK_START.md
+  Full Guide:     README.md
+  This file:      USAGE.txt
+
+═══════════════════════════════════════════════════════════════════════════════

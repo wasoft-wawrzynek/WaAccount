@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getDegiroFees } from '../../../../api';
 import { LoadingCard } from '../../../../components/LoadingCard';
@@ -14,7 +14,8 @@ export function FeesTab() {
   const [error, setError] = useState<string>('');
   const [expandedFeeKey, setExpandedFeeKey] = useState<string | null>(null);
 
-  const loadFees = async () => {
+  // Effect Event: runs once on mount but always sees the current translation function.
+  const loadFees = useEffectEvent(async () => {
     if (historyCache.fees) {
       setFeesResult(historyCache.fees);
       return;
@@ -32,7 +33,7 @@ export function FeesTab() {
     } finally {
       setFeesLoading(false);
     }
-  };
+  });
 
   useEffect(() => {
     void loadFees();

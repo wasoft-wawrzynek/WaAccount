@@ -1,0 +1,36 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using WaAccount.Investments.Database.Repositories;
+using WaAccount.Investments.Dto;
+
+namespace WaAccount.Investments.Commands;
+
+public record UpdateLoanCommand(int LoanId, string UserId, UpdateLoanRequest Request) : IRequest;
+
+public class UpdateLoanCommandHandler(ILoanRepository loanRepository, ILogger<UpdateLoanCommandHandler> logger) : IRequestHandler<UpdateLoanCommand>
+{
+    public async Task Handle(UpdateLoanCommand command, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(command.UserId))
+        {
+            throw new InvalidOperationException("User id is required.");
+        }
+
+        // The loan is loaded with its Account (already scoped to the user), so both are updated
+        // through the same graph and persisted in a single SaveChanges.
+        var loan = await loanRepository.GetByIdAsync(command.LoanId, command.UserId, cancellationToken)
+            ?? throw new InvalidOperationException($"Loan {command.LoanId} not found.");
+
+        var normalizedName = command.Request.Name.Trim();
+        var normalizedDescription = command.Request.Purpose?.Trim() ?? string.Empty;
+
+        loan.Name = normalizedName;
+        loan.Description = normalizedDescription;
+
+        loan.Account.Name = normalizedName;
+        loan.Account.Description = normalizedDescription;
+
+        await loanRepository.UpdateAsync(loan, cancellationToken);
+        logger.LogInformation("Updated loan {LoanId} for user {UserId}.", command.LoanId, command.UserId);
+    }
+}

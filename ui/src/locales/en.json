@@ -1,6 +1,13 @@
 {
   "common": {
     "error": "Error occurred",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "processing": "Processing...",
     "logout": "Logout",
     "edit": "Edit",
@@ -10,7 +17,11 @@
     "cancel": "Cancel",
     "add": "Add",
     "added": "Added",
-    "delete": "Delete"
+    "delete": "Delete",
+    "workspaceMode": {
+      "analysis": "Analysis",
+      "edit": "Edit"
+    }
   },
   "app": {
     "poweredBy": "Powered by WaSoft",
@@ -31,7 +42,8 @@
     "modules": {
       "invoices": "Invoices",
       "degiro": "Degiro",
-      "mortgage": "Mortgage"
+      "mortgage": "Mortgage",
+      "investments": "Investments"
     }
   },
   "auth": {
@@ -245,6 +257,171 @@
       }
     }
   },
+  "investments": {
+    "title": "Investments",
+    "types": {
+      "Deposit": "Deposit",
+      "Withdrawal": "Withdrawal",
+      "LoanDisbursement": "Loan withdrawal",
+      "LoanRepayment": "Loan repayment",
+      "LoanInterestAccrual": "Annual interest",
+      "IncomeCredit": "Interest / dividend credit",
+      "MarketValuationAdjustment": "Market valuation update",
+      "Transfer": "Transfer"
+    },
+    "typesShort": {
+      "Deposit": "Deposit",
+      "Withdrawal": "Withdrawal",
+      "LoanDisbursement": "Loan draw",
+      "LoanRepayment": "Loan repay",
+      "LoanInterestAccrual": "Yearly interest",
+      "IncomeCredit": "Interest/dividend",
+      "MarketValuationAdjustment": "Valuation",
+      "Transfer": "Transfer"
+    },
+    "accountKind": {
+      "CapitalProtected": "Capital protected",
+      "MarketValued": "Market valued",
+      "Loan": "Loan"
+    },
+    "accountLiquidity": {
+      "Instant": "Instant",
+      "Delayed": "Delayed settlement",
+      "LockedUntilRetirement": "Locked until retirement"
+    },
+    "analysis": {
+      "tabs": {
+        "overview": "Overview",
+        "externalFlows": "External flows",
+        "diversification": "Diversification"
+      },
+      "cards": {
+        "mainBalance": "Main balance",
+        "totalDeposited": "Total deposited",
+        "totalWithdrawn": "Total withdrawn",
+        "totalInLoans": "Currently in loans",
+        "activeLoans": "Active loans"
+      },
+      "accountsTitle": "Accounts",
+      "loansTitle": "Loans",
+      "noLoans": "No loans yet.",
+      "external": {
+        "cards": {
+          "totalDeposited": "Total deposited",
+          "totalDepositedHint": "Total value of transfers deposited into the fund.",
+          "totalInLoans": "Currently in loans",
+          "totalInLoansHint": "Part of the funds currently placed in loans.",
+          "avgYearlyDeposited": "Yearly average: deposits",
+          "avgYearlyNetFlow": "Yearly average: net flow",
+          "avgYearsHint": "{{count}} years in average"
+        },
+        "chart": {
+          "title": "Savings pace year over year",
+          "depositedSeries": "Deposits",
+          "netFlowSeries": "Net flow",
+          "empty": "No chart data yet."
+        },
+        "filters": {
+          "types": "Operation types",
+          "year": "Year",
+          "allYears": "All years",
+          "pageSizeInline": "Per page"
+        },
+        "list": {
+          "title": "Inflow and outflow operations",
+          "empty": "No operations for current filters."
+        },
+        "pagination": {
+          "summary": "Rows {{start}}-{{end}} of {{total}}"
+        }
+      },
+      "diversification": {
+        "noAccounts": "No active accounts to analyze yet.",
+        "noValuedAccounts": "No PLN valuation is currently available for percentage calculations.",
+        "dimensions": {
+          "liquidity": "By availability",
+          "currency": "By currency",
+          "marketImpact": "By market influence"
+        },
+        "marketImpact": {
+          "interestBased": "Interest-based",
+          "marketIndexed": "Market-indexed"
+        },
+        "chart": {
+          "empty": "No valued funds",
+          "ariaLabel": "{{title}} pie chart",
+          "other": "Other"
+        },
+        "category": {
+          "empty": "No accounts in this category."
+        },
+        "unvalued": {
+          "title": "Accounts without PLN valuation",
+          "hint": "These accounts are shown in breakdowns but excluded from percentage shares."
+        }
+      }
+    },
+    "edit": {
+      "accountsTitle": "Accounts and instruments",
+      "loansTitle": "Self-loans",
+      "addAccountButton": "Add account",
+      "archiveAccountButton": "Archive account",
+      "addLoanButton": "Add loan",
+      "accountAddTitle": "Add account",
+      "accountEditTitle": "Edit account",
+      "addLoanTitle": "Add loan",
+      "editLoanTitle": "Edit loan",
+      "accountNameLabel": "Account name",
+      "accountNamePlaceholder": "Account or instrument name",
+      "accountCurrencyLabel": "Currency",
+      "accountKindLabel": "Type",
+      "accountLiquidityLabel": "Availability",
+      "loanNameLabel": "Loan name",
+      "loanPurposeLabel": "Loan purpose",
+      "amountLabel": "Amount",
+      "destinationAmountLabel": "Destination amount",
+      "withdrawnAmountLabel": "Amount withdrawn",
+      "currentAccountValueLabel": "Current account value",
+      "dateLabel": "Date",
+      "sourceAccountLabel": "Source account",
+      "destinationAccountLabel": "Destination account",
+      "notesLabel": "Notes",
+      "noAccounts": "No accounts yet.",
+      "accountNameRequired": "Account name is required.",
+      "accountCurrencyInvalid": "Currency must be a 3-letter code, for example PLN.",
+      "loanNameRequired": "Loan name is required.",
+      "amountPositive": "Amount must be greater than 0.",
+      "destinationAmountPositive": "Destination amount must be greater than 0.",
+      "currentAccountValueInvalid": "Current account value must be 0 or greater.",
+      "sourceAccountRequired": "Select a source account for this operation.",
+      "destinationAccountRequired": "Select a destination account for this operation.",
+      "accountsMustDiffer": "Source and destination account must be different.",
+      "insufficientBalance": "This account has no available funds for this operation.",
+      "actions": {
+        "deposit": "Add deposit",
+        "withdrawal": "Add withdrawal",
+        "incomeCredit": "Add interest or dividend",
+        "marketValuation": "Update market valuation",
+        "transfer": "Transfer funds",
+        "loanDisbursement": "Add loan disbursement",
+        "loanRepayment": "Add loan repayment",
+        "loanInterestAccrual": "Add loan interest accrual"
+      },
+      "confirmArchiveAccount": "Archive account '{{name}}'?",
+      "confirmDeleteLoan": "Delete loan '{{name}}'?",
+      "confirmDeleteOperation": "Delete this operation?"
+    },
+    "detail": {
+      "backToList": "Back to list",
+      "notFound": "This item does not exist or has been removed.",
+      "operationsTitle": "Operations",
+      "noOperations": "No operations for this item yet.",
+      "dialog": {
+        "addTitle": "Add {{type}}",
+        "editTitle": "Edit {{type}}"
+      }
+    }
+  },
   "mortgage": {
     "shared": {
       "back": "Back"
@@ -278,10 +455,6 @@
     },
     "workspace": {
       "currentMortgage": "Mortgage",
-      "mode": {
-        "analysis": "Analysis",
-        "setup": "Setup"
-      },
       "sections": {
         "overview": "Overview",
         "timeline": "Timeline",
