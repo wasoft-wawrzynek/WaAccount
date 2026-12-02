@@ -1,0 +1,32 @@
+# WaAccount – Agent Guide
+
+Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres (Supabase) with one schema per module.
+
+## Repo map
+- `api/WaAccount.Api.sln` – backend solution
+  - `WaAccount.Api` – HTTP endpoints only (Azure Functions); `WaAccount.Schedules` – timer functions
+  - `WaAccount.Common` – shared auth, middleware, currency, DI extensions
+  - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, each with `.Database` (EF Core, not Invoices) and `.Tests`
+- `ui/` – React + TypeScript; feature code in `ui/src/modules/{invoices,degiro,investments,mortgage}`
+- `templates/` – HTML templates for invoice emails/PDFs
+- `.github/workflows/` – CI and deploy
+- `work/` – active threads (see `work/README.md`); `docs/deferred/` – backlog; `docs/decisions/` – lasting decisions
+
+## How we work
+Every piece of work is a **thread** driven by the Orchestrator. To start or resume, read `.agents/orchestrator.md` and follow it.
+- "continue" → resume the active thread; "start <intent>" → new thread; "grill me on X" → `.agents/skills/grill.md`.
+- Process, tracks and stages: `.agents/workflow.md`. Templates: `.agents/templates/`.
+- Personas: `.agents/personas/`. Coding rules: `.agents/rules/` (load only the layers you touch).
+
+## Hard rules
+1. Every stage ends `awaiting-approval`; "continue" alone never approves.
+2. One task = one session; never end a session without updating the thread's `state.md`.
+3. Git is read-only unless the user explicitly asks in this session. Never push to `main`, never force-push.
+4. Synthetic data only. Never read or write production data.
+5. Files in English; conversation in the user's language.
+6. Do not edit or delete existing tests to make them pass; report a test you believe is wrong, with the reason.
+7. Tool unconfigured or unreachable → say so; never invent its output.
+
+## Verify commands
+- Backend: `dotnet test` per touched test project (`api/WaAccount.*.Tests`)
+- Frontend (in `ui/`): `npm test`, `npm run lint`, `npm run build`
