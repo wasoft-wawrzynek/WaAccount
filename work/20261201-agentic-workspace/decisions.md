@@ -15,3 +15,7 @@
 - 2026-12-02 Stale Copilot rules are deleted, not rewritten — recreated later through the normal rule-growth process (spec §6).
 - 2026-12-02 T1: umbrella threads are never resolved by `continue` (Orchestrator follows their next step); a tie on `updated` → ask, not guess — both threads here share a date, so D7 alone was ambiguous.
 - 2026-12-02 T1 approved by the user, incl. umbrella-skip and tie-ask rules.
+- 2026-12-02 T2 rule change by the user: documentation covers only general ideas, key concepts and architecture (no class/controller/function-level docs) — replaces "no new .md files"; the goal is docs that do not outgrow the code.
+- 2026-12-02 T2 rules edited by the user: dropped "comments explain why, not what"; added "no Dto suffix on DTO class names".
+- 2026-12-02 T2 scope extended by the user: remove redundant `_dbContext` fields in 7 Degiro repositories and add XML docs to all undocumented interface methods (59) — brings code in line with `backend.md`.
+- 2026-12-02 T2 approved by the user (with the changes above).

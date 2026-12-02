@@ -9,11 +9,11 @@ updated: 2026-12-02
 
 # State
 
-**Next step:** Phase 1 T2 (see `work/20261201-phase1-foundation/state.md`).
+**Next step:** Phase 1 T3 (see `work/20261201-phase1-foundation/state.md`).
 
 | Phase | Thread | Status |
 |---|---|---|
-| 1 Foundation | `work/20261201-phase1-foundation/` | T1 done, T2 next |
+| 1 Foundation | `work/20261201-phase1-foundation/` | T1–T2 done, T3 next |
 | 2 Local stack | – | not started |
 | 3 CI | – | not started |
 | 4 Tools | – | not started |

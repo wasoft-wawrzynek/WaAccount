@@ -9,12 +9,12 @@ updated: 2026-12-02
 
 # State
 
-**Next step:** T2 Rules + Copilot pointer (Developer), in a new session. Before T4: user runs `gh auth login`.
+**Next step:** T3 Personas + grill + Claude adapter (Developer), in a new session; its `ask` list must match `.agents/rules/git.md`. Open user check: Copilot Chat in VS Code answers "what are the backend rules?" from `.agents/rules/`. Before T4: user runs `gh auth login`.
 
 | Task | Status |
 |---|---|
 | T1 Core process | done |
-| T2 Rules + Copilot pointer | pending |
+| T2 Rules + Copilot pointer | done |
 | T3 Personas + grill + Claude adapter | pending |
 | T4 Cleanup, moves, .gitignore, labels | pending |
 | Verify (QA) | pending |
