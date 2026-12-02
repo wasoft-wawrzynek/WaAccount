@@ -5,6 +5,9 @@ namespace WaAccount.Investments.Database.Repositories;
 
 public interface ICurrencyRepository
 {
+    /// <summary>
+    /// Returns all currencies ordered by code.
+    /// </summary>
     Task<List<Currency>> GetAllAsync(CancellationToken cancellationToken = default);
 }
 

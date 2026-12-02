@@ -5,17 +5,22 @@ namespace WaAccount.Degiro.Database.Repositories;
 
 public interface IUserRepository
 {
+	/// <summary>
+	/// Returns the user, or null.
+	/// </summary>
 	Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Adds a user with the identity provider's id and display name.
+	/// </summary>
 	Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default);
 }
 
 public class UserRepository(DegiroDbContext dbContext) : IUserRepository
 {
-	private readonly DegiroDbContext _dbContext = dbContext;
-
 	public async Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default)
 	{
-		return await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+		return await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 	}
 
 	public async Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default)
@@ -27,8 +32,8 @@ public class UserRepository(DegiroDbContext dbContext) : IUserRepository
 			IdentityProvider = identityProvider
 		};
 
-		_dbContext.Users.Add(user);
-		await _dbContext.SaveChangesAsync(cancellationToken);
+		dbContext.Users.Add(user);
+		await dbContext.SaveChangesAsync(cancellationToken);
 
 		return user;
 	}

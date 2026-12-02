@@ -9,6 +9,9 @@ namespace WaAccount.Investments.Services;
 
 public interface IYearlyInterestAccrualService
 {
+    /// <summary>
+    /// Books the year-end interest on every active self loan with a positive balance, skipping loans already accrued for the year.
+    /// </summary>
     Task<YearlyInterestAccrualResult> AccrueForYearAsync(int year, CancellationToken cancellationToken = default);
 }
 

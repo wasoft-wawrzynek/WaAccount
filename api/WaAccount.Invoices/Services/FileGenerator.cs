@@ -10,6 +10,9 @@ namespace WaAccount.Invoices.Services;
 
 public interface IFileGenerator
 {
+    /// <summary>
+    /// Renders the invoice PDF from the SVG template filled with the invoice data.
+    /// </summary>
     Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData);
 }
 

@@ -30,14 +30,12 @@ public interface ITransactionRepository
 
 public class TransactionRepository(DegiroDbContext dbContext) : ITransactionRepository
 {
-	private readonly DegiroDbContext _dbContext = dbContext;
-
 	public async Task<Transaction> AddAsync(Transaction transaction, CancellationToken cancellationToken = default)
 	{
-		_dbContext.Transactions.Add(transaction);
+		dbContext.Transactions.Add(transaction);
 		try
 		{
-			await _dbContext.SaveChangesAsync(cancellationToken);
+			await dbContext.SaveChangesAsync(cancellationToken);
 			return transaction;
 		}
 		catch (DbUpdateException exception) when (IsImportKeyUniqueViolation(exception))
@@ -53,7 +51,7 @@ public class TransactionRepository(DegiroDbContext dbContext) : ITransactionRepo
 			return [];
 		}
 
-		var keys = await _dbContext.Transactions
+		var keys = await dbContext.Transactions
 			.AsNoTracking()
 			.Where(t => t.UserId == userId && t.ImportKey != null && importKeys.Contains(t.ImportKey))
 			.Select(t => t.ImportKey!)
@@ -76,7 +74,7 @@ public class TransactionRepository(DegiroDbContext dbContext) : ITransactionRepo
 
 	public async Task<List<Transaction>> GetDividendsAsync(string userId, CancellationToken cancellationToken = default)
 	{
-		return await _dbContext.Transactions
+		return await dbContext.Transactions
 			.AsNoTracking()
 			.Include(t => t.Product)
 			.Include(t => t.ExchangeRate)
@@ -87,7 +85,7 @@ public class TransactionRepository(DegiroDbContext dbContext) : ITransactionRepo
 
 	public async Task<List<Transaction>> GetFeesAsync(string userId, CancellationToken cancellationToken = default)
 	{
-		return await _dbContext.Transactions
+		return await dbContext.Transactions
 			.AsNoTracking()
 			.Include(t => t.Product)
 			.Include(t => t.ExchangeRate)

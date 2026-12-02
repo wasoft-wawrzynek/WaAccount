@@ -21,6 +21,9 @@ public interface IDatabaseScheduleContextBuilder : IScheduleContextBuilder
     /// </summary>
     IDatabaseScheduleContextBuilder WithOverpayments(IEnumerable<DbModels.Overpayment> overpayments);
 
+    /// <summary>
+    /// Overrides the interest rate changes to use when building the schedule context.
+    /// </summary>
     public IDatabaseScheduleContextBuilder WithInterestRateChanges(IEnumerable<DbModels.InterestRateChange> changes);
 }
 

@@ -5,11 +5,34 @@ namespace WaAccount.Degiro.Services.Import;
 
 public interface IImportJobStore
 {
+    /// <summary>
+    /// Registers a new queued import job for the user and returns its id; removes jobs completed more than 12 hours ago.
+    /// </summary>
     Guid Create(string userId);
+
+    /// <summary>
+    /// Returns the job status if the job exists and belongs to the user.
+    /// </summary>
     bool TryGet(string userId, Guid jobId, out ImportJobStatus status);
+
+    /// <summary>
+    /// Moves the job to processing; ignored when the job is already completed or failed.
+    /// </summary>
     void MarkProcessing(Guid jobId);
+
+    /// <summary>
+    /// Updates the processed and total row counts and the derived percentage.
+    /// </summary>
     void ReportProgress(Guid jobId, int processedRows, int totalRows);
+
+    /// <summary>
+    /// Completes the job with the import result.
+    /// </summary>
     void MarkCompleted(Guid jobId, ImportResult result);
+
+    /// <summary>
+    /// Fails the job with the error message.
+    /// </summary>
     void MarkFailed(Guid jobId, string errorMessage);
 }
 

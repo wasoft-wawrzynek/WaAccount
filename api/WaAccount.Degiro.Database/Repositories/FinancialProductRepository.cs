@@ -5,18 +5,23 @@ namespace WaAccount.Degiro.Database.Repositories;
 
 public interface IFinancialProductRepository
 {
+	/// <summary>
+	/// Returns the product with the ISIN (case-insensitive), or null.
+	/// </summary>
 	Task<FinancialProduct?> GetByIsinAsync(string isin, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Adds a product with the normalized ISIN and name.
+	/// </summary>
 	Task<FinancialProduct> AddAsync(string isin, string name, CancellationToken cancellationToken = default);
 }
 
 public class FinancialProductRepository(DegiroDbContext dbContext) : IFinancialProductRepository
 {
-	private readonly DegiroDbContext _dbContext = dbContext;
-
 	public async Task<FinancialProduct?> GetByIsinAsync(string isin, CancellationToken cancellationToken = default)
 	{
 		var code = isin.Trim().ToUpperInvariant();
-		return await _dbContext.FinancialProducts
+		return await dbContext.FinancialProducts
 			.FirstOrDefaultAsync(p => p.Isin == code, cancellationToken);
 	}
 
@@ -28,8 +33,8 @@ public class FinancialProductRepository(DegiroDbContext dbContext) : IFinancialP
 			Name = name.Trim()
 		};
 
-		_dbContext.FinancialProducts.Add(entity);
-		await _dbContext.SaveChangesAsync(cancellationToken);
+		dbContext.FinancialProducts.Add(entity);
+		await dbContext.SaveChangesAsync(cancellationToken);
 
 		return entity;
 	}

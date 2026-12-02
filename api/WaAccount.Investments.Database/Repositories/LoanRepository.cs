@@ -5,14 +5,29 @@ namespace WaAccount.Investments.Database.Repositories;
 
 public interface ILoanRepository
 {
+    /// <summary>
+    /// Returns the user's loans with their accounts by start date, optionally including loans on inactive accounts.
+    /// </summary>
     Task<List<Loan>> GetByUserIdAsync(string userId, bool includeInactive, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the loan with its account if it belongs to the user, or null.
+    /// </summary>
     Task<Loan?> GetByIdAsync(int loanId, string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the loan kept on the account if it belongs to the user, or null.
+    /// </summary>
     Task<Loan?> GetByAccountIdAsync(int accountId, string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Adds a loan.
+    /// </summary>
     Task<Loan> AddAsync(Loan loan, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Saves changes to a loan.
+    /// </summary>
     Task UpdateAsync(Loan loan, CancellationToken cancellationToken = default);
 }
 

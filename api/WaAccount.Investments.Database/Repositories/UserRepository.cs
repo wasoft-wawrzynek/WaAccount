@@ -5,10 +5,19 @@ namespace WaAccount.Investments.Database.Repositories;
 
 public interface IUserRepository
 {
+    /// <summary>
+    /// Returns the user, or null.
+    /// </summary>
     Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Adds a user with the identity provider's id and display name.
+    /// </summary>
     Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns all users in creation order.
+    /// </summary>
     Task<List<User>> GetAllAsync(CancellationToken cancellationToken = default);
 }
 

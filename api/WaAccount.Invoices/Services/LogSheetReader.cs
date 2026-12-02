@@ -6,8 +6,19 @@ namespace WaAccount.Invoices.Services;
 
 public interface IInvoiceDataProvider
 {
+    /// <summary>
+    /// Returns whether the month's time log is complete enough to issue the invoice.
+    /// </summary>
     Task<bool> IsTimeLogReady(int year, int month);
+
+    /// <summary>
+    /// Returns the time log completion for the month, including missing business days.
+    /// </summary>
     Task<TimeLogReadiness> GetTimeLogReadiness(int year, int month);
+
+    /// <summary>
+    /// Builds the invoice data from the month's time log. Throws when the time log is not ready.
+    /// </summary>
     Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null);
 }
 

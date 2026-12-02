@@ -4,6 +4,9 @@ namespace WaAccount.Invoices.Services.Google.Drive;
 
 public interface IGoogleDriveService
 {
+    /// <summary>
+    /// Uploads the invoice to the year/month income folder under the base folder, creating missing folders.
+    /// </summary>
     Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData, string baseFolderId);
 
     /// <summary>

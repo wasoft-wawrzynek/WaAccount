@@ -5,8 +5,19 @@ namespace WaAccount.Mortgage.Database.Repositories;
 
 public interface IUserRepository
 {
+    /// <summary>
+    /// Returns the user with their mortgages, or null.
+    /// </summary>
     Task<User?> GetByIdAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Adds a user with the identity provider's id and display name.
+    /// </summary>
     Task<User> AddAsync(string userId, string displayName, string identityProvider, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns up to maxResults users whose display name contains the term (case-insensitive), ordered by name.
+    /// </summary>
     Task<List<User>> SearchByDisplayNameAsync(string searchTerm, int maxResults = 20, CancellationToken cancellationToken = default);
 
     /// <summary>Returns a paginated list of all users with their mortgage count, optionally filtered by display name.</summary>

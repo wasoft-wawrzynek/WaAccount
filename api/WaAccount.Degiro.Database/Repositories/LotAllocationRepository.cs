@@ -18,18 +18,16 @@ public interface ILotAllocationRepository
 
 public class LotAllocationRepository(DegiroDbContext dbContext) : ILotAllocationRepository
 {
-	private readonly DegiroDbContext _dbContext = dbContext;
-
 	public async Task<LotAllocation> AddAsync(LotAllocation allocation, CancellationToken cancellationToken = default)
 	{
-		_dbContext.LotAllocations.Add(allocation);
-		await _dbContext.SaveChangesAsync(cancellationToken);
+		dbContext.LotAllocations.Add(allocation);
+		await dbContext.SaveChangesAsync(cancellationToken);
 		return allocation;
 	}
 
 	public async Task<List<LotAllocation>> GetSalesAllocationsAsync(string userId, CancellationToken cancellationToken = default)
 	{
-		return await _dbContext.LotAllocations
+		return await dbContext.LotAllocations
 			.AsNoTracking()
 			.Include(allocation => allocation.SaleTransaction)
 			.ThenInclude(transaction => transaction.Product)

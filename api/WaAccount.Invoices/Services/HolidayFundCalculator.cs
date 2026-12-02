@@ -6,6 +6,9 @@ namespace WaAccount.Invoices.Services;
 
 public interface IHolidayFundCalculator
 {
+    /// <summary>
+    /// Compares the month's gross income with the expected baseline (hourly rate x expected hours) and returns the amount to add to or take from the holiday fund.
+    /// </summary>
     HolidayFundCalculationResult Calculate(InvoiceData invoiceData);
 }
 

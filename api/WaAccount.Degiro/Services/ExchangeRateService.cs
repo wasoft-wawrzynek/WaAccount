@@ -6,6 +6,9 @@ namespace WaAccount.Degiro.Services;
 
 public interface IExchangeRateService
 {
+    /// <summary>
+    /// Returns the stored exchange rate for the day before the transaction (PIT rule), fetching it from NBP and saving it when missing. Null for PLN; GBX is treated as GBP.
+    /// </summary>
     Task<ExchangeRate?> GetTransactionExchangeRateAsync(string currency, DateTime transactionDate, CancellationToken cancellationToken = default);
 }
 

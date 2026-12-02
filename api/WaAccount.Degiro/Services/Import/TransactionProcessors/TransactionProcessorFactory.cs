@@ -4,6 +4,9 @@ namespace WaAccount.Degiro.Services.TransactionProcessors;
 
 public interface ITransactionProcessorFactory
 {
+	/// <summary>
+	/// Returns the processor for the transaction type, or null when the type is not supported.
+	/// </summary>
 	ITransactionProcessor? GetProcessor(TransactionType transactionType);
 }
 

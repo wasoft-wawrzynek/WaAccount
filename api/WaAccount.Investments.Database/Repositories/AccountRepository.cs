@@ -5,14 +5,29 @@ namespace WaAccount.Investments.Database.Repositories;
 
 public interface IAccountRepository
 {
+    /// <summary>
+    /// Returns the user's accounts in creation order, optionally including inactive ones.
+    /// </summary>
     Task<List<Account>> GetByUserIdAsync(string userId, bool includeInactive, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the account if it belongs to the user, or null.
+    /// </summary>
     Task<Account?> GetByIdAsync(int accountId, string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the user's accounts with the given ids; ids of other users are ignored.
+    /// </summary>
     Task<List<Account>> GetByIdsAsync(string userId, IReadOnlyCollection<int> accountIds, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Adds an account.
+    /// </summary>
     Task<Account> AddAsync(Account account, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Saves changes to an account.
+    /// </summary>
     Task UpdateAsync(Account account, CancellationToken cancellationToken = default);
 }
 

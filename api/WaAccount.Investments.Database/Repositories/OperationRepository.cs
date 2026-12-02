@@ -5,8 +5,14 @@ namespace WaAccount.Investments.Database.Repositories;
 
 public interface IOperationRepository
 {
+    /// <summary>
+    /// Returns all of the user's operations with their entries, oldest first.
+    /// </summary>
     Task<List<Operation>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the user's operations that touch the account, with their entries, oldest first.
+    /// </summary>
     Task<List<Operation>> GetByAccountIdAsync(string userId, int accountId, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -21,6 +27,9 @@ public interface IOperationRepository
         int take,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Returns the operation with its entries if it belongs to the user, or null.
+    /// </summary>
     Task<Operation?> GetByIdAsync(int operationId, string userId, CancellationToken cancellationToken = default);
 
     /// <param name="valuationUpdates">Deltas of other market valuations to rewrite in the same save (see MarketValuationRebalancer).</param>

@@ -5,25 +5,34 @@ namespace WaAccount.Degiro.Database.Repositories;
 
 public interface IPurchaseLotRepository
 {
+	/// <summary>
+	/// Adds a purchase lot.
+	/// </summary>
 	Task<PurchaseLot> AddAsync(PurchaseLot lot, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Returns the user's lots of the product with remaining quantity, oldest first (FIFO).
+	/// </summary>
 	Task<List<PurchaseLot>> GetAvailableLotsAsync(string userId, int productId, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Saves changes to a purchase lot.
+	/// </summary>
 	Task UpdateAsync(PurchaseLot lot, CancellationToken cancellationToken = default);
 }
 
 public class PurchaseLotRepository(DegiroDbContext dbContext) : IPurchaseLotRepository
 {
-	private readonly DegiroDbContext _dbContext = dbContext;
-
 	public async Task<PurchaseLot> AddAsync(PurchaseLot lot, CancellationToken cancellationToken = default)
 	{
-		_dbContext.PurchaseLots.Add(lot);
-		await _dbContext.SaveChangesAsync(cancellationToken);
+		dbContext.PurchaseLots.Add(lot);
+		await dbContext.SaveChangesAsync(cancellationToken);
 		return lot;
 	}
 
 	public async Task<List<PurchaseLot>> GetAvailableLotsAsync(string userId, int productId, CancellationToken cancellationToken = default)
 	{
-		return await _dbContext.PurchaseLots
+		return await dbContext.PurchaseLots
 			.Where(pl => pl.UserId == userId
 						&& pl.ProductId == productId
 						&& pl.QuantityRemaining > 0)
@@ -33,7 +42,7 @@ public class PurchaseLotRepository(DegiroDbContext dbContext) : IPurchaseLotRepo
 
 	public async Task UpdateAsync(PurchaseLot lot, CancellationToken cancellationToken = default)
 	{
-		_dbContext.PurchaseLots.Update(lot);
-		await _dbContext.SaveChangesAsync(cancellationToken);
+		dbContext.PurchaseLots.Update(lot);
+		await dbContext.SaveChangesAsync(cancellationToken);
 	}
 }

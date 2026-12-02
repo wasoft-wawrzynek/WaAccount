@@ -12,8 +12,19 @@ namespace WaAccount.Mortgage.Services;
 
 public interface IMortgageProjectionService
 {
+    /// <summary>
+    /// Loads the user's mortgage into a snapshot. Throws when the mortgage is not found.
+    /// </summary>
     Task<MortgageSnapshot> LoadSnapshotAsync(int mortgageId, string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Generates the repayment schedule for the snapshot and stores overpayment breakdowns on it; empty when there are no disbursements or rates.
+    /// </summary>
     ScheduleGenerationResult Calculate(MortgageSnapshot snapshot);
+
+    /// <summary>
+    /// Saves the snapshot and the main schedule, then recalculates the alternative scenarios, in one transaction.
+    /// </summary>
     Task PersistAsync(MortgageSnapshot snapshot, ScheduleGenerationResult projection, CancellationToken cancellationToken = default);
 }
 
