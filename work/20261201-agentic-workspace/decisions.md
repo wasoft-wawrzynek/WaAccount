@@ -38,3 +38,4 @@
 - 2026-12-03 Process change by the user: implement sessions start only after an explicit go on the opening leaflet (approval before work) and end `awaiting-review`; an explicit ok or the user's own commit accepts the work — replaces post-hoc approval for implement; other stages unchanged.
 - 2026-12-03 Git rule redefined by the user at Phase 1 verify (T6): agents may read and pull (`pull --ff-only`), never save changes unless asked; on an explicit request for git help every operation is allowed, each saving command only after consent on the exact command list. Replaces "git is read-only".
 - 2026-12-03 Phase 1 verify (incl. T6) approved by the user; Close started.
+- 2026-12-03 Phase 1 Close: 5 candidates became issues #60–#64 (#60 blocked by #47); the other 9 deferred candidates dropped by the user; no `docs/decisions/` entries (user decision). Phase 1 folder deleted.
