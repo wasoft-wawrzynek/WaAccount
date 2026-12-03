@@ -19,3 +19,9 @@
 - 2026-12-02 T2 rules edited by the user: dropped "comments explain why, not what"; added "no Dto suffix on DTO class names".
 - 2026-12-02 T2 scope extended by the user: remove redundant `_dbContext` fields in 7 Degiro repositories and add XML docs to all undocumented interface methods (59) — brings code in line with `backend.md`.
 - 2026-12-02 T2 approved by the user (with the changes above).
+- 2026-12-03 T3: personas reference the `workflow.md` stage table instead of repeating reads/writes/limits (one fact, one place).
+- 2026-12-03 T3: Claude permission rules duplicated for `Bash(...)` and `PowerShell(...)`; `deny` blocks push to `main` and force push, `ask` mirrors `git.md` 1:1.
+- 2026-12-03 T3 approved by the user.
+- 2026-12-03 T5 added by the user: domain checklist (`rules/domain.md`) for Architect and QA/Reviewer — persona files are process-only and miss domain risks.
+- 2026-12-03 All pre-existing docs deleted by the user (start from scratch): `api/WaAccount.Api/README.md`, `api/WaAccount.Degiro/Services/Import/README.md`, `api/WaAccount.Invoices/{README,GoogleApiAuth}.md`, `tools/google/GoogleApiAuth/readme.md`, `tools/supabase/{README,QUICK_START}.md`, `USAGE.txt`. T4 README edits dropped.
+- 2026-12-03 T5 extended by the user: `docs/architecture.md` app overview (purpose, modules, runtime, CI/CD) first, then the domain checklist; linked from `AGENTS.md`, not imported.

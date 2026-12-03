@@ -4,16 +4,16 @@ kind: umbrella (Phases 1–6 of spec.md)
 track: n/a (each phase is its own Lite thread)
 stage: rollout
 status: in-progress
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # State
 
-**Next step:** Phase 1 T3 (see `work/20261201-phase1-foundation/state.md`).
+**Next step:** Phase 1 T4 (see `work/20261201-phase1-foundation/state.md`).
 
 | Phase | Thread | Status |
 |---|---|---|
-| 1 Foundation | `work/20261201-phase1-foundation/` | T1–T2 done, T3 next |
+| 1 Foundation | `work/20261201-phase1-foundation/` | T1–T3 done, T4 next |
 | 2 Local stack | – | not started |
 | 3 CI | – | not started |
 | 4 Tools | – | not started |

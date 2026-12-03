@@ -33,11 +33,22 @@ Brief: `../20261201-agentic-workspace/spec.md` §11 Phase 1. One task = one sess
 - **Goal:** no obsolete tooling; `tools/` free for the agent CLIs of Phase 4.
 - **Files:**
   - delete `tools/postman/` (7 files, no references found).
-  - move `tools/google/GoogleApiAuth` → `ops/google-oauth/`; fix links in `api/WaAccount.Invoices/GoogleApiAuth.md` (lines 134, 184 – currently `../../../`, already broken).
-  - move `tools/supabase` → `ops/db-backup/`: keep `backup-db.js` (snapshot path `../../snapshots` still valid at same depth), delete `restore-db.js`, `restore`/`restore:test`/`backup:test` scripts, restore sections in README/QUICK_START, merge `USAGE.txt` into README.
+  - move `tools/google/GoogleApiAuth` → `ops/google-oauth/`.
+  - move `tools/supabase` → `ops/db-backup/`: keep `backup-db.js` (snapshot path `../../snapshots` still valid at same depth), delete `restore-db.js` and the `restore`/`restore:test`/`backup:test` scripts.
+  - (Docs of both tools were deleted on 2026-12-03 with all pre-existing docs; their usage is covered by the T5 overview.)
   - `.gitignore`: `tools/*/.env`, `.local/`, `.claude/settings.local.json`.
 - **GitHub labels** (outward-facing; `gh` installed, user runs `gh auth login` once): list first, report which default labels are on issues, then create `refactor`, `tech-debt`, `layer:ui|api|db|infra`, `size:S|M|L` and delete defaults **only after user confirms the list**.
 - **Test scope:** `dotnet build api/WaAccount.Api.sln` (sanity, moved tools are outside the sln); `node ops/db-backup/backup-db.js` without env exits with usage; `grep` finds no `tools/postman|tools/supabase|tools/google` references.
 
+### T5 App overview + domain checklist
+- **Goal:** agents know what the app does, why each module exists and how it ships, and Architect and QA/Reviewer check the domain risks an agent misses without being told (added 2026-12-03, after T3 review). All pre-existing docs were deleted on 2026-12-03 (user decision: start from scratch), so this is the only app-level doc.
+- **Files:**
+  - add `docs/architecture.md` (~1 screen): purpose and audience; one paragraph per module (goal, inputs/outputs, DB schema); shared parts (auth, currency/NBP, Schedules); runtime (SWA, Functions, Supabase, Google, Resend); CI/CD per workflow; ops tools (`ops/google-oauth`, `ops/db-backup`) in one line each. Structure, data flow and CI from the code; module goals from a short grill with the user — never invented.
+  - change `AGENTS.md` repo map: link `docs/architecture.md` (link, not import); `.agents/personas/{analyst,architect}.md` read it, `developer.md` reads its module section.
+  - add `.agents/rules/domain.md` (5–8 one-line rules: money precision/rounding, currency conversion and rate date, dates/tax year/timezone, per-user data isolation, idempotent schedules, migration safety); change `.agents/personas/{architect,qa-reviewer}.md` to load it.
+- **Order:** overview first, the checklist builds on it.
+- **Rules:** each checklist point verified against the code before it is proposed; added only on user approval (spec §6).
+- **Test scope:** doc checks (paths exist, one screen, no fact repeated from `AGENTS.md`); every checklist rule cites the code pattern it is based on in `tasks/05.md`.
+
 ## Module health / improvements
-- Found: stale rule content (T2), broken doc links (T4), Phase 2 seam problem (umbrella C3). Nothing else in Phase 1 scope.
+- Found: stale rule content (T2), stale and oversized docs (deleted 2026-12-03, replaced by T5), Phase 2 seam problem (umbrella C3). Nothing else in Phase 1 scope.
