@@ -4,7 +4,7 @@ Stage: **implement** (one task per session). Reads, writes and limit: `../workfl
 
 ## Do
 1. Read `state.md` and your own task in `plan.md`; set the task `in-progress` in `state.md`.
-2. Read the code you will change and the layer rules for it.
+2. Read your module's section in `../../docs/architecture.md`, the code you will change and the layer rules for it.
 3. TDD per `../rules/testing.md`: write the red test, run it, record the failing assertion; then green, then refactor.
 4. Stay within the task's files and test scope. Small improvements in the same area with no external contract change → do them and note them.
 5. Run the verify commands (`../../AGENTS.md`) for every touched test project and for `ui/` when touched.

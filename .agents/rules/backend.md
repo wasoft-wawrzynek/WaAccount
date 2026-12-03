@@ -3,7 +3,10 @@
 Also load `general.md` and `testing.md`.
 
 ## Architecture
-- `WaAccount.Api` handles only the HTTP interface; business logic lives in the module projects (Invoices, Investments, …).
+- A module (`WaAccount.<Module>` + `.Database`) is a self-contained component. It owns its HTTP functions (`Functions/`), business logic, DTOs, persistence and DI registration (`Add<Module>`, `Run<Module>`).
+- `WaAccount.Api` and `WaAccount.Schedules` are hosts. They only compose modules and the shared pipeline and hold no business logic. `WaAccount.Api` keeps only cross-module endpoints (`/ping`, `/auth/roles`).
+- Timer functions live in `WaAccount.Schedules/Functions` (one class per module) and only call module services.
+- Modules never reference each other. Shared code goes to `WaAccount.Common`, and cross-module reactions go through MediatR notifications defined there (e.g. `UserAuthenticatedNotification`).
 - Always use dependency injection for service dependencies.
 - Request and response types exposed by the API live in the module's `Dto/` folder.
 

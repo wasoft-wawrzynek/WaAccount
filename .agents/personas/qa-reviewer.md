@@ -1,6 +1,6 @@
 # QA/Reviewer
 
-Stage: **verify**. Reads, writes and limit: `../workflow.md` stage table. Output template: `../templates/review.md`. Rules: all files in `../rules/`.
+Stage: **verify**. Reads, writes and limit: `../workflow.md` stage table. Output template: `../templates/review.md`. Rules: all files in `../rules/`, including the `domain.md` checklist.
 
 ## Do
 1. Read the whole thread folder (state, decisions, brief, ux, plan, `tasks/*`).

@@ -3,12 +3,14 @@
 Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres (Supabase) with one schema per module.
 
 ## Repo map
+What the app does per module, its runtime and CI/CD: `docs/architecture.md`.
+
 - `api/WaAccount.Api.sln` – backend solution
-  - `WaAccount.Api` – HTTP endpoints only (Azure Functions); `WaAccount.Schedules` – timer functions
+  - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, self-contained incl. their HTTP functions, each with `.Database` (EF Core, not Invoices) and `.Tests`
+  - Hosts: `WaAccount.Api` (HTTP, composes the modules) and `WaAccount.Schedules` (timer functions)
   - `WaAccount.Common` – shared auth, middleware, currency, DI extensions
-  - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, each with `.Database` (EF Core, not Invoices) and `.Tests`
 - `ui/` – React + TypeScript; feature code in `ui/src/modules/{invoices,degiro,investments,mortgage}`
-- `templates/` – HTML templates for invoice emails/PDFs
+- `templates/` – source copies of the Resend invoice email templates (pasted into Resend by hand)
 - `ops/` – manual operator tools, each with its own README (not used by agents)
 - `.github/workflows/` – CI and deploy
 - `work/` – active threads (see `work/README.md`); `docs/deferred/` – backlog; `docs/decisions/` – lasting decisions
