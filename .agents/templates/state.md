@@ -2,7 +2,7 @@
 thread: <yyyymmdd>-<slug>
 track: Full | Lite | Fix
 stage: start | discovery | ux | plan | implement | verify | close
-status: in-progress | awaiting-approval | approved | closed
+status: in-progress | awaiting-approval | awaiting-review | approved | closed
 updated: <yyyy-mm-dd>
 ---
 

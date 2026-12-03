@@ -12,7 +12,7 @@
 | `review.md` | stage output | QA/Reviewer |
 
 `state.md` front matter: `thread`, `track`, `stage`, `status`, `updated` (yyyy-mm-dd); optional `parent`, `kind: umbrella`.
-Status: `in-progress` → `awaiting-approval` → `approved` (→ next stage) … `closed`.
+Status: `in-progress` → `awaiting-approval` (implement: `awaiting-review`) → `approved` (→ next stage) … `closed`. Implement work starts only after a go on the opening leaflet.
 
 ## Stages
 | # | Stage | Persona | Reads | Writes | Limit |

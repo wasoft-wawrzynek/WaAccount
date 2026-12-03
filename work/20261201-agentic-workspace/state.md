@@ -9,11 +9,11 @@ updated: 2026-12-03
 
 # State
 
-**Next step:** Phase 1 T5 approval, then Verify (see `work/20261201-phase1-foundation/state.md`).
+**Next step:** Phase 1 Verify (QA) (see `work/20261201-phase1-foundation/state.md`).
 
 | Phase | Thread | Status |
 |---|---|---|
-| 1 Foundation | `work/20261201-phase1-foundation/` | T1–T4 done, T5 awaiting approval |
+| 1 Foundation | `work/20261201-phase1-foundation/` | T1–T5 done, Verify next |
 | 2 Local stack | – | not started |
 | 3 CI | – | not started |
 | 4 Tools | – | not started |
