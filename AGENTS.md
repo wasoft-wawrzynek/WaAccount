@@ -24,7 +24,7 @@ Every piece of work is a **thread** driven by the Orchestrator. To start or resu
 ## Hard rules
 1. Implement sessions start only after an explicit go on the opening leaflet and end `awaiting-review` (accepted by an explicit ok or by the user's own commit); every other stage ends `awaiting-approval`. "continue" alone never approves or accepts.
 2. One task = one session; never end a session without updating the thread's `state.md`.
-3. Git is read-only unless the user explicitly asks in this session. Never push to `main`, never force-push.
+3. Git: read and pull freely, but never save changes (commit, push, history or branch changes) unless the user explicitly asks in this session (`.agents/rules/git.md`). Never push to `main`, never force-push.
 4. Synthetic data only. Never read or write production data.
 5. Files in English; conversation in the user's language.
 6. Do not edit or delete existing tests to make them pass; report a test you believe is wrong, with the reason.

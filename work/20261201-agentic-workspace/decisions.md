@@ -36,3 +36,5 @@
 - 2026-12-03 T5 by the user: modules are self-contained logical components (HTTP functions, logic, DTOs, persistence, DI); `WaAccount.Api` and `WaAccount.Schedules` are only hosts/aggregators — `backend.md` Architecture rewritten accordingly; modules never reference each other (cross-module via MediatR notifications in Common).
 - 2026-12-03 T5 approved by the user, incl. the 7 domain rules and the rewritten `backend.md` Architecture section.
 - 2026-12-03 Process change by the user: implement sessions start only after an explicit go on the opening leaflet (approval before work) and end `awaiting-review`; an explicit ok or the user's own commit accepts the work — replaces post-hoc approval for implement; other stages unchanged.
+- 2026-12-03 Git rule redefined by the user at Phase 1 verify (T6): agents may read and pull (`pull --ff-only`), never save changes unless asked; on an explicit request for git help every operation is allowed, each saving command only after consent on the exact command list. Replaces "git is read-only".
+- 2026-12-03 Phase 1 verify (incl. T6) approved by the user; Close started.
