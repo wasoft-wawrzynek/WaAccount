@@ -11,7 +11,7 @@
  * 
  * Environment variables (.env.local):
  *   SUPABASE_PROD_CONNECTION_STRING     - Production database connection
- *   SUPABASE_TEST_CONNECTION_STRING     - Test database connection
+ *   SUPABASE_CONNECTION_STRING          - Fallback connection
  */
 
 require('dotenv').config({ path: '.env.local' });
@@ -34,7 +34,6 @@ if (!connString) {
   console.error('  node backup-db.js "postgresql://..."   # Override with explicit connection string');
   console.error('\nEnvironment variables in .env.local:');
   console.error('  SUPABASE_PROD_CONNECTION_STRING');
-  console.error('  SUPABASE_TEST_CONNECTION_STRING');
   console.error('  SUPABASE_CONNECTION_STRING');
   process.exit(1);
 }

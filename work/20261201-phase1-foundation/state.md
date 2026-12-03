@@ -9,14 +9,14 @@ updated: 2026-12-03
 
 # State
 
-**Next step:** T4 Cleanup, moves, .gitignore, labels (Developer), in a new session; before it the user runs `gh auth login`. Open user checks: in a new Claude Code session `/grill` is listed, `git commit --dry-run` prompts, `git status` does not; Copilot Chat answers "what are the backend rules?" from `.agents/rules/`.
+**Next step:** T5 App overview + domain checklist (Developer, grill for module goals) in a new session. Open user checks from T3: in a new Claude Code session `/grill` is listed, `git commit --dry-run` prompts, `git status` does not; Copilot Chat answers "what are the backend rules?" from `.agents/rules/`.
 
 | Task | Status |
 |---|---|
 | T1 Core process | done |
 | T2 Rules + Copilot pointer | done |
 | T3 Personas + grill + Claude adapter | done |
-| T4 Cleanup, moves, .gitignore, labels | pending |
+| T4 Cleanup, moves, .gitignore, labels | done |
 | T5 App overview + domain checklist | pending |
 | Verify (QA) | pending |
 | Close | pending |

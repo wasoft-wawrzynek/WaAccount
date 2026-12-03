@@ -1,0 +1,24 @@
+{
+  "name": "@waaccount/db-backup",
+  "version": "1.0.0",
+  "description": "Database backup tool for Supabase",
+  "scripts": {
+    "backup": "node backup-db.js",
+    "backup:prod": "node backup-db.js \"$SUPABASE_PROD_CONNECTION_STRING\""
+  },
+  "keywords": [
+    "supabase",
+    "postgresql",
+    "backup",
+    "database"
+  ],
+  "author": "WaAccount",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^18.0.8",
+    "pg": "^8.11.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

@@ -33,15 +33,15 @@ Brief: `../20261201-agentic-workspace/spec.md` §11 Phase 1. One task = one sess
 - **Goal:** no obsolete tooling; `tools/` free for the agent CLIs of Phase 4.
 - **Files:**
   - delete `tools/postman/` (7 files, no references found).
-  - move `tools/google/GoogleApiAuth` → `ops/google-oauth/`.
-  - move `tools/supabase` → `ops/db-backup/`: keep `backup-db.js` (snapshot path `../../snapshots` still valid at same depth), delete `restore-db.js` and the `restore`/`restore:test`/`backup:test` scripts.
-  - (Docs of both tools were deleted on 2026-12-03 with all pre-existing docs; their usage is covered by the T5 overview.)
+  - move `tools/google/GoogleApiAuth` → `ops/google-oauth/` with its `readme.md`; delete the placeholder `secret/client_secret.json`, git-ignore `secret/`, adjust the readme line that says "replace the existing placeholder file".
+  - move `tools/supabase` → `ops/db-backup/`: keep `backup-db.js` (snapshot path `../../snapshots` still valid at same depth), delete `restore-db.js` and the `restore`/`restore:test`/`backup:test` scripts; remove the restore sections from README/QUICK_START, merge `USAGE.txt` into README.
+  - merge `api/WaAccount.Invoices/GoogleApiAuth.md` into `ops/google-oauth/README.md` (one guide; drop its service-account method — the code supports OAuth only, `GoogleCredentialFactory.cs`) and delete it; the readme names the config keys of both Invoices and Degiro.
   - `.gitignore`: `tools/*/.env`, `.local/`, `.claude/settings.local.json`.
 - **GitHub labels** (outward-facing; `gh` installed, user runs `gh auth login` once): list first, report which default labels are on issues, then create `refactor`, `tech-debt`, `layer:ui|api|db|infra`, `size:S|M|L` and delete defaults **only after user confirms the list**.
 - **Test scope:** `dotnet build api/WaAccount.Api.sln` (sanity, moved tools are outside the sln); `node ops/db-backup/backup-db.js` without env exits with usage; `grep` finds no `tools/postman|tools/supabase|tools/google` references.
 
 ### T5 App overview + domain checklist
-- **Goal:** agents know what the app does, why each module exists and how it ships, and Architect and QA/Reviewer check the domain risks an agent misses without being told (added 2026-12-03, after T3 review). All pre-existing docs were deleted on 2026-12-03 (user decision: start from scratch), so this is the only app-level doc.
+- **Goal:** agents know what the app does, why each module exists and how it ships, and Architect and QA/Reviewer check the domain risks an agent misses without being told (added 2026-12-03, after T3 review). Pre-existing app/module docs were deleted on 2026-12-03 (user decision: start from scratch); only the setup guides of the ops tools remain, so this is the only app-level doc.
 - **Files:**
   - add `docs/architecture.md` (~1 screen): purpose and audience; one paragraph per module (goal, inputs/outputs, DB schema); shared parts (auth, currency/NBP, Schedules); runtime (SWA, Functions, Supabase, Google, Resend); CI/CD per workflow; ops tools (`ops/google-oauth`, `ops/db-backup`) in one line each. Structure, data flow and CI from the code; module goals from a short grill with the user — never invented.
   - change `AGENTS.md` repo map: link `docs/architecture.md` (link, not import); `.agents/personas/{analyst,architect}.md` read it, `developer.md` reads its module section.

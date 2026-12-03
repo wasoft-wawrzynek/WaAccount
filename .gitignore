@@ -7,3 +7,8 @@ snapshots/
 # Environment variables
 .env.local
 .env*.local
+
+# Agent tools (Phase 4) and local-only files
+tools/*/.env
+.local/
+.claude/settings.local.json

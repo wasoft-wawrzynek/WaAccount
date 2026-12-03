@@ -9,6 +9,7 @@ Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres 
   - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, each with `.Database` (EF Core, not Invoices) and `.Tests`
 - `ui/` – React + TypeScript; feature code in `ui/src/modules/{invoices,degiro,investments,mortgage}`
 - `templates/` – HTML templates for invoice emails/PDFs
+- `ops/` – manual operator tools, each with its own README (not used by agents)
 - `.github/workflows/` – CI and deploy
 - `work/` – active threads (see `work/README.md`); `docs/deferred/` – backlog; `docs/decisions/` – lasting decisions
 

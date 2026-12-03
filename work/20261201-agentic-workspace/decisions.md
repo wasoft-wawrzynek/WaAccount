@@ -25,3 +25,8 @@
 - 2026-12-03 T5 added by the user: domain checklist (`rules/domain.md`) for Architect and QA/Reviewer — persona files are process-only and miss domain risks.
 - 2026-12-03 All pre-existing docs deleted by the user (start from scratch): `api/WaAccount.Api/README.md`, `api/WaAccount.Degiro/Services/Import/README.md`, `api/WaAccount.Invoices/{README,GoogleApiAuth}.md`, `tools/google/GoogleApiAuth/readme.md`, `tools/supabase/{README,QUICK_START}.md`, `USAGE.txt`. T4 README edits dropped.
 - 2026-12-03 T5 extended by the user: `docs/architecture.md` app overview (purpose, modules, runtime, CI/CD) first, then the domain checklist; linked from `AGENTS.md`, not imported.
+- 2026-12-03 Correction: the user re-added the setup guides (`api/WaAccount.Invoices/GoogleApiAuth.md`, `tools/google/GoogleApiAuth/readme.md`, `tools/supabase/{README,QUICK_START}.md`, `USAGE.txt`); only the 3 app/module READMEs stay deleted. T4 README edits restored; T4 also deletes the placeholder `client_secret.json` and git-ignores `secret/` (placeholder confirmed by the user).
+- 2026-12-03 T4 extended by the user: merge `api/WaAccount.Invoices/GoogleApiAuth.md` into `ops/google-oauth/README.md`; its service-account method is dropped (code supports OAuth only).
+- 2026-12-03 T4: labels applied as D22 after user confirmation (9 created, 7 unused defaults deleted; `bug`, `enhancement`, `module:*` kept).
+- 2026-12-03 T4: `ops/google-oauth/README.md` documents the config keys the code reads (`GoogleApi__*` shared, `Invoices__*`, `Degiro__*`); the old `Invoices__GoogleApi__OAuth__*` keys were stale. `QUICK_START.md` merged into `ops/db-backup/README.md` as well (one fact, one place).
+- 2026-12-03 T4 approved by the user.
