@@ -6,6 +6,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 1. Read the `state.md` front matter of every folder in `work/` (skip `README.md`).
 2. Resolve the thread (below), then print exactly one line:
    `Thread <slug> · stage <stage> · status <status> · next: <next step>`
+   When the session starts work on a stage or task, follow it with the opening leaflet (`templates/session-leaflet.md`).
 3. If any active thread has `updated` older than 30 days, list it and ask: continue, park or abandon.
 
 ## Resolve the thread
@@ -24,7 +25,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 ## Continue
 1. `status: approved` → advance to the next stage, set `in-progress`, load that stage's persona.
 2. `status: in-progress` → load the current stage's persona and resume from `Next step`.
-3. `status: awaiting-approval` → show the 10–20 line summary of the stage output and ask. **"continue" is not approval.** Only an explicit yes sets `approved`.
+3. `status: awaiting-approval` → show the closing leaflet of the stage output again and ask. **"continue" is not approval.** Only an explicit yes sets `approved`.
 4. Rejected → stays `awaiting-approval`; revise, re-summarise, ask again.
 
 ## Handover to a persona
@@ -33,7 +34,7 @@ Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona fil
 ## Stage end (every stage)
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md`: `status: awaiting-approval`, `Next step`, `updated` = today.
-3. Chat: 10–20 line summary + question. Proposed one-line rules from user corrections go here too.
+3. Chat: closing leaflet (`templates/session-leaflet.md`) incl. a suggested commit message, then the approval question. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
 
 ## Close
 1. Collect deferred candidates from `tasks/*.md` and `review.md`; dedupe against `docs/deferred/README.md`.

@@ -30,3 +30,4 @@
 - 2026-12-03 T4: labels applied as D22 after user confirmation (9 created, 7 unused defaults deleted; `bug`, `enhancement`, `module:*` kept).
 - 2026-12-03 T4: `ops/google-oauth/README.md` documents the config keys the code reads (`GoogleApi__*` shared, `Invoices__*`, `Degiro__*`); the old `Invoices__GoogleApi__OAuth__*` keys were stale. `QUICK_START.md` merged into `ops/db-backup/README.md` as well (one fact, one place).
 - 2026-12-03 T4 approved by the user.
+- 2026-12-03 Process change by the user: every task session opens with an opening leaflet (goal, contents, needs) and ends with a closing leaflet (achieved, checks, next, suggested commit message); format in `.agents/templates/session-leaflet.md`.
