@@ -2,6 +2,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using WaAccount.Common.ExternalServices;
+using WaAccount.Common.Fakes;
 using WaAccount.Common.Google;
 
 namespace WaAccount.Common.Extensions;
@@ -9,12 +11,20 @@ namespace WaAccount.Common.Extensions;
 public static class GoogleServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the module-agnostic Google Drive and Sheets services, configured from the <c>GoogleApi</c> section. Safe to call from several modules.
+    /// Registers the module-agnostic Google Drive and Sheets services, configured from the <c>GoogleApi</c> section, or local fakes when <c>ExternalServices:Google:UseFake</c> is set. Safe to call from several modules.
     /// </summary>
     public static IServiceCollection AddGoogleApi(this IServiceCollection services, IConfiguration configuration)
     {
-        if (services.Any(descriptor => descriptor.ServiceType == typeof(IGoogleServiceFactory)))
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(IGoogleDriveService)))
         {
+            return services;
+        }
+
+        if (ExternalServicesOptions.From(configuration).Google.UseFake)
+        {
+            services.AddLocalDirectory();
+            services.AddScoped<IGoogleDriveService, FakeGoogleDriveService>();
+            services.AddScoped<IGoogleSheetService, FakeGoogleSheetService>();
             return services;
         }
 

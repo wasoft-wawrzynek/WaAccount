@@ -37,6 +37,7 @@ Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona fil
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md`: `status: awaiting-approval` (implement: `awaiting-review`), `Next step`, `updated` = today.
 3. Chat: closing leaflet (`templates/session-leaflet.md`) incl. a suggested commit message, then the approval question (implement: the review question; an ok or the user's own commit accepts everything in the commit). Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
+4. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
 
 ## Close
 1. Collect deferred candidates from `tasks/*.md` and `review.md`; dedupe against `docs/deferred/README.md`.

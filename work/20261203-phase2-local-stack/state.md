@@ -9,14 +9,14 @@ updated: 2026-12-05
 
 # State
 
-**Next step:** T3 opening leaflet, wait for go. Before T4/T6 the user installs `pwsh` 7 and Azure Functions Core Tools and starts Docker Desktop.
+**Next step:** New session: T4 opening leaflet (Docker Postgres + LocalSeed), wait for go. Docker Desktop and `pwsh` reported ready by the user; check Azure Functions Core Tools before T6.
 
 | Task | Status |
 |---|---|
 | Discovery + plan | approved |
 | T1 Google seam in Common + Invoices | accepted |
 | T2 Degiro year summary writer | accepted |
-| T3 Fakes and per-service switches | pending |
+| T3 Fakes and per-service switches | accepted |
 | T4 Docker Postgres + LocalSeed | pending |
 | T5 DB test fixture + proof tests | pending |
 | T6 Dev scripts, settings, reset tool | pending |
