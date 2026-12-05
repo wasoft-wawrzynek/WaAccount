@@ -1,0 +1,18 @@
+# Decisions (append-only)
+
+- 2026-12-03 Thread opened from umbrella `20261201-agentic-workspace`, spec §7 and §11 Phase 2; brief source = `../20261201-agentic-workspace/spec.md`.
+- 2026-12-03 Track Lite approved: spec §11 makes every phase a Lite thread; intent is clear, no new UX.
+- 2026-12-03 Skipped ux: no UI flow changes (Playwright config only).
+- 2026-12-03 #61 folded in (this phase rewrites `Schedules/local.settings.example.json`; PR uses `Closes #61`); #58 stays open for real UI test suites, this phase only adds Playwright config.
+- 2026-12-03 `pwsh` 7 kept (D20): one script for Windows, cloud and CI; user installs it via winget, scripts `#Requires -Version 7`.
+- 2026-12-03 C3 refined by the user: Common holds module-agnostic Google Drive/Sheets services (+ options, credential and service factories, fakes); Invoices and Degiro build domain-level services on them — separation of concerns, fakes once for both modules. Google SDK `Request` types allowed only in the Sheets formatting method (own formatting model too big for one caller).
+- 2026-12-03 Mock setup in existing Invoices tests may follow the new seam signatures (type rename, `spreadsheetId` argument); assertions stay untouched (user approval, rule 6).
+- 2026-12-03 Fake mode: one switch per service (`ExternalServices__{Google,Email,Nbp}` = `Fake|Real`), not one global switch — user prefers mixing real and fake. Missing value = `Real` (prod needs no new setting); examples default to `Fake`. Fakes: Drive → `.local/outbox/drive/`, Sheets reads a seed fixture and writes JSON per tab, email → `.local/outbox/mail/` JSON + PDF, NBP deterministic base + date step.
+- 2026-12-05 Seeds: .NET console `api/WaAccount.LocalSeed` (host, one class per scenario); Mortgage/Investments via DbContexts, Degiro via a synthetic CSV through the module's import service; scenarios `empty` and `default` (`test-user-id`, all four modules); reused by `reset-test-db.ps1` — schema changes break the build instead of silently, derived Degiro data stays consistent.
+- 2026-12-05 Local auth: SWA CLI emulator only, `DisableAuthentication=false` — real `SwaAuthenticationMiddleware` path runs and multiple users become possible (#60); Playwright logs in as `test-user-id` via a helper; `DisableAuthentication` stays for direct API calls only (replaces spec §7 wording).
+- 2026-12-05 Schedules locally: Azurite as a compose profile + `dev-up -WithSchedules`; the script checks only that the host starts and lists all timer functions — user tests execution manually via the admin endpoint (firing every timer in the script rejected).
+- 2026-12-05 DB tests: Phase 2 adds a shared test-support project (Postgres fixture, connection from env, throwaway DB per run, skip = not verified when unreachable) + one proof test per DB module (migrations + `default` seed load); InMemory tests stay for Phase 6.
+- 2026-12-05 FE tests: RTL + jsdom (jsdom env for `*.test.tsx`, one component proof test) and Playwright (baseURL SWA emulator :4280, `test-user-id` login helper, screenshots under `.local/`, one smoke spec over the four modules); Playwright runs only against `dev-up`, not in `npm test`; #58 stays open for real suites.
+- 2026-12-05 `reset-test-db.ps1` guard: connection only from `WAACCOUNT_TEST_DB_CONNECTION`, prints host/DB and requires typing the Supabase project ref, `-WhatIf` dry run; drops only the three module schemas (no prod denylist).
+- 2026-12-05 Edge cases 1–8 confirmed by the user (Docker off, DB port 5433, port clash, rerun semantics, non-localhost connection guard, settings from example, outbox kept until `-Reset`, time log anchored to today).
+- 2026-12-05 Brief + plan (T1–T7) approved by the user.

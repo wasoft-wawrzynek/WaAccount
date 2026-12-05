@@ -9,12 +9,12 @@ updated: 2026-12-03
 
 # State
 
-**Next step:** Start Phase 2 (Local stack) as a new Lite thread from `spec.md` §11; first the user checks below.
+**Next step:** Phase 2 thread `work/20261203-phase2-local-stack/` (plan approved 2026-12-05; T1 next).
 
 | Phase | Thread | Status |
 |---|---|---|
 | 1 Foundation | – (folder deleted) | closed 2026-12-03; issues #60–#64 |
-| 2 Local stack | – | not started |
+| 2 Local stack | `work/20261203-phase2-local-stack/` | plan approved; T1 next |
 | 3 CI | – | not started |
 | 4 Tools | – | not started |
 | 5 Cloud | – | not started |
