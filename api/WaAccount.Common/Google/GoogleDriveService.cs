@@ -26,11 +26,17 @@ public interface IGoogleDriveService
     /// Returns the web view link of the file, or null when it cannot be read.
     /// </summary>
     Task<string?> GetFileUrlAsync(string fileId);
+
+    /// <summary>
+    /// Creates an empty Google spreadsheet in the folder and returns its id.
+    /// </summary>
+    Task<string?> CreateSpreadsheetAsync(string folderId, string name, CancellationToken cancellationToken = default);
 }
 
 public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServiceFactory googleServiceFactory) : IGoogleDriveService, IDisposable
 {
     private const string FolderMimeType = "application/vnd.google-apps.folder";
+    private const string SpreadsheetMimeType = "application/vnd.google-apps.spreadsheet";
 
     private readonly Lazy<DriveService> _driveService = new(googleServiceFactory.CreateDriveService);
 
@@ -99,6 +105,16 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         }
     }
 
+    public async Task<string?> CreateSpreadsheetAsync(string folderId, string name, CancellationToken cancellationToken = default)
+    {
+        var metadata = new File { Name = name, MimeType = SpreadsheetMimeType, Parents = [folderId] };
+        var request = _driveService.Value.Files.Create(metadata);
+        request.Fields = "id";
+
+        var spreadsheet = await request.ExecuteAsync(cancellationToken);
+        return spreadsheet.Id;
+    }
+
     public void Dispose()
     {
         if (_driveService.IsValueCreated)
@@ -112,7 +128,7 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         try
         {
             var request = _driveService.Value.Files.List();
-            request.Q = $"'{parentId}' in parents and mimeType='{mimeType}' and trashed=false";
+            request.Q = $"'{parentId}' in parents and mimeType='{mimeType}' and name='{itemName.Replace("\\", "\\\\").Replace("'", "\\'")}' and trashed=false";
             request.Fields = "files(id, name)";
             request.PageSize = 100;
 

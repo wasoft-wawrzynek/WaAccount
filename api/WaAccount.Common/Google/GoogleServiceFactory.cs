@@ -14,7 +14,7 @@ public interface IGoogleServiceFactory
     DriveService CreateDriveService();
 
     /// <summary>
-    /// Creates an authenticated read-only Google Sheets client.
+    /// Creates an authenticated Google Sheets client with read-write scope.
     /// </summary>
     SheetsService CreateSheetsService();
 }
@@ -39,7 +39,7 @@ public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions
     {
         try
         {
-            var credential = credentialFactory.CreateCredential(SheetsService.Scope.SpreadsheetsReadonly);
+            var credential = credentialFactory.CreateCredential(SheetsService.Scope.Spreadsheets);
             return new SheetsService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = options.Value.ApplicationName });
         }
         catch (Exception ex)

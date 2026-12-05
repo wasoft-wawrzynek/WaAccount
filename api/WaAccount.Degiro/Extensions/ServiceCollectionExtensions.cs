@@ -6,6 +6,7 @@ using WaAccount.Degiro.Configuration;
 using WaAccount.Degiro.Database.Extensions;
 using WaAccount.Degiro.Queries;
 using WaAccount.Degiro.Services;
+using WaAccount.Degiro.Services.Export;
 using WaAccount.Degiro.Services.Import;
 using WaAccount.Degiro.Services.TransactionProcessors;
 
@@ -16,12 +17,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDegiro(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<DegiroOptions>(configuration.GetSection(DegiroOptions.SectionName));
-        services.Configure<GoogleApiOptions>(configuration.GetSection(GoogleApiOptions.SectionName));
+        services.AddGoogleApi(configuration);
         services.AddNbpExchangeRateClient();
         services.AddDegiroDatabase(configuration);
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetSalesQuery>());
 
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
+        services.AddScoped<IYearSummaryWriter, YearSummaryWriter>();
         services.AddSingleton<IImportJobStore, ImportJobStore>();
 
         services.AddCsvProcessors();

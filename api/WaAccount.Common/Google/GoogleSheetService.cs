@@ -1,7 +1,13 @@
 using Google.Apis.Sheets.v4;
+using Google.Apis.Sheets.v4.Data;
 using Microsoft.Extensions.Logging;
 
 namespace WaAccount.Common.Google;
+
+/// <summary>
+/// A tab of a spreadsheet, in the order the spreadsheet shows it.
+/// </summary>
+public record SheetTab(string Title, int SheetId);
 
 public interface IGoogleSheetService
 {
@@ -14,6 +20,21 @@ public interface IGoogleSheetService
     /// Returns the values of a range (e.g. "A1:B5") in the named sheet, row by row, or null when the range is empty.
     /// </summary>
     Task<IList<IList<object>>?> GetRangeValuesAsync(string spreadsheetId, string sheetName, string range);
+
+    /// <summary>
+    /// Returns the spreadsheet's tabs in display order.
+    /// </summary>
+    Task<IReadOnlyList<SheetTab>> GetSheetTabsAsync(string spreadsheetId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Writes the rows starting at the A1 range (e.g. "'Tab name'!A1"); values are parsed as if typed by a user, so formulas work.
+    /// </summary>
+    Task UpdateValuesAsync(string spreadsheetId, string a1Range, IList<IList<object>> values, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies structural and formatting requests (tabs, merges, formats) in one batch.
+    /// </summary>
+    Task BatchUpdateAsync(string spreadsheetId, IList<Request> requests, CancellationToken cancellationToken = default);
 }
 
 public class GoogleSheetService(ILogger<GoogleSheetService> logger, IGoogleServiceFactory googleServiceFactory) : IGoogleSheetService, IDisposable
@@ -43,6 +64,27 @@ public class GoogleSheetService(ILogger<GoogleSheetService> logger, IGoogleServi
         ArgumentException.ThrowIfNullOrWhiteSpace(range);
 
         return await GetValuesAsync(spreadsheetId, $"{sheetName}!{range}");
+    }
+
+    public async Task<IReadOnlyList<SheetTab>> GetSheetTabsAsync(string spreadsheetId, CancellationToken cancellationToken = default)
+    {
+        var request = _sheetsService.Value.Spreadsheets.Get(spreadsheetId);
+        request.Fields = "sheets(properties(sheetId,title))";
+
+        var spreadsheet = await request.ExecuteAsync(cancellationToken);
+        return [.. (spreadsheet.Sheets ?? []).Select(sheet => new SheetTab(sheet.Properties?.Title ?? string.Empty, sheet.Properties?.SheetId ?? 0))];
+    }
+
+    public async Task UpdateValuesAsync(string spreadsheetId, string a1Range, IList<IList<object>> values, CancellationToken cancellationToken = default)
+    {
+        var request = _sheetsService.Value.Spreadsheets.Values.Update(new ValueRange { Values = values }, spreadsheetId, a1Range);
+        request.ValueInputOption = SpreadsheetsResource.ValuesResource.UpdateRequest.ValueInputOptionEnum.USERENTERED;
+        await request.ExecuteAsync(cancellationToken);
+    }
+
+    public async Task BatchUpdateAsync(string spreadsheetId, IList<Request> requests, CancellationToken cancellationToken = default)
+    {
+        await _sheetsService.Value.Spreadsheets.BatchUpdate(new BatchUpdateSpreadsheetRequest { Requests = requests }, spreadsheetId).ExecuteAsync(cancellationToken);
     }
 
     public void Dispose()
