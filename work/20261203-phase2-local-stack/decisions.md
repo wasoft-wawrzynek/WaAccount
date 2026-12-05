@@ -16,3 +16,6 @@
 - 2026-12-05 `reset-test-db.ps1` guard: connection only from `WAACCOUNT_TEST_DB_CONNECTION`, prints host/DB and requires typing the Supabase project ref, `-WhatIf` dry run; drops only the three module schemas (no prod denylist).
 - 2026-12-05 Edge cases 1–8 confirmed by the user (Docker off, DB port 5433, port clash, rerun semantics, non-localhost connection guard, settings from example, outbox kept until `-Reset`, time log anchored to today).
 - 2026-12-05 Brief + plan (T1–T7) approved by the user.
+- 2026-12-05 T1 go given by the user.
+- 2026-12-05 T1: Sheets write/format and Drive create-spreadsheet deferred to T2 (defined against their only caller, Degiro).
+- 2026-12-05 Rule by the user (backend.md): a small interface (~5 methods or fewer) with one production implementation lives in its class's file; applied to T1's new files; rest of the codebase → deferred `small-interfaces-in-class-files`. Fakes/test doubles don't count as implementations (agent's reading, so the Drive/Sheets seams stay merged after T3).

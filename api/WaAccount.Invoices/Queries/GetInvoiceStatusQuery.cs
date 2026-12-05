@@ -4,13 +4,13 @@ using Microsoft.Extensions.Options;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Services;
-using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Queries;
 
 public record GetInvoiceStatusQuery(int Year, int Month) : IRequest<InvoiceStatusResponse>;
 
-public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> logger, IInvoiceDataProvider invoiceDataProvider, IGoogleDriveService cloudStorageService, IOptions<InvoicesOptions> options)
+public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> logger, IInvoiceDataProvider invoiceDataProvider, IInvoiceStorage invoiceStorage, IOptions<InvoicesOptions> options)
     : IRequestHandler<GetInvoiceStatusQuery, InvoiceStatusResponse>
 {
     public async Task<InvoiceStatusResponse> Handle(GetInvoiceStatusQuery query, CancellationToken cancellationToken)
@@ -21,7 +21,7 @@ public class GetInvoiceStatusQueryHandler(ILogger<GetInvoiceStatusQueryHandler> 
 
         var baseFolderId = options.Value.BaseFolderId;
 
-        var driveFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
+        var driveFileUrl = await invoiceStorage.GetInvoiceFileUrlAsync(query.Year, query.Month, baseFolderId);
         var timeLogReadiness = await invoiceDataProvider.GetTimeLogReadiness(query.Year, query.Month);
         var isTimeLogReady = timeLogReadiness.IsReady;
 

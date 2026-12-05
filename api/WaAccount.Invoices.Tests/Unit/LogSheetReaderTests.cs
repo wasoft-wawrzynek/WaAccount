@@ -1,7 +1,9 @@
 using FluentAssertions;
+using Microsoft.Extensions.Options;
 using NSubstitute;
+using WaAccount.Common.Google;
+using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
-using WaAccount.Invoices.Services.Google.Sheet;
 
 namespace WaAccount.Invoices.Tests.Unit;
 
@@ -10,6 +12,7 @@ public class LogSheetReaderTests
     private const int Year = 2026;
     private const int Month = 11;
     private const string PurchaseNumber = "PO-2026-001";
+    private const string SpreadsheetId = "test-spreadsheet-id";
 
     private static readonly int MonthOffset = 7 * (Month - 1);
     private static readonly string HourlyRateCell = $"{Year}!V{1 + MonthOffset}";
@@ -23,7 +26,17 @@ public class LogSheetReaderTests
 
     public LogSheetReaderTests()
     {
-        _reader = new LogSheetReader(_sheetService);
+        var options = Options.Create(new InvoicesOptions
+        {
+            SpreadsheetId = SpreadsheetId,
+            BaseFolderId = "test-folder-id",
+            PurchaseNumber = PurchaseNumber,
+            RecipientEmail = "recipient@example.com",
+            RecipientName = "Recipient",
+            Resend = new ResendSettings { ApiKey = "test-key", InvoiceTemplateId = Guid.NewGuid(), ReminderTemplateId = Guid.NewGuid(), FromEmail = "sender@example.com", FromName = "Sender" }
+        });
+
+        _reader = new LogSheetReader(_sheetService, options);
     }
 
     [Fact]
@@ -153,14 +166,14 @@ public class LogSheetReaderTests
 
     private void SetupMonthlySummaryCells(string hourlyRate, string managementHours, string codingHours)
     {
-        _sheetService.GetCellValueByA1NotationAsync(HourlyRateCell).Returns(hourlyRate);
-        _sheetService.GetCellValueByA1NotationAsync(ManagementHoursCell).Returns(managementHours);
-        _sheetService.GetCellValueByA1NotationAsync(CodingHoursCell).Returns(codingHours);
+        _sheetService.GetCellValueByA1NotationAsync(SpreadsheetId, HourlyRateCell).Returns(hourlyRate);
+        _sheetService.GetCellValueByA1NotationAsync(SpreadsheetId, ManagementHoursCell).Returns(managementHours);
+        _sheetService.GetCellValueByA1NotationAsync(SpreadsheetId, CodingHoursCell).Returns(codingHours);
     }
 
     private void SetupDailyHoursRows(IList<object> managementDailyHours, IList<object> codingDailyHours)
     {
-        _sheetService.GetRangeValuesAsync(SheetName, DailyHoursRange)
+        _sheetService.GetRangeValuesAsync(SpreadsheetId, SheetName, DailyHoursRange)
             .Returns(new List<IList<object>> { managementDailyHours, codingDailyHours });
     }
 

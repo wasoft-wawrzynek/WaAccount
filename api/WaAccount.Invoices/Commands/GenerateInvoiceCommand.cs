@@ -6,7 +6,7 @@ using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Dto;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Services;
-using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Commands;
 
@@ -15,7 +15,7 @@ public record GenerateInvoiceCommand(int Year, int Month, InvoiceDetails Invoice
 public class GenerateInvoiceCommandHandler(
     ILogger<GenerateInvoiceCommandHandler> logger,
     IInvoiceDeliveryService invoiceDeliveryService,
-    IGoogleDriveService cloudStorageService,
+    IInvoiceStorage invoiceStorage,
     IOptions<InvoicesOptions> options) : IRequestHandler<GenerateInvoiceCommand, ProcessInvoiceResult>
 {
     public async Task<ProcessInvoiceResult> Handle(GenerateInvoiceCommand command, CancellationToken cancellationToken)
@@ -25,7 +25,7 @@ public class GenerateInvoiceCommandHandler(
 
         var baseFolderId = command.BaseFolderId ?? options.Value.BaseFolderId;
 
-        var existingFileUrl = await cloudStorageService.GetInvoiceFileUrlAsync(command.Year, command.Month, baseFolderId);
+        var existingFileUrl = await invoiceStorage.GetInvoiceFileUrlAsync(command.Year, command.Month, baseFolderId);
         if (existingFileUrl is not null)
         {
             logger.LogInformation("Invoice has already been processed for this month.");

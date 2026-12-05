@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Services.Email;
-using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Services;
 
@@ -13,7 +13,7 @@ public interface IInvoiceDeliveryService
     Task<ProcessInvoiceResult> DeliverInvoiceAsync(InvoiceData invoiceData, EmailRecipient recipient, string baseFolderId);
 }
 
-public class InvoiceDeliveryService(ILogger<InvoiceDeliveryService> logger, IFileGenerator fileGenerator, IEmailService emailService, IGoogleDriveService cloudStorageService) : IInvoiceDeliveryService
+public class InvoiceDeliveryService(ILogger<InvoiceDeliveryService> logger, IFileGenerator fileGenerator, IEmailService emailService, IInvoiceStorage invoiceStorage) : IInvoiceDeliveryService
 {
     public async Task<ProcessInvoiceResult> DeliverInvoiceAsync(InvoiceData invoiceData, EmailRecipient recipient, string baseFolderId)
     {
@@ -23,7 +23,7 @@ public class InvoiceDeliveryService(ILogger<InvoiceDeliveryService> logger, IFil
         {
             var pdfBytes = await fileGenerator.GenerateInvoicePdfAsync(invoiceData);
 
-            var driveResult = await cloudStorageService.UploadInvoiceAsync(pdfBytes, invoiceData, baseFolderId);
+            var driveResult = await invoiceStorage.UploadInvoiceAsync(pdfBytes, invoiceData, baseFolderId);
             if (!driveResult.Success)
             {
                 logger.LogError("Failed to upload invoice {InvoiceNumber} to Google Drive: {Error}", invoiceData.InvoiceNumber, driveResult.ErrorMessage);

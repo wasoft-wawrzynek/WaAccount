@@ -1,4 +1,4 @@
-namespace WaAccount.Invoices.Configuration;
+namespace WaAccount.Common.Google;
 
 public class GoogleApiOptions
 {

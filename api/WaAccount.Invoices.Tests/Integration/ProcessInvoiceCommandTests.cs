@@ -8,7 +8,7 @@ using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Services.Email;
-using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Tests.Integration;
 
@@ -24,7 +24,7 @@ public class ProcessInvoiceCommandTests
 
     private readonly IInvoiceDataProvider _invoiceDataProvider = Substitute.For<IInvoiceDataProvider>();
     private readonly IEmailService _emailService = Substitute.For<IEmailService>();
-    private readonly IGoogleDriveService _cloudStorageService = Substitute.For<IGoogleDriveService>();
+    private readonly IInvoiceStorage _cloudStorageService = Substitute.For<IInvoiceStorage>();
     private readonly IFileGenerator _fileGenerator = Substitute.For<IFileGenerator>();
     private readonly ProcessInvoiceCommandHandler _handler;
 

@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
+using WaAccount.Common.Google;
+using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Helpers;
-using WaAccount.Invoices.Services.Google.Sheet;
 
 namespace WaAccount.Invoices.Services;
 
@@ -22,7 +24,7 @@ public interface IInvoiceDataProvider
     Task<InvoiceData> GetInvoiceDataAsync(int year, int month, string purchaseNumber, DateTime? invoiceDate = null, DateTime? saleDate = null);
 }
 
-public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProvider
+public class LogSheetReader(IGoogleSheetService sheetService, IOptions<InvoicesOptions> options) : IInvoiceDataProvider
 {
     private const int MonthSectionHeight = 7;
     private const int HourlyRateRowOffset = 1;
@@ -37,6 +39,8 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
     private const string DailyHoursEndColumn = "AF";
 
     private const string TimeLogNotReadyMessage = "Time log sheet is not ready. Please, set hourly rate and complete management and programming entries for each business day.";
+
+    private readonly string _spreadsheetId = string.IsNullOrEmpty(options.Value.SpreadsheetId) ? throw new InvalidOperationException("SpreadsheetId is required in Invoices configuration.") : options.Value.SpreadsheetId;
 
     public async Task<bool> IsTimeLogReady(int year, int month)
     {
@@ -93,7 +97,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
         var codingHoursRow = GetMonthRowNumber(month, CodingHoursRowOffset);
         var range = $"{DailyHoursStartColumn}{managementHoursRow}:{DailyHoursEndColumn}{codingHoursRow}";
 
-        var rows = await sheetService.GetRangeValuesAsync($"{year}", range);
+        var rows = await sheetService.GetRangeValuesAsync(_spreadsheetId, $"{year}", range);
         if (rows is null || rows.Count < 2)
         {
             return new BusinessDayCompletion(businessDays.Count, 0, businessDays);
@@ -164,7 +168,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 
     private async Task<Amount?> ReadAmount(string cellCoordinates)
     {
-        var cellString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
+        var cellString = await sheetService.GetCellValueByA1NotationAsync(_spreadsheetId, cellCoordinates);
         if (string.IsNullOrEmpty(cellString))
         {
             return null;
@@ -179,7 +183,7 @@ public class LogSheetReader(IGoogleSheetService sheetService) : IInvoiceDataProv
 
     private async Task<double?> ReadNumber(string cellCoordinates)
     {
-        var cellString = await sheetService.GetCellValueByA1NotationAsync(cellCoordinates);
+        var cellString = await sheetService.GetCellValueByA1NotationAsync(_spreadsheetId, cellCoordinates);
         if (string.IsNullOrEmpty(cellString))
         {
             return null;

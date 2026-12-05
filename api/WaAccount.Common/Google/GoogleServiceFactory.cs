@@ -3,9 +3,21 @@ using Google.Apis.Services;
 using Google.Apis.Sheets.v4;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WaAccount.Invoices.Configuration;
 
-namespace WaAccount.Invoices.Services.Google;
+namespace WaAccount.Common.Google;
+
+public interface IGoogleServiceFactory
+{
+    /// <summary>
+    /// Creates an authenticated Google Drive client with full Drive scope.
+    /// </summary>
+    DriveService CreateDriveService();
+
+    /// <summary>
+    /// Creates an authenticated read-only Google Sheets client.
+    /// </summary>
+    SheetsService CreateSheetsService();
+}
 
 public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions<GoogleApiOptions> options, IGoogleCredentialFactory credentialFactory) : IGoogleServiceFactory
 {
@@ -14,14 +26,7 @@ public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions
         try
         {
             var credential = credentialFactory.CreateCredential(DriveService.Scope.Drive);
-
-            var service = new DriveService(new BaseClientService.Initializer
-            {
-                HttpClientInitializer = credential,
-                ApplicationName = options.Value.ApplicationName,
-            });
-
-            return service;
+            return new DriveService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = options.Value.ApplicationName });
         }
         catch (Exception ex)
         {
@@ -35,14 +40,7 @@ public class GoogleServiceFactory(ILogger<GoogleServiceFactory> logger, IOptions
         try
         {
             var credential = credentialFactory.CreateCredential(SheetsService.Scope.SpreadsheetsReadonly);
-
-            var service = new SheetsService(new BaseClientService.Initializer
-            {
-                HttpClientInitializer = credential,
-                ApplicationName = options.Value.ApplicationName,
-            });
-
-            return service;
+            return new SheetsService(new BaseClientService.Initializer { HttpClientInitializer = credential, ApplicationName = options.Value.ApplicationName });
         }
         catch (Exception ex)
         {

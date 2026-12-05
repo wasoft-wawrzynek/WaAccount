@@ -6,7 +6,7 @@ using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Queries;
 using WaAccount.Invoices.Services;
-using WaAccount.Invoices.Services.Google.Drive;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Tests.Integration;
 
@@ -19,7 +19,7 @@ public class GetInvoiceStatusQueryHandlerTests
     private const string PurchaseNumber = "PO-2026-001";
 
     private readonly IInvoiceDataProvider _invoiceDataProvider = Substitute.For<IInvoiceDataProvider>();
-    private readonly IGoogleDriveService _cloudStorageService = Substitute.For<IGoogleDriveService>();
+    private readonly IInvoiceStorage _cloudStorageService = Substitute.For<IInvoiceStorage>();
     private readonly GetInvoiceStatusQueryHandler _handler;
 
     public GetInvoiceStatusQueryHandlerTests()

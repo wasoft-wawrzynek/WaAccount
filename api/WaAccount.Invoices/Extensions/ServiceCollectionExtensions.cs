@@ -1,17 +1,15 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using WaAccount.Common.Auth;
 using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
 using Resend;
+using WaAccount.Common.Auth;
+using WaAccount.Common.Extensions;
 using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
 using WaAccount.Invoices.Services.Email;
-using WaAccount.Invoices.Services.Google;
-using WaAccount.Invoices.Services.Google.Drive;
-using WaAccount.Invoices.Services.Google.Sheet;
+using WaAccount.Invoices.Services.Storage;
 
 namespace WaAccount.Invoices.Extensions;
 
@@ -20,16 +18,15 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInvoices(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<InvoicesOptions>(configuration.GetSection(InvoicesOptions.SectionName));
-        services.Configure<GoogleApiOptions>(configuration.GetSection(GoogleApiOptions.SectionName));
 
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
-        var googleApiOptions = configuration.GetSection(GoogleApiOptions.SectionName).Get<GoogleApiOptions>();
 
         services.AddResend(invoicesOptions);
-        services.AddGoogleApi(googleApiOptions);
+        services.AddGoogleApi(configuration);
         services.AddQuestPdf();
 
         services.AddScoped<IFileGenerator, FileGenerator>();
+        services.AddScoped<IInvoiceStorage, InvoiceStorage>();
         services.AddScoped<IInvoiceDataProvider, LogSheetReader>();
         services.AddScoped<IInvoiceDeliveryService, InvoiceDeliveryService>();
         services.AddScoped<IHolidayFundCalculator, HolidayFundCalculator>();
@@ -54,34 +51,6 @@ public static class ServiceCollectionExtensions
         services.Configure<ResendClientOptions>(o => o.ApiToken = resendConfig.ApiKey);
         services.AddTransient<IResend, ResendClient>();
         services.AddScoped<IEmailService, ResendEmailService>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddGoogleApi(this IServiceCollection services, GoogleApiOptions? options)
-    {
-        var googleApiConfig = options;
-
-        services.AddScoped<IGoogleCredentialFactory>(provider =>
-        {
-            var loggerFactory = provider.GetRequiredService<ILoggerFactory>();
-
-            if (googleApiConfig != null &&
-                !string.IsNullOrWhiteSpace(googleApiConfig.ClientId) &&
-                !string.IsNullOrWhiteSpace(googleApiConfig.ClientSecret) &&
-                !string.IsNullOrWhiteSpace(googleApiConfig.RefreshToken))
-            {
-                var logger = loggerFactory.CreateLogger<OAuthCredentialFactory>();
-                return new OAuthCredentialFactory(logger, googleApiConfig);
-            }
-
-            throw new InvalidOperationException(
-                "Google Api authentication configuration is missing. Please configure GoogleApi with ClientId, ClientSecret and RefreshToken.");
-        });
-
-        services.AddScoped<IGoogleServiceFactory, GoogleServiceFactory>();
-        services.AddScoped<IGoogleDriveService, GoogleDriveService>();
-        services.AddScoped<IGoogleSheetService, GoogleSheetService>();
 
         return services;
     }
