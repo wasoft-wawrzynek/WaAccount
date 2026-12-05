@@ -17,6 +17,7 @@ Also load `general.md` and `testing.md`.
 - Primary constructors: use the parameters directly. No redundant fields such as `private readonly IService _service = service;`.
 - Keep a method signature on one line while it fits in 200 characters; do not split arguments across lines.
 - Add XML documentation comments to public methods of interfaces.
+- An interface with a single production implementation (fakes and test doubles don't count) and about 5 methods or fewer lives in that class's file, above the class; larger interfaces or ones with several implementations get their own file.
 
 ## Logging
 - Log every error with enough detail to diagnose it.

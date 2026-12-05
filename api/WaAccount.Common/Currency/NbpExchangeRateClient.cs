@@ -4,6 +4,14 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace WaAccount.Common.Currency;
 
+public interface INbpExchangeRateClient
+{
+    /// <summary>
+    /// Returns the NBP mid rate of the currency to PLN for the date, falling back up to 10 days to the last published rate; PLN returns 1. Null when no rate is available or NBP fails.
+    /// </summary>
+    Task<NbpExchangeRateResult?> GetRateToPlnAsync(string currencyCode, DateTime date, CancellationToken cancellationToken = default);
+}
+
 public sealed class NbpExchangeRateClient(HttpClient httpClient, IMemoryCache memoryCache) : INbpExchangeRateClient
 {
     internal const string BaseUrl = "https://api.nbp.pl/api/exchangerates/rates/a/";
@@ -103,4 +111,4 @@ public sealed class NbpExchangeRateClient(HttpClient httpClient, IMemoryCache me
 
         public decimal Mid { get; set; }
     }
-}
+}

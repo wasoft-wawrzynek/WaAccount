@@ -19,3 +19,4 @@
 - 2026-12-05 T1 go given by the user.
 - 2026-12-05 T1: Sheets write/format and Drive create-spreadsheet deferred to T2 (defined against their only caller, Degiro).
 - 2026-12-05 Rule by the user (backend.md): a small interface (~5 methods or fewer) with one production implementation lives in its class's file; applied to T1's new files; rest of the codebase → deferred `small-interfaces-in-class-files`. Fakes/test doubles don't count as implementations (agent's reading, so the Drive/Sheets seams stay merged after T3).
+- 2026-12-05 Deferred `small-interfaces-in-class-files` dropped by the user: done in T1 instead (`INbpExchangeRateClient`, `IEmailService` merged); `IScheduleContextBuilder` stays separate (two production implementations).
