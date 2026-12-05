@@ -5,6 +5,7 @@ using QuestPDF.Infrastructure;
 using Resend;
 using WaAccount.Common.Auth;
 using WaAccount.Common.Extensions;
+using WaAccount.Common.ExternalServices;
 using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Services;
@@ -21,7 +22,16 @@ public static class ServiceCollectionExtensions
 
         var invoicesOptions = configuration.GetSection(InvoicesOptions.SectionName).Get<InvoicesOptions>();
 
-        services.AddResend(invoicesOptions);
+        if (ExternalServicesOptions.From(configuration).Email.UseFake)
+        {
+            services.AddLocalDirectory();
+            services.AddScoped<IEmailService, FakeEmailService>();
+        }
+        else
+        {
+            services.AddResend(invoicesOptions);
+        }
+
         services.AddGoogleApi(configuration);
         services.AddQuestPdf();
 

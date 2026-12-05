@@ -24,3 +24,6 @@
 - 2026-12-05 T2 go given by the user.
 - 2026-12-05 T2: Google credential validation for the Degiro export now comes from Common (message and timing changed: after data load); the command is otherwise behaviour-identical.
 - 2026-12-05 T2 accepted by the user (explicit ok).
+- 2026-12-05 Fake switches changed by the user: booleans `ExternalServices__{Google,Email,Nbp}__UseFake` (missing = false = real) instead of `Fake|Real` values — two states need no enum.
+- 2026-12-05 T3 go given by the user (with the boolean switches).
+- 2026-12-05 T3: fakes ignore Sheets formatting requests silently; fake A1 parsing limited to cells and rectangular ranges; fake NBP has no weekend fallback — enough for the current callers.

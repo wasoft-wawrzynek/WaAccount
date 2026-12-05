@@ -13,7 +13,7 @@ Brief: `brief.md`. UX: skipped (no UI flow change).
 - Schedules host-start check: poll `GET /admin/functions` on the Schedules port until 4 timer functions are listed or 60 s → fail.
 
 ## Contracts
-- API/DTO/DB schema: none. Config: new optional `ExternalServices__Google|Email|Nbp` (`Fake|Real`, default `Real`); no prod app-setting change.
+- API/DTO/DB schema: none. Config: new optional `ExternalServices__{Google,Email,Nbp}__UseFake` (bool, default false = real); no prod app-setting change.
 - Internal: Invoices/Degiro Google interfaces replaced by Common ones + module services (`IInvoiceStorage`, `IYearSummaryWriter`).
 
 ## Tasks

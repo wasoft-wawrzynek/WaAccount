@@ -18,7 +18,7 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<DegiroOptions>(configuration.GetSection(DegiroOptions.SectionName));
         services.AddGoogleApi(configuration);
-        services.AddNbpExchangeRateClient();
+        services.AddNbpExchangeRateClient(configuration);
         services.AddDegiroDatabase(configuration);
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<GetSalesQuery>());
 

@@ -16,7 +16,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInvestments(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<InvestmentsOptions>(configuration.GetSection(InvestmentsOptions.SectionName));
-        services.AddNbpExchangeRateClient();
+        services.AddNbpExchangeRateClient(configuration);
         services.AddInvestmentsDatabase(configuration);
         services.AddValidatorsFromAssemblyContaining<CreateAccountRequestValidator>();
         services.AddScoped<IAccountBalancePlnValuationService, AccountBalancePlnValuationService>();

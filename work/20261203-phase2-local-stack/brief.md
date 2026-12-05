@@ -9,7 +9,7 @@
 ## Decisions from the grill
 - `pwsh` 7 required (D20 kept).
 - Google: module-agnostic Drive/Sheets services + plumbing + fakes in `WaAccount.Common`; Invoices and Degiro build domain-level services on them. Existing Invoices test mocks may change setup, never assertions.
-- One switch per service: `ExternalServices__{Google,Email,Nbp}` = `Fake|Real`; missing = `Real`; examples default to `Fake`.
+- One switch per service: `ExternalServices__{Google,Email,Nbp}__UseFake` (bool); missing = false = real; examples set `true`.
 - Seeds: .NET console `WaAccount.LocalSeed`, scenarios `empty` and `default` (`test-user-id`, all four modules; Degiro via a synthetic CSV through the real import).
 - Auth: SWA CLI emulator only, real middleware path; Playwright logs in as `test-user-id`.
 - Schedules: Azurite compose profile, `dev-up -WithSchedules`, script checks only that the host starts and lists all timers.
