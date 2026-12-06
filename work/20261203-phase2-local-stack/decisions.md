@@ -37,3 +37,6 @@
 - 2026-12-06 Full Docker stack (Api, UI, emulator in containers) not in this phase; added as deferred `full-docker-profile` by the user — host-based `dev-up` stays the default, the cloud box has no Docker.
 - 2026-12-06 `docs/local-development.md` also documents the regular IDE run against real services (user request); agents never use that mode (hard rule 4).
 - 2026-12-06 T4 accepted by the user (explicit ok).
+- 2026-12-06 T5 go given by the user, with a throwaway database per test run (`waaccount_test_<random>` on the `WAACCOUNT_TEST_DB` server, dropped afterwards) instead of reusing `waaccount` — local seed data survives test runs.
+- 2026-12-06 T5: an unreachable `WAACCOUNT_TEST_DB` server skips the Db tests (not verified) instead of failing them; a non-localhost value fails them. Phase 3 CI may want fail-on-unreachable.
+- 2026-12-06 T5 accepted by the user (explicit ok).

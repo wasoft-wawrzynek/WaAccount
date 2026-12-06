@@ -61,6 +61,7 @@ Extra prerequisites: Docker Desktop, PowerShell 7.
 - **Reset between test runs:** rerun the seeder (A.2 step 2).
 - **Inspect data:** `docker compose exec postgres psql -U postgres -d waaccount`, or connect any SQL client to `localhost:5433`.
 - **Direct API calls** without the emulator: set `DisableAuthentication=true` (a fixed test user) and call `http://localhost:5000/api/...`.
+- **DB tests** (`Category=Db`): set `WAACCOUNT_TEST_DB=Host=localhost;Port=5433;Database=postgres;Username=postgres;Password=postgres` and run `dotnet test --filter Category=Db` in `api/`. Each test class creates its own `waaccount_test_<random>` database on that server and drops it afterwards, so the seeded `waaccount` database is untouched. Without the variable or the server, these tests are skipped, which means not verified. Only localhost is accepted.
 
 ### A.4 Stop
 - `docker compose down` stops the containers and keeps the data.

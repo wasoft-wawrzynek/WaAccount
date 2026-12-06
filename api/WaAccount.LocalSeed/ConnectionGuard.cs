@@ -17,14 +17,12 @@ public static class ConnectionGuard
         foreach (var section in SeedConfiguration.ModuleSections)
         {
             var connectionString = configuration[$"{section}:ConnectionString"];
-            var builder = new NpgsqlConnectionStringBuilder(connectionString);
-            var hosts = (builder.Host ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-
-            if (hosts.Length > 0 && hosts.All(host => LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase)))
+            if (IsLocal(connectionString))
             {
                 continue;
             }
 
+            var builder = new NpgsqlConnectionStringBuilder(connectionString);
             if (!allowRemote)
             {
                 refusal = $"{section}:ConnectionString points to '{builder.Host}', not localhost. LocalSeed drops schemas, so it only runs against a local database.";
@@ -35,5 +33,15 @@ public static class ConnectionGuard
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// True when every host in the Postgres connection string is a loopback name or address.
+    /// </summary>
+    public static bool IsLocal(string? connectionString)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        var hosts = (builder.Host ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return hosts.Length > 0 && hosts.All(host => LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase));
     }
 }

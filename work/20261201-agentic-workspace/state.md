@@ -9,12 +9,12 @@ updated: 2026-12-06
 
 # State
 
-**Next step:** Phase 2 thread `work/20261203-phase2-local-stack/` (T4 accepted; T5 next).
+**Next step:** Phase 2 thread `work/20261203-phase2-local-stack/` (T5 accepted; T6 next).
 
 | Phase | Thread | Status |
 |---|---|---|
 | 1 Foundation | – (folder deleted) | closed 2026-12-03; issues #60–#64 |
-| 2 Local stack | `work/20261203-phase2-local-stack/` | T4 accepted; T5 next |
+| 2 Local stack | `work/20261203-phase2-local-stack/` | T5 accepted; T6 next |
 | 3 CI | – | not started |
 | 4 Tools | – | not started |
 | 5 Cloud | – | not started |

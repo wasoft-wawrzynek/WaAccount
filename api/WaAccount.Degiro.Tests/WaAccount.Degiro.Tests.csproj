@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Degiro\WaAccount.Degiro.csproj" />
     <ProjectReference Include="..\WaAccount.Degiro.Database\WaAccount.Degiro.Database.csproj" />
+    <ProjectReference Include="..\WaAccount.TestSupport\WaAccount.TestSupport.csproj" />
   </ItemGroup>
 
   <ItemGroup>

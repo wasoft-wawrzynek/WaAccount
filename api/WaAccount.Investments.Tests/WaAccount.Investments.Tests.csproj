@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\WaAccount.Investments\WaAccount.Investments.csproj" />
     <ProjectReference Include="..\WaAccount.Investments.Database\WaAccount.Investments.Database.csproj" />
+    <ProjectReference Include="..\WaAccount.TestSupport\WaAccount.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

@@ -9,7 +9,7 @@ updated: 2026-12-06
 
 # State
 
-**Next step:** New session: T5 opening leaflet (DB test fixture + proof tests), wait for go. Install Azure Functions Core Tools before T6 (`winget install Microsoft.Azure.FunctionsCoreTools`).
+**Next step:** New session: T6 opening leaflet (dev scripts, settings, reset tool), wait for go. Install Azure Functions Core Tools before T6 (`winget install Microsoft.Azure.FunctionsCoreTools`).
 
 | Task | Status |
 |---|---|
@@ -18,6 +18,6 @@ updated: 2026-12-06
 | T2 Degiro year summary writer | accepted |
 | T3 Fakes and per-service switches | accepted |
 | T4 Docker Postgres + LocalSeed | accepted |
-| T5 DB test fixture + proof tests | pending |
+| T5 DB test fixture + proof tests | accepted |
 | T6 Dev scripts, settings, reset tool | pending |
 | T7 FE test setup + Playwright smoke | pending |
