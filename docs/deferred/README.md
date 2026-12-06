@@ -4,6 +4,7 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 
 | Item | Size | Track | Source |
 |---|---|---|---|
+| [Full local stack in Docker (optional profile)](full-docker-profile.md) | M | Lite | 20261203-phase2-local-stack |
 | [#64 Review method signatures split across lines](https://github.com/wasoft-wawrzynek/WaAccount/issues/64) | S | Lite | 20261201-phase1-foundation |
 | [#63 Move timer functions into their modules](https://github.com/wasoft-wawrzynek/WaAccount/issues/63) | M | Lite | 20261201-phase1-foundation |
 | [#62 Align Degiro endpoint authorization level](https://github.com/wasoft-wawrzynek/WaAccount/issues/62) | S | Fix | 20261201-phase1-foundation |

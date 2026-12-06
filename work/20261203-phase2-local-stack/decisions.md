@@ -30,3 +30,10 @@
 - 2026-12-05 T3 accepted by the user (explicit ok).
 - 2026-12-05 Rule by the user (orchestrator Stage end 4): end the session after the closing leaflet; the next task starts in a new session with `continue` — discovery+plan and T1–T3 ran in one session, which broke "one task = one session" and inflated token cost.
 - 2026-12-05 User reports Docker Desktop running and `pwsh` updated (to be verified at T4 start); Azure Functions Core Tools not confirmed yet (needed by T6).
+- 2026-12-06 T4 go given by the user.
+- 2026-12-06 T4 seed path changed by the user: Mortgage and Investments are seeded through their MediatR commands like Degiro (LocalSeed references the modules) instead of DbContexts — Mortgage installments are derived data persisted only by the commands' projection.
+- 2026-12-06 T4 time-log layout by the user: the sheet constants move from `LogSheetReader` to a public `Invoices/Domain/TimeLogLayout.cs`, shared with LocalSeed (one source of truth).
+- 2026-12-06 T4 extended by the user: `docs/local-development.md` (what runs in Docker, ports, browser login, use for tests); manual Api/UI steps marked unverified until T6 (Functions Core Tools not installed); T6 updates it instead of adding a section to `architecture.md`.
+- 2026-12-06 Full Docker stack (Api, UI, emulator in containers) not in this phase; added as deferred `full-docker-profile` by the user — host-based `dev-up` stays the default, the cloud box has no Docker.
+- 2026-12-06 `docs/local-development.md` also documents the regular IDE run against real services (user request); agents never use that mode (hard rule 4).
+- 2026-12-06 T4 accepted by the user (explicit ok).

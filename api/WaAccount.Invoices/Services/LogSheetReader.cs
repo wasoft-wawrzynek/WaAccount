@@ -3,6 +3,7 @@ using WaAccount.Common.Google;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Helpers;
+using static WaAccount.Invoices.Domain.TimeLogLayout;
 
 namespace WaAccount.Invoices.Services;
 
@@ -26,18 +27,6 @@ public interface IInvoiceDataProvider
 
 public class LogSheetReader(IGoogleSheetService sheetService, IOptions<InvoicesOptions> options) : IInvoiceDataProvider
 {
-    private const int MonthSectionHeight = 7;
-    private const int HourlyRateRowOffset = 1;
-    private const int AdditionalServicesRowOffset = 1;
-    private const int ManagementHoursRowOffset = 3;
-    private const int CodingHoursRowOffset = 4;
-
-    private const string HourlyRateColumn = "V";
-    private const string AdditionalServicesColumn = "AB";
-    private const string MonthlyHoursSumColumn = "AG";
-    private const string DailyHoursStartColumn = "B";
-    private const string DailyHoursEndColumn = "AF";
-
     private const string TimeLogNotReadyMessage = "Time log sheet is not ready. Please, set hourly rate and complete management and programming entries for each business day.";
 
     private readonly string _spreadsheetId = string.IsNullOrEmpty(options.Value.SpreadsheetId) ? throw new InvalidOperationException("SpreadsheetId is required in Invoices configuration.") : options.Value.SpreadsheetId;
@@ -93,11 +82,11 @@ public class LogSheetReader(IGoogleSheetService sheetService, IOptions<InvoicesO
     private async Task<BusinessDayCompletion> ReadBusinessDayCompletion(int year, int month)
     {
         var businessDays = GetBusinessDays(year, month);
-        var managementHoursRow = GetMonthRowNumber(month, ManagementHoursRowOffset);
-        var codingHoursRow = GetMonthRowNumber(month, CodingHoursRowOffset);
+        var managementHoursRow = MonthRowNumber(month, ManagementHoursRowOffset);
+        var codingHoursRow = MonthRowNumber(month, CodingHoursRowOffset);
         var range = $"{DailyHoursStartColumn}{managementHoursRow}:{DailyHoursEndColumn}{codingHoursRow}";
 
-        var rows = await sheetService.GetRangeValuesAsync(_spreadsheetId, $"{year}", range);
+        var rows = await sheetService.GetRangeValuesAsync(_spreadsheetId, SheetName(year), range);
         if (rows is null || rows.Count < 2)
         {
             return new BusinessDayCompletion(businessDays.Count, 0, businessDays);
@@ -152,19 +141,17 @@ public class LogSheetReader(IGoogleSheetService sheetService, IOptions<InvoicesO
         return businessDays;
     }
 
-    private static int GetMonthRowNumber(int month, int rowOffset) => rowOffset + MonthSectionHeight * (month - 1);
+    private async Task<double?> ReadCodingHours(int year, int month) => await ReadNumber($"{SheetName(year)}!{MonthlyHoursSumColumn}{MonthRowNumber(month, CodingHoursRowOffset)}");
 
-    private async Task<double?> ReadCodingHours(int year, int month) => await ReadNumber($"{year}!{MonthlyHoursSumColumn}{GetMonthRowNumber(month, CodingHoursRowOffset)}");
-
-    private async Task<double?> ReadManagementHours(int year, int month) => await ReadNumber($"{year}!{MonthlyHoursSumColumn}{GetMonthRowNumber(month, ManagementHoursRowOffset)}");
+    private async Task<double?> ReadManagementHours(int year, int month) => await ReadNumber($"{SheetName(year)}!{MonthlyHoursSumColumn}{MonthRowNumber(month, ManagementHoursRowOffset)}");
 
     private async Task<double?> ReadHourlyRate(int year, int month)
     {
-        var amount = await ReadAmount($"{year}!{HourlyRateColumn}{GetMonthRowNumber(month, HourlyRateRowOffset)}");
+        var amount = await ReadAmount($"{SheetName(year)}!{HourlyRateColumn}{MonthRowNumber(month, HourlyRateRowOffset)}");
         return amount?.Net;
     }
 
-    private async Task<Amount?> ReadAdditionalServices(int year, int month) => await ReadAmount($"{year}!{AdditionalServicesColumn}{GetMonthRowNumber(month, AdditionalServicesRowOffset)}");
+    private async Task<Amount?> ReadAdditionalServices(int year, int month) => await ReadAmount($"{SheetName(year)}!{AdditionalServicesColumn}{MonthRowNumber(month, AdditionalServicesRowOffset)}");
 
     private async Task<Amount?> ReadAmount(string cellCoordinates)
     {
