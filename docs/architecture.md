@@ -55,3 +55,4 @@ Each module is a separate logical component: it owns its HTTP functions, logic a
 ## Ops tools
 - `ops/google-oauth`: a one-off console tool that obtains the Google refresh token.
 - `ops/db-backup`: a manual Node dump of the Supabase database into `snapshots/`.
+- `ops/reset-test-db`: resets the module schemas of the remote test database to a synthetic seed scenario.

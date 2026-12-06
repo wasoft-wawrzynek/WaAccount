@@ -40,3 +40,10 @@
 - 2026-12-06 T5 go given by the user, with a throwaway database per test run (`waaccount_test_<random>` on the `WAACCOUNT_TEST_DB` server, dropped afterwards) instead of reusing `waaccount` — local seed data survives test runs.
 - 2026-12-06 T5: an unreachable `WAACCOUNT_TEST_DB` server skips the Db tests (not verified) instead of failing them; a non-localhost value fails them. Phase 3 CI may want fail-on-unreachable.
 - 2026-12-06 T5 accepted by the user (explicit ok).
+- 2026-12-06 T6 go given by the user (Docker running, Azure Functions Core Tools 4.17.0 installed).
+- 2026-12-06 T6: dev-up forces `ExternalServices__*__UseFake=true` through environment variables for the hosts it starts (they override `local.settings.json`), so a half-edited settings file can never reach real Google/Resend/NBP from the local stack.
+- 2026-12-06 T6: hosts start through `cmd /c … > log` on Windows; `Start-Process` with redirection leaks the caller's stdout pipe into the servers and an agent's piped `dev-up` never returns.
+- 2026-12-06 T6: reset tool placed at `ops/reset-test-db/` with its own README (per-tool folder convention in `ops/`), not `ops/reset-test-db.ps1`.
+- 2026-12-06 T6: `-WithSchedules` reuses an Azurite already listening on 10000–10002 instead of failing on the busy ports.
+- 2026-12-06 T6 reopened by the user (requirement change after review): two modes only. (1) IDE run: the user's `local.settings.json` alone decides real DB and per-service fakes; `dev-up` never reads or creates it; the examples are its template again. (2) `dev-up`: all fakes + Docker Postgres, settings defined in the script, generated into `.local/dev/build/<host>/` on every start and also passed as environment variables, so no file or variable changes it; shared by the user and agents. Rejected: committed `stack.settings.json`, a personal override file with merge, `-AllowRealServices`, launchSettings profiles (the real file still loads underneath; Docker, seed and UI still need the script) — too much to remember.
+- 2026-12-06 T6: debugging the dev-up stack in VS = Attach to Process; no `-WaitForDebugger` flag.

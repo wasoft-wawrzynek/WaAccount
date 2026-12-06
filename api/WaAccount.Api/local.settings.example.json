@@ -8,6 +8,10 @@
     "RunMigrations": "false",
     "DisableAuthentication": "false",
     "AdminIds__0": "your-user-id",
+    // External services: true = fake writing to .local/outbox, false or missing = real service
+    "ExternalServices__Google__UseFake": "false",
+    "ExternalServices__Email__UseFake": "false",
+    "ExternalServices__Nbp__UseFake": "false",
     // Module-specific settings
     "Invoices__PurchaseNumber": "6430 0000 0822",
     "Invoices__RecipientEmail": "your-email@example.com",
