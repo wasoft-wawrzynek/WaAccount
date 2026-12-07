@@ -47,3 +47,9 @@
 - 2026-12-06 T6: `-WithSchedules` reuses an Azurite already listening on 10000–10002 instead of failing on the busy ports.
 - 2026-12-06 T6 reopened by the user (requirement change after review): two modes only. (1) IDE run: the user's `local.settings.json` alone decides real DB and per-service fakes; `dev-up` never reads or creates it; the examples are its template again. (2) `dev-up`: all fakes + Docker Postgres, settings defined in the script, generated into `.local/dev/build/<host>/` on every start and also passed as environment variables, so no file or variable changes it; shared by the user and agents. Rejected: committed `stack.settings.json`, a personal override file with merge, `-AllowRealServices`, launchSettings profiles (the real file still loads underneath; Docker, seed and UI still need the script) — too much to remember.
 - 2026-12-06 T6: debugging the dev-up stack in VS = Attach to Process; no `-WaitForDebugger` flag.
+- 2026-12-06 T6 accepted by the user (explicit ok).
+- 2026-12-06 T7 go given by the user.
+- 2026-12-06 T7: jsdom 29 instead of 31 — 31 needs Node ≥ 22.22 (machine has 22.13); 29 accepts Node 20.19+/22.13+.
+- 2026-12-06 T7: the smoke spec is one test that loads the app once and switches modules through the top bar — the SWA emulator serves the Vite dev bundle ~12× slower than Vite itself (~12 s per full load).
+- 2026-12-06 T7: Mortgage is visited last in the smoke spec — `MortgageListView` auto-select has no cancellation and pulls the page back after a module switch (reported as a bug candidate, not fixed in this task).
+- 2026-12-07 T7 accepted by the user (explicit ok).
