@@ -43,7 +43,7 @@ No stage waits for approval at its end. The session leaves every file as it shou
 2. Write approved items to `docs/deferred/` (template `deferred-item.md`) and add them to the index.
 3. Ask which items become GitHub issues; for each created issue replace the file with a link in the index.
 4. Distil lasting decisions into `docs/decisions/` (3–5 lines each), only those worth keeping.
-5. Delete the thread folder. A closed but undeleted folder fails CI.
+5. Delete the thread folder. A closed but undeleted folder fails CI; `scripts/check-work.ps1` runs the same check locally.
 
 ## Edge cases
 - Requirements change mid-implementation → return to the earliest affected stage, log it in `decisions.md`, mark affected tasks `invalidated` in `state.md`.

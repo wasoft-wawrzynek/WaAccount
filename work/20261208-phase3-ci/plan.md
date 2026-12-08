@@ -47,6 +47,13 @@ Brief: `brief.md`. UX: skipped (no UI).
 - **Test scope:** the retention selection (which files go to the trash) is a pure function, run on sample lists (more than 12 / exactly 12 / fewer, plus foreign file names). Upload and cleanup against real Drive: **not verified** by the agent; the owner checks them with a `workflow_dispatch` run.
 - **Manual (owner):** add `DB_BACKUP_CONNECTION_STRING` and `DB_BACKUP_FOLDER_ID` to the PROD environment.
 
+### T7 SDLC overview
+- **Goal:** reviewers, auditors and new joiners get the development process on one screen, without reading `.agents/`. It's a list of key elements, each with one line and a link to the workflow or file that holds the details.
+- **Files:** add `docs/sdlc.md`; link it from `AGENTS.md` (Repo map) and `docs/architecture.md`.
+- **Content:** work items (threads, tracks, stages, the go gate), records (`work/`, `docs/decisions/`, `docs/deferred/`, issues), branches and PRs (no direct push to `main`), the PR checks (backend, Db, frontend, E2E, work hygiene), the test strategy (TDD, test per module, real Postgres only where needed), deploys, data policy (synthetic data only, no prod reads), backup and restore, secrets (GitHub environments), and the role of AI agents with the human gates.
+- **Limit:** about 1 screen (~40 lines). No duplication of `.agents/` or the workflow files: one line per element plus a link.
+- **Test scope:** none (docs only). Every link resolves, and every named workflow and script exists after T1–T6. The root `README.md` from #65 links to it later.
+
 ## Tidy-first
 - none
 

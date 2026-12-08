@@ -1,0 +1,16 @@
+name: Work Hygiene
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  check-work:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check work/ threads
+      shell: pwsh
+      run: ./scripts/check-work.ps1

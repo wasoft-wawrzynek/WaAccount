@@ -49,6 +49,7 @@ Each module is a separate logical component: it owns its HTTP functions, logic a
 
 ## CI/CD (`.github/workflows/`)
 - `pr-backend-tests.yml`: PR to `main` touching `api/**` builds and tests the solution. No CI step checks the UI.
+- `work-hygiene.yml`: every PR to `main` runs `scripts/check-work.ps1`, which fails on a closed or broken thread in `work/` and warns on one not updated for 30 days.
 - `deploy-swa.yml`: push to `main` touching `ui/**` or `api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App and sets its app settings.
 - `deploy-schedules.yml`: push to `main` touching `api/**` builds and deploys `WaAccount.Schedules`.
 

@@ -10,3 +10,4 @@
 - 2026-12-08 Db tests fail in CI via an explicit `WAACCOUNT_TEST_DB_REQUIRED` flag, not the implicit `CI` variable — local behaviour stays unchanged.
 - 2026-12-08 pg_dump runs in a `postgres:17-alpine` container locally and in CI — no client install, and it can dump older servers.
 - 2026-12-08 Backup encryption dropped by the user: the Drive folder is private and the data is not that sensitive; no `age`, no `backup.age.pub` (spec §11 Phase 3 file list and D23 change accordingly).
+- 2026-12-08 T7 SDLC overview (`docs/sdlc.md`) added to the end of the phase by the user: the repo goes public (#65), and reviewers, auditors and new joiners need the process on one screen without reading `.agents/`. It comes last so it describes the finished CI and backup setup.
