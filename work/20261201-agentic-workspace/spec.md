@@ -90,7 +90,7 @@ A repeatable, AI-agnostic workflow in which an **Orchestrator** guides each piec
 If a tool is not configured or unreachable, it exits with a pointer to its README. The agent reports this and never substitutes invented data.
 
 ## 9. Cloud
-- Environment setup script: `pwsh`, .NET 9, Node 20, Postgres 16 (native), Playwright deps.
+- Environment setup script: `pwsh`, .NET 9, Node 22, Postgres 16 (native), Playwright deps.
 - Only the tools you need there get configured: tokens as network secrets, the rest as tool-prefixed env vars.
 - Session end: ask where to push; `main` is blocked.
 

@@ -18,7 +18,7 @@ There are two ways to run the app on your machine. Both start the Api, the UI an
 | Vite dev server | Node | 5173 | hot reload of `ui/` |
 | SWA CLI emulator | Node | **4280** | **open this in the browser**: serves the UI, proxies `/api` to 5000 and emulates login |
 
-Prerequisites for both: .NET 9 SDK, Node 20+, Azure Functions Core Tools v4 (`func`).
+Prerequisites for both: .NET 9 SDK, Node 22.12+, Azure Functions Core Tools v4 (`func`).
 
 ---
 
