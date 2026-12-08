@@ -1,0 +1,46 @@
+name: Monthly DB backup
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    environment: PROD
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Dump the module schemas
+      id: dump
+      shell: pwsh
+      env:
+        DB_BACKUP_CONNECTION_STRING: ${{ secrets.DB_BACKUP_CONNECTION_STRING }}
+      run: |
+        $file = ./ops/db-backup/backup-db.ps1 -OutputDirectory "$env:RUNNER_TEMP/db-backup" | Select-Object -Last 1
+        "file=$file" >> $env:GITHUB_OUTPUT
+
+    - name: Upload to Drive and keep the newest 12
+      shell: pwsh
+      env:
+        BACKUP_FILE: ${{ steps.dump.outputs.file }}
+        DB_BACKUP_FOLDER_ID: ${{ vars.DB_BACKUP_FOLDER_ID }}
+        GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+        GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+      run: ./ops/db-backup/upload-backup.ps1 -FilePath $env:BACKUP_FILE -Keep 12
+
+    - name: Remove the local dump
+      if: always()
+      shell: pwsh
+      run: Remove-Item "$env:RUNNER_TEMP/db-backup" -Recurse -Force -ErrorAction SilentlyContinue

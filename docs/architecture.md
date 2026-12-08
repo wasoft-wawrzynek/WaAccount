@@ -54,8 +54,9 @@ Each module is a separate logical component: it owns its HTTP functions, logic a
 - `work-hygiene.yml`: every PR to `main` runs `scripts/check-work.ps1`, which fails on a closed or broken thread in `work/` and warns on one not updated for 30 days.
 - `deploy-swa.yml`: push to `main` touching `ui/**` or `api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App (its build picks Node from `ui/package.json` `engines`, `>=22.12`) and sets its app settings.
 - `deploy-schedules.yml`: push to `main` touching `api/**` builds and deploys `WaAccount.Schedules`.
+- `db-backup.yml`: on the 1st of each month (and on demand) dumps the prod module schemas with `ops/db-backup`, uploads the file to a private Google Drive folder and keeps the newest 12 backups there; PROD environment, runs never overlap.
 
 ## Ops tools
 - `ops/google-oauth`: a one-off console tool that obtains the Google refresh token.
-- `ops/db-backup`: a manual Node dump of the Supabase database into `snapshots/`.
+- `ops/db-backup`: a pwsh script that `pg_dump`s the module schemas (Docker, `postgres:17-alpine`) into one restorable file, and one that uploads it to Drive with 12-file retention; its README has the setup of the monthly workflow and the manual restore steps.
 - `ops/reset-test-db`: resets the module schemas of the remote test database to a synthetic seed scenario.

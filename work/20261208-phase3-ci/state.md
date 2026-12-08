@@ -9,9 +9,9 @@ updated: 2026-12-08
 
 # State
 
-**Next step:** T5 Backup script and restore steps (`plan.md`).
+**Next step:** T7 SDLC overview (`plan.md`).
 
-Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKUP_CONNECTION_STRING` + `DB_BACKUP_FOLDER_ID` (PROD) before T6's manual run.
+Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: add `DB_BACKUP_CONNECTION_STRING` (secret) + `DB_BACKUP_FOLDER_ID` (variable) to PROD, then run `db-backup.yml` once by hand to verify Drive upload and cleanup.
 
 | Task | Status |
 |---|---|
@@ -20,6 +20,6 @@ Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKU
 | T2 Backend Db tests in CI | done |
 | T3 Frontend CI and Node 22 | done |
 | T4 E2E pipeline | done |
-| T5 Backup script and restore steps | pending |
-| T6 Monthly backup workflow to Drive | pending |
+| T5 Backup script and restore steps | done |
+| T6 Monthly backup workflow to Drive | done |
 | T7 SDLC overview | pending |

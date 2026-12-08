@@ -4,7 +4,7 @@
 A repeatable, AI-agnostic workflow in which an **Orchestrator** guides each piece of work from loosely stated intent ("feeling"), through deliberate requirements gathering and UX, to TDD implementation verified on a fully local stack. Every stage needs explicit human approval. Context carries over between sessions, personas and devices through concise files.
 
 ## 2. Scope
-**In:** process (orchestrator, personas, tracks, templates, grill procedure), coding rules, thread and backlog storage, local dev stack with fakes and synthetic seeds, test infrastructure, per-integration CLI tools, CI hygiene and weekly prod backup, cloud environment setup, cleanup of obsolete tooling, GitHub labels.
+**In:** process (orchestrator, personas, tracks, templates, grill procedure), coding rules, thread and backlog storage, local dev stack with fakes and synthetic seeds, test infrastructure, per-integration CLI tools, CI hygiene and monthly prod backup, cloud environment setup, cleanup of obsolete tooling, GitHub labels.
 **Out:** native slash commands and custom agents per AI tool, MCP servers, auto-commit/merge/push, any agent access to production data, Supabase features beyond Postgres.
 
 ## 3. Decisions
@@ -32,7 +32,7 @@ A repeatable, AI-agnostic workflow in which an **Orchestrator** guides each piec
 | D20 | Scripts in **PowerShell 7 (`pwsh`)**. Local DB via **Docker Desktop** (`docker compose`). |
 | D21 | **Grill** procedure (`.agents/skills/grill.md`): one question at a time, each with a recommendation; challenge doubtful requirements; check the code before asking; stop when the decision tree is closed. Mandatory for Analyst; used by UX when intent is vague and by Architect for real trade-offs; available on demand ("grill me on X"). |
 | D22 | Labels: types `bug`, `enhancement`, `refactor`, `tech-debt`; `module:*` (app sections, existing); `layer:ui|api|db|infra`; `size:S|M|L`. GitHub default labels are deleted. |
-| D23 | Prod backup stays (human-operated): `ops/db-backup/` + weekly GitHub Actions dump, `age`-encrypted, 90-day artifact retention. Restore-to-test removed. |
+| D23 | Prod backup stays: `ops/db-backup/` + monthly GitHub Actions `pg_dump` of the module schemas to a private Google Drive folder (unencrypted), newest 12 kept, never a GitHub artifact. Restore-to-test removed. |
 | D24 | Postman deleted. `GoogleApiAuth` moved to `ops/google-oauth/` (it feeds the app's refresh token, not the agent). |
 
 ## 4. Process
@@ -106,7 +106,7 @@ If a tool is not configured or unreachable, it exits with a pointer to its READM
 - Tool unconfigured or unreachable → report and continue without that data.
 - Secrets in tool output → masked; unmasking only on an explicit request.
 - Persona invoked manually → allowed; the result still needs approval.
-- Weekly backup fails → GitHub's standard failure email.
+- Monthly backup fails → GitHub's standard failure email.
 
 ## 11. Rollout and files
 Each phase is a **Lite** thread in the new process (Phase 1 is bootstrapped by hand).
@@ -125,9 +125,9 @@ Each phase is a **Lite** thread in the new process (Phase 1 is bootstrapped by h
 - **manual (user):** run `ops/reset-test-db.ps1` against the Supabase test project
 
 **Phase 3: CI**
-- add: `.github/workflows/work-hygiene.yml`, `.github/workflows/pr-frontend-tests.yml`, `.github/workflows/weekly-db-backup.yml`, `ops/db-backup/backup.age.pub`
+- add: `.github/workflows/work-hygiene.yml`, `.github/workflows/pr-frontend-tests.yml`, `.github/workflows/pr-e2e-tests.yml`, `.github/workflows/db-backup.yml`, `ops/db-backup/backup-db.ps1`, `ops/db-backup/upload-backup.ps1`
 - change: `.github/workflows/pr-backend-tests.yml` (Postgres service, `Db` category)
-- **manual (user):** generate the `age` key pair (private key offline), add the prod connection string to GitHub Secrets
+- **manual (user):** add `DB_BACKUP_CONNECTION_STRING` and `DB_BACKUP_FOLDER_ID` to the PROD environment
 
 **Phase 4: Tools** (`github` first, the rest by need)
 - add: `tools/README.md`, `tools/{github,supabase,azure-app,azure-tenant,google-sheets}/{README.md,.env.example,package.json,src/}`
