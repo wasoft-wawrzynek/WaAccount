@@ -9,13 +9,13 @@ updated: 2026-12-08
 
 # State
 
-**Next step:** start the Phase 3 thread (CI): `start phase3-ci`.
+**Next step:** continue the Phase 3 thread `20261208-phase3-ci`.
 
 | Phase | Thread | Status |
 |---|---|---|
 | 1 Foundation | – (folder deleted) | closed 2026-12-03; issues #60–#64 |
 | 2 Local stack | – (folder deleted) | closed 2026-12-08; issues #68–#71; its PR must say `Closes #61` |
-| 3 CI | – | not started |
+| 3 CI | `20261208-phase3-ci` | in progress (Lite) |
 | 4 Tools | – | not started |
 | 5 Cloud | – | not started |
 | 6 Test migration | – | not started |
