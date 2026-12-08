@@ -9,7 +9,7 @@ updated: 2026-12-08
 
 # State
 
-**Next step:** T4 E2E pipeline (`plan.md`).
+**Next step:** T5 Backup script and restore steps (`plan.md`).
 
 Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKUP_CONNECTION_STRING` + `DB_BACKUP_FOLDER_ID` (PROD) before T6's manual run.
 
@@ -19,7 +19,7 @@ Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKU
 | T1 Work hygiene | done |
 | T2 Backend Db tests in CI | done |
 | T3 Frontend CI and Node 22 | done |
-| T4 E2E pipeline | pending |
+| T4 E2E pipeline | done |
 | T5 Backup script and restore steps | pending |
 | T6 Monthly backup workflow to Drive | pending |
 | T7 SDLC overview | pending |
