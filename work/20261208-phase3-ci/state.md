@@ -9,7 +9,7 @@ updated: 2026-12-08
 
 # State
 
-**Next step:** T2 Backend Db tests in CI (`plan.md`).
+**Next step:** T3 Frontend CI and Node 22 (`plan.md`).
 
 Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKUP_CONNECTION_STRING` + `DB_BACKUP_FOLDER_ID` (PROD) before T6's manual run.
 
@@ -17,7 +17,7 @@ Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: `DB_BACKU
 |---|---|
 | discovery + plan | done |
 | T1 Work hygiene | done |
-| T2 Backend Db tests in CI | pending |
+| T2 Backend Db tests in CI | done |
 | T3 Frontend CI and Node 22 | pending |
 | T4 E2E pipeline | pending |
 | T5 Backup script and restore steps | pending |

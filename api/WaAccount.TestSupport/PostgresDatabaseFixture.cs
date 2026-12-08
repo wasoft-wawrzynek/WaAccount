@@ -16,16 +16,29 @@ namespace WaAccount.TestSupport;
 /// <summary>
 /// A throwaway Postgres database for <c>Category=Db</c> tests: created on the local server named by <c>WAACCOUNT_TEST_DB</c>, wired to the three DB modules
 /// with fake external services, and dropped when the test class is done. Without that variable or a reachable server, <see cref="SkipReason"/> is set
-/// and the tests skip themselves (reported as not verified).
+/// and the tests skip themselves (reported as not verified); with <c>WAACCOUNT_TEST_DB_REQUIRED=true</c> (CI) the fixture throws instead, so they fail.
 /// </summary>
 public sealed class PostgresDatabaseFixture : IAsyncLifetime
 {
     public const string EnvironmentVariable = "WAACCOUNT_TEST_DB";
+    public const string RequiredVariable = "WAACCOUNT_TEST_DB_REQUIRED";
 
+    private readonly Func<string, string?> readVariable;
     private string? serverConnectionString;
     private string? databaseName;
     private string? localRoot;
     private ServiceProvider? provider;
+
+    public PostgresDatabaseFixture() : this(Environment.GetEnvironmentVariable)
+    {
+    }
+
+    private PostgresDatabaseFixture(Func<string, string?> readVariable) => this.readVariable = readVariable;
+
+    /// <summary>
+    /// For tests of the fixture itself: reads its settings through <paramref name="readVariable"/> instead of the process environment.
+    /// </summary>
+    public static PostgresDatabaseFixture WithVariables(Func<string, string?> readVariable) => new(readVariable);
 
     /// <summary>
     /// Why the Db tests cannot run here; null when the database is ready.
@@ -36,10 +49,11 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var configured = Environment.GetEnvironmentVariable(EnvironmentVariable);
+        var required = bool.TryParse(readVariable(RequiredVariable), out var flag) && flag;
+        var configured = readVariable(EnvironmentVariable);
         if (string.IsNullOrWhiteSpace(configured))
         {
-            SkipReason = $"{EnvironmentVariable} is not set, so the Db tests did not run (not verified).";
+            Unavailable($"{EnvironmentVariable} is not set.", required, null);
             return;
         }
 
@@ -56,7 +70,7 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime
         }
         catch (NpgsqlException ex)
         {
-            SkipReason = $"Cannot reach Postgres at {server.Host}:{server.Port} ({ex.Message}), so the Db tests did not run (not verified). Is the local stack running (docker compose up -d)?";
+            Unavailable($"Cannot reach Postgres at {server.Host}:{server.Port} ({ex.Message}). Is the local stack running (docker compose up -d)?", required, ex);
             return;
         }
 
@@ -64,6 +78,19 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime
         databaseName = name;
         localRoot = Path.Combine(Path.GetTempPath(), name);
         provider = BuildServices(new NpgsqlConnectionStringBuilder(configured) { Database = name }.ConnectionString, new LocalDirectory(localRoot));
+    }
+
+    /// <summary>
+    /// Skips the Db tests, or fails them when <c>WAACCOUNT_TEST_DB_REQUIRED</c> is true.
+    /// </summary>
+    private void Unavailable(string reason, bool required, Exception? cause)
+    {
+        if (required)
+        {
+            throw new InvalidOperationException($"{reason} {RequiredVariable} is true, so the Db tests fail instead of skipping.", cause);
+        }
+
+        SkipReason = $"{reason} The Db tests did not run (not verified).";
     }
 
     public async Task DisposeAsync()
