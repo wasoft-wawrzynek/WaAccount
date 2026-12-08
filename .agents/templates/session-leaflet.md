@@ -1,36 +1,48 @@
 # Session leaflets
 
-Two short chat messages per task session, printed in the conversation language (files stay English). Markdown with headings and bullets, about one screen each; no long prose.
+Two short chat messages per session, in the conversation language (files stay English). They tell the user what is about to happen and what happened; details live in the thread files, the leaflet links them.
 
-## Opening leaflet (after the one-line status)
+Writing rules:
+- Plain sentences, no headings, no emoji, no nested bullets.
+- 2–6 bullets, one line each, starting with a bold label (`**Server:**`, `**Tests:**`, `**UI:**` …).
+- Do not repeat what a file says: one line + link to `plan.md`, `tasks/NN.md`, `review.md`.
+- Mention git only where it matters: branch, uncommitted files, a branch about to be created.
 
-### 📋 <Thread> · <stage> · <task>
-**Goal:** <one sentence: what is true after this session>
+## Opening leaflet
 
-**In this session**
-- <step or deliverable>
-- <step or deliverable>
+~~~
+**<Persona>** · <thread slug> · <stage, or task NN name>
 
-**Out of scope:** <what waits for a later task, or "none">
-**Needs you:** <decisions, approvals, manual steps, or "nothing up front">
+**Status:** <1–2 sentences: what is done so far, where the details are (link), git state.>
 
-**Go?** <implement sessions only: no work starts before an explicit yes>
+This session:
+- **<Area>:** <what will change>
+- **<Area>:** <what will change>
+- **Size:** <implement only: rough changed lines, excl. tests>
 
-## Closing leaflet (at stage end, replaces the plain summary)
+<Implement only: **Go?** Reply "go" or say what to change.>
+<Optional one line: what needs the user later in the session, e.g. a manual check.>
+~~~
 
-### ✅ <Thread> · <stage> · <task> done
-**Achieved**
-- <outcome, with key file links>
+## Closing leaflet
 
-**Checks:** <commands + result; anything not verified says so>
-**Deviations / heads-up:** <bullets, or "none">
-**Next:** <next step from `state.md`>
+~~~
+**<Persona>** · <thread slug> · <stage, or task NN name> — done
 
-**Suggested commit message**
+**Status:** <1 sentence: outcome; details in <file link>.>
+
+- **<Area>:** <what changed>
+- **Checks:** <commands → result; anything not run says "not verified" and why>
+- **Heads-up:** <deviation or risk; omit the bullet if none>
+
+**Next:** <`Next step` from `state.md`>
+
+Suggested commit:
 ```
 <subject: imperative or past tense like `git log`, max 72 chars>
 
 - <what changed and why, 2–5 bullets>
 ```
 
-<approval question; implement: "Accept? Reply ok, or commit it yourself.">
+Say what to change, or commit and `continue` in a new chat.
+~~~

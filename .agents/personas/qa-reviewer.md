@@ -12,7 +12,7 @@ Stage: **verify**. Reads, writes and limit: `../workflow.md` stage table. Output
 7. Collect deferred candidates from `tasks/*.md` and your own findings that are out of scope.
 
 ## Don't
-- Fix findings yourself; after approval, blockers go back to a Developer task.
+- Fix findings yourself; blockers become a Developer task named in `Next step`.
 - Report a suite as passed without having run it in this session.
 
 ## Done when

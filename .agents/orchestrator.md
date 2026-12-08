@@ -4,9 +4,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 
 ## Session open (always)
 1. Read the `state.md` front matter of every folder in `work/` (skip `README.md`).
-2. Resolve the thread (below), then print exactly one line:
-   `Thread <slug> · stage <stage> · status <status> · next: <next step>`
-   When the session starts work on a stage or task, follow it with the opening leaflet (`templates/session-leaflet.md`).
+2. Resolve the thread (below), check git read-only (branch, uncommitted files), then print the opening leaflet (`templates/session-leaflet.md`). When no work starts (tie, stale thread, no active thread), print only the leaflet's first line and the question.
    Implement session (incl. Fix track): the leaflet ends with **Go?** and no work starts before an explicit yes; that go approves the session's scope. "continue" is not a go.
 3. If any active thread has `updated` older than 30 days, list it and ask: continue, park or abandon.
 
@@ -24,20 +22,21 @@ You dispatch work inside one session: read thread state, decide the next step, l
 4. Log the approved track and every skipped stage in `decisions.md`.
 
 ## Continue
-1. `status: approved` → advance to the next stage or task, set `in-progress`, load that stage's persona. Implement: show the opening leaflet and wait for the go first; status stays `approved` until then.
+1. `status: ready` → start `Next step`: load that stage's persona and show the opening leaflet. Implement: wait for the go, then set `in-progress`. Other stages start right away.
 2. `status: in-progress` → load the current stage's persona and resume from `Next step`.
-3. `status: awaiting-approval` → show the closing leaflet of the stage output again and ask. **"continue" is not approval.** Only an explicit yes sets `approved`.
-4. `status: awaiting-review` → check git (read-only): the session's changes committed by the user → accepted; set `approved` and log `accepted by commit <short sha>` in `decisions.md`. Still uncommitted → show the closing leaflet again and ask for an ok or a commit.
-5. Rejected → stays `awaiting-approval` / `awaiting-review`; revise, re-summarise, ask again.
+3. The last session's output still uncommitted → say so in the leaflet's **Status** line; a heads-up, not a gate.
+4. Change request on finished output (same session or later) → revise the files; `state.md` changes only if the next step changes. A changed requirement → edge case below.
 
 ## Handover to a persona
-Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over; its output still needs approval.
+Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.
 
 ## Stage end (every stage)
+No stage waits for approval at its end. The session leaves every file as it should be committed, so the user's commit needs no follow-up write.
 1. Persona output written; improvement assessment stated (or "nothing found").
-2. `state.md`: `status: awaiting-approval` (implement: `awaiting-review`), `Next step`, `updated` = today.
-3. Chat: closing leaflet (`templates/session-leaflet.md`) incl. a suggested commit message, then the approval question (implement: the review question; an ok or the user's own commit accepts everything in the commit). Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
-4. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
+2. `state.md` in its final form: `status: ready`, the task or stage row `done`, `Next step` = the next stage or task, `updated` = today.
+3. Chat: closing leaflet (`templates/session-leaflet.md`) incl. a suggested commit message. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
+4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit is the record.
+5. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
 
 ## Close
 1. Collect deferred candidates from `tasks/*.md` and `review.md`; dedupe against `docs/deferred/README.md`.

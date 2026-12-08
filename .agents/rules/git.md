@@ -9,7 +9,7 @@ Base rule (never save changes unless asked, never `main`, never force-push): `AG
 ## Saving changes (only on an explicit user request in the current session)
 `commit`, `push`, `merge`, `rebase`, `reset`, `checkout`, `switch`, `restore`, `stash`, `tag`, `cherry-pick`, `revert`, `clean`, `branch -d/-D`.
 
-- Approving a stage is not a request to commit.
+- A go, an ok or "continue" is not a request to commit.
 - One request covers the named action only; a later commit or push needs a new request.
 - Claude Code enforces this list with `ask` rules in `.claude/settings.json`.
 

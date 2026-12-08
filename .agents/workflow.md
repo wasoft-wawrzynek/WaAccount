@@ -12,7 +12,7 @@
 | `review.md` | stage output | QA/Reviewer |
 
 `state.md` front matter: `thread`, `track`, `stage`, `status`, `updated` (yyyy-mm-dd); optional `parent`, `kind: umbrella`.
-Status: `in-progress` → `awaiting-approval` (implement: `awaiting-review`) → `approved` (→ next stage) … `closed`. Implement work starts only after a go on the opening leaflet.
+Status: `in-progress` (work under way, or stopped mid-stage) → `ready` (last stage or task done; `Next step` comes next) … `closed`. Task rows: `pending | in-progress | done | invalidated`. Implement work starts only after a go on the opening leaflet; no stage waits for approval at its end.
 
 ## Stages
 | # | Stage | Persona | Reads | Writes | Limit |
@@ -36,7 +36,7 @@ Persona files: `personas/<analyst|ux-designer|architect|developer|qa-reviewer>.m
 Skipped stages are logged in `decisions.md`.
 
 ## Sessions
-Session and approval hard rules: `AGENTS.md`. Stage end and approval steps: `orchestrator.md`.
+Session hard rules: `AGENTS.md`. Stage end steps: `orchestrator.md`.
 - **Overflow:** stop at green (or a documented red), record the stopping point in `tasks/NN.md`, propose a split.
 - **Improvements:** every persona states its improvement assessment ("nothing found" is fine, but explicit). Small ones in the same area with no external contract change → do them. Larger → separate tidy-first task. Anything else → deferred candidate.
 - **Rule growth:** after a user correction, propose a one-line rule at session end; it is added only on approval.

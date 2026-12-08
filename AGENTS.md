@@ -22,7 +22,7 @@ Every piece of work is a **thread** driven by the Orchestrator. To start or resu
 - Personas: `.agents/personas/`. Coding rules: `.agents/rules/` (load only the layers you touch).
 
 ## Hard rules
-1. Implement sessions start only after an explicit go on the opening leaflet and end `awaiting-review` (accepted by an explicit ok or by the user's own commit); every other stage ends `awaiting-approval`. "continue" alone never approves or accepts.
+1. Implement sessions start only after an explicit go on the opening leaflet; "continue" is not a go. No stage waits for approval at its end: the session leaves `state.md` final (`status: ready`), the user asks for changes or commits. Never record an approval afterwards.
 2. One task = one session; never end a session without updating the thread's `state.md`.
 3. Git: read and pull freely, but never save changes (commit, push, history or branch changes) unless the user explicitly asks in this session (`.agents/rules/git.md`). Never push to `main`, never force-push.
 4. Synthetic data only. Never read or write production data.
