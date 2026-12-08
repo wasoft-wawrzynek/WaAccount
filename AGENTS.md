@@ -3,7 +3,7 @@
 Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres (Supabase) with one schema per module.
 
 ## Repo map
-What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Running it locally: `docs/local-development.md`.
+What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Running it locally: `docs/local-development.md`. The development process on one screen: `docs/sdlc.md`.
 
 - `api/WaAccount.Api.sln` – backend solution
   - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, self-contained incl. their HTTP functions, each with `.Database` (EF Core, not Invoices) and `.Tests`

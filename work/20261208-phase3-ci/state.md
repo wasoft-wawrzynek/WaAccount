@@ -9,7 +9,7 @@ updated: 2026-12-08
 
 # State
 
-**Next step:** T7 SDLC overview (`plan.md`).
+**Next step:** verify (QA/Reviewer, `review.md`) over T1–T7; the owner step below should be done first, so its run can be checked.
 
 Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: add `DB_BACKUP_CONNECTION_STRING` (secret) + `DB_BACKUP_FOLDER_ID` (variable) to PROD, then run `db-backup.yml` once by hand to verify Drive upload and cleanup.
 
@@ -22,4 +22,4 @@ Scope: `brief.md`; tasks, files and test scope: `plan.md`. Owner step: add `DB_B
 | T4 E2E pipeline | done |
 | T5 Backup script and restore steps | done |
 | T6 Monthly backup workflow to Drive | done |
-| T7 SDLC overview | pending |
+| T7 SDLC overview | done |
