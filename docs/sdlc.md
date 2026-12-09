@@ -20,10 +20,10 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 | Check | Workflow | Runs on PRs touching |
 |---|---|---|
-| Backend build, unit tests, `Category=Db` tests on a Postgres service | `pr-backend-tests.yml` | `api/**` |
-| Frontend lint, tests, build on Node 22 | `pr-frontend-tests.yml` | `ui/**` |
-| Playwright smoke test on the local stack | `pr-e2e-tests.yml` | `ui/**`, `api/**` |
-| Thread folders valid, none closed or stale | `work-hygiene.yml` (`scripts/check-work.ps1`) | everything |
+| Backend build, unit tests, `Category=Db` tests on a Postgres service | `pr-backend-tests.yml` | `api/**`, the workflow |
+| Frontend lint, tests, build on Node 22 | `pr-frontend-tests.yml` | `ui/**`, the workflow |
+| Playwright smoke test on the local stack | `pr-e2e-tests.yml` | `ui/**`, `api/**`, `scripts/dev-*.ps1`, `docker-compose.yml`, the workflow |
+| Thread folders valid, none closed (stale ones warn) | `work-hygiene.yml` (`scripts/check-work.ps1`) | everything |
 
 ## Tests
 - **TDD:** red on an assertion, then green, then refactor; each task declares its test scope in `plan.md`: [testing.md](../.agents/rules/testing.md).

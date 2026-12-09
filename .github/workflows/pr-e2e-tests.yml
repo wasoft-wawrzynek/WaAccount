@@ -6,6 +6,9 @@ on:
     paths:
       - 'ui/**'
       - 'api/**'
+      - 'scripts/dev-*.ps1'
+      - 'docker-compose.yml'
+      - '.github/workflows/pr-e2e-tests.yml'
 
 # A newer push to the same PR cancels the older run.
 concurrency:

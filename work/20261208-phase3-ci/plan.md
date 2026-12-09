@@ -54,6 +54,11 @@ Brief: `brief.md`. UX: skipped (no UI).
 - **Limit:** about 1 screen (~40 lines). No duplication of `.agents/` or the workflow files: one line per element plus a link.
 - **Test scope:** none (docs only). Every link resolves, and every named workflow and script exists after T1–T6. The root `README.md` from #65 links to it later.
 
+### T8 PR path filters and sdlc wording (review findings 2–3)
+- **Goal:** a PR that changes only a PR workflow, or the stack the e2e check starts, runs that check; `docs/sdlc.md` says a stale thread warns, not fails.
+- **Files:** change `.github/workflows/pr-{backend,frontend,e2e}-tests.yml` (`paths`), `docs/sdlc.md` and `docs/architecture.md` (CI/CD).
+- **Test scope:** none (config and docs). The workflows parse as YAML, `scripts/check-work.ps1` passes; the triggers are proven by the first PR run.
+
 ## Tidy-first
 - none
 

@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
     paths:
       - 'api/**'
+      - '.github/workflows/pr-backend-tests.yml'
 
 jobs:
   test:
