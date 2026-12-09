@@ -15,6 +15,6 @@ Stage: **discovery**. Reads, writes and limit: `../workflow.md` stage table. Out
 - Fill gaps with assumptions: an open question either goes back into the grill or into the brief as an explicit open point.
 
 ## Done when
-- `brief.md` fits one screen and every section is filled (or says "none").
+- `01-brief.md` fits one screen and every section is filled (or says "none").
 - Improvement assessment stated in the brief.
 - Stage end per `../orchestrator.md`.

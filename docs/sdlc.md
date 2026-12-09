@@ -9,7 +9,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Go gate:** code changes start only after the owner's explicit go on the session's opening summary; the owner's commit, not a status in the files, accepts the result: [AGENTS.md](../AGENTS.md).
 
 ## Records
-- **Open work:** `state.md`, `decisions.md`, `brief.md`, `plan.md`, `tasks/NN.md` and `review.md` in the thread folder, tracked in git and deleted at close: [work/README.md](../work/README.md).
+- **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, tracked in git and deleted at close: [work/README.md](../work/README.md).
 - **Lasting decisions:** distilled at close, a few lines each: [docs/decisions/](decisions/README.md).
 - **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md).
 
@@ -26,7 +26,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 | Thread folders valid, none closed (stale ones warn) | `work-hygiene.yml` (`scripts/check-work.ps1`) | everything |
 
 ## Tests
-- **TDD:** red on an assertion, then green, then refactor; each task declares its test scope in `plan.md`: [testing.md](../.agents/rules/testing.md).
+- **TDD:** red on an assertion, then green, then refactor; each task declares its test scope in `03-plan.md`: [testing.md](../.agents/rules/testing.md).
 - **Layout:** one test project per module (`api/WaAccount.*.Tests`); Vitest unit and component tests in `ui/`; a Playwright smoke test over all four modules.
 - **Real Postgres only where it proves something** (SQL translation, constraints, migrations): skipped locally without a database and reported as not verified, required in CI: [local-development.md](local-development.md#a3-using-it-for-tests).
 - **Verify stage:** QA/Reviewer reruns the touched suites and clicks through the UI before close; existing tests are never edited to make them pass: [qa-reviewer.md](../.agents/personas/qa-reviewer.md).

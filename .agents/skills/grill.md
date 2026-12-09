@@ -12,5 +12,5 @@ A structured interview that turns a loose intent into closed decisions. Mandator
 7. **Summarise** the decisions in a short list and ask the user to confirm it.
 
 ## Where results go
-- In a thread: the stage output (`brief.md`, `ux.md` or `plan.md`); decisions with lasting effect also go to `decisions.md`.
+- In a thread: the stage output (`01-brief.md`, `02-ux.md` or `03-plan.md`); decisions with lasting effect also go to `decisions.md`.
 - On demand outside a thread: chat only, unless the user asks for a file.

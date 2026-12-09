@@ -1,6 +1,6 @@
 # Plan: <title>
 
-Brief: `brief.md`. UX: `ux.md` (or "skipped").
+Brief: `01-brief.md`. UX: `02-ux.md` (or "skipped").
 
 ## Decisions
 - <decision> – <reason>

@@ -39,7 +39,7 @@ No stage waits for approval at its end. The session leaves every file as it shou
 5. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
 
 ## Close
-1. Collect deferred candidates from `tasks/*.md` and `review.md`; dedupe against `docs/deferred/README.md`.
+1. Collect deferred candidates from `04-task-*.md` and `05-review.md`; dedupe against `docs/deferred/README.md`.
 2. Write approved items to `docs/deferred/` (template `deferred-item.md`) and add them to the index.
 3. Ask which items become GitHub issues; for each created issue replace the file with a link in the index.
 4. Distil lasting decisions into `docs/decisions/` (3–5 lines each), only those worth keeping.

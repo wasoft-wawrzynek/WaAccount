@@ -7,7 +7,7 @@ Verify commands and the rule on existing tests: `AGENTS.md`.
 - Default to fakes, mocks and stubs. Use real Postgres only where it proves something: LINQ→SQL translation, constraints, migrations.
 
 ## Scope
-- The test scope is declared per task in `plan.md`, derived from the touched paths.
+- The test scope is declared per task in `03-plan.md`, derived from the touched paths.
 - Pure visual UI change: no new test; lint, build and QA before/after screenshots are the evidence.
 
 ## Verify

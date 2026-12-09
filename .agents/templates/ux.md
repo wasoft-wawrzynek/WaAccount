@@ -18,7 +18,7 @@
 |---|---|---|
 | <key> | <text> | <text> |
 
-Mockups: <`mockups/<name>.html` or "none">
+Mockups: <`02-mockup-<name>.html` or "none">
 
 ## Improvement assessment
 <findings, or "nothing found">

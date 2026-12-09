@@ -5,7 +5,7 @@ Two short chat messages per session, in the conversation language (files stay En
 Writing rules:
 - Plain sentences, no headings, no emoji, no nested bullets.
 - 2–6 bullets, one line each, starting with a bold label (`**Server:**`, `**Tests:**`, `**UI:**` …).
-- Do not repeat what a file says: one line + link to `plan.md`, `tasks/NN.md`, `review.md`.
+- Do not repeat what a file says: one line + link to `03-plan.md`, `04-task-NN.md`, `05-review.md`.
 - Mention git only where it matters: branch, uncommitted files, a branch about to be created.
 
 ## Opening leaflet
