@@ -9,13 +9,14 @@ updated: 2026-12-09
 
 # State
 
-**Next step:** start the Phase 4 thread (Tools, `github` first; spec §11).
+**Next step:** finish the child thread `20261209-folder-cleanup` (Lite), then start the Phase 4 thread (Tools, `github` first; spec §11; tools go to `.agents/tools/`).
 
 | Phase | Thread | Status |
 |---|---|---|
 | 1 Foundation | – (folder deleted) | closed 2026-12-03; issues #60–#64 |
 | 2 Local stack | – (folder deleted) | closed 2026-12-08; issues #68–#71; its PR must say `Closes #61` |
 | 3 CI | – (folder deleted) | closed 2026-12-09; no issues |
+| – Folder clean-up | `20261209-folder-cleanup` | in progress (inserted before Phase 4) |
 | 4 Tools | – | not started |
 | 5 Cloud | – | not started |
 | 6 Test migration | – | not started |
