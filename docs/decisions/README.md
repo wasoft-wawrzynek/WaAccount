@@ -9,3 +9,4 @@ Lasting decisions distilled from closed threads, 3–5 lines each, one file per 
 | [One fake switch per external service](20261208-per-service-fake-switches.md) | 2026-12-08 |
 | [Google Drive and Sheets services live in Common](20261208-google-services-in-common.md) | 2026-12-08 |
 | [Monthly DB backup to Google Drive, outside GitHub](20261209-monthly-db-backup-to-drive.md) | 2026-12-09 |
+| [Repo layout: app code under app/, agent tooling under .agents/](20261210-repo-layout.md) | 2026-12-10 |
