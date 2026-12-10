@@ -1,6 +1,6 @@
 # Shared helpers for dev-up.ps1 and dev-down.ps1 (dot-sourced). Synthetic local stack only.
 
-$script:RepoRoot = Split-Path -Parent $PSScriptRoot
+$script:RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $script:LocalDir = Join-Path $RepoRoot '.local'
 $script:DevDir = Join-Path $LocalDir 'dev'
 $script:StateFile = Join-Path $DevDir 'processes.json'
@@ -22,7 +22,7 @@ function Test-DockerRunning {
 
 function Invoke-Compose {
     param([Parameter(ValueFromRemainingArguments)] [string[]]$Arguments)
-    docker compose --project-directory $RepoRoot -f (Join-Path $RepoRoot 'docker-compose.yml') @Arguments
+    docker compose --project-directory $RepoRoot -f (Join-Path $PSScriptRoot 'docker-compose.yml') @Arguments
 }
 
 function Get-RecordedProcesses {

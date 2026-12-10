@@ -4,10 +4,9 @@ on:
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'ui/**'
-      - 'api/**'
-      - 'scripts/dev-*.ps1'
-      - 'docker-compose.yml'
+      - 'app/ui/**'
+      - 'app/api/**'
+      - 'app/local-stack/**'
       - '.github/workflows/pr-e2e-tests.yml'
 
 # A newer push to the same PR cancels the older run.
@@ -33,13 +32,13 @@ jobs:
       with:
         node-version: '22'
         cache: 'npm'
-        cache-dependency-path: ui/package-lock.json
+        cache-dependency-path: app/ui/package-lock.json
 
     - name: Install Azure Functions Core Tools
       run: npm install --global azure-functions-core-tools@4
 
     - name: Install UI dependencies and Chromium
-      working-directory: ui
+      working-directory: app/ui
       run: |
         npm ci
         npx playwright install --with-deps chromium
@@ -48,10 +47,10 @@ jobs:
     # services, Api, Vite, SWA login emulator and the Schedules host (dev-up checks that it lists its timers).
     - name: Start the local stack
       shell: pwsh
-      run: ./scripts/dev-up.ps1 -Seed default -WithSchedules
+      run: ./app/local-stack/dev-up.ps1 -Seed default -WithSchedules
 
     - name: Playwright smoke test
-      working-directory: ui
+      working-directory: app/ui
       run: npm run e2e
 
     # Report, traces, screenshots and stack logs; synthetic data only.
@@ -69,4 +68,4 @@ jobs:
     - name: Stop the local stack
       if: always()
       shell: pwsh
-      run: ./scripts/dev-down.ps1
+      run: ./app/local-stack/dev-down.ps1

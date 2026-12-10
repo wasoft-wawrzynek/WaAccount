@@ -61,7 +61,7 @@ if (-not $PSCmdlet.ShouldProcess("$targetHost/$database", "Drop schemas $($Schem
 $typed = Read-Host "Type the $tokenLabel ($token) to confirm"
 if ($typed -cne $token) { Stop-Reset 'Confirmation did not match. Nothing was changed.' }
 
-$project = Join-Path $RepoRoot 'api/WaAccount.LocalSeed'
+$project = Join-Path $RepoRoot 'app/api/WaAccount.LocalSeed'
 $buildOutput = dotnet build $project --nologo --verbosity quiet 2>&1
 if ($LASTEXITCODE -ne 0) {
     $buildOutput | Write-Host

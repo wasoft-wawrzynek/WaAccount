@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'api/**'
+      - 'app/api/**'
   workflow_dispatch:
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
       - name: 'Build project'
         shell: pwsh
         run: |
-          dotnet build ./api/WaAccount.Schedules/WaAccount.Schedules.csproj --configuration Release --output ./api/output
+          dotnet build ./app/api/WaAccount.Schedules/WaAccount.Schedules.csproj --configuration Release --output ./app/api/output
 
       - uses: azure/login@v1
         with:
@@ -37,7 +37,7 @@ jobs:
         with:
           app-name: 'waaccount-api'
           slot-name: 'Production'
-          package: 'api/output'
+          package: 'app/api/output'
 
       - name: 'Update app settings on Azure Function'
         uses: azure/appservice-settings@v1

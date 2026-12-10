@@ -4,7 +4,8 @@
     Stops the local stack started by dev-up.ps1.
 .DESCRIPTION
     Stops the Api, UI and Schedules processes and the Docker containers. Data is kept unless -Reset is given:
-    -Reset also deletes the database volume and the .local/ folder (fake outbox, fixtures, logs).
+    -Reset also deletes the database volume and the stack's own folders in .local/ (dev, fixtures, outbox, playwright);
+    anything else there, such as .local/snapshots/, is kept.
 #>
 [CmdletBinding()]
 param(
@@ -28,8 +29,11 @@ Invoke-Compose --profile schedules down @volumeFlag
 if ($LASTEXITCODE -ne 0) { Stop-DevStack 'docker compose down failed (see the output above).' }
 
 if ($Reset) {
-    Remove-Item $LocalDir -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Done 'Database volume and .local/ removed; the next dev-up seeds the default scenario'
+    # An allow-list, so a reset never deletes files the stack did not create (e.g. .local/snapshots/).
+    foreach ($folder in 'dev', 'fixtures', 'outbox', 'playwright') {
+        Remove-Item (Join-Path $LocalDir $folder) -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Write-Done 'Database volume and the stack folders in .local/ removed; the next dev-up seeds the default scenario'
 }
 else {
     Write-Done 'Containers stopped; data and .local/ kept'

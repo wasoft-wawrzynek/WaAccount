@@ -2,7 +2,7 @@
 # Prints GitHub annotations (::error:: / ::warning::), so CI shows them on the PR. Exit code 1 on any error.
 
 param(
-    [string]$WorkDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'work'),
+    [string]$WorkDir = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'work'),
     [int]$StaleDays = 30
 )
 

@@ -7,9 +7,9 @@
     a file: each host is built into .local/dev/build/<host>, gets a generated local.settings.json there and the same values as
     environment variables, so neither the IDE's local.settings.json nor variables from the caller change them.
     Without -Seed the data is kept and pending migrations are applied by the Api; an empty database gets the 'default' scenario.
-    Processes run in the background and log to .local/dev/logs; stop them with scripts/dev-down.ps1.
+    Processes run in the background and log to .local/dev/logs; stop them with app/local-stack/dev-down.ps1.
 .EXAMPLE
-    ./scripts/dev-up.ps1 -Seed default -WithSchedules
+    ./app/local-stack/dev-up.ps1 -Seed default -WithSchedules
 #>
 [CmdletBinding()]
 param(
@@ -71,7 +71,7 @@ function Build-Host([string]$HostName, [string]$Project) {
     # A separate output folder: the IDE's bin/ and its local.settings.json are never used by the stack.
     $output = Join-Path $BuildDir $HostName
     Write-Step "Building $Project"
-    $buildOutput = dotnet build (Join-Path $RepoRoot "api/$Project") --output $output --nologo --verbosity quiet 2>&1
+    $buildOutput = dotnet build (Join-Path $RepoRoot "app/api/$Project") --output $output --nologo --verbosity quiet 2>&1
     if ($LASTEXITCODE -ne 0) {
         $buildOutput | Write-Host
         Stop-DevStack "Building $Project failed (see the output above)."
@@ -88,12 +88,12 @@ function Assert-Prerequisites {
     foreach ($tool in 'dotnet', 'func', 'npm') {
         if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { Stop-DevStack "'$tool' was not found on PATH (see docs/local-development.md, prerequisites)." }
     }
-    if (-not (Test-Path (Join-Path $RepoRoot 'ui/node_modules'))) { Stop-DevStack "UI dependencies are missing: run 'npm ci' in ui/ first." }
+    if (-not (Test-Path (Join-Path $RepoRoot 'app/ui/node_modules'))) { Stop-DevStack "UI dependencies are missing: run 'npm ci' in app/ui/ first." }
 }
 
 function Assert-NotRunning {
     $live = Get-RecordedProcesses | Where-Object { Get-LiveProcess $_ }
-    if ($live) { Stop-DevStack "The local stack is already running ($(($live.Name) -join ', ')). Run scripts/dev-down.ps1 first." }
+    if ($live) { Stop-DevStack "The local stack is already running ($(($live.Name) -join ', ')). Run app/local-stack/dev-down.ps1 first." }
     Remove-Item $StateFile -ErrorAction SilentlyContinue
 }
 
@@ -147,7 +147,7 @@ function Invoke-Seed([string]$Scenario) {
     foreach ($module in 'Degiro', 'Investments', 'Mortgage') { $connections["${module}__ConnectionString"] = $StackConnection }
 
     Write-Step "Seeding scenario '$Scenario' (module schemas are dropped and recreated)"
-    $project = Join-Path $RepoRoot 'api/WaAccount.LocalSeed'
+    $project = Join-Path $RepoRoot 'app/api/WaAccount.LocalSeed'
     $buildOutput = dotnet build $project --nologo --verbosity quiet 2>&1
     if ($LASTEXITCODE -ne 0) {
         $buildOutput | Write-Host
@@ -237,12 +237,12 @@ Wait-Until $api 60 { (Get-HostFunctions $ApiPort).Count -gt 0 } 'HTTP functions 
 Write-Done "Api ready on http://localhost:$ApiPort"
 
 Write-Step "Starting Vite (:$VitePort) and the SWA login emulator (:$SwaPort)"
-$ui = Start-Background 'ui' $npm @('run', 'swa:dev') (Join-Path $RepoRoot 'ui') @{} $SwaPort
+$ui = Start-Background 'ui' $npm @('run', 'swa:dev') (Join-Path $RepoRoot 'app/ui') @{} $SwaPort
 Wait-Until $ui 120 { Test-HttpOk $SwaPort } 'answer on the emulator port'
 Write-Done "UI ready on http://localhost:$SwaPort"
 
 if ($WithSchedules) {
-    $expected = (Select-String -Path (Join-Path $RepoRoot 'api/WaAccount.Schedules/Functions/*.cs') -Pattern '\[TimerTrigger\(').Count
+    $expected = (Select-String -Path (Join-Path $RepoRoot 'app/api/WaAccount.Schedules/Functions/*.cs') -Pattern '\[TimerTrigger\(').Count
     Write-Step "Starting the Schedules host on :$SchedulesPort (expects $expected timer functions)"
     $schedules = Start-Background 'schedules' $func @('start', '--port', $SchedulesPort, '--no-build') $schedulesFolder (Get-StackSettings 'schedules') $SchedulesPort
     Wait-Until $schedules 60 {
@@ -253,4 +253,4 @@ if ($WithSchedules) {
 
 Write-Host ''
 Write-Done "Local stack is up. Open http://localhost:$SwaPort and log in with User ID 'test-user-id'."
-Write-Host "  Fake output: .local/outbox/   Logs: .local/dev/logs/   Stop: scripts/dev-down.ps1 [-Reset]"
+Write-Host "  Fake output: .local/outbox/   Logs: .local/dev/logs/   Stop: app/local-stack/dev-down.ps1 [-Reset]"

@@ -13,4 +13,4 @@ jobs:
 
     - name: Check work/ threads
       shell: pwsh
-      run: ./scripts/check-work.ps1
+      run: ./.agents/scripts/check-work.ps1

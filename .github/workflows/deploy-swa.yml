@@ -5,8 +5,8 @@ on:
     branches:
       - main
     paths:
-      - 'ui/**'
-      - 'api/**'
+      - 'app/ui/**'
+      - 'app/api/**'
   workflow_dispatch:
 
 permissions:
@@ -38,33 +38,33 @@ jobs:
         env:
           Degiro__ConnectionString: ${{ secrets.DEGIRO_CONNECTION_STRING }}
         run: |
-          dotnet restore ./api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
+          dotnet restore ./app/api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
           dotnet tool install --global dotnet-ef --version 9.*
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
-            --project ./api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
+            --project ./app/api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
 
       - name: Apply Investments database migrations
         env:
           Investments__ConnectionString: ${{ secrets.INVESTMENTS_CONNECTION_STRING }}
         run: |
-          dotnet restore ./api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
+          dotnet restore ./app/api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
-            --project ./api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
+            --project ./app/api/WaAccount.Investments.Database/WaAccount.Investments.Database.csproj
 
       - name: Apply Mortgage database migrations
         env:
           Mortgage__ConnectionString: ${{ secrets.MORTGAGE_CONNECTION_STRING }}
         run: |
-          dotnet restore ./api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
+          dotnet restore ./app/api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
-            --project ./api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
+            --project ./app/api/WaAccount.Mortgage.Database/WaAccount.Mortgage.Database.csproj
           
       - name: Set up front-end production configuration
         run: |
-          echo "VITE_API_BASE_URL=/api" > ./ui/.env.production
+          echo "VITE_API_BASE_URL=/api" > ./app/ui/.env.production
 
       - name: Build And Deploy
         id: builddeploy
@@ -73,8 +73,8 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AMBITIOUS_FOREST_083761C03 }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
-          app_location: "/ui"
-          api_location: "/api/WaAccount.Api"
+          app_location: "/app/ui"
+          api_location: "/app/api/WaAccount.Api"
           output_location: "dist"
 
       - uses: azure/login@v1

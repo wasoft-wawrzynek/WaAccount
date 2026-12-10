@@ -4,14 +4,14 @@ on:
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'api/**'
+      - 'app/api/**'
       - '.github/workflows/pr-backend-tests.yml'
 
 jobs:
   test:
     runs-on: ubuntu-latest
 
-    # Throwaway Postgres for the Category=Db tests; same image as docker-compose.yml. Synthetic data only.
+    # Throwaway Postgres for the Category=Db tests; same image as app/local-stack/docker-compose.yml. Synthetic data only.
     services:
       postgres:
         image: postgres:16-alpine
@@ -41,10 +41,10 @@ jobs:
         dotnet-version: '9.0.x'
 
     - name: Restore dependencies
-      run: dotnet restore api/WaAccount.Api.sln
+      run: dotnet restore app/api/WaAccount.Api.sln
 
     - name: Build
-      run: dotnet build api/WaAccount.Api.sln --no-restore --configuration Release
+      run: dotnet build app/api/WaAccount.Api.sln --no-restore --configuration Release
 
     - name: Test
-      run: dotnet test api/WaAccount.Api.sln --no-build --configuration Release --verbosity normal
+      run: dotnet test app/api/WaAccount.Api.sln --no-build --configuration Release --verbosity normal

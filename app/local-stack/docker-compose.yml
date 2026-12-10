@@ -1,5 +1,5 @@
 # Local stack for development and tests. Synthetic data only; never point anything here at production.
-# Postgres: docker compose up -d   ·   with Azurite for WaAccount.Schedules: docker compose --profile schedules up -d
+# Normally started by dev-up.ps1. By hand, from this folder: docker compose up -d   ·   with Azurite for WaAccount.Schedules: docker compose --profile schedules up -d
 name: waaccount
 
 services:

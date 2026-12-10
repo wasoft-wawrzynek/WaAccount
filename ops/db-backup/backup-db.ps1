@@ -13,12 +13,12 @@
 .EXAMPLE
     ./ops/db-backup/backup-db.ps1
 .EXAMPLE
-    ./ops/db-backup/backup-db.ps1 -ConnectionString 'postgresql://postgres:postgres@localhost:5433/waaccount' -OutputDirectory ./snapshots
+    ./ops/db-backup/backup-db.ps1 -ConnectionString 'postgresql://postgres:postgres@localhost:5433/waaccount' -OutputDirectory ./.local/snapshots
 #>
 [CmdletBinding()]
 param(
     [string]$ConnectionString = $env:DB_BACKUP_CONNECTION_STRING,
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../snapshots')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '../../.local/snapshots')
 )
 
 $ErrorActionPreference = 'Stop'
