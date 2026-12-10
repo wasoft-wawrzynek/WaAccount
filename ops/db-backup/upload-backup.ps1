@@ -10,7 +10,7 @@
     Trashed files can be restored from the Drive trash for 30 days.
     Dot-sourcing the script only defines Select-BackupsToTrash, so the retention rule can be tried without Drive.
 .EXAMPLE
-    ./ops/db-backup/upload-backup.ps1 -FilePath ./snapshots/waaccount-backup-2026-12-01T0200Z.dump
+    ./ops/db-backup/upload-backup.ps1 -FilePath ./.local/snapshots/waaccount-backup-2026-12-01T0200Z.dump
 #>
 [CmdletBinding()]
 param(

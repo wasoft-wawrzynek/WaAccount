@@ -45,17 +45,17 @@ Each module is a separate logical component: it owns its HTTP functions, logic a
 | `WaAccount.Schedules` | Function App `waaccount-api` |
 | Database | Supabase Postgres |
 | Google Drive, Sheets | OAuth refresh token (Invoices, Degiro) |
-| Email | Resend hosted templates (Invoices); `templates/` holds their source |
+| Email | Resend hosted templates (Invoices); `app/email-templates/` holds their source |
 
 ## CI/CD (`.github/workflows/`)
 How these checks fit into the development process (branches, gates, test strategy): [sdlc.md](sdlc.md).
 
-- `pr-backend-tests.yml`: PR to `main` touching `api/**` or the workflow itself builds and tests the solution, including the `Category=Db` tests against a `postgres:16-alpine` service; `WAACCOUNT_TEST_DB_REQUIRED=true` makes them fail, not skip, when it is unreachable.
-- `pr-frontend-tests.yml`: PR to `main` touching `ui/**` or the workflow itself runs `npm ci`, lint, `npm test` and `npm run build` in `ui/` on Node 22.
-- `pr-e2e-tests.yml`: PR to `main` touching `ui/**`, `api/**`, `scripts/dev-*.ps1`, `docker-compose.yml` or the workflow itself starts the local stack on an Ubuntu runner (`scripts/dev-up.ps1 -Seed default -WithSchedules`, which also checks that the Schedules host lists its timers), runs the Playwright smoke test and stops the stack. On failure it uploads the Playwright report, traces and stack logs (synthetic data) as an artifact kept 14 days. A newer push cancels the older run.
-- `work-hygiene.yml`: every PR to `main` runs `scripts/check-work.ps1`, which fails on a closed or broken thread in `work/` and warns on one not updated for 30 days.
-- `deploy-swa.yml`: push to `main` touching `ui/**` or `api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App (its build picks Node from `ui/package.json` `engines`, `>=22.12`) and sets its app settings.
-- `deploy-schedules.yml`: push to `main` touching `api/**` builds and deploys `WaAccount.Schedules`.
+- `pr-backend-tests.yml`: PR to `main` touching `app/api/**` or the workflow itself builds and tests the solution, including the `Category=Db` tests against a `postgres:16-alpine` service; `WAACCOUNT_TEST_DB_REQUIRED=true` makes them fail, not skip, when it is unreachable.
+- `pr-frontend-tests.yml`: PR to `main` touching `app/ui/**` or the workflow itself runs `npm ci`, lint, `npm test` and `npm run build` in `app/ui/` on Node 22.
+- `pr-e2e-tests.yml`: PR to `main` touching `app/ui/**`, `app/api/**`, `app/local-stack/**` or the workflow itself starts the local stack on an Ubuntu runner (`app/local-stack/dev-up.ps1 -Seed default -WithSchedules`, which also checks that the Schedules host lists its timers), runs the Playwright smoke test and stops the stack. On failure it uploads the Playwright report, traces and stack logs (synthetic data) as an artifact kept 14 days. A newer push cancels the older run.
+- `work-hygiene.yml`: every PR to `main` runs `.agents/scripts/check-work.ps1`, which fails on a closed or broken thread in `work/` and warns on one not updated for 30 days.
+- `deploy-swa.yml`: push to `main` touching `app/ui/**` or `app/api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App (its build picks Node from `app/ui/package.json` `engines`, `>=22.12`) and sets its app settings.
+- `deploy-schedules.yml`: push to `main` touching `app/api/**` builds and deploys `WaAccount.Schedules`.
 - `db-backup.yml`: on the 1st of each month (and on demand) dumps the prod module schemas with `ops/db-backup`, uploads the file to a private Google Drive folder and keeps the newest 12 backups there; PROD environment, runs never overlap.
 
 ## Ops tools

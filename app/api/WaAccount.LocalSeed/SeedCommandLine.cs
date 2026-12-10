@@ -2,7 +2,7 @@ namespace WaAccount.LocalSeed;
 
 public sealed record SeedCommandLine(string Scenario, bool AllowRemote)
 {
-    public const string Usage = "Usage: dotnet run --project api/WaAccount.LocalSeed -- --scenario <empty|default> [--allow-remote]";
+    public const string Usage = "Usage: dotnet run --project app/api/WaAccount.LocalSeed -- --scenario <empty|default> [--allow-remote]";
 
     public static bool TryParse(string[] args, out SeedCommandLine commandLine, out string? error)
     {

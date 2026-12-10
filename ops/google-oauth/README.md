@@ -26,7 +26,7 @@ One-off console tool that produces the OAuth 2.0 refresh token the API uses for 
 The tool caches the token in `output/` (git-ignored). Delete `output/` before running it again, otherwise no browser opens and the old token is reused.
 
 ## 5. Configure the app
-Both hosts register Invoices and Degiro, so both need the keys: `api/WaAccount.Api/local.settings.json` and `api/WaAccount.Schedules/local.settings.json` (templates: `local.settings.example.json` next to each; the real files are git-ignored). Deployed Function Apps use the same keys as app settings.
+Both hosts register Invoices and Degiro, so both need the keys: `app/api/WaAccount.Api/local.settings.json` and `app/api/WaAccount.Schedules/local.settings.json` (templates: `local.settings.example.json` next to each; the real files are git-ignored). Deployed Function Apps use the same keys as app settings.
 
 | Key | Used by | Value |
 |---|---|---|

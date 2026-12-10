@@ -70,7 +70,7 @@ public sealed class PostgresDatabaseFixture : IAsyncLifetime
         }
         catch (NpgsqlException ex)
         {
-            Unavailable($"Cannot reach Postgres at {server.Host}:{server.Port} ({ex.Message}). Is the local stack running (docker compose up -d)?", required, ex);
+            Unavailable($"Cannot reach Postgres at {server.Host}:{server.Port} ({ex.Message}). Is the local stack running (app/local-stack/dev-up.ps1)?", required, ex);
             return;
         }
 

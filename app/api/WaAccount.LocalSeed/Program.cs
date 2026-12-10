@@ -60,7 +60,7 @@ try
 }
 catch (NpgsqlException ex)
 {
-    logger.LogError("Cannot reach Postgres: {Message} Is the local stack running (docker compose up -d)?", ex.Message);
+    logger.LogError("Cannot reach Postgres: {Message} Is the local stack running (app/local-stack/dev-up.ps1)?", ex.Message);
     return 1;
 }
 catch (Exception ex)

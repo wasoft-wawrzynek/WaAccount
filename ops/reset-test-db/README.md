@@ -1,6 +1,6 @@
 # Reset test database
 
-Resets a remote **test** database, typically the Supabase test project, to a synthetic seed scenario. It is an operator tool for you, not for agents. Local Docker databases are reset with `scripts/dev-up.ps1 -Seed <scenario>`.
+Resets a remote **test** database, typically the Supabase test project, to a synthetic seed scenario. It is an operator tool for you, not for agents. Local Docker databases are reset with `app/local-stack/dev-up.ps1 -Seed <scenario>`.
 
 ## What it does
 1. Reads the connection string only from `WAACCOUNT_TEST_DB_CONNECTION`.

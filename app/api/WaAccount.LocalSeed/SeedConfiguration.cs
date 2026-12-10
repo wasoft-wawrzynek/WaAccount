@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 namespace WaAccount.LocalSeed;
 
 /// <summary>
-/// Settings for the seeder: localhost defaults (the Docker Postgres from <c>docker-compose.yml</c>), overridden by environment variables such as
+/// Settings for the seeder: localhost defaults (the Docker Postgres from <c>app/local-stack/docker-compose.yml</c>), overridden by environment variables such as
 /// <c>Degiro__ConnectionString</c>. External services are always fakes, whatever the environment says.
 /// </summary>
 public static class SeedConfiguration

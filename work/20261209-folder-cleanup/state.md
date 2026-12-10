@@ -9,12 +9,12 @@ updated: 2026-12-10
 
 # State
 
-**Next step:** T2 Update docs and references; `git grep` shows no old paths (`03-plan.md`).
+**Next step:** Verify (QA/Reviewer): `05-review.md` over T1 + T2; then Close.
 
 | Task | Status |
 |---|---|
 | Brief + plan (`01-brief.md`, `03-plan.md`) | done |
 | T1 Move folders and repair builds, workflows, scripts | done |
-| T2 Update docs and references; `git grep` shows no old paths | pending |
+| T2 Update docs and references; `git grep` shows no old paths | done |
 
 **After merge:** owner watches the `deploy-swa.yml` and `deploy-schedules.yml` runs; a failure gets a Fix thread.

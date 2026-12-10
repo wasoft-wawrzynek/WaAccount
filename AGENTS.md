@@ -5,15 +5,19 @@ Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres 
 ## Repo map
 What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Running it locally: `docs/local-development.md`. The development process on one screen: `docs/sdlc.md`.
 
-- `api/WaAccount.Api.sln` – backend solution
-  - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, self-contained incl. their HTTP functions, each with `.Database` (EF Core, not Invoices) and `.Tests`
-  - Hosts: `WaAccount.Api` (HTTP, composes the modules) and `WaAccount.Schedules` (timer functions)
-  - `WaAccount.Common` – shared auth, middleware, currency, DI extensions
-- `ui/` – React + TypeScript; feature code in `ui/src/modules/{invoices,degiro,investments,mortgage}`
-- `templates/` – source copies of the Resend invoice email templates (pasted into Resend by hand)
+- `app/` – the application
+  - `app/api/WaAccount.Api.sln` – backend solution
+    - Modules: `WaAccount.{Invoices,Degiro,Investments,Mortgage}`, self-contained incl. their HTTP functions, each with `.Database` (EF Core, not Invoices) and `.Tests`
+    - Hosts: `WaAccount.Api` (HTTP, composes the modules) and `WaAccount.Schedules` (timer functions)
+    - `WaAccount.Common` – shared auth, middleware, currency, DI extensions
+  - `app/ui/` – React + TypeScript; feature code in `app/ui/src/modules/{invoices,degiro,investments,mortgage}`
+  - `app/email-templates/` – source copies of the Resend invoice email templates (pasted into Resend by hand)
+  - `app/local-stack/` – Docker Compose file and `dev-up`/`dev-down` scripts (`docs/local-development.md`)
+- `.agents/` – the agent workflow: orchestrator, personas, rules, templates; `.agents/scripts/check-work.ps1` checks `work/` (CI: `work-hygiene.yml`)
 - `ops/` – manual operator tools, each with its own README (not used by agents)
 - `.github/workflows/` – CI and deploy
 - `work/` – active threads (see `work/README.md`); `docs/deferred/` – backlog; `docs/decisions/` – lasting decisions
+- `.local/` – git-ignored local output: stack data, fakes' outbox, Playwright results, DB snapshots
 
 ## How we work
 Every piece of work is a **thread** driven by the Orchestrator. To start or resume, read `.agents/orchestrator.md` and follow it.
@@ -31,5 +35,5 @@ Every piece of work is a **thread** driven by the Orchestrator. To start or resu
 7. Tool unconfigured or unreachable → say so; never invent its output.
 
 ## Verify commands
-- Backend: `dotnet test` per touched test project (`api/WaAccount.*.Tests`)
-- Frontend (in `ui/`): `npm test`, `npm run lint`, `npm run build`
+- Backend: `dotnet test` per touched test project (`app/api/WaAccount.*.Tests`)
+- Frontend (in `app/ui/`): `npm test`, `npm run lint`, `npm run build`

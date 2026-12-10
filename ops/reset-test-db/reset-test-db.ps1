@@ -40,7 +40,7 @@ $targetHost = Get-ConnectionPart $connection @('host', 'server')
 $database = Get-ConnectionPart $connection @('database')
 $user = Get-ConnectionPart $connection @('username', 'user id', 'user')
 if (-not $targetHost) { Stop-Reset "$VariableName has no Host." }
-if ($targetHost -in @('localhost', '127.0.0.1', '::1')) { Stop-Reset 'This is a local database: use scripts/dev-up.ps1 -Seed <scenario> instead.' }
+if ($targetHost -in @('localhost', '127.0.0.1', '::1')) { Stop-Reset 'This is a local database: use app/local-stack/dev-up.ps1 -Seed <scenario> instead.' }
 
 # Supabase: the project ref is in the pooler user name (postgres.<ref>) or the direct host (db.<ref>.supabase.co).
 $token = if ($user -match '^postgres\.([a-z0-9]+)$') { $Matches[1] }

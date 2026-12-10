@@ -20,14 +20,14 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 | Check | Workflow | Runs on PRs touching |
 |---|---|---|
-| Backend build, unit tests, `Category=Db` tests on a Postgres service | `pr-backend-tests.yml` | `api/**`, the workflow |
-| Frontend lint, tests, build on Node 22 | `pr-frontend-tests.yml` | `ui/**`, the workflow |
-| Playwright smoke test on the local stack | `pr-e2e-tests.yml` | `ui/**`, `api/**`, `scripts/dev-*.ps1`, `docker-compose.yml`, the workflow |
-| Thread folders valid, none closed (stale ones warn) | `work-hygiene.yml` (`scripts/check-work.ps1`) | everything |
+| Backend build, unit tests, `Category=Db` tests on a Postgres service | `pr-backend-tests.yml` | `app/api/**`, the workflow |
+| Frontend lint, tests, build on Node 22 | `pr-frontend-tests.yml` | `app/ui/**`, the workflow |
+| Playwright smoke test on the local stack | `pr-e2e-tests.yml` | `app/ui/**`, `app/api/**`, `app/local-stack/**`, the workflow |
+| Thread folders valid, none closed (stale ones warn) | `work-hygiene.yml` (`.agents/scripts/check-work.ps1`) | everything |
 
 ## Tests
 - **TDD:** red on an assertion, then green, then refactor; each task declares its test scope in `03-plan.md`: [testing.md](../.agents/rules/testing.md).
-- **Layout:** one test project per module (`api/WaAccount.*.Tests`); Vitest unit and component tests in `ui/`; a Playwright smoke test over all four modules.
+- **Layout:** one test project per module (`app/api/WaAccount.*.Tests`); Vitest unit and component tests in `app/ui/`; a Playwright smoke test over all four modules.
 - **Real Postgres only where it proves something** (SQL translation, constraints, migrations): skipped locally without a database and reported as not verified, required in CI: [local-development.md](local-development.md#a3-using-it-for-tests).
 - **Verify stage:** QA/Reviewer reruns the touched suites and clicks through the UI before close; existing tests are never edited to make them pass: [qa-reviewer.md](../.agents/personas/qa-reviewer.md).
 

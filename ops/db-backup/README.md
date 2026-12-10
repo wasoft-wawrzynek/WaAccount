@@ -9,7 +9,7 @@ Connection string: in the Supabase Dashboard, open **Project Settings > Database
 
 ```powershell
 $env:DB_BACKUP_CONNECTION_STRING = '<URI>'    # or pass -ConnectionString '<URI>'
-./ops/db-backup/backup-db.ps1                  # writes to snapshots/ at the repo root (git-ignored)
+./ops/db-backup/backup-db.ps1                  # writes to .local/snapshots/ at the repo root (git-ignored)
 ./ops/db-backup/backup-db.ps1 -OutputDirectory D:\backups
 ```
 
