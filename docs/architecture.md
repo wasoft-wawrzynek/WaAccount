@@ -1,6 +1,6 @@
 # Architecture
 
-WaAccount is a personal finance app: each module solves one money task for its owner and the people the owner invites. Target: every module is available to invited users. Today Invoices and Degiro are owner-only (`AdminIds` config), while Investments and Mortgage give their role to every signed-in user.
+WaAccount is a personal finance app: each module solves one money task for its owner and the people the owner invites. Target: every module is available to invited users. Today Invoices and Degiro are owner-only (`AdminIds` config), while Investments and Mortgage give their role to every signed-in user. Why the app is built this way: [architecture decision records](adr/README.md).
 
 ## Modules
 Each module is a separate logical component: it owns its HTTP functions, logic and database schema, and it references only `WaAccount.Common` and its own `.Database`. `WaAccount.Api` and `WaAccount.Schedules` are thin hosts that compose the modules.

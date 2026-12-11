@@ -18,6 +18,8 @@ Each run writes a new file named `waaccount-backup-<yyyy-MM-ddTHHmmZ>.dump` (UTC
 ## Monthly backup to Google Drive
 `.github/workflows/db-backup.yml` runs on the 1st of each month at 02:00 UTC, and on demand (**Actions > Monthly DB backup > Run workflow**). It runs `backup-db.ps1` on the runner, then `upload-backup.ps1`. That script uploads the file to a private Drive folder and then moves every `waaccount-backup-*.dump` there except the newest 12 to the Drive trash, where it can be restored for 30 days. Other files in the folder are never touched. The dump never becomes a GitHub artifact and is never printed. If any step fails, the run fails and GitHub sends its failure email. Cleanup runs only after a successful upload.
 
+Why it works this way: the repo is going public (#65), so a dump must never become a workflow artifact or appear in a log; this replaced the original plan of weekly GitHub artifacts. Files are not encrypted because the folder is private and the data is not that sensitive. Cleanup matches only `waaccount-backup-<yyyy-MM-ddTHHmmZ>.dump`, so keep that name if you change the scripts.
+
 Setup in the repo's `PROD` environment:
 - Secret `DB_BACKUP_CONNECTION_STRING`: the session pooler URI from **Back up** above.
 - Variable `DB_BACKUP_FOLDER_ID`: the ID at the end of the folder's Drive URL (`https://drive.google.com/drive/folders/<id>`).

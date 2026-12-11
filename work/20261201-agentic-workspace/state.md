@@ -28,4 +28,4 @@ updated: 2026-12-10
 **Open challenges for later phases** (see `decisions.md`):
 - Phase 5: `LocalSeed` `DefaultScenario.cs` anchors the time log to `DateTime.Today` in the machine's zone, not `Europe/Warsaw` (`domain.md`); on a UTC box it's a day off around midnight and at month end.
 
-**Close:** after Phase 6. Distil lasting decisions into `docs/decisions/`, then delete this folder.
+**Close:** after Phase 6. Lasting decisions go to the documents they concern, app-wide ones to `docs/adr/`; then delete this folder.

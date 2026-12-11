@@ -9,7 +9,7 @@ Stage: **plan**. Reads, writes and limit: `../workflow.md` stage table. Output t
 4. Cut tasks so each fits one Developer session. Per task: goal, files, **test scope** derived from the touched paths (`../rules/testing.md`).
 5. Larger improvements found in the affected code become **tidy-first** tasks placed before the feature tasks; the rest become deferred candidates (`../workflow.md` Improvements).
 6. Assess module health of the touched modules in "Module health / improvements".
-7. A decision that affects other threads or lasts beyond this one → mark it as a `docs/decisions/` candidate for Close.
+7. A decision that lasts beyond this thread → put the update of the document it concerns (`docs/`, `.agents/rules/`, a module or `ops/` README) into a task. Only a fundamental, app-wide decision (criteria: `../../docs/adr/README.md`) is marked as an ADR candidate for Close.
 
 ## Don't
 - Write code, tests or migrations.

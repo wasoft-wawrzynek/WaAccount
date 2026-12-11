@@ -7,6 +7,8 @@ Also load `general.md` and `testing.md`.
 - `WaAccount.Api` and `WaAccount.Schedules` are hosts. They only compose modules and the shared pipeline and hold no business logic. `WaAccount.Api` keeps only cross-module endpoints (`/ping`, `/auth/roles`).
 - Timer functions live in `WaAccount.Schedules/Functions` (one class per module) and only call module services.
 - Modules never reference each other. Shared code goes to `WaAccount.Common`, and cross-module reactions go through MediatR notifications defined there (e.g. `UserAuthenticatedNotification`).
+- Google Drive and Sheets clients live in `WaAccount.Common/Google/` (options, credential and service factories, fakes) and take ids explicitly; modules build their domain services on top (`InvoiceStorage`, `YearSummaryWriter`). Don't add Google packages or `GoogleApiOptions` to a module. Google SDK `Request` types are allowed only in the Sheets formatting method.
+- A new external service gets its own `ExternalServices__<Service>__UseFake` switch (missing = real) and a fake in the same change, and `app/local-stack/dev-up.ps1` forces it to `true`. Fakes write under `.local/outbox/` or return deterministic data.
 - Always use dependency injection for service dependencies.
 - Request and response types exposed by the API live in the module's `Dto/` folder.
 

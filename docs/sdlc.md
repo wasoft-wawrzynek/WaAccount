@@ -10,7 +10,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 ## Records
 - **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, tracked in git and deleted at close: [work/README.md](../work/README.md).
-- **Lasting decisions:** distilled at close, a few lines each: [docs/decisions/](decisions/README.md).
+- **Lasting decisions:** kept in the document they concern (rules, docs, READMEs) as a short "why"; only fundamental, app-wide ones become numbered ADRs: [docs/adr/](adr/README.md).
 - **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md).
 
 ## Branches and pull requests

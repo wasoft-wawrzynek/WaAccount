@@ -25,7 +25,7 @@ Status: `in-progress` (work under way, or stopped mid-stage) → `ready` (last s
 | 3 | plan | Architect | state, brief, ux, code, layer rules | `03-plan.md` | 1 screen |
 | 4 | implement (one session per task) | Developer | state, own task, code, layer rules + `rules/testing.md` | code + tests, `04-task-NN.md` | ~10 lines |
 | 5 | verify | QA/Reviewer | whole thread, diff, all rules | `05-review.md` | ~20 lines + shots |
-| 6 | close | Orchestrator | state, decisions, deferred candidates | `docs/deferred/*`, optional `docs/decisions/*`; deletes the folder | item 3–6 lines |
+| 6 | close | Orchestrator | state, decisions, deferred candidates | `docs/deferred/*`, docs touched by lasting decisions, rarely `docs/adr/*`; deletes the folder | item 3–6 lines |
 
 Persona files: `personas/<analyst|ux-designer|architect|developer|qa-reviewer>.md`. Each persona reads only state + its stage inputs + its rules.
 
