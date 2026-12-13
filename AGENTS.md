@@ -16,7 +16,7 @@ What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Run
 - `.agents/` – the agent workflow: orchestrator, personas, rules, templates; `.agents/tools/` – tools agents use on request (GitHub runs, test DB, Azure, tenant, Google Sheets), registry in its README
 - `ops/` – manual operator tools, each with its own README (not used by agents)
 - `.github/workflows/` – CI and deploy
-- `work/` – active threads, local and git-ignored except its README (see `work/README.md`); `docs/deferred/` – backlog; `docs/adr/` – architecture decision records (app-wide only)
+- `work/` – active threads, local and git-ignored (see `.agents/workflow.md`); `docs/deferred/` – backlog; `docs/adr/` – architecture decision records (app-wide only)
 - `.local/` – git-ignored local output: stack data, fakes' outbox, Playwright results, DB snapshots
 
 ## How we work

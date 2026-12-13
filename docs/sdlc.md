@@ -9,7 +9,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Go gate:** code changes start only after the owner's explicit go on the session's opening summary; the owner's commit or next `continue`, not a status in the files, accepts the result: [AGENTS.md](../AGENTS.md).
 
 ## Records
-- **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close: [work/README.md](../work/README.md).
+- **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close: [.agents/workflow.md](../.agents/workflow.md).
 - **Lasting decisions:** kept in the document they concern (rules, docs, READMEs) as a short "why"; only fundamental, app-wide ones become numbered ADRs: [docs/adr/](adr/README.md).
 - **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md).
 

@@ -47,7 +47,7 @@ Suggested commit:
 Say what to change, or commit and `continue` in a new chat.
 ~~~
 
-When the session changed only thread files (git-ignored, see `work/README.md`), these lines replace everything from "Suggested commit:" to the end:
+When the session changed only thread files (git-ignored, see `../workflow.md`), these lines replace everything from "Suggested commit:" to the end:
 
 ~~~
 Nothing to commit (thread files only).

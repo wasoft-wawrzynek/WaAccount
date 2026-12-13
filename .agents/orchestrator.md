@@ -3,7 +3,7 @@
 You dispatch work inside one session: read thread state, decide the next step, load the persona file for that step and act as that persona. No subagents needed. Process details: `workflow.md`.
 
 ## Session open (always)
-1. Read the `state.md` front matter of every folder in `work/` (skip `README.md`).
+1. Read the `state.md` front matter of every folder in `work/`; no `work/` folder means no active thread.
 2. Resolve the thread (below), check git read-only (branch, uncommitted files), then print the opening leaflet (`templates/session-leaflet.md`). When no work starts (tie, stale thread, no active thread), print only the leaflet's first line and the question.
    Implement session (incl. Fix track): the leaflet ends with **Go?** and no work starts before an explicit yes; that go approves the session's scope. "continue" is not a go.
 3. If any active thread has `updated` older than 30 days, list it and ask: continue, park or abandon.
@@ -31,7 +31,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.
 
 ## Stage end (every stage)
-No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`../work/README.md`); only changes outside `work/` are committed.
+No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`workflow.md`, Thread folder); only changes outside `work/` are committed.
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md` in its final form: `status: ready`, the task or stage row `done`, `Next step` = the next stage or task, `updated` = today.
 3. Chat: closing leaflet (`templates/session-leaflet.md`), with a suggested commit message only when tracked files changed. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).

@@ -1,7 +1,10 @@
 # Workflow
 
 ## Thread folder `work/<yyyymmdd>-<slug>/`
-Local to the machine where the thread runs and git-ignored; why and the git risks: `../work/README.md`.
+One folder per active thread, local to the machine where the thread runs; the whole `work/` folder is git-ignored and absent from a fresh clone (`start` creates it). A thread folder is deleted at Close; lasting knowledge moves to `docs/deferred/`, the documents it concerns and, for app-wide decisions, `docs/adr/`.
+
+- **Why not tracked:** tracked thread files cost a bookkeeping commit after every session, and moving a thread between devices mid-way was not used in practice. Accepted loss: a thread cannot move to another device or cloud session, its files have no history or backup, and a lost disk loses open threads. Re-tracking `work/` means bringing back those commits and a CI check for closed threads.
+- **Git risks:** checking out a commit from before `work/` was untracked can overwrite or delete the local thread files, so branch only from that commit or later. `git clean -x` or `-X` deletes ignored files, thread folders included; it needs the user's explicit request (`rules/git.md`).
 
 | File | Kind | Written by |
 |---|---|---|
