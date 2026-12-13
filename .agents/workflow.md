@@ -1,6 +1,8 @@
 # Workflow
 
 ## Thread folder `work/<yyyymmdd>-<slug>/`
+Local to the machine where the thread runs and git-ignored; why and the git risks: `../work/README.md`.
+
 | File | Kind | Written by |
 |---|---|---|
 | `state.md` | overwritten | every persona at session end |

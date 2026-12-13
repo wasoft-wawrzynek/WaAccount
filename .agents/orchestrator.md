@@ -24,18 +24,18 @@ You dispatch work inside one session: read thread state, decide the next step, l
 ## Continue
 1. `status: ready` → start `Next step`: load that stage's persona and show the opening leaflet. Implement: wait for the go, then set `in-progress`. Other stages start right away.
 2. `status: in-progress` → load the current stage's persona and resume from `Next step`.
-3. The last session's output still uncommitted → say so in the leaflet's **Status** line; a heads-up, not a gate.
+3. The last session's changes to tracked files still uncommitted → say so in the leaflet's **Status** line; a heads-up, not a gate.
 4. Change request on finished output (same session or later) → revise the files; `state.md` changes only if the next step changes. A changed requirement → edge case below.
 
 ## Handover to a persona
 Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.
 
 ## Stage end (every stage)
-No stage waits for approval at its end. The session leaves every file as it should be committed, so the user's commit needs no follow-up write.
+No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`../work/README.md`); only changes outside `work/` are committed.
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md` in its final form: `status: ready`, the task or stage row `done`, `Next step` = the next stage or task, `updated` = today.
-3. Chat: closing leaflet (`templates/session-leaflet.md`) incl. a suggested commit message. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
-4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit is the record.
+3. Chat: closing leaflet (`templates/session-leaflet.md`), with a suggested commit message only when tracked files changed. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
+4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit or next `continue` accepts the output.
 5. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
 
 ## Close
@@ -43,9 +43,8 @@ No stage waits for approval at its end. The session leaves every file as it shou
 2. Write approved items to `docs/deferred/` (template `deferred-item.md`) and add them to the index.
 3. Ask which items become GitHub issues; for each created issue replace the file with a link in the index.
 4. Lasting knowledge: check that every decision a future reader could reverse by mistake already sits in the document it concerns (`docs/`, `.agents/rules/`, a module or `ops/` README); add a short "why" there if not. Write an ADR (`docs/adr/`, template `adr.md`) only for a fundamental, app-wide decision per the criteria in `docs/adr/README.md`; most threads write none.
-5. Delete the thread folder. A closed but undeleted folder fails CI; `.agents/scripts/check-work.ps1` runs the same check locally.
+5. Delete the thread folder.
 
 ## Edge cases
 - Requirements change mid-implementation → return to the earliest affected stage, log it in `decisions.md`, mark affected tasks `invalidated` in `state.md`.
-- Same thread edited on two devices → normal git conflict; resolve `state.md` by hand with the user.
 - Abandon → Close without code: rescue deferred items, then delete the folder.

@@ -17,7 +17,7 @@ updated: 2026-12-13
 | 2 Local stack | – (folder deleted) | closed 2026-12-08; issues #68–#71; its PR must say `Closes #61` |
 | 3 CI | – (folder deleted) | closed 2026-12-09; no issues |
 | – Folder clean-up | – (folder deleted) | closed 2026-12-10; no issues; after merge the owner watches the `deploy-swa.yml` and `deploy-schedules.yml` runs (a failure gets a Fix thread) |
-| – Untrack `work/` | `20261211-untrack-work` | started (Lite); runs before Phase 4 T2 |
+| – Untrack `work/` | `20261211-untrack-work` | in progress (Lite); T1 done, verify next; runs before Phase 4 T2 |
 | 4 Tools | `20261211-phase4-tools` | in progress (Lite); brief, plan and T1 done; T2 after the untrack thread |
 | 5 Cloud | – | not started |
 | 6 Test migration | – | not started |

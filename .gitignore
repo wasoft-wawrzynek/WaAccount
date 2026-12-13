@@ -9,3 +9,7 @@ node_modules/
 .agents/tools/*/.env
 .local/
 .claude/settings.local.json
+
+# Thread folders are local to one machine; only the README is tracked (why: work/README.md)
+work/*
+!work/README.md
