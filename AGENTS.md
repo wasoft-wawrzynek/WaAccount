@@ -13,7 +13,7 @@ What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Run
   - `app/ui/` – React + TypeScript; feature code in `app/ui/src/modules/{invoices,degiro,investments,mortgage}`
   - `app/email-templates/` – source copies of the Resend invoice email templates (pasted into Resend by hand)
   - `app/local-stack/` – Docker Compose file and `dev-up`/`dev-down` scripts (`docs/local-development.md`)
-- `.agents/` – the agent workflow: orchestrator, personas, rules, templates; `.agents/scripts/check-work.ps1` checks `work/` (CI: `work-hygiene.yml`)
+- `.agents/` – the agent workflow: orchestrator, personas, rules, templates; `.agents/scripts/check-work.ps1` checks `work/` (CI: `work-hygiene.yml`); `.agents/tools/` – tools agents use on request (GitHub runs, test DB, Azure, tenant, Google Sheets), registry in its README
 - `ops/` – manual operator tools, each with its own README (not used by agents)
 - `.github/workflows/` – CI and deploy
 - `work/` – active threads (see `work/README.md`); `docs/deferred/` – backlog; `docs/adr/` – architecture decision records (app-wide only)
@@ -29,7 +29,7 @@ Every piece of work is a **thread** driven by the Orchestrator. To start or resu
 1. Implement sessions start only after an explicit go on the opening leaflet; "continue" is not a go. No stage waits for approval at its end: the session leaves `state.md` final (`status: ready`), the user asks for changes or commits. Never record an approval afterwards.
 2. One task = one session; never end a session without updating the thread's `state.md`.
 3. Git: read and pull freely, but never save changes (commit, push, history or branch changes) unless the user explicitly asks in this session (`.agents/rules/git.md`). Never push to `main`, never force-push.
-4. Synthetic data only. Never read or write production data.
+4. Synthetic data only. Never read or write production data. One exception: you may read Google Sheets shared with the `google-sheets` tool's service account, read-only. Their contents go into repo files only as synthetic or anonymised data, and only on request (`.agents/tools/README.md`).
 5. Files in English; conversation in the user's language.
 6. Do not edit or delete existing tests to make them pass; report a test you believe is wrong, with the reason.
 7. Tool unconfigured or unreachable → say so; never invent its output.

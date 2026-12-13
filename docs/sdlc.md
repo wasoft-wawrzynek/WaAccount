@@ -35,7 +35,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Production:** a merge to `main` deploys. `deploy-swa.yml` migrates the three databases and deploys the UI and Api; `deploy-schedules.yml` deploys the timer host: [architecture.md](architecture.md#runtime).
 
 ## Data, secrets and backup
-- **Synthetic data only:** development, tests, CI and agents use the local stack (Docker Postgres with seed scenarios, fake Google, email and NBP); agents never read or write production data: [local-development.md](local-development.md).
+- **Synthetic data only:** development, tests, CI and agents use the local stack (Docker Postgres with seed scenarios, fake Google, email and NBP); agents never read or write production data: [local-development.md](local-development.md). One exception: agents may read Google Sheets shared with the `google-sheets` service account, read-only, and never copy their contents into the repo except as synthetic or anonymised data: [.agents/tools/README.md](../.agents/tools/README.md).
 - **Real services:** the IDE run against real integrations is for the owner only: [local-development.md](local-development.md#option-b-regular-ide-run-real-services).
 - **Secrets:** production keys and connection strings are secrets, and ids are variables, in the GitHub `PROD` environment; the deploy workflows pass them to Azure. The local stack needs none, and `local.settings.json` is git-ignored.
 - **Backup and restore:** `db-backup.yml` dumps the production module schemas monthly to a private Google Drive folder and keeps the newest 12; restore is a manual, documented step: [ops/db-backup/README.md](../ops/db-backup/README.md).
@@ -43,4 +43,5 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 ## AI agents and human gates
 - **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files.
 - **The owner decides:** the track, the go before implementation, every commit, push and merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
-- **Agents never:** merge, push to `main`, touch production data, or invent the output of a tool they cannot reach.
+- **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
+- **Agent tools:** agents reach GitHub runs, the test database, Azure, the tenant and Google Sheets only through the tools in [.agents/tools/](../.agents/tools/README.md), read-only unless the user asks for a test-database write.

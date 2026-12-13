@@ -4,12 +4,12 @@ kind: umbrella (Phases 1–6 of spec.md)
 track: n/a (each phase is its own Lite thread)
 stage: rollout
 status: in-progress
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 # State
 
-**Next step:** start the Phase 4 thread (Tools, `github` first; spec §11; tools go to `.agents/tools/`).
+**Next step:** continue thread `20261211-untrack-work`, then the Phase 4 thread `20261211-phase4-tools` (T2).
 
 | Phase | Thread | Status |
 |---|---|---|
@@ -17,7 +17,8 @@ updated: 2026-12-10
 | 2 Local stack | – (folder deleted) | closed 2026-12-08; issues #68–#71; its PR must say `Closes #61` |
 | 3 CI | – (folder deleted) | closed 2026-12-09; no issues |
 | – Folder clean-up | – (folder deleted) | closed 2026-12-10; no issues; after merge the owner watches the `deploy-swa.yml` and `deploy-schedules.yml` runs (a failure gets a Fix thread) |
-| 4 Tools | – | not started |
+| – Untrack `work/` | `20261211-untrack-work` | started (Lite); runs before Phase 4 T2 |
+| 4 Tools | `20261211-phase4-tools` | in progress (Lite); brief, plan and T1 done; T2 after the untrack thread |
 | 5 Cloud | – | not started |
 | 6 Test migration | – | not started |
 
