@@ -14,7 +14,7 @@ Tools agents use on request to look at things outside the repo: deploy runs, the
 |---|---|---|---|---|
 | `gh` | workflow runs, deploy and test logs, issues, labels | existing CLI, recipes below | `gh auth login` (the owner's) | ready |
 | [`supabase`](supabase/README.md) | SQL on the Supabase **test** project | pwsh around `psql` in Docker | connection string in `.env` | ready |
-| `azure-app` | SWA and Function App status, App Insights logs in `rg-waaccount` | `az` recipes + login script | service principal: Reader on `rg-waaccount` + Log Analytics Reader | planned (T3) |
+| [`azure-app`](azure-app/README.md) | SWA and Function App status, App Insights logs in `rg-waaccount` | `az` recipes + login script | service principal: Reader on `rg-waaccount` + Log Analytics Reader | ready |
 | `azure-tenant` | users, guests, RBAC, directory roles, CA policies, admin auth methods, SWA role invitations | `az` + Microsoft Graph PowerShell recipes + login script | delegated device code, read scopes, no stored secret | planned (T4) |
 | `google-sheets` | list sheets, read tabs, values or formulas | TypeScript CLI (Node 22) | service account, shared only on chosen sheets | planned (T5) |
 
