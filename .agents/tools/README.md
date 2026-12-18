@@ -16,7 +16,7 @@ Tools agents use on request to look at things outside the repo: deploy runs, the
 | [`supabase`](supabase/README.md) | SQL on the Supabase **test** project | pwsh around `psql` in Docker | connection string in `.env` | ready |
 | [`azure-app`](azure-app/README.md) | SWA and Function App status, App Insights logs in `rg-waaccount` | `az` recipes + login script | service principal: Reader on `rg-waaccount` + Log Analytics Reader | ready |
 | [`azure-tenant`](azure-tenant/README.md) | users, guests, RBAC, directory roles, CA policies, admin auth methods, lockout check, SWA users with roles | `az` + Microsoft Graph PowerShell recipes + login script | the owner's delegated device code, Graph read scopes, no stored secret | ready |
-| `google-sheets` | list sheets, read tabs, values or formulas | TypeScript CLI (Node 22) | service account, shared only on chosen sheets | planned (T5) |
+| [`google-sheets`](google-sheets/README.md) | list shared sheets, their tabs, values or formulas of a range | TypeScript CLI (Node 22, `tsx`) | service account with read-only scopes, shared only on chosen sheets | ready |
 
 Why each choice was made:
 - **`gh`, not an own `github` tool:** `gh` already reads runs, full and failed job logs, issues and labels.
