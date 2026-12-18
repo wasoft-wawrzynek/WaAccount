@@ -15,12 +15,13 @@ Tools agents use on request to look at things outside the repo: deploy runs, the
 | `gh` | workflow runs, deploy and test logs, issues, labels | existing CLI, recipes below | `gh auth login` (the owner's) | ready |
 | [`supabase`](supabase/README.md) | SQL on the Supabase **test** project | pwsh around `psql` in Docker | connection string in `.env` | ready |
 | [`azure-app`](azure-app/README.md) | SWA and Function App status, App Insights logs in `rg-waaccount` | `az` recipes + login script | service principal: Reader on `rg-waaccount` + Log Analytics Reader | ready |
-| `azure-tenant` | users, guests, RBAC, directory roles, CA policies, admin auth methods, SWA role invitations | `az` + Microsoft Graph PowerShell recipes + login script | delegated device code, read scopes, no stored secret | planned (T4) |
+| [`azure-tenant`](azure-tenant/README.md) | users, guests, RBAC, directory roles, CA policies, admin auth methods, lockout check, SWA users with roles | `az` + Microsoft Graph PowerShell recipes + login script | the owner's delegated device code, Graph read scopes, no stored secret | ready |
 | `google-sheets` | list sheets, read tabs, values or formulas | TypeScript CLI (Node 22) | service account, shared only on chosen sheets | planned (T5) |
 
 Why each choice was made:
 - **`gh`, not an own `github` tool:** `gh` already reads runs, full and failed job logs, issues and labels.
 - **The two Azure tools never share a login:** each login script sets its own `AZURE_CONFIG_DIR` under `.local/`. This keeps the owner's delegated login out of `azure-app`.
+- **`azure-tenant` signs in as the owner, by device code:** reading the directory needs rights a stored secret would keep forever. Graph gets read scopes only. `az` keeps the owner's rights, so Claude Code asks before any `az` verb that changes things (`.claude/settings.json`).
 - **`azure-app` uses a Reader service principal:** it can't change anything. App settings are out of reach, because listing them needs a write-level action.
 - **`google-sheets` is own code:** no CLI fits, and the app's OAuth token is far too broad. A service account sees only the sheets that are shared with it.
 
