@@ -1,6 +1,6 @@
 # Session leaflets
 
-Two short chat messages per session, in the conversation language (files stay English). They tell the user what is about to happen and what happened; details live in the thread files, the leaflet links them.
+Two short chat messages per session, in the chat language (`AGENTS.md` hard rule 5; files and the suggested commit message stay English). They tell the user what is about to happen and what happened; details live in the thread files, the leaflet links them.
 
 Writing rules:
 - Plain sentences, no headings, no emoji, no nested bullets.
