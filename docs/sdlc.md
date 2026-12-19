@@ -43,4 +43,5 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files.
 - **The owner decides:** the track, the go before implementation, every commit, push and merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
 - **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
+- **Cloud sessions:** a Claude Code cloud session (also from the phone) runs tests, pushes a branch and opens a PR, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
 - **Agent tools:** agents reach GitHub runs, the test database, Azure, the tenant and Google Sheets only through the tools in [.agents/tools/](../.agents/tools/README.md), read-only unless the user asks for a test-database write.
