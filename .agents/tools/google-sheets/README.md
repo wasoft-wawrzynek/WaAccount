@@ -14,6 +14,9 @@ Reads Google Sheets that the owner has shared with this tool's service account. 
 
 To revoke access, unshare the sheet. To revoke the tool, delete the key in the console.
 
+## Cloud setup
+Not available in a cloud session (`CLAUDE_CODE_REMOTE=true`). The tool needs the service account's key file. The cloud environment holds no secret, because the repo will be public and environment variables are not masked ([ops/cloud-setup/](../../../ops/cloud-setup/README.md)). The shared sheets also hold real data, which stays off the cloud VM. Reading sheets runs in a local session.
+
 ## Use
 Run from the repo root. `<id>` is the spreadsheet id, or the whole `docs.google.com/spreadsheets/d/…` URL.
 ```

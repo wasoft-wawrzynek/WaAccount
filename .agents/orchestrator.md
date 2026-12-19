@@ -19,6 +19,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
 2. Create `work/<yyyymmdd>-<slug>/` with `state.md` and `decisions.md` from `templates/`.
 3. Propose a track (Full / Lite / Fix, see `workflow.md`) with a one-line reason; wait for approval.
+   Cloud session (`CLAUDE_CODE_REMOTE=true`): offer Fix only. An intent that needs Lite or Full → say it must start on a local machine and why (`workflow.md`, Cloud sessions); create no folder.
 4. Log the approved track and every skipped stage in `decisions.md`.
 
 ## Continue

@@ -47,6 +47,9 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
 
 **Renew the secret** (`connect.ps1` warns 14 days before the end date and refuses to run after it): sign in as yourself (step 2), set `$appId` to `AZURE_APP_CLIENT_ID` from `.env`, run step 5, then `az logout`.
 
+## Cloud setup
+Not available in a cloud session (`CLAUDE_CODE_REMOTE=true`). The tool signs in with a service principal secret. The cloud environment holds no secret, because the repo will be public and environment variables are not masked ([ops/cloud-setup/](../../../ops/cloud-setup/README.md)). Deploy and runtime errors are analysed in a local session. From the cloud, the `gh` recipes still show the deploy runs and their logs ([gh in the cloud](../README.md#gh-in-the-cloud)).
+
 ## Use
 Run `connect.ps1` and the recipe **in the same shell call**, joined by `&&`. With `;` a failed connect would still run the recipe, in the default `az` profile instead of the tool's. The script sets `AZURE_CONFIG_DIR` to `.local/az-app` for that PowerShell process only. A sign-in that is still cached is reused.
 ```

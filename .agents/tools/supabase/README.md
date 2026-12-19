@@ -7,6 +7,9 @@ Runs SQL on the Supabase **test** project, for development on request. `psql` ru
 2. Set `SUPABASE_CONNECTION` to the test project's connection string, in the same Npgsql form as `WAACCOUNT_TEST_DB_CONNECTION` (`ops/reset-test-db`). Use the session pooler (Supabase: Connect → Session pooler). Never use the production project.
 3. Check it: `./.agents/tools/supabase/query.ps1 'select current_database()'`. The `Target:` line must show the test project's ref.
 
+## Cloud setup
+Not available in a cloud session (`CLAUDE_CODE_REMOTE=true`). `SUPABASE_CONNECTION` holds the test project's password. The cloud environment holds no secret, because the repo will be public and environment variables are not masked ([ops/cloud-setup/](../../../ops/cloud-setup/README.md)). For `Category=Db` tests, the cloud has its own local Postgres (`WAACCOUNT_TEST_DB`). Anything that needs the Supabase test project runs in a local session.
+
 ## Use
 ```
 ./.agents/tools/supabase/query.ps1 'select * from mortgage.installments limit 5'

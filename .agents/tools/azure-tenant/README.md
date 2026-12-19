@@ -16,6 +16,9 @@ Reads who can sign in where, to analyse login and access problems: tenant users 
 
 **Sign out** (the owner's tokens stay cached until you do): `$env:AZURE_CONFIG_DIR = '.local/az-tenant'; az logout; Disconnect-MgGraph`.
 
+## Cloud setup
+Not available in a cloud session (`CLAUDE_CODE_REMOTE=true`). The tool signs in as the owner, and the tokens stay cached on disk until sign-out. On a cloud VM, the owner's tenant rights would sit on a machine that is not theirs. A device-code login from the phone is therefore not offered. Tenant checks run in a local session ([ops/cloud-setup/](../../../ops/cloud-setup/README.md)).
+
 ## Use
 Run `connect.ps1` and the recipe **in the same shell call**, joined by `&&`, so a failed connect skips the recipe. The script sets `AZURE_CONFIG_DIR` to `.local/az-tenant` for that PowerShell process and defines `Get-TenantGraph` and `Test-TenantLockout` in it.
 ```

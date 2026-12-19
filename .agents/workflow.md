@@ -47,7 +47,8 @@ Session hard rules: `AGENTS.md`. Stage end steps: `orchestrator.md`.
 - **Overflow:** stop at green (or a documented red), record the stopping point in `04-task-NN.md`, propose a split.
 - **Improvements:** every persona states its improvement assessment ("nothing found" is fine, but explicit). Small ones in the same area with no external contract change → do them. Larger → separate tidy-first task. Anything else → deferred candidate.
 - **Rule growth:** after a user correction, propose a one-line rule at session end; it is added only on approval.
-- **Cloud session end:** ask where to push (propose the branch the user named).
+- **Cloud sessions** (claude.ai/code, also from the phone; `CLAUDE_CODE_REMOTE=true`): Fix track only, started and closed in one session. Why: the thread folder lives on the cloud VM and is lost with it (Thread folder above), so a thread that spans sessions stays on a local machine. The cloud runs `dotnet test` incl. `Category=Db`, `npm test`, `npm run lint` and `npm run build`; of the agent tools only `gh` works, through REST recipes (`tools/README.md`). Setup and its limits: `../ops/cloud-setup/README.md`.
+- **Cloud session end:** ask where to push (propose the branch the user named), and open a PR only when the user asks.
 
 ## Backlog
 - Deferred item: `docs/deferred/<slug>.md` from `templates/deferred-item.md`, 3–6 lines. Dedupe against the index first; one problem = one item.
