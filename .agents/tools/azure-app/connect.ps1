@@ -5,10 +5,11 @@
 .DESCRIPTION
     Agent tool, see README.md next to this script. Reads AZURE_APP_* from the tool's .env, sets AZURE_CONFIG_DIR for the
     current PowerShell process to <repo>/.local/az-app, signs in (or reuses the cached sign-in), selects the subscription
-    and makes sure the application-insights extension is there. Run it in the same shell call as the az recipes.
+    and makes sure the application-insights extension is there. Run it in the same shell call as the az recipes, joined
+    by &&, so a failed connect skips the recipe.
     Exit 2 = not configured, secret expired, az missing or sign-in failed.
 .EXAMPLE
-    ./.agents/tools/azure-app/connect.ps1; az staticwebapp show -n waaccount-ui -g rg-waaccount -o table
+    ./.agents/tools/azure-app/connect.ps1 && az staticwebapp show -n waaccount-ui -g rg-waaccount -o table
 #>
 [CmdletBinding()]
 param(

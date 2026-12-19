@@ -90,6 +90,10 @@ if ($PSCmdlet.ParameterSetName -eq 'File') {
 }
 if ([string]::IsNullOrWhiteSpace($Sql)) { Stop-Query 'No SQL given.' }
 
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Stop-Query "Docker is not installed or not on PATH; psql runs in a container. Setup: $Readme." }
+$null = docker version --format '{{.Server.Version}}' 2>&1
+if ($LASTEXITCODE -ne 0) { Stop-Query "Docker is not running: start Docker Desktop and retry. Setup: $Readme." }
+
 $guard = $Write ? @() : @('-c', '\set QUIET on', '-c', 'SET TRANSACTION READ ONLY', '-c', '\set QUIET off')
 $pg.PGHOST = $pg.PGHOST -replace '^(localhost|127\.0\.0\.1|::1)$', 'host.docker.internal'
 
@@ -125,6 +129,6 @@ finally {
 
 if ($skipped -gt 0) { "[truncated] $skipped more lines not shown; pass -MaxRows for more." }
 if ($exitCode -ne 0) {
-    $hint = $Write ? '' : ' A "read-only transaction" error means the SQL writes: -Write is passed only on the user''s explicit request.'
+    $hint = ($exitCode -eq 3 -and -not $Write) ? ' A "read-only transaction" error means the SQL writes: -Write is passed only on the user''s explicit request.' : ''
     Stop-Query "psql (in Docker) failed with exit code $exitCode; nothing was committed.$hint" $exitCode
 }

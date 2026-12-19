@@ -17,12 +17,12 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
    ```
    az login --tenant <tenant-id> --scope "https://management.core.windows.net//.default" --claims-challenge "eyJhY2Nlc3NfdG9rZW4iOnsiYWNycyI6eyJlc3NlbnRpYWwiOnRydWUsInZhbHVlcyI6WyJwMSJdfX19"
    ```
-   If step 3 failed only at `Role assignment creation failed`, the service principal already exists: get `$appId = az ad sp list --display-name waaccount-agent-reader --query "[0].appId" -o tsv` and run `az role assignment create --assignee $appId --role Reader --scope $rg`.
 3. Create the service principal with Reader on the resource group:
    ```
    $rg = az group show -n rg-waaccount --query id -o tsv
    $appId = az ad sp create-for-rbac --name waaccount-agent-reader --role Reader --scopes $rg --query appId -o tsv
    ```
+   If this failed only at `Role assignment creation failed`, the service principal already exists: get `$appId = az ad sp list --display-name waaccount-agent-reader --query "[0].appId" -o tsv` and run `az role assignment create --assignee $appId --role Reader --scope $rg`.
 4. Give it Log Analytics Reader on the App Insights workspace. If `$ai` is empty, App Insights is not in `rg-waaccount`: tell the agent. If `$ws` is empty, the component is classic and needs no workspace role. If the role assignment fails with `ResourceGroupNotFound`, the workspace was deleted (the known state above): skip this step and run it after the workspace is restored.
    ```
    $ai = az resource list -g rg-waaccount --resource-type microsoft.insights/components --query "[0].id" -o tsv
@@ -48,9 +48,9 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
 **Renew the secret** (`connect.ps1` warns 14 days before the end date and refuses to run after it): sign in as yourself (step 2), set `$appId` to `AZURE_APP_CLIENT_ID` from `.env`, run step 5, then `az logout`.
 
 ## Use
-Run `connect.ps1` and the recipe **in the same shell call**. The script sets `AZURE_CONFIG_DIR` to `.local/az-app` for that PowerShell process only. A sign-in that is still cached is reused.
+Run `connect.ps1` and the recipe **in the same shell call**, joined by `&&`. With `;` a failed connect would still run the recipe, in the default `az` profile instead of the tool's. The script sets `AZURE_CONFIG_DIR` to `.local/az-app` for that PowerShell process only. A sign-in that is still cached is reused.
 ```
-./.agents/tools/azure-app/connect.ps1; az staticwebapp show -n waaccount-ui -g rg-waaccount -o table
+./.agents/tools/azure-app/connect.ps1 && az staticwebapp show -n waaccount-ui -g rg-waaccount -o table
 ```
 From bash, run `connect.ps1` once, then prefix each call: `AZURE_CONFIG_DIR=.local/az-app az …`.
 

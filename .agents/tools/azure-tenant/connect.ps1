@@ -12,7 +12,7 @@
 .EXAMPLE
     ./.agents/tools/azure-tenant/connect.ps1 -Login
 .EXAMPLE
-    ./.agents/tools/azure-tenant/connect.ps1; Get-TenantGraph 'users?$select=displayName,userType' | Format-Table
+    ./.agents/tools/azure-tenant/connect.ps1 && Get-TenantGraph 'users?$select=displayName,userType' | Format-Table
 #>
 [CmdletBinding()]
 param(
