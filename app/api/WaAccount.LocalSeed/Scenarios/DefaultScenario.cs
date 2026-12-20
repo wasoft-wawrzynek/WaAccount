@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using WaAccount.Common.Auth;
 using WaAccount.Common.ExternalServices;
+using WaAccount.Common.Time;
 using WaAccount.LocalSeed.Seeders;
 
 namespace WaAccount.LocalSeed.Scenarios;
@@ -32,7 +33,7 @@ public sealed class DefaultScenario(IConfiguration configuration, LocalDirectory
         var mortgageId = await MortgageSeeder.SeedAsync(sender, scope.ServiceProvider, cancellationToken);
         logger.LogInformation("Mortgage: mortgage {MortgageId} with an alternative scenario.", mortgageId);
 
-        var fixture = await TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, SeedClock.WarsawToday(timeProvider), filled: true, cancellationToken);
+        var fixture = await TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, WarsawTime.Today(timeProvider), filled: true, cancellationToken);
         logger.LogInformation("Invoices: time log fixture written to {Path}.", fixture);
     }
 }

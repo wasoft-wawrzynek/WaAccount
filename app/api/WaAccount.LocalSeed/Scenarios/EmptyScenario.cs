@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using WaAccount.Common.ExternalServices;
+using WaAccount.Common.Time;
 using WaAccount.LocalSeed.Seeders;
 
 namespace WaAccount.LocalSeed.Scenarios;
@@ -12,5 +13,5 @@ public sealed class EmptyScenario(IConfiguration configuration, LocalDirectory l
     public string Name => "empty";
 
     public Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken) =>
-        TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, SeedClock.WarsawToday(timeProvider), filled: false, cancellationToken);
+        TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, WarsawTime.Today(timeProvider), filled: false, cancellationToken);
 }

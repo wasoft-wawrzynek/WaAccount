@@ -1,4 +1,5 @@
 using Microsoft.Azure.Functions.Worker.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WaAccount.Common.Extensions;
 using WaAccount.Degiro.Extensions;
@@ -9,6 +10,8 @@ using WaAccount.Mortgage.Extensions;
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.DisableHttpFunctions();
+
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services
 	.AddInvoices(builder.Configuration)
