@@ -9,7 +9,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Go gate:** code changes start only after the owner's explicit go on the session's opening summary; the owner's commit or next `continue`, not a status in the files, accepts the result: [AGENTS.md](../AGENTS.md).
 
 ## Records
-- **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close: [.agents/workflow.md](../.agents/workflow.md).
+- **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close; in a cloud session committed on the session branch instead: [.agents/workflow.md](../.agents/workflow.md).
 - **Lasting decisions:** kept in the document they concern (rules, docs, READMEs) as a short "why"; only fundamental, app-wide ones become numbered ADRs: [docs/adr/](adr/README.md).
 - **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md).
 
@@ -23,6 +23,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 | Backend build, unit tests, `Category=Db` tests on a Postgres service | `pr-backend-tests.yml` | `app/api/**`, the workflow |
 | Frontend lint, tests, build on Node 22 | `pr-frontend-tests.yml` | `app/ui/**`, the workflow |
 | Playwright smoke test on the local stack | `pr-e2e-tests.yml` | `app/ui/**`, `app/api/**`, `app/local-stack/**`, the workflow |
+| No thread folder (`work/`) left in the PR head | `pr-no-thread-files.yml` | every PR, any base branch |
 
 ## Tests
 - **TDD:** red on an assertion, then green, then refactor; each task declares its test scope in `03-plan.md`: [testing.md](../.agents/rules/testing.md).
@@ -43,5 +44,5 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files.
 - **The owner decides:** the track, the go before implementation, every commit, push and merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
 - **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
-- **Cloud sessions:** a Claude Code cloud session (also from the phone) runs Fix threads only: it runs the tests, pushes a branch and opens a PR, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
+- **Cloud sessions:** a Claude Code cloud session (also from the phone) runs threads of any track, over several sessions on one `claude/<name>` branch that carries the thread folder until close; it runs the tests, pushes the branch and opens a PR that the owner squash-merges, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
 - **Agent tools:** agents reach GitHub runs, the test database, Azure, the tenant and Google Sheets only through the tools in [.agents/tools/](../.agents/tools/README.md), read-only unless the user asks for a test-database write.

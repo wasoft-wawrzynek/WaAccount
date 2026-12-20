@@ -13,6 +13,10 @@ Base rule (never save changes unless asked, never `main`, never force-push): `AG
 - One request covers the named action only; a later commit or push needs a new request.
 - Claude Code enforces this list with `ask` rules in `.claude/settings.json`.
 - **Commit message:** one line, past tense like `git log`, max 72 characters; no body and no trailers (`Co-Authored-By` and the session link are off via `attribution` in `.claude/settings.json`).
+- **Thread folders:** `git add -f work/<slug>/` only in a cloud session (`CLAUDE_CODE_REMOTE=true`), as part of a commit the user asked for; never on a local machine, where `work/` stays untracked. Why and how: `../workflow.md`, Thread folder.
+
+## Merging (the owner's step)
+- Agents never merge. PRs from `claude/*` branches are **squash-merged**, so the thread files their commits carried never reach the target branch's history; `pr-no-thread-files.yml` must be green first.
 
 ## Git help (on request only)
 When the user explicitly asks for help with git itself (e.g. merging branches, repairing the working tree or history), every git operation that request needs is allowed:

@@ -1,6 +1,6 @@
 # Cloud setup
 
-Prepares a Claude Code cloud environment (claude.ai/code, also from the phone) so an agent can run a Fix thread on this repo: code, `dotnet test` incl. `Category=Db`, `npm test`, `npm run lint`, `npm run build`, push to a branch, PR. It is an operator tool for you: you create the environment and paste the script by hand.
+Prepares a Claude Code cloud environment (claude.ai/code, also from the phone) so an agent can run a thread of any track on this repo, over several sessions: code, `dotnet test` incl. `Category=Db`, `npm test`, `npm run lint`, `npm run build`, push to a branch, PR. It is an operator tool for you: you create the environment and paste the script by hand.
 
 The repo will be public. Nothing here or in the environment settings is a secret: the cloud runs on synthetic data only, and the tools that need credentials (`supabase`, `azure-app`, `azure-tenant`, `google-sheets`) are not available there. `gh` works through the platform's GitHub proxy without a token.
 
@@ -33,7 +33,15 @@ Works the same in a desktop browser and in the phone app; on a computer it is ea
 
 ## In a session
 - **`psql`:** `WAACCOUNT_TEST_DB` is a .NET connection string that `psql` cannot read; use `psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres"`.
-- **Branch and PR:** the platform pushes the session's work to its own `claude/<name>` branch, not to a branch named in the chat, and opens the PR itself. The PR CI (`pr-*-tests.yml`) runs only on PRs into `main`, so a PR into a feature branch shows no checks; the cloud test results are the evidence there.
+- **Branch and PR:** the platform pushes the session's work to its own `claude/<name>` branch, not to a branch named in the chat, and opens the PR itself. The test workflows (`pr-*-tests.yml`) run only on PRs into `main`, so a PR into a feature branch shows only `pr-no-thread-files.yml`; the cloud test results are the evidence there.
+
+## Continue a thread
+A thread started in the cloud is carried by its branch: each session commits `work/<slug>/` with its work, and the platform pushes it to `claude/<name>` (why: `.agents/workflow.md`, Thread folder).
+1. End every session with the commit the closing leaflet suggests. Without it the thread files are lost with the VM.
+2. Start the next session on that branch: pick it in the branch menu next to the repo, then say `continue`. A session on another branch sees no thread.
+3. The PR stays red on `pr-no-thread-files.yml` while the thread is open. Close deletes `work/<slug>/` in its commit; then the check turns green and you squash-merge (`.agents/rules/git.md`). With "Automatically delete head branches" on in the repo settings, the branch and the thread files on it go away after the merge.
+
+Not verified yet: whether the branch menu offers `claude/<name>` branches, and whether a session started on one pushes back to it or to a new `claude/...` branch. If it is a new one, its PR carries the earlier sessions' commits too; close the older PR and continue from the newest branch.
 
 ## Limits
 - **No `dev-up`:** the image has the Docker CLI but no running daemon. `service docker start` fails (`ulimit: Operation not permitted`); `dockerd` started in the background runs, but dies when the command that started it ends. `dev-up` also needs `func` (Azure Functions Core Tools), which is not installed. Tracked in [docs/deferred/cloud-dev-up.md](../../docs/deferred/cloud-dev-up.md).

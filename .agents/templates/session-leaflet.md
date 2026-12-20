@@ -45,7 +45,7 @@ Suggested commit:
 Say what to change, or commit and `continue` in a new chat.
 ~~~
 
-When the session changed only thread files (git-ignored, see `../workflow.md`), these lines replace everything from "Suggested commit:" to the end:
+When the session changed only thread files (git-ignored, see `../workflow.md`), these lines replace everything from "Suggested commit:" to the end. Not in a cloud session: there the thread folder is committed too, so the leaflet always suggests a commit and names the branch the next session must start on (`../workflow.md`, Cloud session end).
 
 ~~~
 Nothing to commit (thread files only).
