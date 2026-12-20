@@ -94,4 +94,4 @@ gh api 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | "#\(.number) \(.head.
   ```
   gh api 'repos/{owner}/{repo}/pulls' -f head='<branch>' -f base='<target branch>' -f title='<title>' -F body=@<body-file> --jq .html_url
   ```
-  If the proxy refuses this too, give the user the branch name and the PR text, and let them open the PR in the GitHub app.
+  If the proxy refuses this too, give the user the branch name and the PR text, and let them open the PR in the GitHub app. In a cloud session the platform usually opens the PR itself; this recipe has not been tried there yet.

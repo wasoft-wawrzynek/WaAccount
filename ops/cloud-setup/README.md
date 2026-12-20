@@ -11,12 +11,14 @@ The repo will be public. Nothing here or in the environment settings is a secret
 | PowerShell 7.5 | `setup.sh`, `dotnet tool install PowerShell` (NuGet) | repo scripts (`dev-up`, agent tools) are `pwsh`; pinned to 7.5 because 7.6 needs .NET 10 |
 | `postgres` password `postgres` | `setup.sh` | `Category=Db` tests log in over TCP, as in CI; a throwaway VM with synthetic data, so not a secret |
 | Postgres running | `session-start.sh`, a `SessionStart` hook in `.claude/settings.json` | the environment snapshot keeps files, not running processes |
-| Node 22, Postgres 16, `gh`, Docker | the cloud image | `setup.sh` only checks Node and Postgres are there |
+| Node 22, Postgres 16, `gh` | the cloud image | `setup.sh` only checks Node and Postgres are there |
+| Docker CLI only | the cloud image | the daemon is not running, so `dev-up` stops at its Docker check (see "Limits") |
 
 `session-start.sh` does nothing unless `CLAUDE_CODE_REMOTE=true`, so local sessions are unaffected.
 
 ## Create the environment
-1. claude.ai/code → environments → new environment for this repo.
+Works the same in a desktop browser and in the phone app; on a computer it is easier to paste the script.
+1. claude.ai/code → the **Cloud** ▾ menu under the prompt box → add an environment (an existing one has a settings icon in the same menu). The environment belongs to your account; the repo is picked per session in the menu next to it.
 2. **Network access:** Limited (the default). If `setup.sh` fails at the .NET step, add the domains the error points to (`dot.net`, `builds.dotnet.microsoft.com`) and run it again.
 3. **Environment variables** (none is a secret; they are not masked):
    ```
@@ -28,6 +30,13 @@ The repo will be public. Nothing here or in the environment settings is a secret
 
 ## Re-paste after a change
 `setup.sh` carries `SETUP_VERSION=<date>`; bump it with every change. The script writes it to `/etc/waaccount-cloud-setup-version`, and at session start the hook compares it with the repo copy. On a mismatch the agent sees a "Cloud setup MISMATCH" line and asks you to paste the current file again.
+
+## In a session
+- **`psql`:** `WAACCOUNT_TEST_DB` is a .NET connection string that `psql` cannot read; use `psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres"`.
+- **Branch and PR:** the platform pushes the session's work to its own `claude/<name>` branch, not to a branch named in the chat, and opens the PR itself. The PR CI (`pr-*-tests.yml`) runs only on PRs into `main`, so a PR into a feature branch shows no checks; the cloud test results are the evidence there.
+
+## Limits
+- **No `dev-up`:** the image has the Docker CLI but no running daemon. `service docker start` fails (`ulimit: Operation not permitted`); `dockerd` started in the background runs, but dies when the command that started it ends. `dev-up` also needs `func` (Azure Functions Core Tools), which is not installed. Tracked in [docs/deferred/cloud-dev-up.md](../../docs/deferred/cloud-dev-up.md).
 
 ## When it fails
 - Setup fails and names the part (`[waaccount-setup] FAILED: ...`); nothing half-built is cached. Fix the cause (usually a domain in the network allowlist) and run it again.
