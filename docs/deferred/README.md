@@ -4,6 +4,7 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 
 | Item | Size | Track | Source |
 |---|---|---|---|
+| [Shared Warsaw clock](shared-warsaw-clock.md) | S | Fix | 20261220-localseed-warsaw-today |
 | [#74 Harden the Azure tenant: break-glass admin, elevated access, stale role assignments, MFA](https://github.com/wasoft-wawrzynek/WaAccount/issues/74) | S | owner, by hand | 20261211-phase4-tools |
 | [#73 Update outdated actions in the deploy workflows](https://github.com/wasoft-wawrzynek/WaAccount/issues/73) | S | Fix | 20261211-phase4-tools |
 | [#72 Restore App Insights telemetry for the API and Schedules](https://github.com/wasoft-wawrzynek/WaAccount/issues/72) | S | Fix | 20261211-phase4-tools |

@@ -10,9 +10,9 @@ namespace WaAccount.LocalSeed.Scenarios;
 
 /// <summary>
 /// <c>test-user-id</c> with data in all four modules: Degiro from a synthetic CSV through the real import, Investments and Mortgage through their commands,
-/// and an Invoices time log anchored to today (previous month complete, current month incomplete).
+/// and an Invoices time log anchored to today in Warsaw (previous month complete, current month incomplete).
 /// </summary>
-public sealed class DefaultScenario(IConfiguration configuration, LocalDirectory localDirectory, ILogger<DefaultScenario> logger) : ISeedScenario
+public sealed class DefaultScenario(IConfiguration configuration, LocalDirectory localDirectory, TimeProvider timeProvider, ILogger<DefaultScenario> logger) : ISeedScenario
 {
     public string Name => "default";
 
@@ -32,7 +32,7 @@ public sealed class DefaultScenario(IConfiguration configuration, LocalDirectory
         var mortgageId = await MortgageSeeder.SeedAsync(sender, scope.ServiceProvider, cancellationToken);
         logger.LogInformation("Mortgage: mortgage {MortgageId} with an alternative scenario.", mortgageId);
 
-        var fixture = await TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, DateOnly.FromDateTime(DateTime.Today), filled: true, cancellationToken);
+        var fixture = await TimeLogFixture.WriteAsync(localDirectory, configuration["Invoices:SpreadsheetId"]!, SeedClock.WarsawToday(timeProvider), filled: true, cancellationToken);
         logger.LogInformation("Invoices: time log fixture written to {Path}.", fixture);
     }
 }

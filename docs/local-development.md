@@ -47,7 +47,7 @@ Then open http://localhost:4280, log in, and in the emulator form set **User ID*
 
 What `dev-up` does:
 - **Data:** without `-Seed` it keeps the data and the Api applies pending migrations on start. An empty database gets the `default` scenario:
-  - `default`: user `test-user-id` with data in all four modules. The Invoices time log is anchored to today: the previous month is complete, the current one is not.
+  - `default`: user `test-user-id` with data in all four modules. The Invoices time log is anchored to today in Europe/Warsaw, whatever the machine's time zone (UTC in cloud sessions and CI would shift the month around midnight): the previous month is complete, the current one is not.
   - `empty`: schemas only, for first-use flows.
 - **Settings:** the values are defined in the script: Docker Postgres, all fakes, admin `test-user-id`. Each host is built into `.local/dev/build/<host>/` (not the IDE's `bin/`) and gets a generated `local.settings.json` there. The same values are also passed as environment variables, so your own `local.settings.json` and variables in your shell are ignored. To change the stack, change the script and commit it. The only knob is `WAACCOUNT_DB_PORT` (default 5433). Why: agents run this stack too, and a half-edited settings file or a stray variable must not send it to real services or a remote database. Don't add a committed stack settings file, a personal override, an `-AllowRealServices` switch or launch profiles; all were rejected as too much to remember.
 - **Stops early, before starting anything,** when Docker is not running, a port is busy (it names the process) or the stack is already running.
