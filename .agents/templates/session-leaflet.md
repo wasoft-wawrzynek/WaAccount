@@ -39,9 +39,7 @@ This session:
 
 Suggested commit:
 ```
-<subject: imperative or past tense like `git log`, max 72 chars>
-
-- <what changed and why, 2–5 bullets>
+<one line, past tense like `git log`, max 72 chars; no body, no trailers>
 ```
 
 Say what to change, or commit and `continue` in a new chat.

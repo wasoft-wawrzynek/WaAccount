@@ -12,6 +12,7 @@ Base rule (never save changes unless asked, never `main`, never force-push): `AG
 - A go, an ok or "continue" is not a request to commit.
 - One request covers the named action only; a later commit or push needs a new request.
 - Claude Code enforces this list with `ask` rules in `.claude/settings.json`.
+- **Commit message:** one line, past tense like `git log`, max 72 characters; no body and no trailers (`Co-Authored-By` and the session link are off via `attribution` in `.claude/settings.json`).
 
 ## Git help (on request only)
 When the user explicitly asks for help with git itself (e.g. merging branches, repairing the working tree or history), every git operation that request needs is allowed:
