@@ -11,6 +11,7 @@ The repo will be public. Nothing here or in the environment settings is a secret
 | PowerShell 7.5 | `setup.sh`, `dotnet tool install PowerShell` (NuGet) | repo scripts (`dev-up`, agent tools) are `pwsh`; pinned to 7.5 because 7.6 needs .NET 10 |
 | `postgres` password `postgres` | `setup.sh` | `Category=Db` tests log in over TCP, as in CI; a throwaway VM with synthetic data, so not a secret |
 | Postgres running | `session-start.sh`, a `SessionStart` hook in `.claude/settings.json` | the environment snapshot keeps files, not running processes |
+| Branch matches GitHub | `branch-check.sh`, called by the same hook | the snapshot can hold an old copy of the branch (see "Stale checkout") |
 | Node 22, Postgres 16, `gh` | the cloud image | `setup.sh` only checks Node and Postgres are there |
 | Docker CLI only | the cloud image | the daemon is not running, so `dev-up` stops at its Docker check (see "Limits") |
 
@@ -30,6 +31,13 @@ Works the same in a desktop browser and in the phone app; on a computer it is ea
 
 ## Re-paste after a change
 `setup.sh` carries `SETUP_VERSION=<date>`; bump it with every change. The script writes it to `/etc/waaccount-cloud-setup-version`, and at session start the hook compares it with the repo copy. On a mismatch the agent sees a "Cloud setup MISMATCH" line and asks you to paste the current file again.
+
+## Stale checkout
+The environment snapshot is taken after setup and reused for about two days, and it can hold a local copy of the branch. Seen on 2026-12-21: GitHub had `27bb57f`, but the session checked out the snapshot's `feature/agentic-workspace` at `09288d3` and worked with rules three commits old.
+- **What the hook does:** at session start (`source: startup`) `branch-check.sh` compares the branch with GitHub. A branch that is only behind and has no uncommitted changes is fast-forwarded, the same as `git pull --ff-only`, which agents may always run (`.agents/rules/git.md`). The hook names the instruction files that changed, so the agent re-reads them. Ahead, diverged, uncommitted changes, an unreachable GitHub, or a resumed or compacted session: it only reports, with a `WARNING` where the agent must tell you.
+- **Limit:** `CLAUDE.md` and `.claude/settings.json` load before the hook runs. After a fast-forward the agent re-reads the instruction files, but the hooks and permissions stay those of the old copy for that session.
+- **After adding or changing `branch-check.sh`:** the hook runs from the snapshot's copy of the repo, so edit the environment's setup script once (any change, a comment is enough). That rebuilds the snapshot with the new hook.
+- **By hand:** ask the agent for `git log --oneline -1` and `git ls-remote origin <branch>`; if they differ, `git pull --ff-only`, then re-read `AGENTS.md` and `.agents/`.
 
 ## In a session
 - **`psql`:** `WAACCOUNT_TEST_DB` is a .NET connection string that `psql` cannot read; use `psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres"`.

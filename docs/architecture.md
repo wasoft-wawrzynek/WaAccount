@@ -62,4 +62,4 @@ How these checks fit into the development process (branches, gates, test strateg
 - `ops/google-oauth`: a one-off console tool that obtains the Google refresh token.
 - `ops/db-backup`: a pwsh script that `pg_dump`s the module schemas (Docker, `postgres:17-alpine`) into one restorable file, and one that uploads it to Drive with 12-file retention; its README has the setup of the monthly workflow and the manual restore steps.
 - `ops/reset-test-db`: resets the module schemas of the remote test database to a synthetic seed scenario.
-- `ops/cloud-setup`: the setup script pasted into the Claude Code cloud environment (.NET 9, `pwsh`, Postgres login) and the `SessionStart` hook that starts Postgres in a cloud session.
+- `ops/cloud-setup`: the setup script pasted into the Claude Code cloud environment (.NET 9, `pwsh`, Postgres login) and the `SessionStart` hook that starts Postgres in a cloud session and fast-forwards a checkout older than GitHub.

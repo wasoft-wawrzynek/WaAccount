@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# SessionStart hook (.claude/settings.json): in a claude.ai cloud session, starts Postgres and checks
-# that the pasted setup script matches the repo copy. Does nothing anywhere else.
+# SessionStart hook (.claude/settings.json): in a claude.ai cloud session, compares the branch with GitHub
+# (branch-check.sh), checks that the pasted setup script matches the repo copy and starts Postgres.
+# Does nothing anywhere else.
 set -uo pipefail
 
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# The hook gets JSON on stdin; "source" is startup, resume, clear or compact.
+hook_source=$(timeout 5 sed -n 's/.*"source"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' 2>/dev/null | head -n 1)
+bash "$here/branch-check.sh" "$(cd "$here/../.." && pwd)" "${hook_source:-unknown}"
+
 repo_version=$(sed -n 's/^SETUP_VERSION=//p' "$here/setup.sh")
 installed_version=$(cat /etc/waaccount-cloud-setup-version 2>/dev/null || echo none)
 
