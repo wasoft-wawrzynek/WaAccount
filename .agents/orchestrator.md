@@ -19,15 +19,17 @@ You dispatch work inside one session: read thread state, decide the next step, l
 1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
 2. Create `work/<yyyymmdd>-<slug>/` with `state.md` and `decisions.md` from `templates/`.
 3. Propose a track (Full / Lite / Fix, see `workflow.md`) with a one-line reason; wait for approval.
-   Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that each session ends with a commit that includes the thread folder, and that later sessions must start on this session's branch (`workflow.md`, Thread folder, cloud exception).
-4. Log the approved track and every skipped stage in `decisions.md`.
+   Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that each session ends with a commit that includes the thread folder, and that later sessions must start on the thread's branch (`workflow.md`, Thread folder, cloud exception).
+4. Ask where the thread's work goes, with one suggestion by the current branch: the default branch (`main`) → a new branch from it (`fix/<slug>` for Fix, `feature/<slug>` otherwise); any other branch, `claude/*` included → this branch for a Fix, a new branch from it for Lite or Full. Create or switch a branch only after the answer (`rules/git.md`); the answer goes into `branch:` in `state.md`. Cloud thread on an existing branch that carries other work (e.g. `feature/*`): say that the thread files will sit in that branch's history, so its PR must be squash-merged (`rules/git.md`, Merging).
+5. Log the approved track, the branch and every skipped stage in `decisions.md`.
 
 ## Continue
 1. `status: ready` → start `Next step`: load that stage's persona and show the opening leaflet. Implement: wait for the go, then set `in-progress`. Other stages start right away.
 2. `status: in-progress` → load the current stage's persona and resume from `Next step`.
 3. The last session's changes to tracked files still uncommitted → say so in the leaflet's **Status** line; a heads-up, not a gate.
 4. Change request on finished output (same session or later) → revise the files; `state.md` changes only if the next step changes. A changed requirement → edge case below.
-5. Cloud session: thread folders come from the checked-out branch. No `work/` → no active thread; say so and that a cloud thread continues only in a session started on its `claude/<name>` branch (`../ops/cloud-setup/README.md`).
+5. The current branch is not the thread's `branch:` → say so in the leaflet and ask: switch, stay, or move the thread to this branch; never move it silently. No `branch:` (threads from before it) → take the current branch and write it at stage end.
+6. Cloud session: thread folders come from the checked-out branch, so a branch with a `work/` folder is a continuation, not a Start. No `work/` → no active thread; say so and that a cloud thread continues only in a session started on its branch (`../ops/cloud-setup/README.md`).
 
 ## Handover to a persona
 Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.

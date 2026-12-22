@@ -1,8 +1,10 @@
 name: No Thread Files
 
-# Cloud sessions commit their thread folder (work/<slug>/) on the session branch until the
+# Cloud sessions commit their thread folder (work/<slug>/) on the thread's branch until the
 # thread closes; Close deletes it (.agents/workflow.md, Thread folder). This check stays red
 # while the PR head still has it, so such a PR is not merged mid-thread. Any base branch.
+# A PR whose commits touched work/ at any point gets a notice: squash-merge it, so the
+# thread files stay out of the base branch's history (.agents/rules/git.md, Merging).
 on:
   pull_request:
 
@@ -15,9 +17,24 @@ jobs:
 
     steps:
     # The head commit, not the merge preview: that is the tree the thread left behind.
+    # Full history, so the PR's own commits (base..head) can be listed.
     - uses: actions/checkout@v4
       with:
         ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 0
+
+    - name: Notice if the PR's commits touched work/
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        commits=$(git log --format='%h %s' "$BASE_SHA..$HEAD_SHA" -- work/)
+        if [ -n "$commits" ]; then
+          echo "::notice::Commits in this PR touched thread files (work/). Squash-merge it, so they stay out of the base branch's history."
+          echo "$commits"
+        else
+          echo "No commit in this PR touched work/."
+        fi
 
     - name: Fail if the head tracks files under work/
       run: |

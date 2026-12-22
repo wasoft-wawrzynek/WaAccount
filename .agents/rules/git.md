@@ -16,7 +16,8 @@ Base rule (never save changes unless asked, never `main`, never force-push): `AG
 - **Thread folders:** `git add -f work/<slug>/` only in a cloud session (`CLAUDE_CODE_REMOTE=true`), as part of a commit the user asked for; never on a local machine, where `work/` stays untracked. Why and how: `../workflow.md`, Thread folder.
 
 ## Merging (the owner's step)
-- Agents never merge. PRs from `claude/*` branches are **squash-merged**, so the thread files their commits carried never reach the target branch's history; `pr-no-thread-files.yml` must be green first.
+- Agents never merge. A PR whose commits touched `work/` (a cloud thread over several sessions, on any branch) is **squash-merged**, so the thread files never reach the target branch's history; `pr-no-thread-files.yml` names such PRs in a notice and must be green first.
+- A branch that already carries cloud thread files passes them on: a branch made from it, or merged into another without a squash, brings them along, and its PR needs a squash merge too.
 
 ## Git help (on request only)
 When the user explicitly asks for help with git itself (e.g. merging branches, repairing the working tree or history), every git operation that request needs is allowed:

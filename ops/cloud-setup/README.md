@@ -41,13 +41,14 @@ The environment snapshot is taken after setup and reused for about two days, and
 
 ## In a session
 - **`psql`:** `WAACCOUNT_TEST_DB` is a .NET connection string that `psql` cannot read; use `psql "host=localhost port=5432 dbname=postgres user=postgres password=postgres"`.
-- **Branch and PR:** the platform pushes the session's work to its own `claude/<name>` branch, not to a branch named in the chat, and opens the PR itself. The test workflows (`pr-*-tests.yml`) run only on PRs into `main`, so a PR into a feature branch shows only `pr-no-thread-files.yml`; the cloud test results are the evidence there.
+- **Branch and PR:** the session starts on the branch you pick in the menu; the platform may put it on its own `claude/<name>` branch. At `start` the agent suggests where the thread's work goes (from `main`: a new branch; from any other branch: this one for a Fix, a new one from it for Lite or Full) and asks; your answer becomes the thread's `branch:` (`.agents/orchestrator.md`, Start). Seen in the T3 acceptance run: the platform pushed to its own `claude/<name>` branch, not to a branch named in the chat, and opened the PR itself. Not verified yet: whether it lets a session push to another branch; if a push is refused, the agent says so, and you start a new session on the thread's branch. The test workflows (`pr-*-tests.yml`) run only on PRs into `main`, so a PR into a feature branch shows only `pr-no-thread-files.yml`; the cloud test results are the evidence there.
 
 ## Continue a thread
-A thread started in the cloud is carried by its branch: each session commits `work/<slug>/` with its work, and the platform pushes it to `claude/<name>` (why: `.agents/workflow.md`, Thread folder).
+A thread started in the cloud is carried by its branch (`branch:` in its `state.md`): each session commits `work/<slug>/` with its work and pushes it there (why: `.agents/workflow.md`, Thread folder). A Fix that starts and closes in one session commits no thread files.
 1. End every session with the commit the closing leaflet suggests. Without it the thread files are lost with the VM.
-2. Start the next session on that branch: pick it in the branch menu next to the repo, then say `continue`. A session on another branch sees no thread.
-3. The PR stays red on `pr-no-thread-files.yml` while the thread is open. Close deletes `work/<slug>/` in its commit; then the check turns green and you squash-merge (`.agents/rules/git.md`). With "Automatically delete head branches" on in the repo settings, the branch and the thread files on it go away after the merge.
+2. Start the next session on that branch: pick it in the branch menu next to the repo, then say `continue`. A session on another branch sees no thread; on a branch other than `branch:` the agent says so and asks.
+3. The PR stays red on `pr-no-thread-files.yml` while the thread is open, with a notice that its commits touched `work/`. Close deletes `work/<slug>/` in its commit; then the check turns green and you squash-merge (`.agents/rules/git.md`). With "Automatically delete head branches" on in the repo settings, the branch and the thread files on it go away after the merge.
+4. A thread on an existing branch that carries other work (e.g. `feature/*`) leaves its files in that branch's history: that branch's own PR must be squash-merged as well.
 
 Not verified yet: whether the branch menu offers `claude/<name>` branches, and whether a session started on one pushes back to it or to a new `claude/...` branch. If it is a new one, its PR carries the earlier sessions' commits too; close the older PR and continue from the newest branch.
 
