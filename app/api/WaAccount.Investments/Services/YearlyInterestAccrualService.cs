@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using WaAccount.Common.Time;
 using WaAccount.Investments.Configuration;
 using WaAccount.Investments.Database.Models;
 using WaAccount.Investments.Database.Repositories;
@@ -37,7 +38,7 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
     public async Task<YearlyInterestAccrualResult> AccrueForYearAsync(int year, CancellationToken cancellationToken = default)
     {
         var result = new YearlyInterestAccrualResult { Year = year };
-        var accrualTimestampUtc = GetWarsawYearEndUtc(year);
+        var accrualTimestampUtc = WarsawTime.ToUtc(new DateTime(year, 12, 31, 23, 59, 59));
 
         var ratePercent = options.Value.SelfLoanInterestRate;
         if (ratePercent <= 0)
@@ -137,8 +138,4 @@ public class YearlyInterestAccrualService(IUserRepository userRepository, ILoanR
         operation.Type == OperationType.LoanInterestAccrual &&
         operation.Date.Year == year &&
         operation.InternalOperationEntries.Any(entry => entry.AccountId == loanAccountId && entry.Amount > 0));
-
-    private static DateTime GetWarsawYearEndUtc(int year) => TimeZoneInfo.ConvertTimeToUtc(
-        new DateTime(year, 12, 31, 23, 59, 59, DateTimeKind.Unspecified),
-        TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw"));
 }

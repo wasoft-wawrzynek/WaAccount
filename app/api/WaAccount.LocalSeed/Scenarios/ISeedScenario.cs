@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace WaAccount.LocalSeed.Scenarios;
 
@@ -19,6 +20,7 @@ public static class SeedScenarioExtensions
 {
     public static IServiceCollection AddSeedScenarios(this IServiceCollection services)
     {
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ISeedScenario, EmptyScenario>();
         services.AddSingleton<ISeedScenario, DefaultScenario>();
         return services;
