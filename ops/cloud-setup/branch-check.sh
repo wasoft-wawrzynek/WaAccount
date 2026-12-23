@@ -26,17 +26,22 @@ remote_branches() {
 
 # A branch that is not on GitHub: does it have commits of its own, and which GitHub branch is it
 # made from? Taken as the GitHub branch with the fewest commits not in it, then the fewest ahead.
+# Branches that carry an open cloud thread, a copy included, are left out: on `start` the agent
+# pulls the "made from" branch, which would bring that thread's commits and work/ folder along.
 report_local_branch() {
-  local branch=$1 best="" best_own=0 best_behind=0 name own behind changes=""
+  local branch=$1 best="" best_own=0 best_behind=0 name own behind changes="" skipped=0
   dirty && changes=", has uncommitted changes"
   while IFS= read -r name; do
+    if [ -n "$(thread_lines "$name" copies)" ]; then skipped=$((skipped + 1)); continue; fi
     own=$(g rev-list --count "origin/$name..HEAD" 2>/dev/null) || continue
     behind=$(g rev-list --count "HEAD..origin/$name" 2>/dev/null) || continue
     if [ -z "$best" ] || [ "$own" -lt "$best_own" ] || { [ "$own" -eq "$best_own" ] && [ "$behind" -lt "$best_behind" ]; }; then
       best=$name best_own=$own best_behind=$behind
     fi
   done < <(remote_branches)
-  if [ -z "$best" ]; then
+  if [ -z "$best" ] && [ "$skipped" -gt 0 ]; then
+    say "'$branch' is not on GitHub$changes; made from: no base found ($skipped GitHub branch(es) with an open cloud thread left out)."
+  elif [ -z "$best" ]; then
     say "'$branch' is not on GitHub (a new branch)$changes; no GitHub branch to compare it with."
   elif [ "$best_own" -eq 0 ]; then
     say "'$branch' is not on GitHub: no commits of its own$changes; made from 'origin/$best', $best_behind commit(s) behind it."
@@ -102,35 +107,44 @@ compare_branch() {
   fi
 }
 
-# Open cloud threads: work/<slug>/state.md committed on a GitHub branch, status not closed.
-# Umbrella threads are left out (never resolved directly). A copy on a branch other than its own
-# `branch:` (e.g. a branch made from the thread's branch) is left out when the thread's branch is on GitHub.
-list_threads() {
-  local name file slug front status stage kind own lines=() count=0
-  while IFS= read -r name; do
-    while IFS= read -r file; do
-      [[ $file == work/*/state.md ]] || continue
-      slug=${file#work/}; slug=${slug%/state.md}
-      front=$(g show "origin/$name:$file" 2>/dev/null | tr -d '\r' | sed -n '1{/^---$/!q};2,/^---$/p')
-      status=$(sed -n 's/^status:[[:space:]]*//p' <<<"$front" | head -n 1)
-      stage=$(sed -n 's/^stage:[[:space:]]*//p' <<<"$front" | head -n 1)
-      kind=$(sed -n 's/^kind:[[:space:]]*//p' <<<"$front" | head -n 1)
-      own=$(sed -n 's/^branch:[[:space:]]*//p' <<<"$front" | head -n 1)
-      [ "$status" = closed ] && continue
-      [[ $kind == umbrella* ]] && continue
-      if [ -n "$own" ] && [ "$own" != "$name" ]; then
-        g show-ref -q --verify "refs/remotes/origin/$own" && continue
-        lines+=("  $name  $slug  stage: ${stage:-?}, status: ${status:-?} (its branch: '$own' is not on GitHub)")
-      else
-        lines+=("  $name  $slug  stage: ${stage:-?}, status: ${status:-?}")
+# Open cloud threads on one GitHub branch, one line each: work/<slug>/state.md committed on it,
+# status not closed. Umbrella threads are left out (never resolved directly). A copy on a branch
+# other than its own `branch:` (e.g. a branch made from the thread's branch) is left out when the
+# thread's branch is on GitHub, unless mode is `copies`. Reads origin/<branch>, so it needs the
+# fetch of all branches.
+thread_lines() {
+  local name=$1 mode=${2:-} file slug front status stage kind own
+  while IFS= read -r file; do
+    [[ $file == work/*/state.md ]] || continue
+    slug=${file#work/}; slug=${slug%/state.md}
+    front=$(g show "origin/$name:$file" 2>/dev/null | tr -d '\r' | sed -n '1{/^---$/!q};2,/^---$/p')
+    status=$(sed -n 's/^status:[[:space:]]*//p' <<<"$front" | head -n 1)
+    stage=$(sed -n 's/^stage:[[:space:]]*//p' <<<"$front" | head -n 1)
+    kind=$(sed -n 's/^kind:[[:space:]]*//p' <<<"$front" | head -n 1)
+    own=$(sed -n 's/^branch:[[:space:]]*//p' <<<"$front" | head -n 1)
+    [ "$status" = closed ] && continue
+    [[ $kind == umbrella* ]] && continue
+    if [ -n "$own" ] && [ "$own" != "$name" ]; then
+      if g show-ref -q --verify "refs/remotes/origin/$own"; then
+        [ "$mode" = copies ] && echo "  $name  $slug  (a copy; its branch: '$own')"
+        continue
       fi
-      count=$((count + 1))
-    done < <(g ls-tree -r --name-only "origin/$name" -- work 2>/dev/null)
+      echo "  $name  $slug  stage: ${stage:-?}, status: ${status:-?} (its branch: '$own' is not on GitHub)"
+    else
+      echo "  $name  $slug  stage: ${stage:-?}, status: ${status:-?}"
+    fi
+  done < <(g ls-tree -r --name-only "origin/$name" -- work 2>/dev/null)
+}
+
+list_threads() {
+  local name line lines=()
+  while IFS= read -r name; do
+    while IFS= read -r line; do lines+=("$line"); done < <(thread_lines "$name")
   done < <(remote_branches)
-  if [ "$count" -eq 0 ]; then
+  if [ "${#lines[@]}" -eq 0 ]; then
     say "no open cloud threads on GitHub."
   else
-    say "open cloud threads on GitHub: $count (branch, thread, stage)."
+    say "open cloud threads on GitHub: ${#lines[@]} (branch, thread, stage)."
     printf '%s\n' "${lines[@]}"
   fi
 }

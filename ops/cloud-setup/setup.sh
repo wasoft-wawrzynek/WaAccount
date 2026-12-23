@@ -3,7 +3,7 @@
 # Paste it whole into the claude.ai environment's setup script field; see ops/cloud-setup/README.md.
 set -euo pipefail
 
-SETUP_VERSION=2026-12-23
+SETUP_VERSION=2026-12-23.2
 DOTNET_CHANNEL=9.0
 PWSH_VERSION='7.5.*'
 DOTNET_DIR=/usr/share/dotnet
