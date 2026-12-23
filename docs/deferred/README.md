@@ -4,6 +4,7 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 
 | Item | Size | Track | Source |
 |---|---|---|---|
+| [Run the PR test workflows on PRs into feature branches](pr-tests-into-feature-branches.md) | S | Fix | 20261219-phase5-cloud |
 | [Empty login header counts as signed in](empty-login-header.md) | S | Fix | 20261223-common-tests-project |
 | [Run dev-up in a cloud session](cloud-dev-up.md) | M | Lite | 20261219-phase5-cloud |
 | [#74 Harden the Azure tenant: break-glass admin, elevated access, stale role assignments, MFA](https://github.com/wasoft-wawrzynek/WaAccount/issues/74) | S | owner, by hand | 20261211-phase4-tools |
