@@ -18,10 +18,6 @@
   },
   "permissions": {
     "ask": [
-      "Bash(git commit *)",
-      "PowerShell(git commit *)",
-      "Bash(git push *)",
-      "PowerShell(git push *)",
       "Bash(git merge *)",
       "PowerShell(git merge *)",
       "Bash(git rebase *)",
@@ -30,8 +26,6 @@
       "PowerShell(git reset *)",
       "Bash(git checkout *)",
       "PowerShell(git checkout *)",
-      "Bash(git switch *)",
-      "PowerShell(git switch *)",
       "Bash(git restore *)",
       "PowerShell(git restore *)",
       "Bash(git stash *)",

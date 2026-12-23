@@ -19,7 +19,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
 2. Create `work/<yyyymmdd>-<slug>/` with `state.md` and `decisions.md` from `templates/`.
 3. Propose a track (Full / Lite / Fix, see `workflow.md`) with a one-line reason; wait for approval.
-   Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that each session ends with a commit that includes the thread folder, and that later sessions must start on the thread's branch (`workflow.md`, Thread folder, cloud exception).
+   Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that the agent commits and pushes the session's work, thread folder included, to the thread's branch on its own, and that later sessions must start on that branch (`workflow.md`, Thread folder, cloud exception).
 4. Ask where the thread's work goes, with one suggestion by the current branch: the default branch (`main`) → a new branch from it (`fix/<slug>` for Fix, `feature/<slug>` otherwise); any other branch, `claude/*` included → this branch for a Fix, a new branch from it for Lite or Full. Create or switch a branch only after the answer (`rules/git.md`); the answer goes into `branch:` in `state.md`. Cloud thread on an existing branch that carries other work (e.g. `feature/*`): say that the thread files will sit in that branch's history, so its PR must be squash-merged (`rules/git.md`, Merging).
 5. Log the approved track, the branch and every skipped stage in `decisions.md`.
 
@@ -35,19 +35,19 @@ You dispatch work inside one session: read thread state, decide the next step, l
 Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.
 
 ## Stage end (every stage)
-No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`workflow.md`, Thread folder); only changes outside `work/` are committed, except in a cloud session, where the suggested commit includes `work/<slug>/` (`workflow.md`, Cloud session end).
+No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`workflow.md`, Thread folder); locally only changes outside `work/` are committed, by the user. In a cloud session the agent commits and pushes itself, `work/<slug>/` included (`workflow.md`, Cloud session end).
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md` in its final form: `status: ready`, the task or stage row `done`, `Next step` = the next stage or task, `updated` = today.
-3. Chat: closing leaflet (`templates/session-leaflet.md`), with a suggested commit message only when tracked files changed. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`).
-4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit or next `continue` accepts the output.
-5. After the closing leaflet, end the session; the next task starts in a new session with `continue`.
+3. Chat: closing leaflet (`templates/session-leaflet.md`), with a suggested commit message only when tracked files changed. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`). Cloud: commit and push first; the leaflet reports them.
+4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit or next `continue` accepts the output (in the cloud, the agent's own commit accepts nothing).
+5. After the closing leaflet, end the session; the next task starts in a new session with `continue`. A hook message after it that only repeats a request already handled (e.g. the platform's Stop hook asking for a commit that is pushed) gets one line, never a second leaflet.
 
 ## Close
 1. Collect deferred candidates from `04-task-*.md` and `05-review.md`; dedupe against `docs/deferred/README.md`.
 2. Write approved items to `docs/deferred/` (template `deferred-item.md`) and add them to the index.
 3. Ask which items become GitHub issues; for each created issue replace the file with a link in the index.
 4. Lasting knowledge: check that every decision a future reader could reverse by mistake already sits in the document it concerns (`docs/`, `.agents/rules/`, a module or `ops/` README); add a short "why" there if not. Write an ADR (`docs/adr/`, template `adr.md`) only for a fundamental, app-wide decision per the criteria in `docs/adr/README.md`; most threads write none.
-5. Delete the thread folder. In a cloud session, delete it with `git rm -r work/<slug>/` and include that in the suggested commit, so the branch's last tree has no `work/` and its PR can go green.
+5. Delete the thread folder. In a cloud session, delete it with `git rm -r work/<slug>/` and commit and push that with the session's work, so the branch's last tree has no `work/` and its PR can go green.
 
 ## Edge cases
 - Requirements change mid-implementation → return to the earliest affected stage, log it in `decisions.md`, mark affected tasks `invalidated` in `state.md`.

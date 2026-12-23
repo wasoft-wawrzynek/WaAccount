@@ -20,6 +20,15 @@ There are two ways to run the app on your machine. Both start the Api, the UI an
 
 Prerequisites for both: .NET 9 SDK, Node 22.12+, Azure Functions Core Tools v4 (`func`).
 
+**Claude Code, once per clone:** add these `ask` rules to the git-ignored `.claude/settings.local.json` (create it if missing), so agents ask before `git commit`, `git push` and `git switch` on your machine. They are not in the shared `.claude/settings.json` because cloud sessions commit and push on their own ([git.md](../.agents/rules/git.md#cloud-sessions-claude_code_remotetrue)).
+```json
+{ "permissions": { "ask": [
+  "Bash(git commit *)", "PowerShell(git commit *)",
+  "Bash(git push *)", "PowerShell(git push *)",
+  "Bash(git switch *)", "PowerShell(git switch *)"
+] } }
+```
+
 ---
 
 ## Option A: Local stack (Docker, synthetic data)

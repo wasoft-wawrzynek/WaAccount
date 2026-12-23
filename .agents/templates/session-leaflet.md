@@ -45,10 +45,18 @@ Suggested commit:
 Say what to change, or commit and `continue` in a new chat.
 ~~~
 
-When the session changed only thread files (git-ignored, see `../workflow.md`), these lines replace everything from "Suggested commit:" to the end. Not in a cloud session: there the thread folder is committed too, so the leaflet always suggests a commit and names the branch the next session must start on (`../workflow.md`, Cloud session end).
+When the session changed only thread files (git-ignored, see `../workflow.md`), these lines replace everything from "Suggested commit:" to the end. Not in a cloud session (below).
 
 ~~~
 Nothing to commit (thread files only).
 
 Say what to change, or `continue` in a new chat.
+~~~
+
+In a cloud session the agent has already committed and pushed (`../rules/git.md`, Cloud sessions), so these lines replace everything from "Suggested commit:" to the end. They name the branch the next session must start on (`../workflow.md`, Cloud session end). A refused push goes here instead, with the suggestion from `../workflow.md`.
+
+~~~
+Committed and pushed: `<short sha> <message>` → `<branch>`<, PR #N>.
+
+Say what to change, or start the next session on `<branch>` and say `continue`.
 ~~~

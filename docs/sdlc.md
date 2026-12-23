@@ -15,7 +15,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 ## Branches and pull requests
 - **Flow:** feature branch → pull request to `main` → merge by the owner → deploy. No direct push to `main`, no force-push: [git.md](../.agents/rules/git.md).
-- **Enforcement:** GitHub does not enforce this today (branch protection needs a public repo or GitHub Pro); Claude Code asks before every git command that saves changes and refuses a push to `main` or a force-push (`.claude/settings.json`).
+- **Enforcement:** GitHub does not enforce this today (branch protection needs a public repo or GitHub Pro); on the owner's machine Claude Code asks before every git command that saves changes (`commit`, `push` and `switch` through the git-ignored `.claude/settings.local.json`, so cloud sessions run them without a prompt) and everywhere refuses a push to `main` or a force-push (`.claude/settings.json`).
 - **PR checks** ([architecture.md](architecture.md#cicd-githubworkflows)):
 
 | Check | Workflow | Runs on PRs touching |
@@ -42,7 +42,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 ## AI agents and human gates
 - **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files.
-- **The owner decides:** the track, the go before implementation, every commit, push and merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
+- **The owner decides:** the track, the go before implementation, every commit and push on a local machine (a cloud session commits and pushes to its thread's branch on its own), every merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
 - **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
 - **Cloud sessions:** a Claude Code cloud session (also from the phone) runs threads of any track, over several sessions on one branch, chosen with the owner at start, that carries the thread folder until close; it runs the tests, pushes the branch and opens a PR that the owner squash-merges, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
 - **Agent tools:** agents reach GitHub runs, the test database, Azure, the tenant and Google Sheets only through the tools in [.agents/tools/](../.agents/tools/README.md), read-only unless the user asks for a test-database write.

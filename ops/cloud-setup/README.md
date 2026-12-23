@@ -45,7 +45,7 @@ The environment snapshot is taken after setup and reused for about two days, and
 
 ## Continue a thread
 A thread started in the cloud is carried by its branch (`branch:` in its `state.md`): each session commits `work/<slug>/` with its work and pushes it there (why: `.agents/workflow.md`, Thread folder). A Fix that starts and closes in one session commits no thread files.
-1. End every session with the commit the closing leaflet suggests. Without it the thread files are lost with the VM.
+1. Nothing to do at session end: the agent commits and pushes every turn's changes, thread folder included, to the thread's branch on its own (`.agents/rules/git.md`, Cloud sessions), and the closing leaflet names the commit. If it reports a refused push, the thread files exist only in that VM: follow its suggestion before you leave.
 2. Start the next session on that branch: pick it in the branch menu next to the repo, then say `continue`. A session on another branch sees no thread; on a branch other than `branch:` the agent says so and asks.
 3. The PR stays red on `pr-no-thread-files.yml` while the thread is open, with a notice that its commits touched `work/`. Close deletes `work/<slug>/` in its commit; then the check turns green and you squash-merge (`.agents/rules/git.md`). With "Automatically delete head branches" on in the repo settings, the branch and the thread files on it go away after the merge.
 4. A thread on an existing branch that carries other work (e.g. `feature/*`) leaves its files in that branch's history: that branch's own PR must be squash-merged as well.

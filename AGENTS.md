@@ -28,7 +28,7 @@ Every piece of work is a **thread** driven by the Orchestrator. To start or resu
 ## Hard rules
 1. Implement sessions start only after an explicit go on the opening leaflet; "continue" is not a go. No stage waits for approval at its end: the session leaves `state.md` final (`status: ready`), the user asks for changes, or accepts the output by committing or with the next `continue`. Never record an approval afterwards.
 2. One task = one session; never end a session without updating the thread's `state.md`.
-3. Git: read and pull freely, but never save changes (commit, push, history or branch changes) unless the user explicitly asks in this session (`.agents/rules/git.md`). Never push to `main`, never force-push.
+3. Git: read and pull freely, but never save changes (commit, push, history or branch changes) unless the user explicitly asks in this session. Cloud exception (`CLAUDE_CODE_REMOTE=true`): commit and push the session's work to the thread's branch without asking (`.agents/rules/git.md`). Never push to `main`, never force-push.
 4. Synthetic data only. Never read or write production data. One exception: you may read Google Sheets shared with the `google-sheets` tool's service account, read-only. Their contents go into repo files only as synthetic or anonymised data, and only on request (`.agents/tools/README.md`).
 5. Files always in English (code, docs, names, commit messages). Chat replies in the language of the user's latest message, unless the user explicitly asks for another.
 6. Do not edit or delete existing tests to make them pass; report a test you believe is wrong, with the reason.
