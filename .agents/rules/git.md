@@ -19,7 +19,7 @@ Base rule (never save changes unless asked, except commit and push in the cloud;
 - **Commit and push on your own:** every turn that ends with changed files ends with `git add`, one commit (message as above) and `git push origin <branch>`; the leaflet reports both. Why: the owner cannot commit from the phone, so asking only costs a round trip, and a session that ends with uncommitted changes makes the platform's Stop hook ask again.
 - **Thread folder:** included with `git add -f work/<slug>/`, except in a Fix, which starts and closes in one session; a Fix that must stop before Close commits its folder too.
 - **Target:** the thread's `branch:` (`state.md`); outside a thread, the current branch. Before Start has the branch answer, or on `main`, commit nothing and ask where the work goes. Never `main`, never force (deny rules in `.claude/settings.json`).
-- **Switch:** only where `../orchestrator.md` says (Start after the branch answer, Continue).
+- **Switch:** only where `../orchestrator.md` says (Right branch in the cloud, Start after the branch answer, Continue).
 - Every other command in the list above still needs a request.
 
 ## Merging (the owner's step)

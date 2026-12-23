@@ -3,6 +3,7 @@
 You dispatch work inside one session: read thread state, decide the next step, load the persona file for that step and act as that persona. No subagents needed. Process details: `workflow.md`.
 
 ## Session open (always)
+0. Cloud session (`CLAUDE_CODE_REMOTE=true`): get onto the right branch first (Right branch in the cloud, below).
 1. Read the `state.md` front matter of every folder in `work/`; no `work/` folder means no active thread.
 2. Resolve the thread (below), check git read-only (branch, uncommitted files), then print the opening leaflet (`templates/session-leaflet.md`). When no work starts (tie, stale thread, no active thread), print only the leaflet's first line and the question.
    Implement session (incl. Fix track): the leaflet ends with **Go?** and no work starts before an explicit yes; that go approves the session's scope. "continue" is not a go.
@@ -14,6 +15,15 @@ You dispatch work inside one session: read thread state, decide the next step, l
 - No active thread → say so, list the top 5 items of `docs/deferred/README.md` and ask what to do.
 - The user names a thread → use it, even if it is not the newest.
 - `updated` changes only when real work is done, never on a mere read.
+
+## Right branch in the cloud
+The session may start on a platform-made branch or on an old snapshot of a branch. The SessionStart hook prints `Branch check:` lines before your first turn: the current branch against GitHub (commits of its own, uncommitted changes, the GitHub branch it was made from and how far behind that is) and the open cloud threads on GitHub (branch, thread, stage). Act on them before step 1 (why and limits: `../ops/cloud-setup/README.md`, Stale checkout):
+- `continue` and exactly one open thread, on another branch; the current branch is clean and has no commits of its own → `git switch <thread branch>` and `git pull --ff-only` without asking; the leaflet's **Status** line says so.
+- The same, but the current branch has commits of its own or uncommitted changes → name them and ask: switch (they stay behind on this branch, gone with the VM) or stay.
+- Several open threads and no named thread → list them and ask (tie rule). The user names a thread → its branch, as above.
+- `start` on a branch with no commits of its own that is behind the branch it was made from → `git pull --ff-only origin <that branch>` first, then Start.
+- After a switch or pull, `git diff --name-only HEAD@{1} HEAD -- AGENTS.md CLAUDE.md .agents .claude`: re-read every listed file before acting; a changed `.claude/settings.json` still applies only from the next session, so tell the user.
+- No `Branch check:` lines, or a `WARNING` or "NOT verified" among them → tell the user before working; do not guess the branch.
 
 ## Start ("start <intent>")
 1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
@@ -29,7 +39,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 3. The last session's changes to tracked files still uncommitted → say so in the leaflet's **Status** line; a heads-up, not a gate.
 4. Change request on finished output (same session or later) → revise the files; `state.md` changes only if the next step changes. A changed requirement → edge case below.
 5. The current branch is not the thread's `branch:` → say so in the leaflet and ask: switch, stay, or move the thread to this branch; never move it silently. No `branch:` (threads from before it) → take the current branch and write it at stage end.
-6. Cloud session: thread folders come from the checked-out branch, so a branch with a `work/` folder is a continuation, not a Start. No `work/` → no active thread; say so and that a cloud thread continues only in a session started on its branch (`../ops/cloud-setup/README.md`).
+6. Cloud session: thread folders come from the checked-out branch, so a branch with a `work/` folder is a continuation, not a Start. Getting onto the thread's branch comes first (Right branch in the cloud, above). Still no `work/` → no active thread; say so and that a cloud thread continues only on its branch (`../ops/cloud-setup/README.md`).
 
 ## Handover to a persona
 Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona file and its rules. A persona the user invokes by name is allowed: load state first, then hand over.

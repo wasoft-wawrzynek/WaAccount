@@ -25,7 +25,7 @@ if [ "$(id -u)" -eq 0 ]; then as_root() { "$@"; }; else as_root() { sudo -n "$@"
 
 if ! pg_isready -q -h localhost 2>/dev/null; then
   as_root service postgresql start >/dev/null 2>&1
-  for _ in $(seq 1 30); do pg_isready -q -h localhost && break; sleep 1; done
+  for _ in $(seq 1 30); do pg_isready -q -h localhost 2>/dev/null && break; sleep 1; done
 fi
 
 if pg_isready -q -h localhost 2>/dev/null; then
