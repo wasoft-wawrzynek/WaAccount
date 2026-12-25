@@ -4,9 +4,7 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 
 | Item | Size | Track | Source |
 |---|---|---|---|
-| [Postgres tests for the Mortgage projection transaction and admin filters](mortgage-db-tests.md) | M | Lite | 20261225-phase6-test-migration |
-| [Postgres tests for Investments flow paging and operation writes](investments-db-tests.md) | S | Lite | 20261225-phase6-test-migration |
-| [Postgres tests for Degiro import deduplication](degiro-db-tests.md) | S | Lite | 20261225-phase6-test-migration |
+| [#78 Postgres tests for Degiro, Investments and Mortgage paths InMemory cannot prove](https://github.com/wasoft-wawrzynek/WaAccount/issues/78) | M | Lite | 20261225-phase6-test-migration |
 | [Run the PR test workflows on PRs into feature branches](pr-tests-into-feature-branches.md) | S | Fix | 20261219-phase5-cloud |
 | [Empty login header counts as signed in](empty-login-header.md) | S | Fix | 20261223-common-tests-project |
 | [Run dev-up in a cloud session](cloud-dev-up.md) | M | Lite | 20261219-phase5-cloud |
