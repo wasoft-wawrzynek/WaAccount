@@ -41,7 +41,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 - **Backup and restore:** `db-backup.yml` dumps the production module schemas monthly to a private Google Drive folder and keeps the newest 12; restore is a manual, documented step: [ops/db-backup/README.md](../ops/db-backup/README.md).
 
 ## AI agents and human gates
-- **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files.
+- **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files. `CLAUDE.md` is the import line `@AGENTS.md`, not a sentence pointing at it, so Claude Code loads it into every session; Copilot gets a pointer in `.github/copilot-instructions.md`.
 - **The owner decides:** the track, the go before implementation, every commit and push on a local machine (a cloud session commits and pushes to its thread's branch on its own), every merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
 - **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
 - **Cloud sessions:** a Claude Code cloud session (also from the phone) runs threads of any track, over several sessions on one branch, chosen with the owner at start, that carries the thread folder until close; it runs the tests, pushes the branch and opens a PR that the owner squash-merges, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
