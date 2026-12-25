@@ -169,7 +169,10 @@ function Start-Background([string]$Name, [string]$FilePath, [string[]]$Arguments
         $options += @{ FilePath = 'cmd.exe'; ArgumentList = "/d /s /c `"$commandLine`""; WindowStyle = 'Hidden' }
     }
     else {
-        $options += @{ FilePath = $FilePath; ArgumentList = $Arguments; RedirectStandardOutput = $out; RedirectStandardError = "$out.err" }
+        # Start-Process -RedirectStandardOutput pumps the output through this script: once it exits, the pipe is broken
+        # and a server dies on its next log line. The shell gives the server the log file itself.
+        $commandLine = "exec '$FilePath' $($Arguments -join ' ') > '$out' 2>&1 < /dev/null"
+        $options += @{ FilePath = '/bin/sh'; ArgumentList = "-c `"$commandLine`"" }
     }
     $process = Invoke-WithEnvironment $Environment { Start-Process @options }
     $record = [pscustomobject]@{ Name = $Name; Pid = $process.Id; StartedUtcTicks = $process.StartTime.ToUniversalTime().Ticks; Port = $Port; Log = $out }
@@ -190,7 +193,7 @@ function Wait-Until([object]$Record, [int]$TimeoutSeconds, [scriptblock]$Ready, 
 
 function Stop-WithLog([object]$Record, [string]$Message) {
     Write-Host "--- last lines of $($Record.Log) ---" -ForegroundColor DarkGray
-    Get-Content $Record.Log, "$($Record.Log).err" -Tail 25 -ErrorAction SilentlyContinue | Write-Host
+    Get-Content $Record.Log -Tail 25 -ErrorAction SilentlyContinue | Write-Host
     Stop-RecordedProcesses
     Stop-DevStack "$Message Full log: $($Record.Log)"
 }
