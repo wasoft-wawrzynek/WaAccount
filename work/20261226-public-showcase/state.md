@@ -24,5 +24,4 @@ Source: GitHub issue #65 (README, privacy review, repository protection).
 - Not reachable from the cloud: collaborators, deploy keys, Actions settings, environments; rulesets need a public repo or Pro.
 
 ## Open decisions
-1. Invoice template: how the private data gets out of the SVG (settings vs fake data).
-2. README: screenshots source (no `dev-up` in the cloud), license, contributions note.
+1. README: screenshots source (no `dev-up` in the cloud), license, contributions note.
