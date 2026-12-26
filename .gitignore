@@ -1,9 +1,14 @@
 ﻿# Dependencies
 node_modules/
 
-# Supabase database snapshots
-snapshots/
-
 # Environment variables
 .env.local
 .env*.local
+
+# Agent tools (Phase 4) and local-only files (incl. .local/snapshots/)
+.agents/tools/*/.env
+.local/
+.claude/settings.local.json
+
+# Thread folders are local to one machine (why: .agents/workflow.md, Thread folder)
+work/

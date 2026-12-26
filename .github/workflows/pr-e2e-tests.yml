@@ -1,0 +1,71 @@
+name: E2E Tests
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'app/ui/**'
+      - 'app/api/**'
+      - 'app/local-stack/**'
+      - '.github/workflows/pr-e2e-tests.yml'
+
+# A newer push to the same PR cancels the older run.
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+
+    - name: Setup Node.js 22
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+        cache-dependency-path: app/ui/package-lock.json
+
+    - name: Install Azure Functions Core Tools
+      run: npm install --global azure-functions-core-tools@4
+
+    - name: Install UI dependencies and Chromium
+      working-directory: app/ui
+      run: |
+        npm ci
+        npx playwright install --with-deps chromium
+
+    # Same local stack as on a dev machine: Docker Postgres + Azurite, synthetic 'default' seed, fake external
+    # services, Api, Vite, SWA login emulator and the Schedules host (dev-up checks that it lists its timers).
+    - name: Start the local stack
+      shell: pwsh
+      run: ./app/local-stack/dev-up.ps1 -Seed default -WithSchedules
+
+    - name: Playwright smoke test
+      working-directory: app/ui
+      run: npm run e2e
+
+    # Report, traces, screenshots and stack logs; synthetic data only.
+    - name: Upload Playwright report and stack logs
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: e2e-report
+        path: |
+          .local/playwright/
+          .local/dev/logs/
+        include-hidden-files: true
+        retention-days: 14
+
+    - name: Stop the local stack
+      if: always()
+      shell: pwsh
+      run: ./app/local-stack/dev-down.ps1

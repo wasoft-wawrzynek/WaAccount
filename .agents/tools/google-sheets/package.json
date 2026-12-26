@@ -1,0 +1,22 @@
+{
+  "name": "waaccount-tool-google-sheets",
+  "private": true,
+  "description": "Agent tool: read Google Sheets shared with a service account (read-only).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "sheets": "tsx src/index.ts",
+    "test": "node --import tsx --test \"src/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "google-auth-library": "^11.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "configurations": {
+    "app": {
+      "appLocation": ".",
+      "apiDevserverUrl": "http://localhost:5000",
+      "outputLocation": "dist",
+      "appDevserverUrl": "http://localhost:5173"
+    }
+  }
+}
