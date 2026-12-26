@@ -2,8 +2,8 @@
 thread: 20261226-public-showcase
 track: Lite
 branch: claude/jolly-davinci-1joxaa
-stage: discovery
-status: in-progress
+stage: plan
+status: ready
 updated: 2026-12-26
 ---
 
@@ -11,7 +11,13 @@ updated: 2026-12-26
 
 Source: GitHub issue #65 (README, privacy review, repository protection).
 
-**Next step:** Analyst continues the grill (open decisions below), then writes `01-brief.md` and, as Architect, `03-plan.md`.
+**Next step:** Developer implements T1 (invoice details from settings) after an explicit go on the opening leaflet.
+
+| Task | Status |
+|---|---|
+| T1 Invoice details from settings | pending |
+| T2 Workflows and private leftovers | pending |
+| T3 README and owner checklist | pending |
 
 ## Findings so far (no values here on purpose)
 - `app/api/WaAccount.Invoices/Resources/Invoice_template.svg` hardcodes the seller's address, tax id and bank account and the client's company data; on `main` today and in 15 commits of its history (also under older paths).
@@ -22,6 +28,6 @@ Source: GitHub issue #65 (README, privacy review, repository protection).
 - No `pull_request_target`; PR workflows use no secrets. `pr-backend/frontend/e2e` and `deploy-schedules` set no `permissions`; `deploy-swa` has `contents: write`.
 - `.gitignore` covers only `.env.local`, tool `.env`, `.local/`, `work/` at root (nested ignore files not checked yet).
 - Not reachable from the cloud: collaborators, deploy keys, Actions settings, environments; rulesets need a public repo or Pro.
-
-## Open decisions
-1. README: screenshots source (no `dev-up` in the cloud), license, contributions note.
+- Deploy run logs (20 + 17 runs) print `vars.*` values in plain text; run logs become public with the repo.
+- The purchase number in both `local.settings.example.json` files and `dev-up.ps1` looks real.
+- Issue #74 lists open security gaps of the Azure tenant.

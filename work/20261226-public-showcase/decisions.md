@@ -6,3 +6,5 @@
 - 2026-12-26 This repo goes public with its history as it is, no fresh repo and no rewrite: the owner wants visible history (no history looks copied) and accepts non-secret leftovers in it.
 - 2026-12-26 Bar for the review: the current tree holds nothing private; history only has to be free of serious secrets (gitleaks: none found). Old `work/` notes may stay in history.
 - 2026-12-26 Invoice template: seller, buyer, bank account and contract date move from the SVG to settings (PROD variables, fake values locally and in tests): the current tree must hold no private data.
+- 2026-12-26 No license, a personal-project note in the README instead: the code is there to be read, not reused.
+- 2026-12-26 Private deploy values become GitHub secrets, not variables: run logs go public with the repo and variables are not masked.
