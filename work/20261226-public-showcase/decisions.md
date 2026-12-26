@@ -3,3 +3,5 @@
 - 2026-12-26 Track Lite approved: clear intent in #65, no new UX.
 - 2026-12-26 Branch `claude/jolly-davinci-1joxaa` approved: the cloud session may push only there and it carries no other work.
 - 2026-12-26 Skipped ux: no UI change; discovery and plan share one session.
+- 2026-12-26 This repo goes public with its history as it is, no fresh repo and no rewrite: the owner wants visible history (no history looks copied) and accepts non-secret leftovers in it.
+- 2026-12-26 Bar for the review: the current tree holds nothing private; history only has to be free of serious secrets (gitleaks: none found). Old `work/` notes may stay in history.

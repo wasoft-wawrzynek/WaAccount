@@ -24,7 +24,5 @@ Source: GitHub issue #65 (README, privacy review, repository protection).
 - Not reachable from the cloud: collaborators, deploy keys, Actions settings, environments; rulesets need a public repo or Pro.
 
 ## Open decisions
-1. Publication route: new repo with one clean commit (recommended) / new repo with filtered history / make this repo public.
-2. Invoice template: how the private data gets out of the SVG (config placeholders vs fake data).
-3. Which issues, PR texts, `ops/` and `.agents/` content go public; commit author identity.
-4. README: language, screenshots source (no `dev-up` in the cloud), license, contributions note.
+1. Invoice template: how the private data gets out of the SVG (settings vs fake data).
+2. README: screenshots source (no `dev-up` in the cloud), license, contributions note.
