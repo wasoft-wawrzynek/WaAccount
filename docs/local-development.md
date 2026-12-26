@@ -83,7 +83,7 @@ This is the way the app was developed before the local stack: no Docker, real co
 `app/api/WaAccount.Api/local.settings.json` (template: `local.settings.example.json`; the Schedules host has its own pair) with real values:
 - `Degiro__`, `Investments__`, `Mortgage__ConnectionString`: your Postgres. Prefer the Supabase test project (synthetic data) to production.
 - `GoogleApi__*`: OAuth client and refresh token (`ops/google-oauth`). `Invoices__Resend__*`: Resend key and template ids.
-- `Invoices__{Seller,Buyer}__*`, `Invoices__ContractDate`: the details printed on the invoice. They live in settings, never in the template, so the repo holds no private data; a missing one stops the invoice before upload and email.
+- `Invoices__{Seller,Buyer}__*`, `Invoices__ContractDate`: the details printed on the invoice; the signatory is `Invoices__Resend__FromName`. They live in settings, never in the template, so the repo holds no private data; a missing one stops the invoice before upload and email.
 - `ExternalServices__{Google,Email,Nbp}__UseFake`: `false` or missing means the real service; `true` means the fake writing to `.local/outbox/`. Mix as needed, e.g. a real DB with `ExternalServices__Email__UseFake=true` so no email leaves the machine. A missing value means real so production needs no setting; there is deliberately no global switch.
 - `RunMigrations=true` only if the Api should migrate that database on start; production is migrated by `deploy-swa.yml`.
 - `AdminIds__0`: your real user id, to see Invoices and Degiro.

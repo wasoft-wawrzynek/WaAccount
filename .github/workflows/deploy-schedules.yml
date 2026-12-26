@@ -8,12 +8,46 @@ on:
       - 'app/api/**'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-deploy:
     environment: PROD
     runs-on: windows-latest
         
     steps:
+      # A missing one would only surface when the next invoice fails, so stop before anything is deployed.
+      - name: Check that the invoice settings are set
+        shell: bash
+        env:
+          INVOICES_DEFAULT_RECIPIENT_EMAIL: ${{ secrets.INVOICES_DEFAULT_RECIPIENT_EMAIL }}
+          INVOICES_DEFAULT_RECIPIENT_NAME: ${{ secrets.INVOICES_DEFAULT_RECIPIENT_NAME }}
+          INVOICES_SELLER_NAME: ${{ secrets.INVOICES_SELLER_NAME }}
+          INVOICES_SELLER_ADDRESS_LINE1: ${{ secrets.INVOICES_SELLER_ADDRESS_LINE1 }}
+          INVOICES_SELLER_ADDRESS_LINE2: ${{ secrets.INVOICES_SELLER_ADDRESS_LINE2 }}
+          INVOICES_SELLER_TAX_ID: ${{ secrets.INVOICES_SELLER_TAX_ID }}
+          INVOICES_SELLER_BANK_ACCOUNT: ${{ secrets.INVOICES_SELLER_BANK_ACCOUNT }}
+          INVOICES_BUYER_NAME: ${{ secrets.INVOICES_BUYER_NAME }}
+          INVOICES_BUYER_ADDRESS_LINE1: ${{ secrets.INVOICES_BUYER_ADDRESS_LINE1 }}
+          INVOICES_BUYER_ADDRESS_LINE2: ${{ secrets.INVOICES_BUYER_ADDRESS_LINE2 }}
+          INVOICES_BUYER_TAX_ID: ${{ secrets.INVOICES_BUYER_TAX_ID }}
+          INVOICES_BUYER_COMPANY_NUMBER: ${{ secrets.INVOICES_BUYER_COMPANY_NUMBER }}
+          INVOICES_CONTRACT_DATE: ${{ vars.INVOICES_CONTRACT_DATE }}
+          RESEND_FROM_NAME: ${{ vars.RESEND_FROM_NAME }}
+        run: |
+          missing=()
+          for name in INVOICES_DEFAULT_RECIPIENT_EMAIL INVOICES_DEFAULT_RECIPIENT_NAME INVOICES_SELLER_NAME INVOICES_SELLER_ADDRESS_LINE1 \
+            INVOICES_SELLER_ADDRESS_LINE2 INVOICES_SELLER_TAX_ID INVOICES_SELLER_BANK_ACCOUNT INVOICES_BUYER_NAME \
+            INVOICES_BUYER_ADDRESS_LINE1 INVOICES_BUYER_ADDRESS_LINE2 INVOICES_BUYER_TAX_ID INVOICES_BUYER_COMPANY_NUMBER \
+            INVOICES_CONTRACT_DATE RESEND_FROM_NAME; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing in the PROD environment: ${missing[*]}"
+            exit 1
+          fi
+
       - name: 'Checkout code'
         uses: actions/checkout@v4
 
@@ -58,12 +92,67 @@ jobs:
               },
               {
                 "name": "Invoices__RecipientEmail",
-                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
+                "value": "${{ secrets.INVOICES_DEFAULT_RECIPIENT_EMAIL }}",
                 "slotSetting": false
               },
               {
                 "name": "Invoices__RecipientName",
-                "value": "${{ vars.INVOICES_DEFAULT_RECIPIENT_NAME }}",
+                "value": "${{ secrets.INVOICES_DEFAULT_RECIPIENT_NAME }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__ContractDate",
+                "value": "${{ vars.INVOICES_CONTRACT_DATE }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Seller__Name",
+                "value": "${{ secrets.INVOICES_SELLER_NAME }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Seller__AddressLine1",
+                "value": "${{ secrets.INVOICES_SELLER_ADDRESS_LINE1 }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Seller__AddressLine2",
+                "value": "${{ secrets.INVOICES_SELLER_ADDRESS_LINE2 }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Seller__TaxId",
+                "value": "${{ secrets.INVOICES_SELLER_TAX_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Seller__BankAccount",
+                "value": "${{ secrets.INVOICES_SELLER_BANK_ACCOUNT }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Buyer__Name",
+                "value": "${{ secrets.INVOICES_BUYER_NAME }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Buyer__AddressLine1",
+                "value": "${{ secrets.INVOICES_BUYER_ADDRESS_LINE1 }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Buyer__AddressLine2",
+                "value": "${{ secrets.INVOICES_BUYER_ADDRESS_LINE2 }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Buyer__TaxId",
+                "value": "${{ secrets.INVOICES_BUYER_TAX_ID }}",
+                "slotSetting": false
+              },
+              {
+                "name": "Invoices__Buyer__CompanyNumber",
+                "value": "${{ secrets.INVOICES_BUYER_COMPANY_NUMBER }}",
                 "slotSetting": false
               },
               {

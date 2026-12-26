@@ -8,3 +8,5 @@
 - 2026-12-26 Invoice template: seller, buyer, bank account and contract date move from the SVG to settings (PROD variables, fake values locally and in tests): the current tree must hold no private data.
 - 2026-12-26 No license, a personal-project note in the README instead: the code is there to be read, not reused.
 - 2026-12-26 Private deploy values become GitHub secrets, not variables: run logs go public with the repo and variables are not masked.
+- 2026-12-26 Drive folder ids, spreadsheet id, purchase number and contract date stay variables (narrows the secrets decision above): access is restricted on Google's side, so the owner sees no value in hiding them.
+- 2026-12-26 `Seller__Signatory` dropped, the invoice signatory is `Resend__FromName`: the owner confirmed both hold the same name; accepted that changing the sender name changes the signature.

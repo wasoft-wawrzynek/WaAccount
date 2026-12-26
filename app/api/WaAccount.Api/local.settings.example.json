@@ -20,7 +20,6 @@
     "Invoices__Seller__AddressLine2": "00-001 Warszawa",
     "Invoices__Seller__TaxId": "0000000000",
     "Invoices__Seller__BankAccount": "00 0000 0000 0000 0000 0000 0000 (Test Bank)",
-    "Invoices__Seller__Signatory": "Test Seller",
     "Invoices__Buyer__Name": "Test Buyer sp. z o.o.",
     "Invoices__Buyer__AddressLine1": "ul. Przykładowa 3",
     "Invoices__Buyer__AddressLine2": "00-002 Warszawa",

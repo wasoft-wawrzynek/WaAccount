@@ -3,16 +3,16 @@
 Brief: `01-brief.md`. UX: skipped.
 
 ## Decisions
-- `InvoicesOptions` gets `Seller` (name, two address lines, tax id, bank account, signatory), `Buyer` (name, two address lines, tax id, company number) and `ContractDate`; `FileGenerator` fills them like `purchase_number` – the placeholder mechanism exists already.
+- `InvoicesOptions` gets `Seller` (name, two address lines, tax id, bank account; the signatory is `Resend.FromName`), `Buyer` (name, two address lines, tax id, company number) and `ContractDate`; `FileGenerator` fills them like `purchase_number` – the placeholder mechanism exists already.
 - Check them in `FileGenerator`, before rendering – the PDF comes before upload and email, so a failure sends nothing, and the UI and Schedules still start without them.
 - XML-escape every replaced value – company names may contain `&`.
 - In the SVG, fields with one `x` per letter become one text run with a single `x` – otherwise text of another length is laid out wrong. Remove the `inkscape:export-filename` paths.
-- Private values are GitHub **secrets**, not variables – run logs become public with the repo, and today's deploy logs print the recipient, sheet and folder ids in plain text. Applies to the new values and the existing recipient email and name, purchase number, spreadsheet and folder ids.
+- Personal and client data are GitHub **secrets**, not variables – run logs become public with the repo and print variables in plain text. Applies to the 10 seller and buyer values and the existing recipient email and name. Spreadsheet and folder ids, the purchase number and the contract date are variables: an id gives no access to a restricted file, and the numbers reveal nothing.
 - `az staticwebapp appsettings set` gets `--output none` – its JSON output can escape Polish letters and so slip past log masking.
 - Both deploy workflows first fail when a required secret is empty – otherwise a merge before the owner adds them breaks invoicing silently.
 
 ## Contracts
-- API, DTO, DB: none. Settings: new `Invoices__Seller__*`, `Invoices__Buyer__*`, `Invoices__ContractDate`; new `PROD` secrets, needed **before the merge**.
+- API, DTO, DB: none. Settings: new `Invoices__Seller__*`, `Invoices__Buyer__*`, `Invoices__ContractDate`; new `PROD` secrets and the variable `INVOICES_CONTRACT_DATE`, needed **before the merge**.
 
 ## Tasks
 ### T1 Invoice details from settings
