@@ -2,7 +2,7 @@
 thread: 20261226-public-showcase
 track: Lite
 branch: claude/jolly-davinci-1joxaa
-stage: verify
+stage: implement
 status: ready
 updated: 2026-12-27
 ---
@@ -11,14 +11,15 @@ updated: 2026-12-27
 
 Source: GitHub issue #65 (README, privacy review, repository protection).
 
-**Next step:** Close (stage 6). The owner copies `owner-checklist.md` first, because Close deletes the folder. Verify passed with two minor findings, both about the checklist (`05-review.md`).
+**Next step:** implement T4 after a go: the invoice signatory gets its own setting `Invoices__Seller__Signatory` (secret `INVOICES_SELLER_SIGNATORY`), because `RESEND_FROM_NAME` is "WaAccount", not the owner's name. Until then the invoice would be signed "WaAccount": don't merge or close. After T4: re-check the change, then Close.
 
 | Task | Status |
 |---|---|
 | T1 Invoice details from settings | done |
 | T2 Workflows and private leftovers | done |
 | T3 README and owner checklist | done |
-| Verify | done |
+| Verify | invalidated |
+| T4 Own setting for the invoice signatory | pending |
 
 ## Findings so far (no values here on purpose)
 - `app/api/WaAccount.Invoices/Resources/Invoice_template.svg` hardcodes the seller's address, tax id and bank account and the client's company data; on `main` until this branch merges and in 15 commits of its history (also under older paths). Fixed on this branch in T1.
