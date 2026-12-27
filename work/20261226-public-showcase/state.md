@@ -4,20 +4,20 @@ track: Lite
 branch: claude/jolly-davinci-1joxaa
 stage: implement
 status: ready
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # State
 
 Source: GitHub issue #65 (README, privacy review, repository protection).
 
-**Next step:** Developer implements T3 (README and owner checklist) after an explicit go on the opening leaflet; the secrets and GitHub texts for the checklist are listed in `04-task-02.md`.
+**Next step:** QA/Reviewer verifies the whole thread (stage 5, `05-review.md`). Then Close; the owner copies `owner-checklist.md` before it, because Close deletes the folder.
 
 | Task | Status |
 |---|---|
 | T1 Invoice details from settings | done |
 | T2 Workflows and private leftovers | done |
-| T3 README and owner checklist | pending |
+| T3 README and owner checklist | done |
 
 ## Findings so far (no values here on purpose)
 - `app/api/WaAccount.Invoices/Resources/Invoice_template.svg` hardcodes the seller's address, tax id and bank account and the client's company data; on `main` until this branch merges and in 15 commits of its history (also under older paths). Fixed on this branch in T1.
