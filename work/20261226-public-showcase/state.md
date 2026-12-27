@@ -2,7 +2,7 @@
 thread: 20261226-public-showcase
 track: Lite
 branch: claude/jolly-davinci-1joxaa
-stage: implement
+stage: verify
 status: ready
 updated: 2026-12-27
 ---
@@ -11,13 +11,14 @@ updated: 2026-12-27
 
 Source: GitHub issue #65 (README, privacy review, repository protection).
 
-**Next step:** QA/Reviewer verifies the whole thread (stage 5, `05-review.md`). Then Close; the owner copies `owner-checklist.md` before it, because Close deletes the folder.
+**Next step:** Close (stage 6). The owner copies `owner-checklist.md` first, because Close deletes the folder. Verify passed with two minor findings, both about the checklist (`05-review.md`).
 
 | Task | Status |
 |---|---|
 | T1 Invoice details from settings | done |
 | T2 Workflows and private leftovers | done |
 | T3 README and owner checklist | done |
+| Verify | done |
 
 ## Findings so far (no values here on purpose)
 - `app/api/WaAccount.Invoices/Resources/Invoice_template.svg` hardcodes the seller's address, tax id and bank account and the client's company data; on `main` until this branch merges and in 15 commits of its history (also under older paths). Fixed on this branch in T1.
