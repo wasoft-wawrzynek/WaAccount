@@ -116,6 +116,7 @@ jobs:
         uses: Azure/CLI@v1
         with:
           inlineScript: |
+            # --output none: the JSON output can escape Polish letters, so secrets would slip past log masking
             az staticwebapp appsettings set \
               --name waaccount-ui \
               --resource-group rg-waaccount \
