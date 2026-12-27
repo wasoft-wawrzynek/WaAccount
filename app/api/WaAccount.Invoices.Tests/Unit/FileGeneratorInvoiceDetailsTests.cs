@@ -22,7 +22,7 @@ public class FileGeneratorInvoiceDetailsTests
         { "Invoices__Seller__AddressLine2", o => o.Seller.AddressLine2 = "" },
         { "Invoices__Seller__TaxId", o => o.Seller.TaxId = "" },
         { "Invoices__Seller__BankAccount", o => o.Seller.BankAccount = "" },
-        { "Invoices__Resend__FromName", o => o.Resend.FromName = " " },
+        { "Invoices__Seller__Signatory", o => o.Seller.Signatory = " " },
         { "Invoices__Buyer__Name", o => o.Buyer.Name = "" },
         { "Invoices__Buyer__AddressLine1", o => o.Buyer.AddressLine1 = "" },
         { "Invoices__Buyer__AddressLine2", o => o.Buyer.AddressLine2 = "" },

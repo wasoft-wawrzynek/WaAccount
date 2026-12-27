@@ -11,7 +11,7 @@ internal static class TestInvoicesOptions
         RecipientName = "Test Recipient",
         PurchaseNumber = "PO-2026-001",
         SpreadsheetId = "test-spreadsheet-id",
-        Resend = new ResendSettings { FromName = "Sam Seller" },
+        Resend = new ResendSettings { FromName = "Test Sender" },
         ContractDate = "01.02.2020",
         Seller = new SellerDetails
         {
@@ -19,7 +19,8 @@ internal static class TestInvoicesOptions
             AddressLine1 = "Seller Street 1",
             AddressLine2 = "00-001 Sellertown",
             TaxId = "1111111111",
-            BankAccount = "11 1111 1111 (Test Bank)"
+            BankAccount = "11 1111 1111 (Test Bank)",
+            Signatory = "Sam Seller"
         },
         Buyer = new BuyerDetails
         {

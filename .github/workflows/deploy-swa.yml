@@ -30,19 +30,19 @@ jobs:
           INVOICES_SELLER_ADDRESS_LINE2: ${{ secrets.INVOICES_SELLER_ADDRESS_LINE2 }}
           INVOICES_SELLER_TAX_ID: ${{ secrets.INVOICES_SELLER_TAX_ID }}
           INVOICES_SELLER_BANK_ACCOUNT: ${{ secrets.INVOICES_SELLER_BANK_ACCOUNT }}
+          INVOICES_SELLER_SIGNATORY: ${{ secrets.INVOICES_SELLER_SIGNATORY }}
           INVOICES_BUYER_NAME: ${{ secrets.INVOICES_BUYER_NAME }}
           INVOICES_BUYER_ADDRESS_LINE1: ${{ secrets.INVOICES_BUYER_ADDRESS_LINE1 }}
           INVOICES_BUYER_ADDRESS_LINE2: ${{ secrets.INVOICES_BUYER_ADDRESS_LINE2 }}
           INVOICES_BUYER_TAX_ID: ${{ secrets.INVOICES_BUYER_TAX_ID }}
           INVOICES_BUYER_COMPANY_NUMBER: ${{ secrets.INVOICES_BUYER_COMPANY_NUMBER }}
           INVOICES_CONTRACT_DATE: ${{ vars.INVOICES_CONTRACT_DATE }}
-          RESEND_FROM_NAME: ${{ vars.RESEND_FROM_NAME }}
         run: |
           missing=()
           for name in INVOICES_DEFAULT_RECIPIENT_EMAIL INVOICES_DEFAULT_RECIPIENT_NAME INVOICES_SELLER_NAME INVOICES_SELLER_ADDRESS_LINE1 \
-            INVOICES_SELLER_ADDRESS_LINE2 INVOICES_SELLER_TAX_ID INVOICES_SELLER_BANK_ACCOUNT INVOICES_BUYER_NAME \
+            INVOICES_SELLER_ADDRESS_LINE2 INVOICES_SELLER_TAX_ID INVOICES_SELLER_BANK_ACCOUNT INVOICES_SELLER_SIGNATORY INVOICES_BUYER_NAME \
             INVOICES_BUYER_ADDRESS_LINE1 INVOICES_BUYER_ADDRESS_LINE2 INVOICES_BUYER_TAX_ID INVOICES_BUYER_COMPANY_NUMBER \
-            INVOICES_CONTRACT_DATE RESEND_FROM_NAME; do
+            INVOICES_CONTRACT_DATE; do
             [ -n "${!name}" ] || missing+=("$name")
           done
           if [ "${#missing[@]}" -gt 0 ]; then
@@ -133,6 +133,7 @@ jobs:
                 "Invoices__Seller__AddressLine2=${{ secrets.INVOICES_SELLER_ADDRESS_LINE2 }}" \
                 "Invoices__Seller__TaxId=${{ secrets.INVOICES_SELLER_TAX_ID }}" \
                 "Invoices__Seller__BankAccount=${{ secrets.INVOICES_SELLER_BANK_ACCOUNT }}" \
+                "Invoices__Seller__Signatory=${{ secrets.INVOICES_SELLER_SIGNATORY }}" \
                 "Invoices__Buyer__Name=${{ secrets.INVOICES_BUYER_NAME }}" \
                 "Invoices__Buyer__AddressLine1=${{ secrets.INVOICES_BUYER_ADDRESS_LINE1 }}" \
                 "Invoices__Buyer__AddressLine2=${{ secrets.INVOICES_BUYER_ADDRESS_LINE2 }}" \

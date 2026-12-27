@@ -3,13 +3,13 @@
 Do the steps in order. Closing the thread deletes this file before the merge, so **copy it to your own notes first**. No step has been done or checked by an agent; the cloud session cannot open these settings.
 
 ## A. Before the merge
-1. **Add 12 secrets** (repo → Settings → Environments → `PROD` → Environment secrets). Seller and buyer values: the agent listed them in the chat on request, ready to paste; they are deliberately not in this file, because it is committed. They are also printed on any earlier invoice. Recipient: copy from the two existing variables of the same name (an agent cannot read them).
-   - `INVOICES_SELLER_NAME`, `INVOICES_SELLER_ADDRESS_LINE1`, `INVOICES_SELLER_ADDRESS_LINE2`, `INVOICES_SELLER_TAX_ID`, `INVOICES_SELLER_BANK_ACCOUNT` (with the bank name, as on the invoice)
+1. **Add 13 secrets** (repo → Settings → Environments → `PROD` → Environment secrets). Seller and buyer values: the agent listed them in the chat on request, ready to paste; they are deliberately not in this file, because it is committed. They are also printed on any earlier invoice. Recipient: copy from the two existing variables of the same name (an agent cannot read them).
+   - `INVOICES_SELLER_NAME`, `INVOICES_SELLER_ADDRESS_LINE1`, `INVOICES_SELLER_ADDRESS_LINE2`, `INVOICES_SELLER_TAX_ID`, `INVOICES_SELLER_BANK_ACCOUNT` (with the bank name, as on the invoice), `INVOICES_SELLER_SIGNATORY` (your full name, printed above "seller's signature")
    - `INVOICES_BUYER_NAME`, `INVOICES_BUYER_ADDRESS_LINE1`, `INVOICES_BUYER_ADDRESS_LINE2`, `INVOICES_BUYER_TAX_ID`, `INVOICES_BUYER_COMPANY_NUMBER`
    - `INVOICES_DEFAULT_RECIPIENT_EMAIL`, `INVOICES_DEFAULT_RECIPIENT_NAME`
    - Tax ids and the company number are digits only: the template already prints `NIP:` and `KRS:`.
    - No value may contain `"`, `\`, `$` or a backtick.
-2. **Add 1 variable** there: `INVOICES_CONTRACT_DATE`, printed exactly as written (`dd.MM.yyyy` so far). Check that `RESEND_FROM_NAME` is your full name: it is now also the invoice signature.
+2. **Add 1 variable** there: `INVOICES_CONTRACT_DATE`, printed exactly as written (`dd.MM.yyyy` so far). Leave `RESEND_FROM_NAME` as it is: it is only the sender name of the emails.
 3. **Read the README** on GitHub on the branch, on a computer and a phone.
 4. **Recommended:** fix `docs/deferred/empty-login-header.md` as its own Fix; it describes a low-risk login gap that becomes public.
 
@@ -17,7 +17,7 @@ Do the steps in order. Closing the thread deletes this file before the merge, so
 5. Close the thread (`continue`), open the PR, wait for green checks and **squash-merge**.
 6. Both deploys are green: "Release core app" and "Release schedules worker app". If one stops at "Check that the invoice settings are set", it names what is missing.
 7. Open Invoices in the app, download one invoice PDF and compare it with an earlier one: seller, buyer, bank account, contract date, signature.
-8. Delete the old variables `INVOICES_DEFAULT_RECIPIENT_EMAIL` and `INVOICES_DEFAULT_RECIPIENT_NAME` (the secrets stay). If the Azure app setting `Invoices__Seller__Signatory` exists, delete it too.
+8. Delete the old variables `INVOICES_DEFAULT_RECIPIENT_EMAIL` and `INVOICES_DEFAULT_RECIPIENT_NAME` (the secrets stay).
 9. Paste the email templates from `app/email-templates/` into Resend only if you want them in sync, and replace `CONTACT_EMAIL` with the real address there.
 
 ## C. Clean up what becomes public
