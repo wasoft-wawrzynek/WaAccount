@@ -3,10 +3,11 @@
 Do the steps in order. Closing the thread deletes this file before the merge, so **copy it to your own notes first**. No step has been done or checked by an agent; the cloud session cannot open these settings.
 
 ## A. Before the merge
-1. **Add 12 secrets** (repo → Settings → Environments → `PROD` → Environment secrets). Seller and buyer values: as printed in `Invoice_template.svg` on `main`; recipient: copy from the two existing variables of the same name.
+1. **Add 12 secrets** (repo → Settings → Environments → `PROD` → Environment secrets). Seller and buyer values: the agent listed them in the chat on request, ready to paste; they are deliberately not in this file, because it is committed. They are also printed on any earlier invoice. Recipient: copy from the two existing variables of the same name (an agent cannot read them).
    - `INVOICES_SELLER_NAME`, `INVOICES_SELLER_ADDRESS_LINE1`, `INVOICES_SELLER_ADDRESS_LINE2`, `INVOICES_SELLER_TAX_ID`, `INVOICES_SELLER_BANK_ACCOUNT` (with the bank name, as on the invoice)
    - `INVOICES_BUYER_NAME`, `INVOICES_BUYER_ADDRESS_LINE1`, `INVOICES_BUYER_ADDRESS_LINE2`, `INVOICES_BUYER_TAX_ID`, `INVOICES_BUYER_COMPANY_NUMBER`
    - `INVOICES_DEFAULT_RECIPIENT_EMAIL`, `INVOICES_DEFAULT_RECIPIENT_NAME`
+   - Tax ids and the company number are digits only: the template already prints `NIP:` and `KRS:`.
    - No value may contain `"`, `\`, `$` or a backtick.
 2. **Add 1 variable** there: `INVOICES_CONTRACT_DATE`, printed exactly as written (`dd.MM.yyyy` so far). Check that `RESEND_FROM_NAME` is your full name: it is now also the invoice signature.
 3. **Read the README** on GitHub on the branch, on a computer and a phone.
@@ -32,6 +33,8 @@ Do the steps in order. Closing the thread deletes this file before the merge, so
 12. **PR #30** has two UI screenshots: check them for real data. If they show any, remove them from the PR text, delete the earlier version from its edit history, and ask GitHub Support to remove the files themselves (their links may keep working).
 13. **PRs #10–#14** carry three mortgage CSVs with amounts. If they are your real figures and you mind, stop here: only GitHub Support can remove PR refs, and that must happen before going public.
 14. **History, a reminder:** the old invoice template, with your and the client's data and the bank account, stays readable in old commits. You accepted this on 2026-12-26; this is the last moment to change it.
+
+    Also delete the stale branch `copilot/validate-build-process` (one empty commit from March).
 
 ## D. Access (repo → Settings)
 15. **Collaborators:** nobody but you has write access. **Deploy keys:** none you don't recognise. **GitHub Apps** (Integrations): only those you use.
