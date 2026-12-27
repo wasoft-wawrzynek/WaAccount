@@ -18,7 +18,7 @@
 - README → all 8 local link and image targets exist; the four screenshots show seed data only. Look on github.com: not verified, checklist step 3.
 
 ## Findings
-- minor `owner-checklist.md` step 4: names one public security note, but `docs/deferred/local-stack-isolation.md` (Postgres with a default password open to the local network) becomes public too. Low risk, local machine only.
+- dropped: the backlog item on local stack isolation is deleted, the owner won't do it (extremely minor).
 - fixed: the stale branch `copilot/validate-build-process` is now in checklist step 14.
 - Plan, decisions and edge cases: all covered, nothing extra. No existing assertion was changed.
 - T4: the signatory comes only from `Invoices__Seller__Signatory`, and `Resend__FromName` is only the email sender name; no findings. The PDF was not rendered again: T4 changes only where the value comes from.
