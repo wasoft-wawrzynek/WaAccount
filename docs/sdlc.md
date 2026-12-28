@@ -37,7 +37,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 ## Data, secrets and backup
 - **Synthetic data only:** development, tests, CI and agents use the local stack (Docker Postgres with seed scenarios, fake Google, email and NBP); agents never read or write production data: [local-development.md](local-development.md). One exception: agents may read Google Sheets shared with the `google-sheets` service account, read-only, and never copy their contents into the repo except as synthetic or anonymised data: [.agents/tools/README.md](../.agents/tools/README.md).
 - **Real services:** the IDE run against real integrations is for the owner only: [local-development.md](local-development.md#option-b-regular-ide-run-real-services).
-- **Secrets:** production keys and connection strings are secrets, and ids are variables, in the GitHub `PROD` environment; the deploy workflows pass them to Azure. The local stack needs none, and `local.settings.json` is git-ignored.
+- **Secrets:** production keys, connection strings and personal or client data (invoice seller, buyer and recipient) are secrets in the GitHub `PROD` environment, because run logs print variables in plain text; ids and other harmless values are variables. The deploy workflows pass them to Azure. The local stack needs none, and `local.settings.json` is git-ignored.
 - **Backup and restore:** `db-backup.yml` dumps the production module schemas monthly to a private Google Drive folder and keeps the newest 12; restore is a manual, documented step: [ops/db-backup/README.md](../ops/db-backup/README.md).
 
 ## AI agents and human gates

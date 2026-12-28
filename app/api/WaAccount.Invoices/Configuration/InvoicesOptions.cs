@@ -10,4 +10,7 @@ public class InvoicesOptions
     public required string PurchaseNumber { get; set; }
     public required string BaseFolderId { get; set; }
     public required string SpreadsheetId { get; set; }
+    public SellerDetails Seller { get; set; } = new();
+    public BuyerDetails Buyer { get; set; } = new();
+    public string ContractDate { get; set; } = string.Empty;
 }

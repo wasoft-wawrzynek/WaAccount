@@ -17,7 +17,6 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 | [#68 Fix Drive duplicate folder on lookup error and late Mortgage auto-select](https://github.com/wasoft-wawrzynek/WaAccount/issues/68) | M | Fix | 20261203-phase2-local-stack |
 | [QuestPDF font registration logs to the console](questpdf-console-logging.md) | S | Fix | 20261203-phase2-local-stack |
 | [Test project for WaAccount.Common](common-tests-project.md) | S | Lite | 20261203-phase2-local-stack |
-| [Local stack reachable and changeable from outside](local-stack-isolation.md) | S | Fix | 20261203-phase2-local-stack |
 | [Full local stack in Docker (optional profile)](full-docker-profile.md) | M | Lite | 20261203-phase2-local-stack |
 | [#64 Review method signatures split across lines](https://github.com/wasoft-wawrzynek/WaAccount/issues/64) | S | Lite | 20261201-phase1-foundation |
 | [#63 Move timer functions into their modules](https://github.com/wasoft-wawrzynek/WaAccount/issues/63) | M | Lite | 20261201-phase1-foundation |

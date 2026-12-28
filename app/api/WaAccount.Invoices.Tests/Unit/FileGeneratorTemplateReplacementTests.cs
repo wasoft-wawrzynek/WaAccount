@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Extensions;
@@ -14,7 +15,7 @@ public class FileGeneratorTemplateReplacementTests
     public void ReplacePlaceholders_ShouldInsertDynamicAmountInWords()
     {
         var logger = Substitute.For<ILogger<FileGenerator>>();
-        var sut = new FileGenerator(logger);
+        var sut = new FileGenerator(logger, Options.Create(TestInvoicesOptions.Create()));
         var invoiceData = CreateInvoiceData();
         const string template = "{{total_in_words_line1}}|{{total_in_words_line2}}|{{total_brutto}}|{{invoice_number}}";
 

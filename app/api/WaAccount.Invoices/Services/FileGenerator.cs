@@ -1,7 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
+using System.Security;
 using System.Text.RegularExpressions;
+using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
 using WaAccount.Invoices.Extensions;
 using WaAccount.Invoices.Helpers;
@@ -11,15 +14,18 @@ namespace WaAccount.Invoices.Services;
 public interface IFileGenerator
 {
     /// <summary>
-    /// Renders the invoice PDF from the SVG template filled with the invoice data.
+    /// Renders the invoice PDF from the SVG template filled with the invoice data and the seller and buyer details from settings.
+    /// Throws <see cref="InvalidOperationException"/> naming the missing settings.
     /// </summary>
     Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData);
 }
 
-public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
+public class FileGenerator(ILogger<FileGenerator> logger, IOptions<InvoicesOptions> options) : IFileGenerator
 {
     public async Task<byte[]> GenerateInvoicePdfAsync(InvoiceData invoiceData)
     {
+        EnsureInvoiceSettingsPresent();
+
         var templatePath = Path.Combine(AppContext.BaseDirectory, "Resources", "Invoice_template.svg");
         var content = await File.ReadAllTextAsync(templatePath);
 
@@ -35,6 +41,9 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
     {
         var totalInWords = AmountInWordsHelper.ToPolishZlotyInWords(invoiceData.Total.Gross);
         var (totalInWordsLine1, totalInWordsLine2) = SplitInWords(totalInWords);
+
+        var seller = options.Value.Seller;
+        var buyer = options.Value.Buyer;
 
         var replacements = new Dictionary<string, string>
         {
@@ -55,6 +64,18 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
             { "invoice_number", invoiceData.InvoiceNumber },
             { "total_in_words_line1", totalInWordsLine1 },
             { "total_in_words_line2", totalInWordsLine2 },
+            { "contract_date", options.Value.ContractDate },
+            { "seller_name", seller.Name },
+            { "seller_address_line1", seller.AddressLine1 },
+            { "seller_address_line2", seller.AddressLine2 },
+            { "seller_tax_id", seller.TaxId },
+            { "seller_bank_account", seller.BankAccount },
+            { "seller_signatory", seller.Signatory },
+            { "buyer_name", buyer.Name },
+            { "buyer_address_line1", buyer.AddressLine1 },
+            { "buyer_address_line2", buyer.AddressLine2 },
+            { "buyer_tax_id", buyer.TaxId },
+            { "buyer_company_number", buyer.CompanyNumber },
         };
 
         var missingKeys = new List<string>();
@@ -68,7 +89,7 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
                 return match.Value;
             }
 
-            return value;
+            return SecurityElement.Escape(value);
         });
 
         if (missingKeys.Count > 0)
@@ -77,6 +98,34 @@ public class FileGenerator(ILogger<FileGenerator> logger) : IFileGenerator
         }
 
         return content;
+    }
+
+    private void EnsureInvoiceSettingsPresent()
+    {
+        var seller = options.Value.Seller;
+        var buyer = options.Value.Buyer;
+
+        var settings = new (string Key, string Value)[]
+        {
+            ("Seller__Name", seller.Name),
+            ("Seller__AddressLine1", seller.AddressLine1),
+            ("Seller__AddressLine2", seller.AddressLine2),
+            ("Seller__TaxId", seller.TaxId),
+            ("Seller__BankAccount", seller.BankAccount),
+            ("Seller__Signatory", seller.Signatory),
+            ("Buyer__Name", buyer.Name),
+            ("Buyer__AddressLine1", buyer.AddressLine1),
+            ("Buyer__AddressLine2", buyer.AddressLine2),
+            ("Buyer__TaxId", buyer.TaxId),
+            ("Buyer__CompanyNumber", buyer.CompanyNumber),
+            ("ContractDate", options.Value.ContractDate),
+        };
+
+        var missing = settings.Where(s => string.IsNullOrWhiteSpace(s.Value)).Select(s => $"{InvoicesOptions.SectionName}__{s.Key}").ToList();
+        if (missing.Count > 0)
+        {
+            throw new InvalidOperationException($"Missing invoice settings: {string.Join(", ", missing)}");
+        }
     }
 
     private static (string FirstLine, string SecondLine) SplitInWords(string text, int firstLineLimit = 30)
