@@ -13,7 +13,7 @@ public interface IInvoiceStorage
     Task<CloudStorageResult> UploadInvoiceAsync(byte[] fileContent, InvoiceData invoiceData, string baseFolderId);
 
     /// <summary>
-    /// Returns the Google Drive web view link for an existing invoice file, or null if not found.
+    /// Returns the Google Drive web view link for an existing invoice file, or null only when there is no such file. Throws when Drive cannot be checked, so an invoice is never sent twice.
     /// </summary>
     Task<string?> GetInvoiceFileUrlAsync(int year, int month, string baseFolderId);
 }
@@ -72,30 +72,22 @@ public class InvoiceStorage(ILogger<InvoiceStorage> logger, IGoogleDriveService 
 
     public async Task<string?> GetInvoiceFileUrlAsync(int year, int month, string baseFolderId)
     {
-        try
+        var targetFolderId = await drive.FindFolderPathAsync(baseFolderId, GetInvoiceFolderPath(year, month), false);
+        if (string.IsNullOrEmpty(targetFolderId))
         {
-            var targetFolderId = await drive.FindFolderPathAsync(baseFolderId, GetInvoiceFolderPath(year, month), false);
-            if (string.IsNullOrEmpty(targetFolderId))
-            {
-                return null;
-            }
-
-            foreach (var fileName in GetInvoiceFileNameCandidates(year, month))
-            {
-                var fileId = await drive.FindFileAsync(targetFolderId, fileName, PdfMimeType);
-                if (!string.IsNullOrEmpty(fileId))
-                {
-                    return await drive.GetFileUrlAsync(fileId);
-                }
-            }
-
             return null;
         }
-        catch (Exception ex)
+
+        foreach (var fileName in GetInvoiceFileNameCandidates(year, month))
         {
-            logger.LogWarning(ex, "Error getting invoice file URL for {Year}/{Month}", year, month);
-            return null;
+            var fileId = await drive.FindFileAsync(targetFolderId, fileName, PdfMimeType);
+            if (!string.IsNullOrEmpty(fileId))
+            {
+                return await drive.GetFileUrlAsync(fileId) ?? $"https://drive.google.com/file/d/{fileId}/view";
+            }
         }
+
+        return null;
     }
 
     private static string[] GetInvoiceFolderPath(int year, int month) => [year.ToString(), $"{year}.{month:D2}", "Przychód"];
