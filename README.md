@@ -47,7 +47,18 @@ A modular monolith: each module owns its endpoints, logic and tables, and two th
 - **One-command local stack:** Docker Postgres, synthetic data and fakes for Google, email and exchange rates, so the app runs without a single secret.
 - **Tests at every level:** unit tests per module, database tests on a real Postgres, UI component tests and a Playwright smoke test of the whole stack.
 - **CI/CD:** GitHub Actions test the areas a pull request touches; a merge to `main` migrates the databases and deploys.
-- **AI agents in a defined process:** agents work in stages (brief, plan, implementation, review) with written rules, and I decide on scope and merges. See the [development process](docs/sdlc.md) and [AGENTS.md](AGENTS.md).
+- **An agentic workspace:** the code comes with the process, rules and tools that AI agents work by, below.
+
+## Agentic workspace
+
+The code sits inside a workspace built for AI coding agents (Claude Code, GitHub Copilot). An agent finds the process, the rules and the tools in the repo, so it can take a change from idea to pull request without my repeating the context each time.
+
+- **A BMAD-style process:** every change is a thread that moves through stages, each run by one persona (Analyst, UX Designer, Architect, Developer, QA/Reviewer) and ending in a fixed file: brief, plan, tasks, review. Full, Lite and Fix tracks fit the process to the size of the change: [orchestrator](.agents/orchestrator.md), [workflow](.agents/workflow.md).
+- **Written rules:** coding rules per layer (backend, frontend, domain, testing, UX, git), loaded only for the layers a task touches, and hard rules in [AGENTS.md](AGENTS.md): synthetic data only, no code before my explicit go, existing tests never edited to make them pass.
+- **Tools:** read-only access to deploy runs, the test database, Azure, the tenant and shared Google Sheets through the [agent tools](.agents/tools/README.md), so an agent checks facts instead of guessing them.
+- **Guardrails outside the prompt:** Claude Code permissions refuse a push to `main` or a force-push, a ruleset on `main` requires a pull request and a passing check, and CI tests what a pull request touches.
+- **Locally and from the phone:** on my computer an agent runs the whole local stack; a Claude Code cloud session, started from a browser or the phone, builds the code, runs the tests on its own Postgres, pushes the thread's branch and opens a pull request, with no secret in its environment: [cloud setup](ops/cloud-setup/README.md).
+- **I decide:** the track, the go before implementation and every merge. More in the [development process](docs/sdlc.md).
 
 ## Run it locally
 
