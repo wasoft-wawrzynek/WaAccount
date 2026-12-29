@@ -18,7 +18,7 @@ Tools agents use on request to look at things outside the repo: deploy runs, the
 | [`azure-tenant`](azure-tenant/README.md) | users, guests, RBAC, directory roles, CA policies, admin auth methods, lockout check, SWA users with roles | `az` + Microsoft Graph PowerShell recipes + login script | the owner's delegated device code, Graph read scopes, no stored secret | ready | no ([why](azure-tenant/README.md#cloud-setup)) |
 | [`google-sheets`](google-sheets/README.md) | list shared sheets, their tabs, values or formulas of a range | TypeScript CLI (Node 22, `tsx`) | service account with read-only scopes, shared only on chosen sheets | ready | no ([why](google-sheets/README.md#cloud-setup)) |
 
-**Cloud** means a Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`, [ops/cloud-setup/](../../ops/cloud-setup/README.md)). Its environment holds no secret because the repo will be public, so every tool that needs a credential is missing there. When a task needs one of them, say that it is not available in the cloud, link its `Cloud setup` section, and suggest running that step from a local session. Never invent its output (hard rule 7).
+**Cloud** means a Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`, [ops/cloud-setup/](../../ops/cloud-setup/README.md)). Its environment holds no secret because the repo is public, so every tool that needs a credential is missing there. When a task needs one of them, say that it is not available in the cloud, link its `Cloud setup` section, and suggest running that step from a local session. Never invent its output (hard rule 7).
 
 Why each choice was made:
 - **`gh`, not an own `github` tool:** `gh` already reads runs, full and failed job logs, issues and labels.

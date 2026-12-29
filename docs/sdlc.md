@@ -15,7 +15,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 ## Branches and pull requests
 - **Flow:** feature branch → pull request to `main` → merge by the owner → deploy. No direct push to `main`, no force-push: [git.md](../.agents/rules/git.md).
-- **Enforcement:** GitHub does not enforce this today (branch protection needs a public repo or GitHub Pro); on the owner's machine Claude Code asks before every git command that saves changes (`commit`, `push` and `switch` through the git-ignored `.claude/settings.local.json`, so cloud sessions run them without a prompt) and everywhere refuses a push to `main` or a force-push (`.claude/settings.json`).
+- **Enforcement:** a ruleset on `main` with no bypass blocks deletion and force-push, requires a pull request (0 approvals, squash merge only) and the `check` status check from `pr-no-thread-files.yml`; Copilot reviews every push. The backend, frontend and E2E checks are not required, because they run only when their files change and a docs-only PR would wait for them forever: look at them before merging. On the owner's machine Claude Code also asks before every git command that saves changes (`commit`, `push` and `switch` through the git-ignored `.claude/settings.local.json`, so cloud sessions run them without a prompt) and everywhere refuses a push to `main` or a force-push (`.claude/settings.json`).
 - **PR checks** ([architecture.md](architecture.md#cicd-githubworkflows)):
 
 | Check | Workflow | Runs on PRs touching |
