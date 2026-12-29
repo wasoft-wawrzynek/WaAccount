@@ -8,7 +8,7 @@ namespace WaAccount.Common.Google;
 public interface IGoogleDriveService
 {
     /// <summary>
-    /// Returns the id of the folder at <paramref name="folderPath"/> below the parent folder; creates missing folders when <paramref name="create"/> is true. Null when a folder is missing (and not created) or cannot be reached.
+    /// Returns the id of the folder at <paramref name="folderPath"/> below the parent folder; creates missing folders when <paramref name="create"/> is true. Null when a folder is missing and was not created. Throws when a lookup fails, so nothing is created on a transient error.
     /// </summary>
     Task<string?> FindFolderPathAsync(string parentFolderId, IReadOnlyList<string> folderPath, bool create);
 
@@ -18,7 +18,7 @@ public interface IGoogleDriveService
     Task<string?> UploadFileAsync(string folderId, string fileName, string mimeType, byte[] content);
 
     /// <summary>
-    /// Returns the id of a non-trashed file with the given name and MIME type directly in the folder, or null.
+    /// Returns the id of a non-trashed file with the given name and MIME type directly in the folder, or null when there is none. Throws when the lookup fails.
     /// </summary>
     Task<string?> FindFileAsync(string folderId, string fileName, string mimeType);
 
@@ -138,7 +138,7 @@ public class GoogleDriveService(ILogger<GoogleDriveService> logger, IGoogleServi
         catch (Exception ex)
         {
             logger.LogError(ex, "Error searching for item '{ItemName}' in parent {ParentId}", itemName, parentId);
-            return null;
+            throw;
         }
     }
 

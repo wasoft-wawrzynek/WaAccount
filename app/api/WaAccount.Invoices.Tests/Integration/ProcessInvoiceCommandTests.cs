@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using WaAccount.Common.Google;
 using WaAccount.Invoices.Commands;
 using WaAccount.Invoices.Configuration;
 using WaAccount.Invoices.Domain;
@@ -30,6 +31,11 @@ public class ProcessInvoiceCommandTests
 
     public ProcessInvoiceCommandTests()
     {
+        _handler = CreateHandler(_cloudStorageService);
+    }
+
+    private ProcessInvoiceCommandHandler CreateHandler(IInvoiceStorage storage)
+    {
         var options = Options.Create(new InvoicesOptions
         {
             BaseFolderId = BaseFolderId,
@@ -51,13 +57,13 @@ public class ProcessInvoiceCommandTests
             Substitute.For<ILogger<InvoiceDeliveryService>>(),
             _fileGenerator,
             _emailService,
-            _cloudStorageService);
+            storage);
 
-        _handler = new ProcessInvoiceCommandHandler(
+        return new ProcessInvoiceCommandHandler(
             Substitute.For<ILogger<ProcessInvoiceCommandHandler>>(),
             deliveryService,
             _emailService,
-            _cloudStorageService,
+            storage,
             _invoiceDataProvider,
             options);
     }
@@ -114,6 +120,23 @@ public class ProcessInvoiceCommandTests
 
         await _invoiceDataProvider.DidNotReceive().IsTimeLogReady(Arg.Any<int>(), Arg.Any<int>());
         await _invoiceDataProvider.DidNotReceive().GetInvoiceDataAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Handle_ExistingInvoiceCheckFails_DoesNotUploadOrSendAgain()
+    {
+        SetupSuccessFlow(CreateTestInvoiceData());
+        var drive = Substitute.For<IGoogleDriveService>();
+        drive.FindFolderPathAsync(BaseFolderId, Arg.Any<IReadOnlyList<string>>(), false).ThrowsAsync(new HttpRequestException("offline"));
+        drive.FindFolderPathAsync(BaseFolderId, Arg.Any<IReadOnlyList<string>>(), true).Returns("month-folder");
+        drive.UploadFileAsync("month-folder", Arg.Any<string>(), Arg.Any<string>(), Arg.Any<byte[]>()).Returns("file-id");
+        var handler = CreateHandler(new InvoiceStorage(Substitute.For<ILogger<InvoiceStorage>>(), drive));
+
+        var act = () => handler.Handle(new ProcessInvoiceCommand(Year, Month), CancellationToken.None);
+
+        await act.Should().ThrowAsync<HttpRequestException>();
+        await drive.DidNotReceive().UploadFileAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<byte[]>());
+        await _emailService.DidNotReceive().SendInvoiceEmailAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<InvoiceData>(), Arg.Any<byte[]>());
     }
 
     [Fact]

@@ -113,13 +113,25 @@ public class InvoiceStorageTests
     }
 
     [Fact]
-    public async Task GetInvoiceFileUrlAsync_WhenDriveThrows_ReturnsNull()
+    public async Task GetInvoiceFileUrlAsync_WhenLinkCannotBeRead_StillReportsTheExistingFile()
     {
-        _drive.FindFolderPathAsync(BaseFolderId, Arg.Any<IReadOnlyList<string>>(), false).ThrowsAsync(new HttpRequestException("offline"));
+        _drive.FindFolderPathAsync(BaseFolderId, Arg.Any<IReadOnlyList<string>>(), false).Returns(MonthFolderId);
+        _drive.FindFileAsync(MonthFolderId, "Faktura_1_03_2026.pdf", PdfMimeType).Returns("file-id");
+        _drive.GetFileUrlAsync("file-id").Returns((string?)null);
 
         var url = await _storage.GetInvoiceFileUrlAsync(2026, 3, BaseFolderId);
 
-        url.Should().BeNull();
+        url.Should().Be("https://drive.google.com/file/d/file-id/view");
+    }
+
+    [Fact]
+    public async Task GetInvoiceFileUrlAsync_WhenDriveThrows_Throws()
+    {
+        _drive.FindFolderPathAsync(BaseFolderId, Arg.Any<IReadOnlyList<string>>(), false).ThrowsAsync(new HttpRequestException("offline"));
+
+        var act = () => _storage.GetInvoiceFileUrlAsync(2026, 3, BaseFolderId);
+
+        await act.Should().ThrowAsync<HttpRequestException>();
     }
 
     private static IReadOnlyList<string> IsPath(params string[] segments) => Arg.Is<IReadOnlyList<string>>(path => path.SequenceEqual(segments));
