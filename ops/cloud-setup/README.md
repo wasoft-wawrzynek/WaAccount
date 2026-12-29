@@ -2,7 +2,7 @@
 
 Prepares a Claude Code cloud environment (claude.ai/code, also from the phone) so an agent can run a thread of any track on this repo, over several sessions: code, `dotnet test` incl. `Category=Db`, `npm test`, `npm run lint`, `npm run build`, push to a branch, PR. It is an operator tool for you: you create the environment and paste the script by hand.
 
-The repo will be public. Nothing here or in the environment settings is a secret: the cloud runs on synthetic data only, and the tools that need credentials (`supabase`, `azure-app`, `azure-tenant`, `google-sheets`) are not available there. `gh` works through the platform's GitHub proxy without a token.
+The repo is public. Nothing here or in the environment settings is a secret: the cloud runs on synthetic data only, and the tools that need credentials (`supabase`, `azure-app`, `azure-tenant`, `google-sheets`) are not available there. `gh` works through the platform's GitHub proxy without a token.
 
 ## What is installed and why
 | Part | Source | Why |
