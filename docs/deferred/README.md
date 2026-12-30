@@ -4,7 +4,6 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 
 | Item | Size | Track | Source |
 |---|---|---|---|
-| [Move from .NET 9 to a supported version](dotnet-upgrade.md) | M | Lite | 20261226-public-showcase |
 | [#78 Postgres tests for Degiro, Investments and Mortgage paths InMemory cannot prove](https://github.com/wasoft-wawrzynek/WaAccount/issues/78) | M | Lite | 20261225-phase6-test-migration |
 | [Run the PR test workflows on PRs into feature branches](pr-tests-into-feature-branches.md) | S | Fix | 20261219-phase5-cloud |
 | [Empty login header counts as signed in](empty-login-header.md) | S | Fix | 20261223-common-tests-project |

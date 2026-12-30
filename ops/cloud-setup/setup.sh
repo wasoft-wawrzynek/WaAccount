@@ -3,9 +3,9 @@
 # Paste it whole into the claude.ai environment's setup script field; see ops/cloud-setup/README.md.
 set -euo pipefail
 
-SETUP_VERSION=2026-12-23.2
-DOTNET_CHANNEL=9.0
-PWSH_VERSION='7.5.*'
+SETUP_VERSION=2026-12-30.1
+DOTNET_CHANNEL=10.0
+PWSH_VERSION='7.6.*'
 DOTNET_DIR=/usr/share/dotnet
 TOOLS_DIR=/usr/local/share/dotnet-tools
 PG_PASSWORD=postgres

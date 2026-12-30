@@ -7,8 +7,8 @@ The repo is public. Nothing here or in the environment settings is a secret: the
 ## What is installed and why
 | Part | Source | Why |
 |---|---|---|
-| .NET 9 SDK | `setup.sh`, Microsoft's `dotnet-install.sh` into `/usr/share/dotnet` | the image has no .NET; the backend and its tests need it |
-| PowerShell 7.5 | `setup.sh`, `dotnet tool install PowerShell` (NuGet) | repo scripts (`dev-up`, agent tools) are `pwsh`; pinned to 7.5 because 7.6 needs .NET 10 |
+| .NET 10 SDK | `setup.sh`, Microsoft's `dotnet-install.sh` into `/usr/share/dotnet` | the image has no .NET; the backend and its tests need it |
+| PowerShell 7.6 | `setup.sh`, `dotnet tool install PowerShell` (NuGet) | repo scripts (`dev-up`, agent tools) are `pwsh`; pinned to 7.6 because it runs on .NET 10, like the SDK above |
 | `postgres` password `postgres` | `setup.sh` | `Category=Db` tests log in over TCP, as in CI; a throwaway VM with synthetic data, so not a secret |
 | Postgres running | `session-start.sh`, a `SessionStart` hook in `.claude/settings.json` | the environment snapshot keeps files, not running processes |
 | Branch matches GitHub, open threads listed | `branch-check.sh`, called by the same hook | the snapshot can hold an old copy of the branch, and the platform can start on a branch of its own (see "Stale checkout") |
