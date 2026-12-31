@@ -26,7 +26,7 @@ flowchart TD
 
     subgraph Azure
         UI["Static Web App<br>React + TypeScript"]
-        Api["API<br>.NET 9 Azure Functions"]
+        Api["API<br>.NET 10 Azure Functions"]
         Schedules["Schedules<br>timer functions"]
         Modules["Modules<br>Invoices · Degiro · Investments · Mortgage"]
         UI --> Api
@@ -62,7 +62,7 @@ The code sits inside a workspace built for AI coding agents (Claude Code, GitHub
 
 ## Run it locally
 
-You need the .NET 9 SDK, Node 22.12+, Azure Functions Core Tools v4, Docker and PowerShell 7.
+You need the .NET 10 SDK, Node 22.12+, Azure Functions Core Tools v4, Docker and PowerShell 7.
 
 ```powershell
 cd app/ui; npm ci; cd ../..

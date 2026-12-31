@@ -1,6 +1,6 @@
 # WaAccount – Agent Guide
 
-Personal accounting app: Azure Functions API (.NET 9) + React/Vite UI, Postgres (Supabase) with one schema per module.
+Personal accounting app: Azure Functions API (.NET 10) + React/Vite UI, Postgres (Supabase) with one schema per module.
 
 ## Repo map
 What the app does per module, its runtime and CI/CD: `docs/architecture.md`. Running it locally: `docs/local-development.md`. The development process on one screen: `docs/sdlc.md`.
