@@ -50,10 +50,10 @@ jobs:
           fi
 
       - name: 'Checkout code'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup DotNet environment
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -62,7 +62,7 @@ jobs:
         run: |
           dotnet build ./app/api/WaAccount.Schedules/WaAccount.Schedules.csproj --configuration Release --output ./app/api/output
 
-      - uses: azure/login@v1
+      - uses: azure/login@v3
         with:
           creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
 
@@ -86,12 +86,11 @@ jobs:
           slot-name: 'Production'
           package: 'app/api/output'
 
+      # az CLI, because azure/appservice-settings has no release newer than Node 12. A file, because az.cmd on Windows mangles special characters in arguments.
       - name: 'Update app settings on Azure Function'
-        uses: azure/appservice-settings@v1
-        with:
-          app-name: 'waaccount-api'
-          slot-name: 'Production'
-          app-settings-json: |
+        shell: bash
+        env:
+          APP_SETTINGS: |
             [
               {
                 "name": "AdminIds__0",
@@ -264,3 +263,11 @@ jobs:
                 "slotSetting": false
               }
             ]
+        run: |
+          cd "$RUNNER_TEMP"
+          trap 'rm -f app-settings.json' EXIT
+          printf '%s' "$APP_SETTINGS" > app-settings.json
+          # az would save broken JSON as one garbage setting instead of failing.
+          jq -e 'type == "array" and length > 0' app-settings.json > /dev/null
+          # --output none: keeps secret values out of the log.
+          az functionapp config appsettings set --name waaccount-api --resource-group rg-waaccount --settings @app-settings.json --output none
