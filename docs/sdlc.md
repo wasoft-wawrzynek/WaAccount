@@ -11,7 +11,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 ## Records
 - **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close; in a cloud session committed on the thread's branch instead: [.agents/workflow.md](../.agents/workflow.md).
 - **Lasting decisions:** kept in the document they concern (rules, docs, READMEs) as a short "why"; only fundamental, app-wide ones become numbered ADRs: [docs/adr/](adr/README.md).
-- **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md).
+- **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md). A thread on an issue moves its Status on GitHub by itself: In progress at start, In review when the work is ready, Done at merge ([Issue status](../.agents/workflow.md#backlog)).
 
 ## Branches and pull requests
 - **Flow:** feature branch → pull request to `main` → merge by the owner → deploy. No direct push to `main`, no force-push: [git.md](../.agents/rules/git.md).

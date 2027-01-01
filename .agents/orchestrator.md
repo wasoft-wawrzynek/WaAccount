@@ -27,11 +27,13 @@ The session may start on a platform-made branch or on an old snapshot of a branc
 
 ## Start ("start <intent>")
 1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
-2. Create `work/<yyyymmdd>-<slug>/` with `state.md` and `decisions.md` from `templates/`.
+   GitHub issue: the intent names one, or the dedupe finds one → it is the thread's issue; a closed one → say so and ask whether to reopen it, never reopen it on your own. No issue → suggest creating one for Full and Lite (yes for new features and app improvements, no for small chores), for a Fix only if it cannot close in this session (a one-session Fix would open and close an issue in minutes); the owner decides, together with the track in step 3.
+2. Create `work/<yyyymmdd>-<slug>/` (with an issue: `work/<yyyymmdd>-<N>-<slug>/` and `issue: <N>` in `state.md`) with `state.md` and `decisions.md` from `templates/`.
 3. Propose a track (Full / Lite / Fix, see `workflow.md`) with a one-line reason; wait for approval.
    Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that the agent commits and pushes the session's work, thread folder included, to the thread's branch on its own, and that later sessions must start on that branch (`workflow.md`, Thread folder, cloud exception).
 4. Ask where the thread's work goes, with one suggestion by the current branch: the default branch (`main`) → a new branch from it (`fix/<slug>` for Fix, `feature/<slug>` otherwise); any other branch, `claude/*` included → this branch for a Fix, a new branch from it for Lite or Full. Create or switch a branch only after the answer (`rules/git.md`); the answer goes into `branch:` in `state.md`. Cloud thread on an existing branch that carries other work (e.g. `feature/*`): say that the thread files will sit in that branch's history, so its PR must be squash-merged (`rules/git.md`, Merging).
 5. Log the approved track, the branch and every skipped stage in `decisions.md`.
+6. Issue: create it if the owner said yes (one `session:` label, `workflow.md`, Backlog; an issue from a deferred item replaces the item's file), then set its Status to In progress (`workflow.md`, Issue status; recipes: `tools/README.md`, Issue status). A failed write goes into the leaflet.
 
 ## Continue
 1. `status: ready` → start `Next step`: load that stage's persona and show the opening leaflet. Implement: wait for the go, then set `in-progress`. Other stages start right away.
@@ -48,6 +50,7 @@ Load only: `state.md`, the stage inputs listed in `workflow.md`, the persona fil
 No stage waits for approval at its end. The session leaves every file in its final form, so neither the user's commit nor the next `continue` needs a follow-up write. Thread folders are git-ignored (`workflow.md`, Thread folder); locally only changes outside `work/` are committed, by the user. In a cloud session the agent commits and pushes itself, `work/<slug>/` included (`workflow.md`, Cloud session end).
 1. Persona output written; improvement assessment stated (or "nothing found").
 2. `state.md` in its final form: `status: ready`, the task or stage row `done`, `Next step` = the next stage or task, `updated` = today.
+   Thread with `issue:`, verify with no blockers (a Fix: at Close) → set the issue's Status to In review, and check that the thread's PR body has `Closes #N`; add it if missing. No PR yet, or a failed write → the leaflet gives the owner the status or the `Closes #N` line (`workflow.md`, Issue status).
 3. Chat: closing leaflet (`templates/session-leaflet.md`), with a suggested commit message only when tracked files changed. Proposed one-line rules from user corrections go here too. Suggesting a message is not committing (`rules/git.md`). Cloud: commit and push first; the leaflet reports them.
 4. Never log an approval or acceptance in `decisions.md` or `state.md`; the user's commit or next `continue` accepts the output (in the cloud, the agent's own commit accepts nothing).
 5. After the closing leaflet, end the session; the next task starts in a new session with `continue`. A hook message after it that only repeats a request already handled (e.g. the platform's Stop hook asking for a commit that is pushed) gets one line, never a second leaflet.
@@ -61,4 +64,4 @@ No stage waits for approval at its end. The session leaves every file in its fin
 
 ## Edge cases
 - Requirements change mid-implementation → return to the earliest affected stage, log it in `decisions.md`, mark affected tasks `invalidated` in `state.md`.
-- Abandon → Close without code: rescue deferred items, then delete the folder.
+- Abandon → Close without code: rescue deferred items, set the issue's Status (if `issue:`) back to Backlog with no comment, then delete the folder.
