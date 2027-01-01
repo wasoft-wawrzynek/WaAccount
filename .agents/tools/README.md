@@ -3,7 +3,7 @@
 Tools agents use on request to look at things outside the repo: deploy runs, the test database, Azure, the tenant, Google Sheets. Existing CLIs come first (`gh`, `az`, Graph PowerShell, `psql`): they are maintained, documented and known to agents. Own code exists only where nothing fits.
 
 ## Rules for every tool
-- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request.
+- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request. `gh` writes in two named cases: a PR when the user asks for one, and the issue writes of the thread workflow at the steps `../orchestrator.md` names, with no extra request: creating the thread's issue after the owner's yes at Start, setting its Status, adding `Closes #N` to the thread's PR body ([Issue status](#issue-status)).
 - **No production data.** The exception is Google Sheets: agents may read sheets that have been shared with the `google-sheets` service account. Their contents go into repo files only as synthetic or anonymised data, and only on request (`AGENTS.md` hard rule 4).
 - **Config:** each tool keeps its config in its own git-ignored `.env`, with variables prefixed by the tool's name. A committed `.env.example` lists them. Credential files (for example the Google key JSON) live outside the repo, and `.env` holds their path.
 - **Unconfigured or expired** (a missing `.env`, or a service principal secret past its 6 months) → the tool exits with a pointer to its README. The agent reports this and never invents output (hard rule 7).
@@ -12,7 +12,7 @@ Tools agents use on request to look at things outside the repo: deploy runs, the
 ## Registry
 | Tool | Use it for | Form | Auth | Status | Cloud |
 |---|---|---|---|---|---|
-| `gh` | workflow runs, deploy and test logs, issues, labels | existing CLI, recipes below | `gh auth login` (the owner's) | ready | yes, REST only ([gh in the cloud](#gh-in-the-cloud)) |
+| `gh` | workflow runs, deploy and test logs, issues and their Status, labels | existing CLI, recipes below | `gh auth login` (the owner's) | ready | yes, REST only ([gh in the cloud](#gh-in-the-cloud)) |
 | [`supabase`](supabase/README.md) | SQL on the Supabase **test** project | pwsh around `psql` in Docker | connection string in `.env` | ready | no ([why](supabase/README.md#cloud-setup)) |
 | [`azure-app`](azure-app/README.md) | SWA and Function App status, App Insights logs in `rg-waaccount` | `az` recipes + login script | service principal: Reader on `rg-waaccount` + Log Analytics Reader | ready | no ([why](azure-app/README.md#cloud-setup)) |
 | [`azure-tenant`](azure-tenant/README.md) | users, guests, RBAC, directory roles, CA policies, admin auth methods, lockout check, SWA users with roles | `az` + Microsoft Graph PowerShell recipes + login script | the owner's delegated device code, Graph read scopes, no stored secret | ready | no ([why](azure-tenant/README.md#cloud-setup)) |
@@ -28,7 +28,7 @@ Why each choice was made:
 - **`google-sheets` is own code:** no CLI fits, and the app's OAuth token is far too broad. A service account sees only the sheets that are shared with it.
 
 ## gh recipes
-Run from the repo root; `gh` picks the repo from the git remote. All are read-only.
+Run from the repo root; `gh` picks the repo from the git remote. All are read-only; the issue writes are under [Issue status](#issue-status).
 
 | Need | Command |
 |---|---|
@@ -94,4 +94,34 @@ gh api 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | "#\(.number) \(.head.
   ```
   gh api 'repos/{owner}/{repo}/pulls' -f head='<branch>' -f base='<target branch>' -f title='<title>' -F body=@<body-file> --jq .html_url
   ```
-  If the proxy refuses this too, give the user the branch name and the PR text, and let them open the PR in the GitHub app. In a cloud session the platform usually opens the PR itself; this recipe has not been tried there yet.
+  If the proxy refuses this too, give the user the branch name and the PR text, and let them open the PR in the GitHub app. In a cloud session the platform usually opens the PR itself; this recipe has not been tried there yet. A thread with `issue:` puts `Closes #N` in the body.
+
+## Issue status
+The thread workflow moves an issue's native Status (`../workflow.md`, Backlog, Issue status). Reading works over REST everywhere. Setting it needs GraphQL (`setIssueStatus`, a Preview API), so in the cloud try it once; on a 403, name the status in the leaflet for the owner and don't retry. The Status IDs are repo-specific and opaque (`IS_…`), so the recipes look them up by name: Draft, Backlog, Todo, In progress, In review, Done, Not planned, Duplicate.
+
+```
+# Status of one issue (REST, also in the cloud)
+gh api 'repos/{owner}/{repo}/issues/<n>' --jq '"#\(.number) \(.state) \(.status.name)"'
+
+# Status names and IDs of the repo
+gh api graphql -f query='query($o:String!,$r:String!){repository(owner:$o,name:$r){planningStatuses(first:20){nodes{id name}}}}' -F o='{owner}' -F r='{repo}' --jq '.data.repository.planningStatuses.nodes[] | "\(.id) \(.name)"'
+
+# Set the Status by name (a write): look up both IDs, then set
+n=<n>; s='In progress'
+ids=$(gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){id} planningStatuses(first:20){nodes{id name}}}}' -F o='{owner}' -F r='{repo}' -F n=$n --jq ".data.repository | \"\(.issue.id) \(.planningStatuses.nodes[] | select(.name == \"$s\") | .id)\"")
+gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){issue{number status{name}}}}' -f i="${ids% *}" -f s="${ids#* }" --jq '.data.setIssueStatus.issue | "#\(.number) \(.status.name)"'
+
+# Create the thread's issue (a write, after the owner's yes at Start; exactly one session label)
+gh api 'repos/{owner}/{repo}/issues' -f title='<title>' -F body=@<body-file> -f 'labels[]=session:<cloud|local>' --jq '"#\(.number) \(.html_url)"'
+
+# The branch's PR and whether its body closes an issue
+gh api 'repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>' --jq '.[] | "#\(.number) closes=\(.body // "" | test("(?i)closes #[0-9]+"))"'
+
+# Add Closes #N to the PR body (a write): save the body, append the line, send it back
+gh api 'repos/{owner}/{repo}/pulls/<pr>' --jq '.body // ""' > <body-file> && printf '\n\nCloses #<n>\n' >> <body-file>
+gh api -X PATCH 'repos/{owner}/{repo}/pulls/<pr>' -F body=@<body-file> --jq .html_url
+```
+
+- **A misspelt status name** leaves `ids` with the issue ID only, and the mutation fails. Check the name against the list above.
+- **Writes in the cloud are untried:** creating an issue and changing a PR body go over REST, which the proxy passes for reads; if it refuses a write, give the owner the text to paste in the GitHub app.
+- **Done is GitHub's step:** merging a PR whose body has `Closes #N` closes the issue and sets Done (#72 went to Done when #86 merged). Agents never set Done or Not planned.
