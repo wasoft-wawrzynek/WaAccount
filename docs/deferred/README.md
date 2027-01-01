@@ -7,7 +7,7 @@ One line per item, newest first. Item files use `.agents/templates/deferred-item
 | [#78 Postgres tests for Degiro, Investments and Mortgage paths InMemory cannot prove](https://github.com/wasoft-wawrzynek/WaAccount/issues/78) | M | Lite | cloud | 20261225-phase6-test-migration |
 | [Run the PR test workflows on PRs into feature branches](pr-tests-into-feature-branches.md) | S | Fix | cloud | 20261219-phase5-cloud |
 | [Empty login header counts as signed in](empty-login-header.md) | S | Fix | cloud | 20261223-common-tests-project |
-| [Run dev-up in a cloud session](cloud-dev-up.md) | M | Lite | cloud | 20261219-phase5-cloud |
+| [#89 Run dev-up in a cloud session](https://github.com/wasoft-wawrzynek/WaAccount/issues/89) | M | Lite | cloud | 20261219-phase5-cloud |
 | [#73 Update outdated actions in the deploy workflows](https://github.com/wasoft-wawrzynek/WaAccount/issues/73) | S | Fix | cloud | 20261211-phase4-tools |
 | [#71 Faster local UI stack than the SWA emulator dev bundle](https://github.com/wasoft-wawrzynek/WaAccount/issues/71) | M | Lite | local | 20261203-phase2-local-stack |
 | [#70 Separate local database for agents](https://github.com/wasoft-wawrzynek/WaAccount/issues/70) | M | Lite | local | 20261203-phase2-local-stack |
