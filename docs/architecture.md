@@ -55,13 +55,8 @@ How these checks fit into the development process (branches, gates, test strateg
 - `pr-frontend-tests.yml`: PR to `main` touching `app/ui/**` or the workflow itself runs `npm ci`, lint, `npm test` and `npm run build` in `app/ui/` on Node 22.
 - `pr-e2e-tests.yml`: PR to `main` touching `app/ui/**`, `app/api/**`, `app/local-stack/**` or the workflow itself starts the local stack on an Ubuntu runner (`app/local-stack/dev-up.ps1 -Seed default -WithSchedules`, which also checks that the Schedules host lists its timers), runs the Playwright smoke test and stops the stack. On failure it uploads the Playwright report, traces and stack logs (synthetic data) as an artifact kept 14 days. A newer push cancels the older run.
 - `pr-no-thread-files.yml`: every PR, into any branch, fails while its head commit still tracks files under `work/`. Cloud sessions commit their thread folder on the thread's branch until the thread closes (`.agents/workflow.md`, Thread folder); the check keeps such a PR from looking ready before that. A notice names a PR whose commits touched `work/` at any point: it must be squash-merged.
-<<<<<<< HEAD
 - `deploy-swa.yml`: push to `main` touching `app/ui/**` or `app/api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App (its build picks Node from `app/ui/package.json` `engines`, `>=22.12`) and sets its app settings. Both deploys first stop when an invoice setting or the `APPLICATIONINSIGHTS_CONNECTION_STRING` secret is missing in the `PROD` environment.
-- `deploy-schedules.yml`: push to `main` touching `app/api/**` builds and deploys `WaAccount.Schedules` and sets its app settings.
-=======
-- `deploy-swa.yml`: push to `main` touching `app/ui/**` or `app/api/**` applies the EF migrations of the three databases to prod, deploys the Static Web App (its build picks Node from `app/ui/package.json` `engines`, `>=22.12`) and sets its app settings. Both deploys first stop when an invoice setting is missing in the `PROD` environment.
-- `deploy-schedules.yml`: push to `main` touching `app/api/**` builds `WaAccount.Schedules`, sets the .NET version of the Function App when it differs and deploys. The Static Web App takes its API version from `apiRuntime` in `app/ui/staticwebapp.config.json`; both must match `TargetFramework`.
->>>>>>> origin/main
+- `deploy-schedules.yml`: push to `main` touching `app/api/**` builds `WaAccount.Schedules`, sets the .NET version of the Function App when it differs, deploys it and sets its app settings. The Static Web App takes its API version from `apiRuntime` in `app/ui/staticwebapp.config.json`; both must match `TargetFramework`.
 - `db-backup.yml`: on the 1st of each month (and on demand) dumps the prod module schemas with `ops/db-backup`, uploads the file to a private Google Drive folder and keeps the newest 12 backups there; PROD environment, runs never overlap.
 
 ## Ops tools
