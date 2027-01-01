@@ -12,7 +12,7 @@ You dispatch work inside one session: read thread state, decide the next step, l
 ## Resolve the thread
 - **Active** = `status` is not `closed`. Umbrella threads (`kind: umbrella`) are never resolved directly; follow their `Next step` to the child thread.
 - "continue" → the active thread with the newest `updated`. Tie → list the tied threads and ask; do not guess.
-- No active thread → say so, list the top 5 items of `docs/deferred/README.md` and ask what to do.
+- No active thread → say so, list up to 5 open GitHub issues with Status Backlog, the most useful first (`tools/README.md`, recipe "Open issues"), and ask what to do.
 - The user names a thread → use it, even if it is not the newest.
 - `updated` changes only when real work is done, never on a mere read.
 
@@ -26,14 +26,14 @@ The session may start on a platform-made branch or on an old snapshot of a branc
 - No `Branch check:` lines, or a `WARNING` or "NOT verified" among them → tell the user before working; do not guess the branch.
 
 ## Start ("start <intent>")
-1. Dedupe: check `docs/deferred/README.md` and open threads for the same problem.
+1. Dedupe: check GitHub issues, open and closed, and open threads for the same problem.
    GitHub issue: the intent names one, or the dedupe finds one → it is the thread's issue; a closed one → say so and ask whether to reopen it, never reopen it on your own. No issue → suggest creating one for Full and Lite (yes for new features and app improvements, no for small chores), for a Fix only if it cannot close in this session (a one-session Fix would open and close an issue in minutes); the owner decides, together with the track in step 3.
 2. Create `work/<yyyymmdd>-<slug>/` (with an issue: `work/<yyyymmdd>-<N>-<slug>/` and `issue: <N>` in `state.md`) with `state.md` and `decisions.md` from `templates/`.
 3. Propose a track (Full / Lite / Fix, see `workflow.md`) with a one-line reason; wait for approval.
    Cloud session (`CLAUDE_CODE_REMOTE=true`): every track; say in the leaflet that the agent commits and pushes the session's work, thread folder included, to the thread's branch on its own, and that later sessions must start on that branch (`workflow.md`, Thread folder, cloud exception).
 4. Ask where the thread's work goes, with one suggestion by the current branch: the default branch (`main`) → a new branch from it (`fix/<slug>` for Fix, `feature/<slug>` otherwise); any other branch, `claude/*` included → this branch for a Fix, a new branch from it for Lite or Full. Create or switch a branch only after the answer (`rules/git.md`); the answer goes into `branch:` in `state.md`. Cloud thread on an existing branch that carries other work (e.g. `feature/*`): say that the thread files will sit in that branch's history, so its PR must be squash-merged (`rules/git.md`, Merging).
 5. Log the approved track, the branch and every skipped stage in `decisions.md`.
-6. Issue: create it if the owner said yes (one `session:` label, `workflow.md`, Backlog; an issue from a deferred item replaces the item's file), then set its Status to In progress (`workflow.md`, Issue status; recipes: `tools/README.md`, Issue status). A failed write goes into the leaflet.
+6. Issue: create it if the owner said yes (one `session:` label, `workflow.md`, Backlog), then set its Status to In progress (`workflow.md`, Issue status; recipes: `tools/README.md`, Issue status). A failed write goes into the leaflet.
 
 ## Continue
 1. `status: ready` → start `Next step`: load that stage's persona and show the opening leaflet. Implement: wait for the go, then set `in-progress`. Other stages start right away.
@@ -56,12 +56,12 @@ No stage waits for approval at its end. The session leaves every file in its fin
 5. After the closing leaflet, end the session; the next task starts in a new session with `continue`. A hook message after it that only repeats a request already handled (e.g. the platform's Stop hook asking for a commit that is pushed) gets one line, never a second leaflet.
 
 ## Close
-1. Collect deferred candidates from `04-task-*.md` and `05-review.md`; dedupe against `docs/deferred/README.md`.
-2. Write approved items to `docs/deferred/` (template `deferred-item.md`) and add them to the index.
-3. Ask which items become GitHub issues; for each created issue replace the file with a link in the index.
+1. Collect issue candidates from `04-task-*.md` and `05-review.md`; dedupe against GitHub issues, open and closed.
+2. List them in chat, each with a one-line reason and your recommendation (issue or drop), and ask which become issues. None → skip to 4.
+3. Create an issue for each one the owner picks (template `issue.md`, recipe: `tools/README.md`, Issue status), before the thread folder is deleted. The rest are dropped and written down nowhere (`workflow.md`, Backlog). A failed write → put the title, labels and body in the leaflet for the owner to paste.
 4. Lasting knowledge: check that every decision a future reader could reverse by mistake already sits in the document it concerns (`docs/`, `.agents/rules/`, a module or `ops/` README); add a short "why" there if not. Write an ADR (`docs/adr/`, template `adr.md`) only for a fundamental, app-wide decision per the criteria in `docs/adr/README.md`; most threads write none.
 5. Delete the thread folder. In a cloud session, delete it with `git rm -r work/<slug>/` and commit and push that with the session's work, so the branch's last tree has no `work/` and its PR can go green.
 
 ## Edge cases
 - Requirements change mid-implementation → return to the earliest affected stage, log it in `decisions.md`, mark affected tasks `invalidated` in `state.md`.
-- Abandon → Close without code: rescue deferred items, set the issue's Status (if `issue:`) back to Backlog with no comment, then delete the folder.
+- Abandon → Close without code: offer its issue candidates as at Close (steps 1–3), set the issue's Status (if `issue:`) back to Backlog with no comment, then delete the folder.

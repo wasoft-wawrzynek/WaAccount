@@ -11,5 +11,5 @@
 ## Findings
 - <severity> <file:line> <issue>, or "none"
 
-## Deferred candidates
+## Issue candidates
 - <item, or "none">

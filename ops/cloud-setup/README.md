@@ -54,7 +54,7 @@ A thread started in the cloud is carried by its branch (`branch:` in its `state.
 Not verified yet: whether the branch menu offers `claude/<name>` branches, and whether a session started on one pushes back to it or to a new `claude/...` branch. If it is a new one, its PR carries the earlier sessions' commits too; close the older PR and continue from the newest branch.
 
 ## Limits
-- **No `dev-up`:** the image has the Docker CLI but no running daemon. `service docker start` fails (`ulimit: Operation not permitted`); `dockerd` started in the background runs, but dies when the command that started it ends. `dev-up` also needs `func` (Azure Functions Core Tools), which is not installed. Tracked in [docs/deferred/cloud-dev-up.md](../../docs/deferred/cloud-dev-up.md).
+- **No `dev-up`:** the image has the Docker CLI but no running daemon. `service docker start` fails (`ulimit: Operation not permitted`); `dockerd` started in the background runs, but dies when the command that started it ends. `dev-up` also needs `func` (Azure Functions Core Tools), which is not installed. Tracked in [#89](https://github.com/wasoft-wawrzynek/WaAccount/issues/89).
 
 ## When it fails
 - Setup fails and names the part (`[waaccount-setup] FAILED: ...`); nothing half-built is cached. Fix the cause (usually a domain in the network allowlist) and run it again.

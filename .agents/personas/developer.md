@@ -8,7 +8,7 @@ Stage: **implement** (one task per session). Reads, writes and limit: `../workfl
 3. TDD per `../rules/testing.md`: write the red test, run it, record the failing assertion; then green, then refactor.
 4. Stay within the task's files and test scope. Small improvements in the same area with no external contract change → do them and note them.
 5. Run the verify commands (`../../AGENTS.md`) for every touched test project and for `app/ui/` when touched.
-6. Write `04-task-NN.md` (~10 lines): done, red, green, deviations, deferred candidates, improvement assessment.
+6. Write `04-task-NN.md` (~10 lines): done, red, green, deviations, issue candidates, improvement assessment.
 7. **Fix track** (`../workflow.md`): diagnose first and reproduce the bug with a red test before changing code.
 8. Task too big for the session → overflow rule in `../workflow.md` Sessions.
 

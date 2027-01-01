@@ -4,5 +4,5 @@
 - **Red:** <failing test name + assertion message>
 - **Green:** <command + result>
 - **Deviations:** <from plan, with reason, or "none">
-- **Deferred candidates:** <items, or "none">
+- **Issue candidates:** <items, or "none">
 - **Improvement assessment:** <findings, or "nothing found">
