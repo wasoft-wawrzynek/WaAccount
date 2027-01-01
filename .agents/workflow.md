@@ -54,5 +54,6 @@ Session hard rules: `AGENTS.md`. Stage end steps: `orchestrator.md`.
 ## Backlog
 - Deferred item: `docs/deferred/<slug>.md` from `templates/deferred-item.md`, 3–6 lines. Dedupe against the index first; one problem = one item.
 - Once an item becomes a GitHub issue, the file is deleted and the index line links the issue.
+- **Session:** every index line (Session column) and every new issue (label `session:cloud` or `session:local`, exactly one) says where the work can be developed, not where the code runs. `local` = a step needs the owner's computer: `dev-up`/Docker, or an agent tool marked "no" under Cloud in `tools/README.md`; otherwise `cloud`. Update both when that changes.
 - A PR that resolves an item deletes its file in the same change; issues are closed with `Closes #N`.
 - Optional **audit** thread (Lite) produces deferred items only.
