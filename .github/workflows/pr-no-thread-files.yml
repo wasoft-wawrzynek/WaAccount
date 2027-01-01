@@ -18,7 +18,7 @@ jobs:
     steps:
     # The head commit, not the merge preview: that is the tree the thread left behind.
     # Full history, so the PR's own commits (base..head) can be listed.
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         ref: ${{ github.event.pull_request.head.sha }}
         fetch-depth: 0
