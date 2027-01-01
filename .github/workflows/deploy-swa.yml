@@ -51,18 +51,18 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           submodules: true
           lfs: false
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -109,12 +109,12 @@ jobs:
           api_location: "/app/api/WaAccount.Api"
           output_location: "dist"
 
-      - uses: azure/login@v1
+      - uses: azure/login@v3
         with:
           creds: '${{ secrets.AZURE_FUNCTION_CREDENTIALS }}'
 
       - name: Configure back-end configuration
-        uses: Azure/CLI@v1
+        uses: Azure/CLI@v3
         with:
           inlineScript: |
             # --output none: the JSON output can escape Polish letters, so secrets would slip past log masking
