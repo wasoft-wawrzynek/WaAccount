@@ -6,9 +6,16 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
 |---|---|
 | Resource group | `rg-waaccount` |
 | Static Web App: UI and `WaAccount.Api` as its managed API | `waaccount-ui` |
+<<<<<<< HEAD
 | Function App: `WaAccount.Schedules` (Flex Consumption, .NET 9 isolated) | `waaccount-api` |
 | App Insights (same name as the Function App), receives from both apps | `waaccount-api` |
 | Its Log Analytics workspace | `log-waaccount` |
+=======
+| Function App: `WaAccount.Schedules` (Flex Consumption, .NET 10 isolated) | `waaccount-api` |
+| App Insights (same name as the Function App) | `waaccount-api` |
+
+**Known state (2026-12-18):** the App Insights component has `IngestionMode: Disabled` and points to a Log Analytics workspace whose resource group (`DefaultResourceGroup-PLC`) was deleted. It collects nothing: every table is empty over 90 days. Until that is fixed, the log recipes return no rows, and an empty result means "no telemetry", not "no errors".
+>>>>>>> origin/main
 
 ## Setup (owner, once)
 1. Install `az`: `winget install -e --id Microsoft.AzureCLI`, then open a new shell.

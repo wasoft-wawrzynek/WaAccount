@@ -34,22 +34,29 @@ export function MortgageListView({ onSelectMortgage, onCreateNew, onOpenAdmin, a
   });
 
   useEffect(() => {
+    let cancelled = false;
+
     const load = async () => {
       try {
         setLoading(true);
         const data = await getMortgages();
-        if (onMortgagesLoaded(data)) {
+        if (cancelled || onMortgagesLoaded(data)) {
           return;
         }
         setMortgages(data);
       } catch (err) {
-        setError((err as ApiError).message || tRef.current('common.error'));
+        if (!cancelled) {
+          setError((err as ApiError).message || tRef.current('common.error'));
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     load();
+    return () => { cancelled = true; };
   }, []);
 
   if (loading) {

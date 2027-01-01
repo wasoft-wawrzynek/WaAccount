@@ -61,17 +61,17 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Apply Degiro database migrations
         env:
           Degiro__ConnectionString: ${{ secrets.DEGIRO_CONNECTION_STRING }}
         run: |
           dotnet restore ./app/api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj
-          dotnet tool install --global dotnet-ef --version 9.*
+          dotnet tool install --global dotnet-ef --version 10.*
           export PATH="$PATH:$HOME/.dotnet/tools"
           dotnet ef database update \
             --project ./app/api/WaAccount.Degiro.Database/WaAccount.Degiro.Database.csproj

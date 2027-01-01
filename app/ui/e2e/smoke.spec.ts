@@ -4,8 +4,6 @@ import { loginAs } from './auth';
 const SCREENSHOT_DIR = '../../.local/playwright/screenshots';
 
 // readyText only shows up once the module rendered its data from the 'default' seed (Invoices loads nothing until a month is picked).
-// Mortgage comes last: its list opens the only seeded mortgage when the load finishes, even after the user has left
-// the module (StrictMode loads twice in dev), which would pull the page back from the next module.
 const MODULES = [
   { path: 'investments', label: 'Investments', readyText: 'Savings account' },
   { path: 'degiro', label: 'Degiro', readyText: /Example Bank SA/i },
