@@ -3,7 +3,7 @@
 Tools agents use on request to look at things outside the repo: deploy runs, the test database, Azure, the tenant, Google Sheets. Existing CLIs come first (`gh`, `az`, Graph PowerShell, `psql`): they are maintained, documented and known to agents. Own code exists only where nothing fits.
 
 ## Rules for every tool
-- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request. `gh` writes in two named cases: a PR when the user asks for one, and the issue writes of the thread workflow at the steps `../orchestrator.md` names, with no extra request: creating the thread's issue after the owner's yes at Start, setting its Status, adding `Closes #N` to the thread's PR body ([Issue status](#issue-status)).
+- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request. `gh` writes in two named cases: a PR when the user asks for one, and the issue writes of the thread workflow at the steps `../orchestrator.md` names, with no extra request: creating the thread's issue, or reopening a closed one, after the owner's yes at Start, setting its Status, adding `Closes #N` to the thread's PR body ([Issue status](#issue-status)).
 - **No production data.** The exception is Google Sheets: agents may read sheets that have been shared with the `google-sheets` service account. Their contents go into repo files only as synthetic or anonymised data, and only on request (`AGENTS.md` hard rule 4).
 - **Config:** each tool keeps its config in its own git-ignored `.env`, with variables prefixed by the tool's name. A committed `.env.example` lists them. Credential files (for example the Google key JSON) live outside the repo, and `.env` holds their path.
 - **Unconfigured or expired** (a missing `.env`, or a service principal secret past its 6 months) → the tool exits with a pointer to its README. The agent reports this and never invents output (hard rule 7).
@@ -114,14 +114,17 @@ gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$
 # Create the thread's issue (a write, after the owner's yes at Start; exactly one session label)
 gh api 'repos/{owner}/{repo}/issues' -f title='<title>' -F body=@<body-file> -f 'labels[]=session:<cloud|local>' --jq '"#\(.number) \(.html_url)"'
 
-# The branch's PR and whether its body closes an issue
-gh api 'repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>' --jq '.[] | "#\(.number) closes=\(.body // "" | test("(?i)closes #[0-9]+"))"'
+# Reopen a closed issue (a write, only after the owner's yes at Start)
+gh api -X PATCH 'repos/{owner}/{repo}/issues/<n>' -f state=open --jq '"#\(.number) \(.state)"'
+
+# The branch's PR and whether its body closes the thread's issue #<n>
+gh api 'repos/{owner}/{repo}/pulls?state=open&head={owner}:<branch>' --jq '.[] | "#\(.number) closes=\(.body // "" | test("(?i)closes #<n>\\b"))"'
 
 # Add Closes #N to the PR body (a write): save the body, append the line, send it back
 gh api 'repos/{owner}/{repo}/pulls/<pr>' --jq '.body // ""' > <body-file> && printf '\n\nCloses #<n>\n' >> <body-file>
 gh api -X PATCH 'repos/{owner}/{repo}/pulls/<pr>' -F body=@<body-file> --jq .html_url
 ```
 
-- **A misspelt status name** leaves `ids` with the issue ID only, and the mutation fails. Check the name against the list above.
-- **Writes in the cloud are untried:** creating an issue and changing a PR body go over REST, which the proxy passes for reads; if it refuses a write, give the owner the text to paste in the GitHub app.
+- **A misspelt status name** leaves `ids` empty (jq prints nothing when `select` matches no status), and the mutation fails. Check the name against the list above.
+- **Writes in the cloud are untried:** creating or reopening an issue and changing a PR body go over REST, which the proxy passes for reads; if it refuses a write, give the owner the text to paste in the GitHub app.
 - **Done is GitHub's step:** merging a PR whose body has `Closes #N` closes the issue and sets Done (#72 went to Done when #86 merged). Agents never set Done or Not planned.
