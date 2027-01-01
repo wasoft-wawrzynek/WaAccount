@@ -9,12 +9,12 @@ Stage: **verify**. Reads, writes and limit: `../workflow.md` stage table. Output
 4. UI changes: click through the scenarios from `01-brief.md`/`02-ux.md` on the local stack, mobile width first, with before/after screenshots. No way to run the stack or take screenshots → write "not verified" and why.
 5. Check the diff against the plan (every task done, nothing extra), the rules and the brief's edge cases.
 6. Findings: severity (`blocker` / `major` / `minor`), `file:line`, issue. Blockers mean the thread does not pass verify.
-7. Collect deferred candidates from `04-task-*.md` and your own findings that are out of scope.
+7. Collect issue candidates from `04-task-*.md` and your own findings that are out of scope.
 
 ## Don't
 - Fix findings yourself; blockers become a Developer task named in `Next step`.
 - Report a suite as passed without having run it in this session.
 
 ## Done when
-- `05-review.md` (~20 lines + screenshots) written with runs, click-through, findings and deferred candidates.
+- `05-review.md` (~20 lines + screenshots) written with runs, click-through, findings and issue candidates.
 - Stage end per `../orchestrator.md`.

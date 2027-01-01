@@ -4,7 +4,7 @@
 - **Feeling:** <the user's own words for what is wrong or wanted>
 - **Audience:** <who uses it, on which device>
 - **Non-goals:** <what this thread will not do>
-- **Source:** <deferred item / issue / conversation>
+- **Source:** <issue / conversation>
 
 ## Edge cases (AI-proposed, user-confirmed)
 - <case> → <expected behaviour>

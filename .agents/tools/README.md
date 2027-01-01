@@ -3,7 +3,7 @@
 Tools agents use on request to look at things outside the repo: deploy runs, the test database, Azure, the tenant, Google Sheets. Existing CLIs come first (`gh`, `az`, Graph PowerShell, `psql`): they are maintained, documented and known to agents. Own code exists only where nothing fits.
 
 ## Rules for every tool
-- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request. `gh` writes in two named cases: a PR when the user asks for one, and the issue writes of the thread workflow at the steps `../orchestrator.md` names, with no extra request: creating the thread's issue, or reopening a closed one, after the owner's yes at Start, setting its Status, adding `Closes #N` to the thread's PR body ([Issue status](#issue-status)).
+- **Read-only by default.** No tool writes to Azure, the tenant or Google. `supabase` writes only with `-Write`, which an agent passes only on the user's explicit request. `gh` writes in two named cases: a PR when the user asks for one, and the issue writes of the thread workflow at the steps `../orchestrator.md` names, with no extra request: creating the thread's issue, or reopening a closed one, after the owner's yes at Start, creating the issues the owner picks at Close, setting the Status of the thread's issue, adding `Closes #N` to the thread's PR body ([Issue status](#issue-status)).
 - **No production data.** The exception is Google Sheets: agents may read sheets that have been shared with the `google-sheets` service account. Their contents go into repo files only as synthetic or anonymised data, and only on request (`AGENTS.md` hard rule 4).
 - **Config:** each tool keeps its config in its own git-ignored `.env`, with variables prefixed by the tool's name. A committed `.env.example` lists them. Credential files (for example the Google key JSON) live outside the repo, and `.env` holds their path.
 - **Unconfigured or expired** (a missing `.env`, or a service principal secret past its 6 months) → the tool exits with a pointer to its README. The agent reports this and never invents output (hard rule 7).
@@ -76,7 +76,7 @@ gh api 'repos/{owner}/{repo}/actions/jobs/<job-id>/logs' --allow-escape-sequence
 gh api 'repos/{owner}/{repo}/check-runs/<job-id>/annotations' --jq '.[] | "\(.annotation_level) \(.message)"'
 
 # Open issues with labels (add &labels=<label> to filter)
-gh api 'repos/{owner}/{repo}/issues?state=open&per_page=20' --jq '.[] | select(.pull_request | not) | "#\(.number) \(.title) [\([.labels[].name] | join(", "))]"'
+gh api 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.pull_request | not) | "#\(.number) \(.title) [\([.labels[].name] | join(", "))]"'
 
 # One issue
 gh api 'repos/{owner}/{repo}/issues/<n>' --jq '"#\(.number) \(.state) \(.title) [\([.labels[].name] | join(", "))]\n\(.body)"'
@@ -111,7 +111,7 @@ n=<n>; s='In progress'
 ids=$(gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){id} planningStatuses(first:20){nodes{id name}}}}' -F o='{owner}' -F r='{repo}' -F n=$n --jq ".data.repository | \"\(.issue.id) \(.planningStatuses.nodes[] | select(.name == \"$s\") | .id)\"")
 gh api graphql -f query='mutation($i:ID!,$s:ID!){setIssueStatus(input:{issueId:$i,statusId:$s}){issue{number status{name}}}}' -f i="${ids% *}" -f s="${ids#* }" --jq '.data.setIssueStatus.issue | "#\(.number) \(.status.name)"'
 
-# Create the thread's issue (a write, after the owner's yes at Start; exactly one session label)
+# Create an issue (a write, after the owner's yes at Start or Close; body and labels: ../templates/issue.md, repeat -f 'labels[]=...' per label)
 gh api 'repos/{owner}/{repo}/issues' -f title='<title>' -F body=@<body-file> -f 'labels[]=session:<cloud|local>' --jq '"#\(.number) \(.html_url)"'
 
 # Reopen a closed issue (a write, only after the owner's yes at Start)

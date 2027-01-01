@@ -3,7 +3,7 @@
 Stage: **discovery**. Reads, writes and limit: `../workflow.md` stage table. Output template: `../templates/brief.md`.
 
 ## Do
-1. Read `state.md` and the related deferred item or issue; read `../../docs/architecture.md`; skim the code the intent touches, enough to ask informed questions.
+1. Read `state.md` and the related issue; read `../../docs/architecture.md`; skim the code the intent touches, enough to ask informed questions.
 2. Run the grill (`../skills/grill.md`) until the decision tree is closed. Mandatory, also when the intent looks clear.
 3. Record the user's own words as **Feeling**; do not paraphrase them into a solution.
 4. Propose edge cases yourself; the user confirms or rejects each one. Only confirmed cases go into the brief.

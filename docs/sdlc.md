@@ -11,7 +11,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 ## Records
 - **Open work:** `state.md`, `decisions.md`, `01-brief.md`, `03-plan.md`, `04-task-NN.md` and `05-review.md` in the thread folder, local and git-ignored, deleted at close; in a cloud session committed on the thread's branch instead: [.agents/workflow.md](../.agents/workflow.md).
 - **Lasting decisions:** kept in the document they concern (rules, docs, READMEs) as a short "why"; only fundamental, app-wide ones become numbered ADRs: [docs/adr/](adr/README.md).
-- **Backlog:** deferred items; those the owner picks become GitHub issues, closed by the PR that fixes them: [docs/deferred/](deferred/README.md). A thread on an issue moves its Status on GitHub by itself: In progress at start, In review when the work is ready, Done at merge ([Issue status](../.agents/workflow.md#backlog)).
+- **Backlog:** GitHub issues only, created for the findings the owner picks and closed by the PR that fixes them; what gets no issue is not recorded: [Backlog](../.agents/workflow.md#backlog). A thread on an issue moves its Status on GitHub by itself: In progress at start, In review when the work is ready, Done at merge ([Issue status](../.agents/workflow.md#backlog)).
 
 ## Branches and pull requests
 - **Flow:** feature branch → pull request to `main` → merge by the owner → deploy. No direct push to `main`, no force-push: [git.md](../.agents/rules/git.md).
@@ -42,7 +42,7 @@ How a change to WaAccount is planned, built, checked, shipped and recovered. Eac
 
 ## AI agents and human gates
 - **Agents** (Claude Code, GitHub Copilot) read [AGENTS.md](../AGENTS.md) and `.agents/`; each session acts as one persona and loads only its stage's files. `CLAUDE.md` is the import line `@AGENTS.md`, not a sentence pointing at it, so Claude Code loads it into every session; Copilot gets a pointer in `.github/copilot-instructions.md`.
-- **The owner decides:** the track, the go before implementation, every commit and push on a local machine (a cloud session commits and pushes to its thread's branch on its own), every merge, which backlog items become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
+- **The owner decides:** the track, the go before implementation, every commit and push on a local machine (a cloud session commits and pushes to its thread's branch on its own), every merge, which findings become issues, and operator tasks such as secrets and checking backups ([ops/](../ops/)).
 - **Agents never:** merge, push to `main`, touch production data (except reading shared Google Sheets, above), or invent the output of a tool they cannot reach.
 - **Cloud sessions:** a Claude Code cloud session (also from the phone) runs threads of any track, over several sessions on one branch, chosen with the owner at start, that carries the thread folder until close; it runs the tests, pushes the branch and opens a PR that the owner squash-merges, with no secret in the repo or the environment: [ops/cloud-setup/](../ops/cloud-setup/README.md).
 - **Agent tools:** agents reach GitHub runs, the test database, Azure, the tenant and Google Sheets only through the tools in [.agents/tools/](../.agents/tools/README.md), read-only unless the user asks for a test-database write.
