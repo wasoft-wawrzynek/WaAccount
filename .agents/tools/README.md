@@ -95,6 +95,10 @@ gh api 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | "#\(.number) \(.head.
   gh api 'repos/{owner}/{repo}/pulls' -f head='<branch>' -f base='<target branch>' -f title='<title>' -F body=@<body-file> --jq .html_url
   ```
   If the proxy refuses this too, give the user the branch name and the PR text, and let them open the PR in the GitHub app. In a cloud session the platform usually opens the PR itself; this recipe has not been tried there yet. A thread with `issue:` puts `Closes #N` in the body.
+- **Check a new PR for conflicts** (always, before reporting it as ready; what to do about them: `../rules/git.md`, Pull requests). `true` = none, `false` = conflicts, `null` = GitHub is still computing, so ask again after a few seconds:
+  ```
+  gh api 'repos/{owner}/{repo}/pulls/<pr>' --jq '"\(.mergeable) \(.mergeable_state)"'
+  ```
 
 ## Issue status
 The thread workflow moves an issue's native Status (`../workflow.md`, Backlog, Issue status). Reading works over REST everywhere. Setting it needs GraphQL (`setIssueStatus`, a Preview API), so in the cloud try it once; on a 403, name the status in the leaflet for the owner and don't retry. The Status IDs are repo-specific and opaque (`IS_…`), so the recipes look them up by name: Draft, Backlog, Todo, In progress, In review, Done, Not planned, Duplicate.

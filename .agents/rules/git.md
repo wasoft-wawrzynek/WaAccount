@@ -22,6 +22,11 @@ Base rule (never save changes unless asked, except commit and push in the cloud;
 - **Switch:** only where `../orchestrator.md` says (Right branch in the cloud, Start after the branch answer, Continue).
 - Every other command in the list above still needs a request.
 
+## Pull requests
+- Create a PR only when the user asks for one (recipe: `../tools/README.md`, gh in the cloud).
+- **Conflicts first:** right after creating a PR, check it for conflicts with its target branch (`mergeable`, same recipe). Resolve them before you report the PR as done and ready: `git fetch origin <target>`, `git merge origin/<target>` into the PR's branch, keep the intent of both sides, run the verify commands for the touched code, commit, push and check again. Never rebase or force-push for this. The request for the PR covers this merge, its commit and its push.
+- A conflict you cannot resolve without guessing what the owner wants → `git merge --abort`, name the files and both sides, and ask; the PR is then reported as not ready.
+
 ## Merging (the owner's step)
 - Agents never merge. A PR whose commits touched `work/` (a cloud thread over several sessions, on any branch) is **squash-merged**, so the thread files never reach the target branch's history; `pr-no-thread-files.yml` names such PRs in a notice and must be green first.
 - A branch that already carries cloud thread files passes them on: a branch made from it, or merged into another without a squash, brings them along, and its PR needs a squash merge too.
