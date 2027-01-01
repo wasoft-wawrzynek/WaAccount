@@ -7,9 +7,8 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
 | Resource group | `rg-waaccount` |
 | Static Web App: UI and `WaAccount.Api` as its managed API | `waaccount-ui` |
 | Function App: `WaAccount.Schedules` (Flex Consumption, .NET 9 isolated) | `waaccount-api` |
-| App Insights (same name as the Function App) | `waaccount-api` |
-
-**Known state (2026-12-18):** the App Insights component has `IngestionMode: Disabled` and points to a Log Analytics workspace whose resource group (`DefaultResourceGroup-PLC`) was deleted. It collects nothing: every table is empty over 90 days. Until that is fixed, the log recipes return no rows, and an empty result means "no telemetry", not "no errors".
+| App Insights (same name as the Function App), receives from both apps | `waaccount-api` |
+| Its Log Analytics workspace | `log-waaccount` |
 
 ## Setup (owner, once)
 1. Install `az`: `winget install -e --id Microsoft.AzureCLI`, then open a new shell.
@@ -23,7 +22,7 @@ Reads the status of the deployed app and its App Insights logs in `rg-waaccount`
    $appId = az ad sp create-for-rbac --name waaccount-agent-reader --role Reader --scopes $rg --query appId -o tsv
    ```
    If this failed only at `Role assignment creation failed`, the service principal already exists: get `$appId = az ad sp list --display-name waaccount-agent-reader --query "[0].appId" -o tsv` and run `az role assignment create --assignee $appId --role Reader --scope $rg`.
-4. Give it Log Analytics Reader on the App Insights workspace. If `$ai` is empty, App Insights is not in `rg-waaccount`: tell the agent. If `$ws` is empty, the component is classic and needs no workspace role. If the role assignment fails with `ResourceGroupNotFound`, the workspace was deleted (the known state above): skip this step and run it after the workspace is restored.
+4. Give it Log Analytics Reader on the App Insights workspace. If `$ai` is empty, App Insights is not in `rg-waaccount`: tell the agent. If `$ws` is empty, the component is classic and needs no workspace role. If the role assignment fails with `ResourceGroupNotFound`, the workspace was deleted: the health recipe below shows it, and the component needs a new workspace in `rg-waaccount` first.
    ```
    $ai = az resource list -g rg-waaccount --resource-type microsoft.insights/components --query "[0].id" -o tsv
    $ws = az resource show --ids $ai --query properties.WorkspaceResourceId -o tsv
@@ -78,7 +77,7 @@ az monitor app-insights query -a $ai -g rg-waaccount --offset 24h --query "table
 az monitor app-insights query -a $ai -g rg-waaccount --offset 24h --query "tables[0].rows" -o tsv --analytics-query "traces | where severityLevel >= 2 | top 100 by timestamp desc | project timestamp, cloud_RoleName, severityLevel, message, operation_Id"
 ```
 - **One failing call end to end:** `union requests, dependencies, traces, exceptions | where operation_Id == '<id>' | order by timestamp asc | take 100`.
-- **Is there any telemetry** (run this first when a log looks empty): the health recipe above, then `--offset 7d` with `union requests, traces, exceptions | count`. Only when the count is above zero, split it by app: `union requests, traces, exceptions | summarize items=count(), last=max(timestamp) by cloud_RoleName, itemType`. On a component with no data at all, that split fails with `BadArgumentError`.
+- **Is there any telemetry** (run this first when a log looks empty): the health recipe above, then `--offset 7d` with `union requests, traces, exceptions | count`. Then split it by app: `union requests, traces, exceptions | summarize items=count(), latest=max(timestamp) by cloud_RoleName, itemType`. The SWA managed API shows up as `swa-<id>`, the Schedules app as `waaccount-api`. Keep the alias `latest`: `last` is a KQL keyword and fails with `BadArgumentError`.
 - Table output drops columns named `type`: alias them (`resourceType:type`).
 - **Stack trace of one exception:** `exceptions | where problemId == '<problemId>' | take 1 | project details`, with `-o json`.
 - Write KQL string literals in single quotes. A double quote inside the query breaks when PowerShell passes it to `az.cmd`.

@@ -19,8 +19,8 @@ jobs:
     name: Build and Deploy Job
 
     steps:
-      # A missing one would only surface when the next invoice fails, so stop before anything is deployed.
-      - name: Check that the invoice settings are set
+      # A missing one would only surface when the next invoice fails, or as silently missing telemetry, so stop before anything is deployed.
+      - name: Check that the invoice and telemetry settings are set
         shell: bash
         env:
           INVOICES_DEFAULT_RECIPIENT_EMAIL: ${{ secrets.INVOICES_DEFAULT_RECIPIENT_EMAIL }}
@@ -37,12 +37,13 @@ jobs:
           INVOICES_BUYER_TAX_ID: ${{ secrets.INVOICES_BUYER_TAX_ID }}
           INVOICES_BUYER_COMPANY_NUMBER: ${{ secrets.INVOICES_BUYER_COMPANY_NUMBER }}
           INVOICES_CONTRACT_DATE: ${{ vars.INVOICES_CONTRACT_DATE }}
+          APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}
         run: |
           missing=()
           for name in INVOICES_DEFAULT_RECIPIENT_EMAIL INVOICES_DEFAULT_RECIPIENT_NAME INVOICES_SELLER_NAME INVOICES_SELLER_ADDRESS_LINE1 \
             INVOICES_SELLER_ADDRESS_LINE2 INVOICES_SELLER_TAX_ID INVOICES_SELLER_BANK_ACCOUNT INVOICES_SELLER_SIGNATORY INVOICES_BUYER_NAME \
             INVOICES_BUYER_ADDRESS_LINE1 INVOICES_BUYER_ADDRESS_LINE2 INVOICES_BUYER_TAX_ID INVOICES_BUYER_COMPANY_NUMBER \
-            INVOICES_CONTRACT_DATE; do
+            INVOICES_CONTRACT_DATE APPLICATIONINSIGHTS_CONNECTION_STRING; do
             [ -n "${!name}" ] || missing+=("$name")
           done
           if [ "${#missing[@]}" -gt 0 ]; then
@@ -154,4 +155,5 @@ jobs:
                 "GoogleApi__ApplicationName=WaAccount" \
                 "GoogleApi__ClientId=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
                 "GoogleApi__ClientSecret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
-                "GoogleApi__RefreshToken=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}"
+                "GoogleApi__RefreshToken=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}" \
+                "APPLICATIONINSIGHTS_CONNECTION_STRING=${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}"
