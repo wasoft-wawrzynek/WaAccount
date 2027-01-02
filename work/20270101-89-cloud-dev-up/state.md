@@ -5,12 +5,12 @@ branch: feature/cloud-dev-up
 issue: 89
 stage: plan
 status: in-progress
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # State
 
-**Next step:** finish the grill (open: is the Playwright smoke test in scope; then confirm the edge cases), then write `01-brief.md` and `03-plan.md`.
+**Next step:** finish the grill (open: the owner confirms the edge cases), then write `01-brief.md` and `03-plan.md`.
 
 Spike in the cloud VM (2027-01-01, "Default" environment, nothing changed in the repo):
 - `setsid nohup dockerd > log 2>&1 < /dev/null &` starts the daemon and it survives the command that started it. Both images pull. Not tried yet: starting it from the SessionStart hook.
